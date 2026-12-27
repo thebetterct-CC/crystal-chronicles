@@ -2,7 +2,7 @@
 const E=window.EmberEngine,$=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state,activeTab='adventure',lastTick=Date.now(),lastSave=Date.now(),toastTimer,hiddenAt=0,animAt=0,lastResult=null;
 function load(){try{let data=JSON.parse(localStorage.getItem(E.SAVE_KEY));if(E.valid(data))return E.migrate(data)}catch{}return E.initial()}
-state=load();
+state=load();let mapRegion=E.DUNGEONS[state.zone].mapRegion;
 function save(){state.savedAt=Date.now();try{localStorage.setItem(E.SAVE_KEY,JSON.stringify(state));lastSave=Date.now()}catch(e){notify('Unable to save in this browser. Export a manual backup.');}}
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
 function backendElapsed(ms){let seconds=Math.floor(ms/1000);if(seconds<2||!state.running)return;let r=E.simulate(state,seconds);if(seconds>=30){$('offlineText').textContent='While you were away ('+Math.min(8,seconds/3600).toFixed(2)+' hours), the company defeated '+fmt(r.kills)+' enemies, cleared '+fmt(r.clears)+' dungeons, earned '+fmt(r.gold)+' gold and recovered '+fmt(r.loot)+' items. '+(r.ember?'Ember earned: '+r.ember+'.':'');if(!$('offlineDialog').open)$('offlineDialog').showModal()}save()}
@@ -11,20 +11,28 @@ function ratio(a,b){return Math.max(0,Math.min(100,b?a/b*100:0))}
 const pct=(a,b)=>ratio(a,b)+'%';
 function meter(a,b,cls=''){return '<div class="meter '+cls+'"><i style="width:'+pct(a,b)+'"></i></div>'}
 function portrait(h,size=42){return '<canvas class="portrait" width="'+size+'" height="'+size+'" data-portrait="'+h.id+'" aria-label="'+esc(E.def(h).name)+' portrait"></canvas>'}
-function showTab(name){if(!['adventure','dungeons','party','bag','camp','codex'].includes(name))return;activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));render();window.scrollTo({top:0,behavior:'instant'})}
+function showTab(name){if(!['adventure','dungeons','party','bag','camp','codex'].includes(name))return;if(name==='dungeons'&&activeTab!=='dungeons')mapRegion=E.DUNGEONS[state.zone].mapRegion;activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));render();window.scrollTo({top:0,behavior:'instant'})}
 function header(){ $('gold').textContent=fmt(state.gold);$('ember').textContent=fmt(state.ember);$('bagBadge').textContent=state.bag.length;$('bagBadge').classList.toggle('visible',state.bag.length>0)}
 function renderAdventure(){let d=E.DUNGEONS[state.zone],e=state.enemy;
- const world=['travel','return','rest'].includes(state.phase),phaseNames={travel:'Travelling to '+d.name,explore:'Exploring room '+(state.stage+1)+' of 5',fight:'Room '+(state.stage+1)+' of 5 · '+(e.boss?'Boss battle':'Battle'),loot:'Collecting treasure',exit:state.failed?'Retreating to the entrance':'Leaving the cleared dungeon',return:'Returning to Lantern Refuge',rest:'Resting at Lantern Refuge'};
- $('regionName').textContent=world?'THE WORLD OF EMBERVEIL':d.region;$('dungeonName').textContent=world?(state.phase==='rest'?'Lantern Refuge':'Overworld'):d.name;$('difficulty').textContent='LV. '+d.lvl;$('encounterName').textContent=phaseNames[state.phase];
- $('enemyName').textContent=e.name+(e.boss?' · BOSS':'');$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=state.phase!=='fight';$('zoneLabel').textContent=world?'OVERWORLD':d.land.toUpperCase();$('turnLabel').textContent=state.phase==='fight'?'ROUND '+(state.round+1):phaseNames[state.phase].toUpperCase();
+ const world=['travel','return','rest'].includes(state.phase),f=E.floorPlan(state),r=E.currentRoom(state),n=f.order.length,fn=state.layout.floors.length;
+ const roomType={encounter:'Encounter',elite:'Elite encounter',cache:'Treasure cache',shrine:'Sanctuary',stairs:'Guarded stairs',boss:'Boss chamber'}[r.kind];
+ const phaseNames={travel:'Travelling to '+d.name,explore:'Exploring room '+(state.stage+1)+' of '+n,fight:roomType+' · Room '+(state.stage+1)+' of '+n,loot:r.kind==='shrine'?'Restoring vitality':'Collecting rewards',descend:'Descending to floor '+(state.floor+2),exit:state.failed?'Retreating to the entrance':'Returning to the entrance',return:'Returning to Lantern Refuge',rest:'Resting at Lantern Refuge'};
+ $('regionName').textContent=world?E.WORLD_REGIONS[d.mapRegion].toUpperCase():d.biome.toUpperCase();$('dungeonName').textContent=world?(state.phase==='rest'?'Lantern Refuge':'Overworld'):d.name;$('difficulty').textContent='LV. '+d.lvl;$('encounterName').textContent=phaseNames[state.phase];
+ $('enemyName').textContent=e.name+(e.boss?' · BOSS':e.elite?' · ELITE':'');$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=state.phase!=='fight';$('zoneLabel').textContent=world?E.WORLD_REGIONS[d.mapRegion].toUpperCase():'FLOOR '+(state.floor+1)+' / '+fn;$('turnLabel').textContent=state.phase==='fight'?'ROUND '+(state.round+1):phaseNames[state.phase].toUpperCase();
  $('runStatus').textContent=state.running?'● '+(state.phase==='fight'?'Battling':state.phase==='rest'?'Resting':'Exploring'):'Ⅱ Paused';$('runStatus').classList.toggle('paused',!state.running);$('pauseBtn').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('speedBtn').textContent='Speed: '+state.speed+'×';$('autoRouteBtn').textContent='Route: '+(state.autoRoute?'AUTO':'FARM');
- $('encounterPips').innerHTML=world?'<div class="route-meter"><span>'+esc(phaseNames[state.phase])+'</span>'+meter(state.phaseTotal-state.phaseLeft,state.phaseTotal)+'</div>':Array.from({length:5},(_,i)=>'<div class="pip '+(i<state.stage||state.phase==='loot'&&i===state.stage||state.phase==='exit'&&!state.failed?'done':i===state.stage?'current':'')+'" title="Room '+(i+1)+'"></div>').join('');
+ const clearedBefore=state.layout.floors.slice(0,state.floor).reduce((sum,a)=>sum+a.order.length,0),roomDone=Math.max(0,Math.min(n,state.roomsDone-clearedBefore));
+ $('progressSummary').innerHTML='<span>'+esc(d.name)+'</span><strong>'+state.roomsDone+' / '+E.totalRooms(state)+' rooms</strong>';
+ $('floorPips').innerHTML=state.layout.floors.map((floor,i)=>'<div class="floor-chip '+(i<state.floorsDone?'done':'')+' '+(!world&&i===state.floor?'current':'')+'">Floor '+(i+1)+' <span>'+floor.order.length+' rooms</span></div>').join('');
+ $('encounterPips').innerHTML=world?'<div class="route-meter"><span>'+esc(phaseNames[state.phase])+'</span>'+meter(state.phaseTotal-state.phaseLeft,state.phaseTotal)+'</div>':Array.from({length:n},(_,i)=>'<div class="pip '+(i<roomDone?'done':i===state.stage?'current':'')+'" title="Room '+(i+1)+'"></div>').join('');
  $('partyMini').innerHTML=state.heroes.map(h=>{let st=E.stats(state,h),def=E.def(h);return '<div class="hero-mini">'+portrait(h)+'<div class="hero-info"><div class="hero-line"><strong>'+def.name+'</strong><span>Lv. '+h.level+'</span></div>'+meter(h.hp,st.maxHP)+'<div class="hero-sub"><span>'+def.job+'</span><span>'+fmt(h.hp)+' / '+fmt(st.maxHP)+' HP</span></div></div></div>'}).join('');
  $('combatLog').innerHTML=state.log.slice(0,8).map(x=>'<div class="log-line '+esc(x.type)+'">'+esc(x.text)+'</div>').join('');
  $('chapterTitle').textContent=d.story;$('chapterText').textContent=d.text;$('battleHint').textContent=state.autoRoute?'Auto route: the company selects the next dungeon based on its level.':'Farm route: '+E.DUNGEONS[state.pinnedZone].name+' after the current trip.'; 
  if(state.queuedZone!==null)$('battleHint').textContent='Next expedition queued: '+E.DUNGEONS[state.queuedZone].name+'.';
 }
-function renderDungeons(){ $('dungeonCount').textContent=(state.unlocked+1)+' / '+E.DUNGEONS.length+' UNLOCKED';$('autoRouteMap').textContent=state.autoRoute?'Automatic expeditions enabled':'Enable automatic expeditions';$('autoRouteMap').disabled=state.autoRoute;$('dungeonList').innerHTML=E.DUNGEONS.map((d,i)=>'<article class="panel card '+(i>state.unlocked?'locked':i===state.zone?'selected':'')+'"><div class="card-heading"><canvas class="portrait" width="70" height="70" data-terrain="'+d.terrain+'"></canvas><div><span class="tag">'+esc(d.land)+' · LV. '+d.lvl+'</span><h3>'+esc(d.name)+'</h3><div class="subtle">'+(state.clears[i]?fmt(state.clears[i])+' clears':i>state.unlocked?'Locked':'Not yet conquered')+'</div></div></div><div class="desc">'+esc(d.desc)+'</div><button class="'+(!state.autoRoute&&i===state.pinnedZone?'secondary':'primary')+'" data-zone="'+i+'" '+(i>state.unlocked||!state.autoRoute&&i===state.pinnedZone?'disabled':'')+'>'+(i>state.unlocked?'Clear previous dungeon':!state.autoRoute&&i===state.pinnedZone?'Farming selected':'Farm this dungeon')+'</button></article>').join('');}
+function range(a,b){return a===b?String(a):a+'–'+b}
+function renderDungeons(){ $('dungeonCount').textContent=(state.unlocked+1)+' / '+E.DUNGEONS.length+' UNLOCKED';$('autoRouteMap').textContent=state.autoRoute?'Automatic expeditions enabled':'Enable automatic expeditions';$('autoRouteMap').disabled=state.autoRoute;
+ $('regionSelector').innerHTML=E.WORLD_REGIONS.map((name,i)=>'<button class="secondary '+(i===mapRegion?'selected-region':'')+'" data-region="'+i+'" aria-pressed="'+(i===mapRegion)+'">'+esc(name)+'</button>').join('');
+ $('dungeonList').innerHTML=E.DUNGEONS.map((d,i)=>({d,i})).filter(x=>x.d.mapRegion===mapRegion).map(({d,i})=>'<article class="panel card '+(i>state.unlocked?'locked':i===state.zone?'selected':'')+'"><div class="card-heading"><canvas class="portrait biome-thumb" width="70" height="70" data-terrain="'+d.terrain+'"></canvas><div><span class="tag">'+esc(d.biome)+' · LV. '+d.lvl+'</span><h3>'+esc(d.name)+'</h3><div class="subtle">'+(state.clears[i]?fmt(state.clears[i])+' clears':i>state.unlocked?'Locked':'Not yet conquered')+'</div></div></div><div class="dungeon-size"><span>'+range(d.minFloors,d.maxFloors)+' '+(d.maxFloors===1?'floor':'floors')+'</span><span>'+range(d.minRooms,d.maxRooms)+' rooms / floor</span><span>'+range(d.minFloors*d.minRooms,d.maxFloors*d.maxRooms)+' total</span></div><div class="desc">'+esc(d.desc)+'</div><button class="'+(!state.autoRoute&&i===state.pinnedZone?'secondary':'primary')+'" data-zone="'+i+'" '+(i>state.unlocked||!state.autoRoute&&i===state.pinnedZone?'disabled':'')+'>'+(i>state.unlocked?'Clear previous dungeon':!state.autoRoute&&i===state.pinnedZone?'Farming selected':'Farm this dungeon')+'</button></article>').join('');}
 function gearDesc(g){return g.slot==='weapon'?'+'+g.atk+' ATK':'+'+g.def+' DEF · +'+g.hp+' HP'}
 function renderParty(){ $('partyList').innerHTML=state.heroes.map(h=>{let d=E.def(h),st=E.stats(state,h);return '<article class="panel hero-card"><div class="card-heading">'+portrait(h,54)+'<div class="card-info"><h3>'+d.name+' <span class="subtle">Lv. '+h.level+'</span></h3><div class="tag">'+d.job+' · '+d.ability+'</div></div><div class="difficulty">'+h.points+' MP</div></div>'+meter(h.xp,E.xpNeed(h),'xp')+'<div class="subtle">'+fmt(h.xp)+' / '+fmt(E.xpNeed(h))+' XP to next level</div><div class="stats"><div class="stat-cell"><small>HP</small><strong>'+fmt(st.maxHP)+'</strong></div><div class="stat-cell"><small>ATTACK</small><strong>'+fmt(st.atk)+'</strong></div><div class="stat-cell"><small>DEFENSE</small><strong>'+fmt(st.def)+'</strong></div></div><div class="subtle">Weapon: '+(h.gear.weapon?esc(h.gear.weapon.name)+' ('+gearDesc(h.gear.weapon)+')':'Starter weapon')+'</div><div class="subtle">Armor: '+(h.gear.armor?esc(h.gear.armor.name)+' ('+gearDesc(h.gear.armor)+')':'Starter armor')+'</div><div class="skill-grid">'+d.skills.map((sk,j)=>'<div class="skill"><div><strong>'+sk[0]+' · '+h.skills[j]+'</strong><small>'+sk[1]+'</small></div><button class="secondary" data-skill="'+h.id+':'+j+'" '+(h.points<1?'disabled':'')+'>+ Rank</button></div>').join('')+'</div><button class="primary wide" data-train="'+h.id+'" '+(state.gold<E.trainCost(h)?'disabled':'')+'>Train +1 MP · '+fmt(E.trainCost(h))+' gold</button></article>'}).join('')}
 function renderBag(){ $('bagCount').textContent=state.bag.length+' / 60 ITEMS';$('autoEquipBtn').textContent='Auto-equip: '+(state.autoEquip?'ON':'OFF');$('bagList').innerHTML=state.bag.length?state.bag.slice().reverse().map(g=>{let h=state.heroes.find(x=>x.id===g.hero),cur=h.gear[g.slot],diff=E.gearScore(g)-E.gearScore(cur);return '<article class="panel card"><div class="card-heading"><div class="item-icon '+g.rarity+'-item">'+(g.slot==='weapon'?'⚔':'♜')+'</div><div><h3 class="'+g.rarity+'-item">'+esc(g.name)+'</h3><div class="tag">'+g.rarity.toUpperCase()+' · LV. '+g.level+' · '+E.def(h).name+'</div></div></div><div class="desc">'+gearDesc(g)+' · '+(diff>0?'Upgrade':diff<0?'Weaker than equipped':'Equal equipment')+'</div><div class="actions"><button class="primary" data-equip="'+g.id+'">Equip</button><button class="secondary" data-sell="'+g.id+'">Sell · '+E.value(g)+' gold</button></div></article>'}).join(''):'<div class="panel empty">No unequipped items yet. Keep adventuring to discover loot.</div>'}
@@ -34,6 +42,7 @@ function renderCodex(){let entries=E.DUNGEONS.flatMap((d,i)=>[...d.enemies.map(n
 function render(){header();({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,bag:renderBag,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
 function refresh(message){if(message)notify(message);save();render()}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.tab){showTab(d.tab);return}
+ if(d.region!==undefined){mapRegion=+d.region;render();return}
  if(d.zone!==undefined){if(E.selectZone(state,+d.zone)){refresh('Route queued for next trip.');showTab('adventure')}return}
  if(d.skill){let [id,k]=d.skill.split(':');if(E.buySkill(state,id,+k))refresh('Mastery increased.');return}
  if(d.train){if(E.train(state,d.train))refresh('Mastery point gained.');return}
@@ -75,7 +84,14 @@ const PALETTES=[
  ['#1d2234','#2c3548','#56596b','#28343c','#3f4148','#727a8f','#b3afcc','#252b36'],
  ['#412a34','#733b37','#b85b44','#49363a','#503632','#bf7842','#e2b266','#32292c'],
  ['#172840','#37345c','#6e5b86','#2c3857','#4d476b','#9688b8','#ded4eb','#252e43'],
- ['#211b2e','#493049','#7a5267','#302437','#4c3b46','#9d6f87','#d1a2a9','#2f1b33']
+ ['#211b2e','#493049','#7a5267','#302437','#4c3b46','#9d6f87','#d1a2a9','#2f1b33'],
+ ['#142c26','#2a5046','#577b57','#26443b','#3c6049','#83b786','#c0d99b','#203e38'],
+ ['#6a482d','#a37943','#d3b26f','#674f35','#917344','#d9b570','#f5d695','#503921'],
+ ['#1c3648','#426777','#99c6cf','#2b4d60','#496a7a','#9cd5e4','#e6f4ed','#254352'],
+ ['#16394b','#266570','#5ea4ab','#274d5b','#376e78','#eaad84','#f5d2a3','#214352'],
+ ['#30273d','#4e3a62','#9c668d','#413049','#594361','#cd87b5','#f1c4e0','#34283d'],
+ ['#25314e','#414c75','#829fca','#343b5f','#4c5b83','#94d0ee','#ddd0ff','#22314a'],
+ ['#231c33','#503d64','#9278a2','#352943','#594463','#dcbd8e','#e4d4ed','#241a33']
 ];
 function terrain(c,t,w=240,h=115){let p=PALETTES[t],rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296},seed=42+t*239;
  rect(c,0,0,w,h,p[0]);for(let i=0;i<9;i++)rect(c,0,i*h*.065,w,h*.07,[p[0],p[0],p[1],p[1],p[1],p[2],p[2],p[2],p[2]][i]);
@@ -90,16 +106,15 @@ function terrain(c,t,w=240,h=115){let p=PALETTES[t],rng=()=>{seed=(seed*1664525+
  else if(t===4){for(let i=0;i<45;i++){let x=rng()*w,y=rng()*h*.5;rect(c,x,y,1,1,p[6]);}}
 }
 function enemySprite(c,t,boss,x,y,scale=1){c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);const p=PALETTES[t],out='#192029';rect(c,-18,4,36,5,'#10191577');
- if(t===0){poly(c,[[-17,3],[-19,-9],[-13,-17],[-6,-22],[0,-19],[7,-26],[15,-17],[19,-5],[15,4]],out);poly(c,[[-15,2],[-17,-9],[-11,-16],[-4,-18],[0,-15],[7,-22],[13,-15],[17,-4],[12,3]],p[5]);rect(c,-9,-12,5,4,p[6]);rect(c,1,-12,5,4,p[6]);rect(c,-12,-5,5,2,p[7]);rect(c,6,-5,4,2,p[7]);if(boss){rect(c,-16,-27,6,32,p[3]);rect(c,11,-31,6,36,p[3]);rect(c,-21,-29,17,6,p[5]);rect(c,6,-32,18,6,p[5]);}}
- else if(t===1||t===2||t===5){poly(c,[[-15,2],[-13,-15],[-9,-23],[-5,-31],[6,-31],[12,-23],[14,-12],[17,3]],out);poly(c,[[-12,1],[-10,-15],[-6,-22],[-3,-28],[5,-28],[9,-21],[11,-9],[14,1]],p[5]);rect(c,-6,-24,12,10,p[3]);rect(c,-5,-21,3,3,p[6]);rect(c,1,-21,3,3,p[6]);rect(c,-9,-12,18,3,p[7]);poly(c,[[10,-10],[20,-22],[22,-18],[14,0]],p[6]);if(boss){rect(c,-11,-32,22,4,p[6]);rect(c,-10,-37,5,5,p[6]);rect(c,-2,-39,4,7,p[6]);rect(c,7,-37,4,5,p[6]);}}
+ if([0,6,10].includes(t)){poly(c,[[-17,3],[-19,-9],[-13,-17],[-6,-22],[0,-19],[7,-26],[15,-17],[19,-5],[15,4]],out);poly(c,[[-15,2],[-17,-9],[-11,-16],[-4,-18],[0,-15],[7,-22],[13,-15],[17,-4],[12,3]],p[5]);rect(c,-9,-12,5,4,p[6]);rect(c,1,-12,5,4,p[6]);rect(c,-12,-5,5,2,p[7]);rect(c,6,-5,4,2,p[7]);if(boss){rect(c,-16,-27,6,32,p[3]);rect(c,11,-31,6,36,p[3]);rect(c,-21,-29,17,6,p[5]);rect(c,6,-32,18,6,p[5]);}}
+ else if([1,2,5,7,8,12].includes(t)){poly(c,[[-15,2],[-13,-15],[-9,-23],[-5,-31],[6,-31],[12,-23],[14,-12],[17,3]],out);poly(c,[[-12,1],[-10,-15],[-6,-22],[-3,-28],[5,-28],[9,-21],[11,-9],[14,1]],p[5]);rect(c,-6,-24,12,10,p[3]);rect(c,-5,-21,3,3,p[6]);rect(c,1,-21,3,3,p[6]);rect(c,-9,-12,18,3,p[7]);poly(c,[[10,-10],[20,-22],[22,-18],[14,0]],p[6]);if(boss){rect(c,-11,-32,22,4,p[6]);rect(c,-10,-37,5,5,p[6]);rect(c,-2,-39,4,7,p[6]);rect(c,7,-37,4,5,p[6]);}}
  else{poly(c,[[-19,0],[-16,-16],[-10,-22],[-13,-31],[-4,-25],[6,-26],[17,-34],[13,-21],[19,-17],[18,2]],out);poly(c,[[-16,0],[-13,-15],[-7,-21],[-11,-27],[-3,-22],[6,-23],[15,-30],[11,-19],[16,-15],[15,0]],p[5]);rect(c,-9,-15,5,4,p[6]);rect(c,4,-15,5,4,p[6]);rect(c,-4,-5,8,3,p[7]);if(boss){poly(c,[[-14,-12],[-32,-28],[-25,-3],[-13,2]],p[3]);poly(c,[[14,-12],[32,-28],[25,-3],[13,2]],p[3]);}}
  c.restore()
 }
 function paintIcons(){document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,cv.dataset.portrait,cv.width/2,cv.height-6,cv.width/54)});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d'),[t,b]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
 /* Overworld and room exploration are original map layouts, driven by engine phases. */
 const scene=$('battleCanvas'),ctx=scene.getContext('2d'),worldCv=$('worldMapCanvas'),worldCtx=worldCv.getContext('2d');
-const roomCenters=[[43,43],[118,43],[193,43],[193,105],[118,105]];
-const entry=[10,43];
+
 function path(c,points,color,width){c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.stroke()}
 function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
 function onPath(points,t){t=Math.max(0,Math.min(1,t));if(points.length===1)return points[0];const d=points.slice(1).map((b,i)=>Math.hypot(b[0]-points[i][0],b[1]-points[i][1]));let target=t*d.reduce((a,b)=>a+b,0);for(let i=0;i<d.length;i++){if(target<=d[i])return lerp(points[i],points[i+1],d[i]?target/d[i]:0);target-=d[i]}return points[points.length-1]}
@@ -107,40 +122,65 @@ function label(c,str,x,y,color='#ece6c8',size=5.8){c.font='bold '+size+'px syste
 function tree(c,x,y,col='#416d51'){rect(c,x-1,y,2,4,'#5c4834');poly(c,[[x-5,y+1],[x,y-9],[x+5,y+1]],'#233f35');poly(c,[[x-4,y-1],[x,y-8],[x+4,y-1]],col);rect(c,x-1,y-4,2,2,'#69925b')}
 function mountain(c,x,y){poly(c,[[x-10,y+6],[x-2,y-13],[x+11,y+6]],'#55646d');poly(c,[[x-6,y-3],[x-2,y-13],[x+4,y-3],[x,y-5]],'#d2d3bc');poly(c,[[x-2,y-13],[x+11,y+6],[x+1,y+4]],'#384d55')}
 function landmark(c,x,y,i,locked){const col=locked?'#777d79':PALETTES[i][5],base=locked?'#37413f':'#b3baa0';rect(c,x-8,y-8,16,13,'#1c312d');rect(c,x-7,y-7,14,11,base);rect(c,x-9,y-11,4,10,col);rect(c,x+5,y-11,4,10,col);poly(c,[[x-10,y-11],[x-7,y-15],[x-4,y-11]],'#b4775b');poly(c,[[x+4,y-11],[x+7,y-15],[x+10,y-11]],'#b4775b');rect(c,x-3,y-2,6,6,'#263631');rect(c,x-2,y-1,4,5,locked?'#454e48':'#e7c37c');if(locked)rect(c,x-1,y,2,2,'#282d31')}
-function routeTo(z){const p=E.WORLD_POINTS[z],town=E.TOWN;return [town,[town[0]+15,town[1]-12],[p[0]-8,p[1]+15],p]}
-const names=['Mosslight','Moonwell','Catacombs','Cinderpeak','Observatory','Sunless Throne'];
-function worldBase(c){let seed=191;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-rect(c,0,0,240,150,'#45664a');poly(c,[[0,0],[113,0],[124,60],[79,92],[0,78]],'#365a45');poly(c,[[133,0],[240,0],[240,81],[182,76],[150,43]],'#686a56');poly(c,[[132,88],[240,69],[240,150],[106,150]],'#48596c');poly(c,[[0,80],[81,73],[111,150],[0,150]],'#58775a');
-for(let i=0;i<380;i++){let x=rnd()*240,y=rnd()*150;rect(c,x,y,2+rnd()*3,1,i%3?'#93a97a22':'#203d332e')}
-path(c,[[124,-10],[113,20],[132,44],[121,66],[91,87],[88,108],[98,151]],'#31545c',10);path(c,[[124,-10],[113,20],[132,44],[121,66],[91,87],[88,108],[98,151]],'#739ca0',5);path(c,[[123,-10],[112,20],[131,44],[120,66],[90,87],[87,108],[97,151]],'#9bc2b5',1.25);
-for(let i=0;i<64;i++){let x=7+rnd()*104,y=7+rnd()*126;if(E.WORLD_POINTS.concat([E.TOWN]).some(p=>Math.hypot(p[0]-x,p[1]-y)<15))continue;tree(c,x,y,i%3?'#426f4d':'#6d905d')}
-for(let i=0;i<14;i++){let x=138+rnd()*99,y=10+rnd()*50;if(E.WORLD_POINTS.some(p=>Math.hypot(p[0]-x,p[1]-y)<15))continue;mountain(c,x,y)}
-for(let i=0;i<22;i++){let x=137+rnd()*96,y=78+rnd()*60;if(E.WORLD_POINTS.some(p=>Math.hypot(p[0]-x,p[1]-y)<15))continue;rect(c,x,y,2,5,'#8499a1');rect(c,x-1,y+2,4,1,'#b9c6b0')}
-E.WORLD_POINTS.forEach((p,i)=>{path(c,routeTo(i),'#34483b',5);path(c,routeTo(i),i<=state.unlocked?'#b39b6b':'#7e8a6a',3)});
+function routeTo(z){const p=E.WORLD_POINTS[z%6],town=E.TOWN;return [town,[town[0]+15,town[1]-12],[p[0]-8,p[1]+15],p]}
+const names=['Mosslight','Moonwell','Catacombs','Cinderpeak','Observatory','Sunless Throne','Whisperfen','Siltglass','Saffron Dunes','Mirage Citadel','Frostbloom','Glacial Tomb','Pearlreef','Stormtide','Sporeheart','Luminous Nexus','Prismfall','Evershade'];
+function worldBase(c,region){let seed=191+region*417;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const lands=[['#45664a','#365a45','#686a56','#48596c','#58775a'],['#667a59','#395e51','#b2925b','#73969d','#486e5d'],['#4c7890','#3f6d78','#695779','#55597b','#416579']][region];
+rect(c,0,0,240,150,lands[0]);poly(c,[[0,0],[113,0],[124,60],[79,92],[0,78]],lands[1]);poly(c,[[133,0],[240,0],[240,81],[182,76],[150,43]],lands[2]);poly(c,[[132,88],[240,69],[240,150],[106,150]],lands[3]);poly(c,[[0,80],[81,73],[111,150],[0,150]],lands[4]);
+for(let i=0;i<380;i++){let x=rnd()*240,y=rnd()*150;rect(c,x,y,2+rnd()*3,1,i%3?'#d5cfa022':'#203d332e')}
+path(c,[[124,-10],[113,20],[132,44],[121,66],[91,87],[88,108],[98,151]],region===2?'#244d70':'#31545c',10);path(c,[[124,-10],[113,20],[132,44],[121,66],[91,87],[88,108],[98,151]],'#739ca0',5);path(c,[[123,-10],[112,20],[131,44],[120,66],[90,87],[87,108],[97,151]],'#9bc2b5',1.25);
+for(let i=0;i<52;i++){let x=7+rnd()*104,y=7+rnd()*126;if(E.WORLD_POINTS.concat([E.TOWN]).some(p=>Math.hypot(p[0]-x,p[1]-y)<15))continue;if(region===2){rect(c,x-3,y,7,1,'#a5d5dc');rect(c,x,y+3,5,1,'#91c3cf')}else tree(c,x,y,i%3?'#426f4d':'#6d905d')}
+for(let i=0;i<21;i++){let x=138+rnd()*99,y=10+rnd()*50;if(E.WORLD_POINTS.some(p=>Math.hypot(p[0]-x,p[1]-y)<15))continue;if(region===1){poly(c,[[x-10,y+3],[x,y-5],[x+10,y+3]],'#d8b678');rect(c,x,y+3,9,1,'#9a7548')}else if(region===2){rect(c,x-1,y-2,2,6,'#ddc0be');poly(c,[[x-4,y-1],[x-2,y-6],[x+3,y-6],[x+5,y-1]],'#d19baa')}else mountain(c,x,y)}
+for(let i=0;i<22;i++){let x=137+rnd()*96,y=78+rnd()*60;if(E.WORLD_POINTS.some(p=>Math.hypot(p[0]-x,p[1]-y)<15))continue;if(region===1)mountain(c,x,y);else if(region===2){poly(c,[[x-3,y],[x,y-9],[x+4,y]],'#a9bde0');rect(c,x,y-6,1,4,'#eee3fa')}else{rect(c,x,y,2,5,'#8499a1');rect(c,x-1,y+2,4,1,'#b9c6b0')}}
+E.WORLD_POINTS.forEach((p,i)=>{const z=region*6+i;path(c,routeTo(z),'#34483b',5);path(c,routeTo(z),z<=state.unlocked?'#b39b6b':'#7e8a6a',3)});
 let [tx,ty]=E.TOWN;for(let [dx,dy] of [[-8,-7],[3,-10],[7,1],[-6,2]]){rect(c,tx+dx-3,ty+dy-4,7,6,'#cfb88c');poly(c,[[tx+dx-5,ty+dy-4],[tx+dx,ty+dy-9],[tx+dx+5,ty+dy-4]],'#8e4d42');rect(c,tx+dx,ty+dy,2,3,'#574837')}
 rect(c,tx-1,ty-17,2,8,'#d7c4a0');rect(c,tx+1,ty-17,6,3,'#d9c26b');
 label(c,'Lantern Refuge',tx,ty+13,'#f6db9b',6.2);
-E.WORLD_POINTS.forEach(([x,y],i)=>{let locked=i>state.unlocked;landmark(c,x,y,i,locked);if(i===state.zone){c.strokeStyle='#f5d48d';c.lineWidth=1;c.strokeRect(x-11,y-17,22,23)}label(c,names[i],x,y+12,locked?'#c1c6bf':state.clears[i]?'#a4edbc':'#f1e0ab',5.6);if(state.clears[i])label(c,'✓',x+12,y-11,'#9ce7b0',6)});
-c.fillStyle='#162c2ee8';c.fillRect(0,0,240,10);c.font='bold 5.9px system-ui';c.fillStyle='#d5e1bb';c.fillText('MOSSWOOD',6,7);c.fillText('ASHEN MARCH',101,7);c.fillText('VEIL BEYOND',190,7);
+E.WORLD_POINTS.forEach(([x,y],i)=>{let z=region*6+i,locked=z>state.unlocked;landmark(c,x,y,E.DUNGEONS[z].terrain,locked);if(z===state.zone){c.strokeStyle='#f5d48d';c.lineWidth=1;c.strokeRect(x-11,y-17,22,23)}label(c,names[z],x,y+12,locked?'#c1c6bf':state.clears[z]?'#a4edbc':'#f1e0ab',5.6);if(state.clears[z])label(c,'✓',x+12,y-11,'#9ce7b0',6)});
+c.fillStyle='#162c2ee8';c.fillRect(0,0,240,10);c.font='bold 5.9px system-ui';c.fillStyle='#d5e1bb';const sub=[['MOSSWOOD','ASHEN MARCH','VEIL BEYOND'],['WHISPERFEN','SUNSCAR','SILVERFROST'],['AZURE COAST','MYCELIAL DEEP','PRISMWILD']][region];c.fillText(sub[0],6,7);c.fillText(sub[1],100,7);c.fillText(sub[2],190,7);
 }
-function roomMap(c,t){let p=PALETTES[t],centers=roomCenters;rect(c,0,0,240,150,'#0c181e');let seed=37+t;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-for(let i=0;i<200;i++){let x=rnd()*240,y=rnd()*150;rect(c,x,y,2,2,'#1e303666')}
-path(c,[entry,...centers],p[3],13);path(c,[entry,...centers],p[4],9);path(c,[entry,...centers],'#d5c49b33',1);
-centers.forEach(([x,y],i)=>{const visited=i<state.stage||i===state.stage&&['loot','exit'].includes(state.phase)&&!state.failed,active=i===state.stage,discovered=i<=state.stage;
-rect(c,x-29,y-24,58,48,discovered?p[3]:'#18272e');rect(c,x-26,y-21,52,42,discovered?p[4]:'#26353b');
-for(let k=0;k<34;k++){let xx=x-24+rnd()*47,yy=y-19+rnd()*37;rect(c,xx,yy,3,1,discovered?p[5]+'3b':'#32424a')}
-rect(c,x-24,y-19,4,4,p[5]);rect(c,x+21,y-19,4,4,p[5]);rect(c,x-24,y+16,4,4,p[5]);rect(c,x+21,y+16,4,4,p[5]);
-if(active){c.strokeStyle='#e6c57b';c.lineWidth=1;c.strokeRect(x-28,y-23,56,46)}
-if(visited){rect(c,x+13,y-15,6,5,'#8e7243');rect(c,x+12,y-16,8,2,'#d7b46a');label(c,'CLEARED',x,y+20,'#a3d6ae',5)}
-else if(!discovered){label(c,i===4?'BOSS':'ROOM '+(i+1),x,y+3,'#879a99',6.5)}
-else {label(c,i===4?'BOSS':'ROOM '+(i+1),x,y-14,'#e9d7ad',5.8)}
+function center(r){const cells=E.floorPlan(state).cells,loX=Math.min(...cells.map(a=>a.x)),hiX=Math.max(...cells.map(a=>a.x)),loY=Math.min(...cells.map(a=>a.y)),hiY=Math.max(...cells.map(a=>a.y));return [Math.round(120+(r.x-(loX+hiX)/2)*57),Math.round(74+(r.y-(loY+hiY)/2)*47)]}
+function entrance(f){const root=center(f.cells[0]);return [Math.max(8,root[0]-28),root[1]]}
+function roomDecor(c,t,x,y,p){
+ if([0,6].includes(t)){rect(c,x-1,y,2,5,p[5]);rect(c,x-4,y+1,8,2,p[5]);rect(c,x-2,y-1,4,2,p[6])}
+ else if(t===3){rect(c,x-4,y,8,2,'#b86f43');rect(c,x-1,y-3,3,3,'#e8b268')}
+ else if([4,8,11].includes(t)){poly(c,[[x-4,y+4],[x,y-5],[x+4,y+4]],p[5]);rect(c,x,y-2,1,4,p[6])}
+ else if(t===9){rect(c,x,y-3,2,7,p[5]);rect(c,x-3,y,7,2,p[5]);rect(c,x-3,y-2,2,3,p[6])}
+ else if(t===10){rect(c,x,y,2,4,'#edb8a8');poly(c,[[x-4,y],[x-2,y-4],[x+4,y-4],[x+6,y]],p[5]);rect(c,x,y-3,2,1,p[6])}
+ else if(t===7){rect(c,x-3,y-2,6,7,p[5]);rect(c,x-2,y-4,4,2,p[6]);rect(c,x-1,y,2,2,p[3])}
+ else if(t===12){rect(c,x-4,y-5,8,10,p[3]);rect(c,x-3,y-4,6,3,p[5]);rect(c,x-3,y+1,6,2,p[5])}
+ else{rect(c,x-3,y-3,6,6,p[5]);rect(c,x-2,y-2,4,1,p[6])}
+}
+function roomMap(c,t){let p=PALETTES[t],f=E.floorPlan(state);rect(c,0,0,240,150,p[0]);let seed=(state.layout.seed+state.floor*177+t)>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+for(let i=0;i<190;i++){let x=rnd()*240,y=rnd()*150;rect(c,x,y,2,2,p[3]+'88')}
+const root=center(f.cells[0]);path(c,[entrance(f),root],p[3],12);path(c,[entrance(f),root],p[4],8);
+f.cells.forEach(r=>{if(r.parent<0)return;let a=center(f.cells[r.parent]),b=center(r);path(c,[a,b],p[3],12);path(c,[a,b],p[4],8);path(c,[a,b],p[5]+'66',1)});
+const done=Math.max(0,Math.min(f.order.length,state.roomsDone-state.layout.floors.slice(0,state.floor).reduce((n,v)=>n+v.order.length,0)));
+f.order.forEach((id,i)=>{const r=f.cells[id],[x,y]=center(r),w=[42,46,40][r.shape||0],h=[32,30,35][r.shape||0],visited=i<done,active=i===state.stage,discovered=i<=Math.max(done,state.stage);
+rect(c,x-w/2,y-h/2,w,h,discovered?p[3]:'#18272f');rect(c,x-w/2+3,y-h/2+3,w-6,h-6,discovered?p[4]:'#243640');
+for(let k=0;k<19;k++){let xx=x-w/2+4+rnd()*(w-8),yy=y-h/2+4+rnd()*(h-8);rect(c,xx,yy,2,1,discovered?p[5]+'44':'#32444a')}
+if(discovered){roomDecor(c,t,x-w/2+6,y-h/2+6,p);roomDecor(c,t,x+w/2-7,y+h/2-7,p)}
+if(active){c.strokeStyle='#eacb79';c.lineWidth=1.4;c.strokeRect(Math.round(x-w/2),Math.round(y-h/2),w,h)}
+const kind={encounter:String(i+1),elite:'ELITE',cache:'CACHE',shrine:'SHRINE',stairs:'STAIRS',boss:'BOSS'}[r.kind];const clr=r.kind==='boss'?'#eea6a0':r.kind==='cache'?'#f4d78f':r.kind==='shrine'?'#8bdcbe':r.kind==='stairs'?'#bad6ee':'#e9d7ad';
+if(visited){label(c,'✓ '+kind,x,y+h/2-3,'#a3d6ae',5.6)}
+else if(!discovered){label(c,r.kind==='boss'?'BOSS':r.kind==='stairs'?'STAIRS':'?',x,y+2,'#879a99',6.9)}
+else{label(c,kind,x,y-h/2+7,clr,6)}
+if(r.kind==='stairs'){for(let j=0;j<4;j++)rect(c,x+7,y-2+j*3,8-j,1,p[6]);}
 });
-label(c,'EXIT',9,31,'#e8d093',5.2);rect(c,3,37,10,12,'#576c65');rect(c,5,39,6,8,'#e8c77b');
+let en=entrance(f);rect(c,en[0]-4,en[1]-5,8,10,'#576c65');rect(c,en[0]-2,en[1]-3,4,6,'#e8c77b');label(c,state.floor?'UP':'EXIT',en[0],en[1]-7,'#e8d093',5);
 }
 function phaseFraction(){if(!state.phaseTotal)return 1;let frac=state.running?Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000*state.speed)):0;return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
 function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&state.running&&elapsed<250?2:0;let bob=state.running?Math.sin(Date.now()/140)*.8:0;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];heroSprite(c,h.id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
-function drawWorld(c,party=true){worldBase(c);let pt=E.TOWN,frac=phaseFraction(),route=routeTo(state.zone);if(state.phase==='travel')pt=onPath(route,frac);else if(state.phase==='return')pt=onPath(route,1-frac);else if(state.phase!=='rest')pt=E.WORLD_POINTS[state.zone];if(party){partyAt(c,[pt[0]+3,pt[1]+13],.35);label(c,'PARTY',pt[0]-3,pt[1]+22,'#f3dea1',5.5)}}
-function drawDungeon(c){let t=E.DUNGEONS[state.zone].terrain;roomMap(c,t);let p=roomCenters[state.stage],prev=state.stage?roomCenters[state.stage-1]:entry,f=phaseFraction(),pt=p;if(state.phase==='explore')pt=lerp(prev,[p[0]-1,p[1]+7],f);if(state.phase==='exit')pt=onPath([entry,...roomCenters.slice(0,state.stage+1)],1-f);if(state.phase==='fight'){pt=[p[0]+1,p[1]+9];enemySprite(c,t,state.enemy.boss,p[0]+17,p[1]+7,state.enemy.boss?.65:.42);if(Date.now()-animAt<170&&lastResult?.damage){rect(c,p[0]+11,p[1]-5,9,2,'#fff2b6');rect(c,p[0]+15,p[1]-9,2,10,'#fff2b6')}}if(state.phase==='loot'){pt=[p[0]+2,p[1]+8];rect(c,p[0]+13,p[1]+6,8,6,'#a77c40');rect(c,p[0]+12,p[1]+4,10,3,'#f5d482');rect(c,p[0]+16,p[1]+7,2,2,'#fff2bf')}partyAt(c,pt,.42,state.phase==='fight')}
+function drawWorld(c,party=true,region=E.DUNGEONS[state.zone].mapRegion){worldBase(c,region);if(region!==E.DUNGEONS[state.zone].mapRegion||!party)return;let pt=E.TOWN,frac=phaseFraction(),route=routeTo(state.zone);if(state.phase==='travel')pt=onPath(route,frac);else if(state.phase==='return')pt=onPath(route,1-frac);else if(state.phase!=='rest')pt=E.WORLD_POINTS[state.zone%6];partyAt(c,[pt[0]+3,pt[1]+13],.35);label(c,'PARTY',pt[0]-3,Math.min(138,pt[1]+22),'#f3dea1',5.5)}
+function drawDungeon(c){let t=E.DUNGEONS[state.zone].terrain,f=E.floorPlan(state),r=E.currentRoom(state),p=center(r),fraction=phaseFraction(),pt=[p[0]+3,p[1]+6];roomMap(c,t);
+ if(state.phase==='explore'){let route=state.stage?E.roomPath(f,f.order[state.stage-1],r.id).map(id=>center(f.cells[id])):[entrance(f),p];pt=onPath(route,fraction);pt=[Math.max(21,pt[0]+Math.min(12,(1-fraction)*12)+2),pt[1]+6]}
+ if(state.phase==='exit'){let route=E.roomPath(f,r.id,0).map(id=>center(f.cells[id])).concat([entrance(f)]);pt=onPath(route,fraction);pt=[Math.max(21,pt[0]),pt[1]+5]}
+ if(state.phase==='fight'){enemySprite(c,t,state.enemy.boss,p[0]+13,p[1]+8,state.enemy.boss?.53:state.enemy.elite?.47:.37);if(Date.now()-animAt<650&&lastResult?.damage){const fade=Date.now()-animAt;c.font='bold 7px system-ui';c.fillStyle='#fff1bc';c.fillText('−'+lastResult.damage,p[0]+5,p[1]-7-fade/110)}}
+ if(state.phase==='loot'&&r.kind!=='shrine'){rect(c,p[0]+9,p[1]+4,8,6,'#a77c40');rect(c,p[0]+8,p[1]+2,10,3,'#f5d482');rect(c,p[0]+12,p[1]+5,2,2,'#fff2bf')}
+ if(state.phase==='loot'&&r.kind==='shrine'){rect(c,p[0]+5,p[1]-3,3,11,'#b0f0c1');rect(c,p[0]+1,p[1]+1,11,3,'#b0f0c1')}
+ if(state.phase==='descend')label(c,'DESCENDING',p[0],p[1]-10,'#e9d7ad',5);
+ partyAt(c,pt,.36,state.phase==='fight');
+}
 let lastDraw=0;
-function draw(now=0){if(!document.hidden&&now-lastDraw>65){lastDraw=now;const mapMode=['travel','return','rest'].includes(state.phase);if(activeTab==='adventure'){ctx.save();ctx.scale(2,2);ctx.imageSmoothingEnabled=false;mapMode?drawWorld(ctx):drawDungeon(ctx);ctx.restore()}else if(activeTab==='dungeons'){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx);worldCtx.restore()}}requestAnimationFrame(draw)}
+function draw(now=0){if(!document.hidden&&now-lastDraw>65){lastDraw=now;const mapMode=['travel','return','rest'].includes(state.phase);if(activeTab==='adventure'){ctx.save();ctx.scale(2,2);ctx.imageSmoothingEnabled=false;mapMode?drawWorld(ctx):drawDungeon(ctx);ctx.restore()}else if(activeTab==='dungeons'){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
 render();save();requestAnimationFrame(draw);

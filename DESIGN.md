@@ -27,3 +27,12 @@ Prototype balancing is deliberately quick. No cloud sync, native app, manual enc
 
 ## v0.2 — Living overworld
 The game now uses a simulation-driven expedition loop: Lantern Refuge → road travel → dungeon entrance → exploration → combat → looting → next room → exit → return → rest. Auto-routing selects the highest unlocked dungeon within a level threshold and falls back following a defeat. Manual farm routes take effect at the next departure, preserving current expedition progress. Existing v0.1 saves migrate without resetting heroes, gear, XP, gold or dungeon unlocks. Pixel artwork uses original overhead maps with roads, town, six landmarks and connected dungeon rooms. Current layouts are compact and reusable; future versions can add procedural floor generation, enemy packs, genuine pathfinding and expanded towns.
+
+## v0.3 — Shifting Labyrinths
+- 18 locations across three regional world maps, 13 visual biome styles. Stable original dungeon IDs and unlocks.
+- Each fresh expedition rolls a seeded layout: 1–3 floors, 5–8 rooms per floor, 5–24 rooms overall. Size ranges are authored by location. The first site is always one floor/five rooms but its layout changes; endgame locations can roll 24 rooms.
+- Floors are randomly generated connected orthogonal branching trees. A randomized depth-first route visits each unique room, backtracks through its connected corridors, and visits a guarded staircase or boss last. On return, the party backtracks through each floor toward the exit. The seed, floor layout, progress and encounter state are stored in the save.
+- Room types: normal encounters, elite encounters, treasure caches (item and gold), sanctuaries (heal), guarded stairs, final boss. A dungeon only counts as cleared on the final boss.
+- Original pixel biome palettes and props, a browsable three-region map, floor meters and expedition-wide room progress. Additional named enemies and bosses are in the bestiary.
+- Old saves migrate to a compatible original five-room expedition; generation applies on the next departure without deleting earned progress.
+- Limitations: procedural floor graphs are tree-based, not arbitrary maze loops; art and combat are still prototypes, and enemies share base combat formulas.
