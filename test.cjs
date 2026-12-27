@@ -63,3 +63,19 @@ const hit=E.tick(multi,()=>.5);assert(hit.events.some(x=>x.from==='mage'&&x.to==
 for(let i=0;i<20&&multi.phase==='fight';i++)E.tick(multi,()=>.5);
 assert.equal(multi.totalKills,2);assert.equal(multi.roomsDone,1);assert.equal(multi.phase,'loot');
 console.log('Independent AI movement, melee/ranged range, role skills, healing, cooldowns, AoE, weak-target selection, per-enemy rewards and mid-fight save verified.');
+// Paper doll: ownership, exact comparisons, swap/unequip, full-bag protection, per-hero automation.
+const armory=E.initial(),hero=armory.heroes[0];armory.autoEquip=false;
+const oldWeapon={id:1001,hero:'sword',slot:'weapon',name:'Old Blade',rarity:'common',level:1,atk:3,def:0,hp:0};
+const newWeapon={...oldWeapon,id:1002,name:'New Blade',atk:11};
+const other={...newWeapon,id:1003,hero:'mage'};
+hero.gear.weapon=oldWeapon;armory.bag=[newWeapon,other];
+const difference=E.gearComparison(armory,hero,newWeapon);assert.deepEqual(difference,{atk:8,def:0,maxHP:0});assert.equal(E.gearComparison(armory,hero,other),null);
+assert(!E.equip(armory,1003,'sword'));assert(E.equip(armory,1002,'sword'));assert.equal(hero.gear.weapon.id,1002);assert(armory.bag.some(g=>g.id===1001));
+assert(E.unequip(armory,'sword','weapon'));assert.equal(hero.gear.weapon,null);assert(armory.bag.some(g=>g.id===1002));assert(!E.unequip(armory,'sword','weapon'));
+assert(E.equip(armory,1002,'sword'));while(armory.bag.length<60)armory.bag.push({...other,id:2000+armory.bag.length});
+assert(!E.unequip(armory,'sword','weapon'));assert.equal(hero.gear.weapon.id,1002);
+assert(!E.autoEquipEnabled(armory,hero));assert(E.setHeroAutoEquip(armory,hero.id,true));assert(E.autoEquipEnabled(armory,hero));assert(!E.autoEquipEnabled(armory,armory.heroes[1]));
+const copyArmory=JSON.parse(JSON.stringify(armory));assert(E.valid(copyArmory));assert(E.autoEquipEnabled(copyArmory,copyArmory.heroes[0]));
+assert(E.setHeroAutoEquip(armory,hero.id,null));assert(!E.autoEquipEnabled(armory,hero));armory.autoEquip=true;assert(E.autoEquipEnabled(armory,hero));
+console.log('Paper doll ownership, precise stat deltas, gear swapping, unequip, bag capacity protection, and per-hero auto-equip persistence verified.');
+const forage=E.initial();forage.autoEquip=false;E.setHeroAutoEquip(forage,'sword',true);E.simulate(forage,500,()=>.01);assert(forage.heroes[0].gear.weapon);assert(forage.heroes.slice(1).every(h=>!h.gear.weapon&&!h.gear.armor));console.log('Loot generation respects individual auto-equip overrides.');
