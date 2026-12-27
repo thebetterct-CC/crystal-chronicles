@@ -64,7 +64,7 @@ for(let i=0;i<20&&multi.phase==='fight';i++)E.tick(multi,()=>.5);
 assert.equal(multi.totalKills,2);assert.equal(multi.roomsDone,1);assert.equal(multi.phase,'loot');
 console.log('Independent AI movement, melee/ranged range, role skills, healing, cooldowns, AoE, weak-target selection, per-enemy rewards and mid-fight save verified.');
 // Paper doll: ownership, exact comparisons, swap/unequip, full-bag protection, per-hero automation.
-const armory=E.initial(),hero=armory.heroes[0];armory.autoEquip=false;
+const armory=E.initial(),hero=armory.heroes[0];armory.autoEquip=false;armory.autoSell=false;
 const oldWeapon={id:1001,hero:'sword',slot:'weapon',name:'Old Blade',rarity:'common',level:1,atk:3,def:0,hp:0};
 const newWeapon={...oldWeapon,id:1002,name:'New Blade',atk:11};
 const other={...newWeapon,id:1003,hero:'mage'};
@@ -85,7 +85,7 @@ const legacyGear=E.initial();legacyGear.heroes[0].gear={weapon:oldWeapon,armor:n
 E.migrate(legacyGear);assert.equal(legacyGear.heroes[0].gear.weapon,oldWeapon);assert.equal(Object.keys(legacyGear.heroes[0].gear).length,7);assert.deepEqual(E.stats(legacyGear,legacyGear.heroes[0]),legacyStats);
 const gearState=E.initial(),gHero=gearState.heroes[0],baseStats=E.stats(gearState,gHero);let id=3000;for(const slot of E.EQUIPMENT_SLOTS){const g=E.generateGear(id++,gHero.id,slot.id,20,'rare');assert(g.name&&g.atk+g.def+g.hp>0);gearState.bag.push(g);assert(E.equip(gearState,g.id,gHero.id));assert.equal(gHero.gear[slot.id].id,g.id)}
 assert(E.stats(gearState,gHero).atk>baseStats.atk);assert(E.stats(gearState,gHero).def>baseStats.def);assert(E.stats(gearState,gHero).maxHP>baseStats.maxHP);assert(E.unequip(gearState,gHero.id,'head'));assert.equal(gHero.gear.head,null);
-const lootState=E.initial();lootState.autoEquip=false;E.simulate(lootState,28800);assert(lootState.bag.length<=200);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
+const lootState=E.initial();lootState.autoEquip=false;lootState.autoSell=false;E.simulate(lootState,28800);assert(lootState.bag.length<=200);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
 const allTypes=new Set(Array.from({length:100},(_,i)=>E.chooseGearSlot(()=>i/100)));assert.equal(allTypes.size,7);
 const Saves=require('./dist/saves');const memory=new Map();const storage={getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,v)};
 const legacy=E.initial();legacy.gold=4321;legacy.savedAt=123456789;legacy.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacy.heroes[0].name;delete legacy.heroes[0].classId;storage.setItem(E.SAVE_KEY,JSON.stringify(legacy));
@@ -98,3 +98,32 @@ const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custo
 custom.gold=999;assert(Saves.write(storage,2,custom,777));assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);assert(Saves.startNew(storage,3,false,888));assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
 assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(storage,2,true,999));assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
 console.log('Seven gear types, 200-item limit, duplicate-class combat, class-specific loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.');
+
+// Auto-sell uses each owner's slot and the established gear score, not item level.
+const merchant=E.initial(),mHero=merchant.heroes[0],mOther=merchant.heroes[1];
+const blade=(id,atk,hero='sword',level=1)=>({id,hero,slot:'weapon',name:'Blade '+id,rarity:'common',level,atk,def:0,hp:0});
+const original=blade(6000,6),weak=blade(6001,3,'sword',99),equal=blade(6002,6),better=blade(6003,10);
+assert(merchant.autoSell);assert(E.receiveGear(merchant,original));assert.equal(mHero.gear.weapon.id,6000);
+assert(E.receiveGear(merchant,weak));assert(E.receiveGear(merchant,equal));assert.equal(merchant.autoSellCount,2);assert.equal(merchant.bag.length,0);
+assert.equal(merchant.gold,E.value(weak)+E.value(equal));assert.equal(merchant.gold,merchant.totalGold);
+assert(E.receiveGear(merchant,better));assert.equal(mHero.gear.weapon.id,6003);assert.equal(merchant.autoSellCount,3);assert.equal(merchant.gold,E.value(weak)+E.value(equal)+E.value(original));
+assert(E.receiveGear(merchant,blade(6004,2,'mage')));assert.equal(mOther.gear.weapon.id,6004);assert.equal(merchant.bag.length,0);
+assert(E.setHeroAutoEquip(merchant,'sword',false));assert(E.receiveGear(merchant,blade(6005,11)));assert(E.receiveGear(merchant,blade(6006,12)));assert(E.receiveGear(merchant,blade(6007,11)));assert(E.receiveGear(merchant,blade(6008,12)));
+assert.equal(mHero.gear.weapon.id,6003);assert.deepEqual(merchant.bag.map(g=>g.id),[6006]);
+assert(E.setHeroAutoEquip(merchant,'sword',true));assert.equal(mHero.gear.weapon.id,6006);assert.equal(merchant.bag.length,0);
+assert(E.unequip(merchant,'sword','weapon'));assert(merchant.bag[0].kept);assert(E.receiveGear(merchant,blade(6009,20)));assert.equal(mHero.gear.weapon.id,6009);assert.equal(merchant.bag[0].id,6006);assert(merchant.bag[0].kept);
+assert(E.equip(merchant,6006,'sword'));assert.equal(mHero.gear.weapon.id,6006);assert(!mHero.gear.weapon.kept);assert.equal(merchant.bag[0].id,6009); // Manual downgrade doesn't destroy the stronger item.
+E.setAutoSell(merchant,false);assert(E.receiveGear(merchant,blade(6010,2)));assert(merchant.bag.some(g=>g.id===6010));const salesBefore=merchant.autoSellCount;E.setAutoSell(merchant,true);assert(!merchant.bag.some(g=>g.id===6010));assert.equal(merchant.autoSellCount,salesBefore+1);
+E.setPartyAutoEquip(merchant,false);assert(E.setHeroAutoEquip(merchant,'sword',null));assert(E.receiveGear(merchant,blade(6011,25)));assert.equal(mHero.gear.weapon.id,6006);
+E.setPartyAutoEquip(merchant,true);assert.equal(mHero.gear.weapon.id,6011);assert.equal(merchant.bag.length,0);
+assert.equal(merchant.autoSellGold,merchant.gold);assert.equal(merchant.lootCount,12);
+// Old campaign cleanup: protect equipped equipment and keep upgrades for manual heroes.
+const older=E.initial();delete older.autoSell;delete older.autoSellCount;delete older.autoSellGold;older.autoEquip=false;older.heroes[0].gear.weapon=blade(6100,8);
+older.bag=[blade(6101,4),blade(6102,9),blade(6103,11),blade(6104,11),blade(6105,3,'mage')];
+const oldCopy=JSON.parse(JSON.stringify(older));E.migrate(oldCopy);assert.equal(oldCopy.heroes[0].gear.weapon.id,6100);assert.equal(oldCopy.autoSellCount,3);assert.equal(oldCopy.gold,36);assert.deepEqual(oldCopy.bag.map(g=>g.id),[6103,6105]);E.migrate(oldCopy);assert.equal(oldCopy.gold,36);
+const autoCopy=JSON.parse(JSON.stringify(older));autoCopy.autoEquip=true;E.migrate(autoCopy);assert.equal(autoCopy.heroes[0].gear.weapon.id,6103);assert.equal(autoCopy.heroes[1].gear.weapon.id,6105);assert.equal(autoCopy.bag.length,0);
+const persisted=JSON.parse(JSON.stringify(merchant));E.migrate(persisted);assert.deepEqual(persisted,merchant);
+// Offline and live use the same drop path; with auto-equip on, no ordinary trash remains.
+const idle=E.initial();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert.equal(idle.bag.length,0);
+const manual=E.initial();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=28);assert(manual.autoSellCount>0);assert.equal(new Set(manual.bag.map(g=>g.hero+':'+g.slot)).size,manual.bag.length);
+console.log('Auto-sale, equal gear, per-owner/slot isolation, upgrades, manual overrides, protected unequip, old-save migration, gold accounting and offline loot verified.');
