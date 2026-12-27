@@ -47,7 +47,7 @@ const [kael,lyra,finn,mira]=combat.combat.party;
 Object.assign(kael,{x:20,y:34});Object.assign(lyra,{x:20,y:15});Object.assign(finn,{x:20,y:54});Object.assign(mira,{x:12,y:34});
 Object.assign(unit,{x:75,y:34,range:9});
 let step=E.tick(combat,()=>.5);assert(kael.x>20);assert.equal(kael.action,'Advancing');assert.equal(step.damage,0);
-combat.heroes[0].hp=20;
+combat.heroes[0].hp=20;E.setAbilityAuto(combat,'sword','iron_aegis',false);
 Object.assign(kael,{x:54,y:34});Object.assign(lyra,{x:48,y:20});Object.assign(finn,{x:45,y:54});Object.assign(mira,{x:35,y:34});Object.assign(unit,{x:61,y:34});
 step=E.tick(combat,()=>.5);
 assert(step.used.includes('Guard Break'));assert(step.used.includes('Starfire'));assert(step.used.includes('Twin Shot'));assert(step.used.includes('Dawnlight'));
@@ -93,7 +93,7 @@ assert.equal(Saves.migrateLegacy(storage).status,'migrated');assert.equal(Saves.
 const roster=[{name:'Aster',classId:'mage'},{name:'Iris',classId:'mage'},{name:'Orin',classId:'sword'},{name:'Lumen',classId:'healer'}];
 assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=Saves.startNew(storage,2,false,555,roster);assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
 custom.phase='fight';const cEnemy=custom.combat.enemies[0];Object.assign(cEnemy,{hp:4000,maxHP:4000,x:60,y:34,def:0,atk:5,range:9});custom.combat.enemies=[cEnemy];custom.combat.party.forEach(a=>Object.assign(a,{x:53,y:34,cd:0}));custom.heroes[2].hp=30;
-const skills=E.tick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
+E.setAbilityAuto(custom,'ranger','iron_aegis',false);const skills=E.tick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
 const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Starwoven Scepter');assert.equal(classGear.hero,'sword');
 custom.gold=999;assert(Saves.write(storage,2,custom,777));assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);assert(Saves.startNew(storage,3,false,888));assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
 assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(storage,2,true,999));assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
@@ -127,3 +127,43 @@ const persisted=JSON.parse(JSON.stringify(merchant));E.migrate(persisted);assert
 const idle=E.initial();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert.equal(idle.bag.length,0);
 const manual=E.initial();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=28);assert(manual.autoSellCount>0);assert.equal(new Set(manual.bag.map(g=>g.hero+':'+g.slot)).size,manual.bag.length);
 console.log('Auto-sale, equal gear, per-owner/slot isolation, upgrades, manual overrides, protected unequip, old-save migration, gold accounting and offline loot verified.');
+
+// Class ability system: independent toggles, cooldowns, actual effects, save compatibility.
+assert.equal(Object.values(E.ABILITIES).flat().length,12);assert.equal(new Set(Object.values(E.ABILITIES).flat().map(a=>a.id)).size,12);
+function scenario(classId,only,foes=1){
+ const s=E.initial();s.phase='fight';s.round=0;s.autoEquip=false;
+ const h=s.heroes.find(h=>h.classId===classId),u=s.combat.party.find(a=>a.id===h.id);
+ for(const hero of s.heroes)for(const a of E.activeAbilities(hero))assert(E.setAbilityAuto(s,hero.id,a.id,hero===h&&a.id===only));
+ for(const hero of s.heroes)if(hero!==h)hero.hp=0;
+ Object.assign(u,{x:52,y:34,px:52,py:34});
+ const first=s.combat.enemies[0];Object.assign(first,{id:'e0',hp:5000,maxHP:5000,atk:10,def:0,x:59,y:34,px:59,py:34,range:9,weight:1/foes,boss:false,elite:false,mark:0,chill:0});
+ s.combat.enemies=Array.from({length:foes},(_,i)=>({...first,id:'e'+i,x:59+i*3,y:34+i*3}));
+ return {s,h,u,e:s.combat.enemies[0]};
+}
+let q=scenario('sword','guard_break');let r=E.tick(q.s,()=>.5);assert.deepEqual(r.used,['Guard Break']);assert.equal(q.u.guard,3);assert.equal(q.e.taunt,3);assert.equal(q.e.tauntedBy,q.h.id);assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),3);assert.equal(q.h.abilityUses.guard_break,1);
+r=E.tick(q.s,()=>.5);assert(!r.used.length);assert(r.events.some(x=>x.from===q.h.id&&x.type==='attack'&&!x.skill));assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),2);
+// An off/on toggle does not reset a running cooldown.
+assert(E.setAbilityAuto(q.s,q.h.id,'guard_break',false));assert(E.setAbilityAuto(q.s,q.h.id,'guard_break',true));assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),2);r=E.tick(q.s,()=>.5);assert(!r.used.length);r=E.tick(q.s,()=>.5);assert(r.used.includes('Guard Break'));
+q=scenario('sword','iron_aegis');q.h.hp=40;const buddy=q.s.heroes[1];buddy.hp=E.stats(q.s,buddy).maxHP;Object.assign(q.s.combat.party[1],{x:52,y:40});r=E.tick(q.s,()=>.5);assert(r.used.includes('Iron Aegis'));assert.equal(q.u.guard,4);assert.equal(q.s.combat.party[1].ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===buddy.id));assert.equal(q.u.cooldowns.iron_aegis,6);
+q=scenario('sword','crescent_slash',2);r=E.tick(q.s,()=>.5);assert(r.used.includes('Crescent Slash'));assert.equal(r.events.filter(x=>x.skill==='Crescent Slash'&&x.type==='attack').length,2);
+q=scenario('sword','crescent_slash',1);r=E.tick(q.s,()=>.5);assert(!r.used.includes('Crescent Slash'));
+q=scenario('mage','starfire',2);r=E.tick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Starfire').length,2);
+q=scenario('mage','frostbind');const normal=scenario('mage',null);r=E.tick(q.s,()=>.5);const normalR=E.tick(normal.s,()=>.5);assert(r.used.includes('Frostbind'));assert.equal(q.e.chill,3);assert(r.events.find(x=>x.type==='hurt').amount<normalR.events.find(x=>x.type==='hurt').amount);
+q=scenario('mage','rift_bolt');r=E.tick(q.s,()=>.5);assert(r.used.includes('Rift Bolt'));assert(r.damage>E.stats(q.s,q.h).atk);
+q=scenario('ranger','twin_shot');r=E.tick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Twin Shot').length,2);assert.equal(q.h.abilityUses.twin_shot,1);
+q=scenario('ranger','hunters_mark');r=E.tick(q.s,()=>.5);assert(r.used.includes('Hunter’s Mark'));assert.equal(q.e.mark,4);const marked=E.tick(q.s,()=>.5);const unmarked=E.tick(scenario('ranger',null).s,()=>.5);assert(marked.damage>unmarked.damage);
+q=scenario('ranger','volley',2);r=E.tick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Volley').length,2);
+q=scenario('healer','dawnlight');q.h.hp=40;r=E.tick(q.s,()=>.5);assert(r.used.includes('Dawnlight'));assert(r.events.some(x=>x.type==='heal'&&x.to===q.h.id));assert.equal(q.u.cooldowns.dawnlight,2);
+q=scenario('healer','sanctuary');q.h.hp=40;q.s.heroes[0].hp=50;Object.assign(q.s.combat.party[0],{x:50,y:30});r=E.tick(q.s,()=>.5);assert(r.used.includes('Sanctuary'));assert.equal(r.events.filter(x=>x.skill==='Sanctuary'&&x.type==='heal').length,2);
+q=scenario('healer','radiant_ward');q.h.hp=55;r=E.tick(q.s,()=>.5);assert(r.used.includes('Radiant Ward'));assert.equal(q.u.ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===q.h.id));
+q=scenario('healer',null);q.h.hp=40;r=E.tick(q.s,()=>.5);assert.equal(r.used.length,0);assert(r.events.some(x=>x.type==='attack'&&x.from===q.h.id));assert(!E.setAbilityAuto(q.s,q.h.id,'starfire',true));assert(!E.setAbilityAuto(q.s,q.h.id,'dawnlight','false'));
+// Priorities and one action per hero per round, independent duplicate-class settings.
+const twins=E.initial([{name:'A',classId:'mage'},{name:'B',classId:'mage'},{name:'C',classId:'sword'},{name:'D',classId:'healer'}]);twins.phase='fight';const foe=twins.combat.enemies[0];Object.assign(foe,{hp:10000,maxHP:10000,atk:2,def:0,x:60,y:34,boss:true});twins.combat.enemies=[foe];twins.combat.party.forEach(a=>Object.assign(a,{x:53,y:34}));
+E.setAbilityAuto(twins,'sword','starfire',false);assert(!E.abilityEnabled(twins.heroes[0],'starfire'));assert(E.abilityEnabled(twins.heroes[1],'starfire'));r=E.tick(twins,()=>.5);assert(!r.events.some(x=>x.from==='sword'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='mage'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='sword'&&x.skill==='Frostbind'));
+for(const h of twins.heroes){const names=new Set(r.events.filter(e=>e.from===h.id&&e.skill).map(e=>e.skill));assert(names.size<=1)}
+const savedTwins=JSON.parse(JSON.stringify(twins));E.migrate(savedTwins);assert.deepEqual(savedTwins,twins);
+const legacyAbilities=JSON.parse(JSON.stringify(twins));for(const h of legacyAbilities.heroes){delete h.abilityAuto;delete h.abilityUses}for(const a of legacyAbilities.combat.party){delete a.cooldowns;delete a.ward;a.cd=1}for(const e of legacyAbilities.combat.enemies){delete e.chill;delete e.mark}
+E.migrate(legacyAbilities);assert.equal(legacyAbilities.combat.party[0].cooldowns.starfire,1);assert.equal(legacyAbilities.combat.party[2].cooldowns.guard_break,1);assert(E.abilityEnabled(legacyAbilities.heroes[0],'starfire'));assert.deepEqual(legacyAbilities.heroes[0].gear,twins.heroes[0].gear);assert(E.valid(legacyAbilities));
+const offlineAbilities=E.initial();for(const h of offlineAbilities.heroes)for(const a of E.activeAbilities(h))E.setAbilityAuto(offlineAbilities,h.id,a.id,false);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.totalKills>0);assert(offlineAbilities.heroes.every(h=>Object.values(h.abilityUses).every(n=>n===0)));
+E.setAbilityAuto(offlineAbilities,'mage','rift_bolt',true);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.heroes[1].abilityUses.rift_bolt>0);assert.equal(offlineAbilities.heroes[1].abilityUses.starfire,0);
+console.log('All 12 active abilities, triggered effects, per-hero toggles, actual cooldowns, fallback attacks, duplicate classes, migration and offline use verified.');
