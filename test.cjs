@@ -37,3 +37,29 @@ assert.equal(big.phase,'rest');assert.equal(big.roomsDone,planned);assert.equal(
 s.autoEquip=false;E.simulate(s,600,()=>.5);assert(s.bag.length>0);assert(E.equip(s,s.bag[0].id));if(s.bag.length)assert(E.sell(s,s.bag[0].id));
 const result=E.simulate(s,50000,()=>.5);assert.equal(result.seconds,28800);assert(s.bag.length<=60);assert(E.valid(s));
 console.log('5,400 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, pause and offline cap passed.');
+// Individual combatants: legacy encounter migration, target selection,
+// ranged vs melee movement, cooldown, healing, rewards, and persistence.
+const combat=E.initial();combat.phase='fight';combat.round=0;
+const oldEnemy={...combat.enemy,hp:65};combat.enemy=oldEnemy;delete combat.combat;E.migrate(combat);
+assert.equal(combat.combat.enemies.length,1);assert.equal(combat.combat.enemies[0].hp,65);
+const unit=combat.combat.enemies[0];unit.maxHP=unit.hp=3000;unit.atk=10;unit.def=0;
+const [kael,lyra,finn,mira]=combat.combat.party;
+Object.assign(kael,{x:20,y:34});Object.assign(lyra,{x:20,y:15});Object.assign(finn,{x:20,y:54});Object.assign(mira,{x:12,y:34});
+Object.assign(unit,{x:75,y:34,range:9});
+let step=E.tick(combat,()=>.5);assert(kael.x>20);assert.equal(kael.action,'Advancing');assert.equal(step.damage,0);
+combat.heroes[0].hp=20;
+Object.assign(kael,{x:54,y:34});Object.assign(lyra,{x:48,y:20});Object.assign(finn,{x:45,y:54});Object.assign(mira,{x:35,y:34});Object.assign(unit,{x:61,y:34});
+step=E.tick(combat,()=>.5);
+assert(step.used.includes('Guard Break'));assert(step.used.includes('Starfire'));assert(step.used.includes('Twin Shot'));assert(step.used.includes('Dawnlight'));
+assert(step.events.some(e=>e.type==='heal'&&e.to==='sword'&&e.amount>0));assert(unit.taunt>0);assert(kael.guard>0);assert(mira.cd>0);
+const restored=JSON.parse(JSON.stringify(combat));assert(E.valid(restored));E.migrate(restored);assert.deepEqual(restored.combat,combat.combat);
+step=E.tick(combat,()=>.5);assert(!step.used.includes('Guard Break'));assert(!step.used.includes('Twin Shot'));
+// A clustered pair with distinct individual HP: ranged attack on weakest ratio,
+// area damage, and a single bestiary/reward increment per defeated unit.
+const multi=E.initial();multi.phase='fight';const first=multi.combat.enemies[0];Object.assign(first,{id:'e0',x:59,y:28,hp:400,maxHP:400,atk:0,def:0,weight:.5});
+const second={...first,id:'e1',name:E.DUNGEONS[0].enemies[1],x:60,y:45,hp:30,maxHP:400,weight:.5};multi.combat.enemies=[first,second];
+multi.combat.party.forEach((u,i)=>Object.assign(u,{x:49-i*2,y:20+i*8,cd:0}));
+const hit=E.tick(multi,()=>.5);assert(hit.events.some(x=>x.from==='mage'&&x.to==='e0'));assert(hit.events.some(x=>x.from==='mage'&&x.to==='e1'));assert(hit.events.some(x=>x.from==='ranger'&&x.to==='e1'));assert(second.hp===0);assert(second.rewarded);assert.equal(multi.totalKills,1);assert.equal(multi.roomsDone,0);assert.equal(multi.phase,'fight');
+for(let i=0;i<20&&multi.phase==='fight';i++)E.tick(multi,()=>.5);
+assert.equal(multi.totalKills,2);assert.equal(multi.roomsDone,1);assert.equal(multi.phase,'loot');
+console.log('Independent AI movement, melee/ranged range, role skills, healing, cooldowns, AoE, weak-target selection, per-enemy rewards and mid-fight save verified.');
