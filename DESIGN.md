@@ -1,0 +1,26 @@
+# Emberveil — The Shattered Dawn
+## Prototype v0.1 design
+**Genre:** original idle dungeon JRPG. **Platform:** mobile-first browser prototype; native Android/desktop packaging is a future decision. **Audience:** fans of idle systems, long-term mastery, and party-building.
+### Design pillars
+1. Permanent growth: no required resets. A defeat triggers a brief recovery, not a loss of levels, items or mastery.
+2. Expedition-first: the party battles automatically; meaningful check-ins are choosing destinations, improving individual builds, and allocating scarce currencies.
+3. Collection rewards: bestiary milestones earn permanent Ember; future gear catalogue and job mastery add horizontal goals.
+4. JRPG identity: named heroes, an original fantasy narrative, differentiated jobs, pixel art and cinematic dungeon progression.
+### v0.1
+- Four jobs: Vanguard (tank), Arcanist (burst), Wayfarer (damage), Luminary (healer). Each has three rankable mastery attributes and a periodic signature skill.
+- Six dungeons, each with four normal fights and a boss. Clear to unlock next; repeat to farm. Difficulty increases by region.
+- Gold buys training (mastery points); XP levels heroes and earns mastery. Equipment is loot with class-specific weapons and armor, three rarities; optional auto-equip. Ember from first clears and bestiary milestones buys party blessings.
+- Local autosave and offline simulation of up to eight hours; exports/imports as JSON.
+- Original procedural pixel artwork, no audio in this build.
+### Future roadmap
+v0.2: job selection and advanced jobs, configurable skill priorities, equipment affixes and rare named drops.
+v0.3: broader dungeon encounters, a town hub, crafting, quest contracts, collectible relics.
+v0.4: permanent mastery bonuses, branching party tactics, bosses with distinct mechanics, optional challenge towers.
+v0.5: polished sprites, sound, Android/PC packaging, save migration and synchronization design.
+### Test questions
+- Does the party look alive and feel like a JRPG?
+- Are upgrades meaningful enough, and does the early loop move at a good pace?
+- Which should be deeper first: job trees, equipment, monster variety, exploration?
+- Is offline progress useful without making active check-ins pointless?
+### Known limitations
+Prototype balancing is deliberately quick. No cloud sync, native app, manual encounter commands, selectable jobs, detailed narrative events, or final endgame. Offline speed always uses 1x simulation. Loot overflow auto-sells at 60 items. The browser saves to local storage, so exports are recommended.

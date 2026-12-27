@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),E=require('./dist/engine');
+let s=E.initial();assert(E.valid(s));assert(!E.selectZone(s,1));
+let first=E.simulate(s,180,()=>.5);assert(first.kills>0);assert(s.unlocked>=1);assert(s.ember>=5);assert(s.heroes.every(h=>h.level>1));
+assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));assert(E.train(s,'mage'));assert(E.selectZone(s,1));assert(s.stage===0);
+s.running=false;let n=s.totalKills;E.simulate(s,120);assert.equal(s.totalKills,n);
+s.running=true;E.simulate(s,300);assert(s.totalKills>n);
+const copy=JSON.parse(JSON.stringify(s));assert(E.valid(copy));assert(!E.valid({version:1}));
+s.autoEquip=false;E.simulate(s,120,()=>.5);assert(s.bag.length>0);assert(E.equip(s,s.bag[0].id));if(s.bag.length)assert(E.sell(s,s.bag[0].id));
+const result=E.simulate(s,50000,()=>.5);assert.equal(result.seconds,28800);assert(s.bag.length<=60);
+console.log('Simulation, unlocks, skill/training, blessings, pause, gear, save validation and offline cap passed.');
