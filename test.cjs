@@ -167,3 +167,40 @@ E.migrate(legacyAbilities);assert.equal(legacyAbilities.combat.party[0].cooldown
 const offlineAbilities=E.initial();for(const h of offlineAbilities.heroes)for(const a of E.activeAbilities(h))E.setAbilityAuto(offlineAbilities,h.id,a.id,false);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.totalKills>0);assert(offlineAbilities.heroes.every(h=>Object.values(h.abilityUses).every(n=>n===0)));
 E.setAbilityAuto(offlineAbilities,'mage','rift_bolt',true);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.heroes[1].abilityUses.rift_bolt>0);assert.equal(offlineAbilities.heroes[1].abilityUses.starfire,0);
 console.log('All 12 active abilities, triggered effects, per-hero toggles, actual cooldowns, fallback attacks, duplicate classes, migration and offline use verified.');
+
+// v0.9: deterministic large packs, pacing, boss adds, one-time rewards
+// and preservation of the victory hold across save/load.
+const oldRandom=Math.random;let randomSeed=123456;
+const rand09=()=>((randomSeed=(Math.imul(randomSeed,1664525)+1013904223)>>>0)/4294967296);
+Math.random=rand09;
+try{
+ const timings={encounter:[],elite:[],boss:[],stairs:[]};let sawEight=false;
+ for(let trial=0;trial<18;trial++){
+  let fresh=E.initial(),fightRound=0,packSize=0;
+  for(let secs=0;secs<4500&&fresh.totalClears<4;secs++){
+   const was=fresh.phase,r=E.currentRoom(fresh),kind=r.kind;
+   if(was==='fight'){
+    const pack=fresh.combat.enemies;
+    if(fresh.round===0){
+     fightRound=0;packSize=pack.length;
+     if(kind==='boss'){assert(packSize>=4&&packSize<=6);assert.equal(pack.filter(e=>e.boss).length,1)}
+     else if(['elite','stairs'].includes(kind)){assert(packSize>=6&&packSize<=8);if(packSize===8){sawEight=true;const copy=JSON.parse(JSON.stringify(fresh));assert(E.valid(copy));E.migrate(copy);assert.deepEqual(copy.combat,fresh.combat)}}
+     else assert(packSize>=4&&packSize<=6);
+     assert.equal(new Set(pack.map(e=>e.id)).size,pack.length)
+    }
+    fightRound++;
+   }
+   E.tick(fresh,rand09);
+   if(was==='fight'&&fresh.phase==='loot'){
+    timings[kind]?.push(fightRound);assert.equal(fresh.phaseLeft,3);
+    assert(fresh.combat.enemies.every(e=>e.hp===0&&e.rewarded));
+    const kills=fresh.totalKills,gold=fresh.gold,copy=JSON.parse(JSON.stringify(fresh));assert(E.valid(copy));E.migrate(copy);E.tick(copy,rand09);assert.equal(copy.totalKills,kills);assert.equal(copy.gold,gold);assert.equal(copy.phaseLeft,2);
+   }
+  }
+  assert(fresh.totalClears>=1,'Fresh party should clear Mosslight');
+ }
+ assert(sawEight,'Encounter generation should reach eight enemies');
+ const avg=a=>a.reduce((n,v)=>n+v,0)/a.length;
+ assert(avg(timings.encounter)>8);assert(avg(timings.boss)>20);
+ console.log('Large pack ranges, boss retinues, eight-enemy save/load, one-time rewards, early encounter pacing and three-tick victory hold verified.');
+}finally{Math.random=oldRandom}

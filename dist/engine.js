@@ -160,12 +160,14 @@ const AI={
 };
 function makeCombat(s,legacy=false){
  const e=s.enemy,d=DUNGEONS[s.zone],r=currentRoom(s),rand=seeded(s.layout.seed+Math.imul(s.floor+1,177)+Math.imul(r.id+1,517));
- const count=legacy?1:e.boss?(s.zone>=2?2:1):e.elite?2:randomInt(rand,1,s.zone===0?2:3);
+ const count=legacy?1:e.boss?randomInt(rand,4,s.zone<3?5:6):e.elite?randomInt(rand,6,8):randomInt(rand,4,6);
+ const packHP=legacy?1:e.boss?1+.08*(count-1):1+.18*(count-2);
  const party=s.heroes.map((h,i)=>{const classId=def(h).id,x=classId==='sword'?27:classId==='healer'?8:15,y=[34,8,60,44][i];return {id:h.id,x,y,px:x,py:y,cd:0,cooldowns:abilityMap(h,0),guard:0,ward:0,action:'Preparing'}});
  const enemies=Array.from({length:count},(_,i)=>{
-  const boss=e.boss&&i===0,weight=count===1?1:e.boss?(i===0?.77:.23):1/count,kind=i===0?r.enemy:(r.enemy+i)%3;
-  const maxHP=Math.max(1,Math.round(e.maxHP*weight));
-  return {id:'e'+i,name:i===0?e.name:d.enemies[kind],level:e.level,boss,elite:e.elite&&i===0,maxHP,hp:legacy?Math.max(0,e.hp):maxHP,atk:Math.max(2,Math.round(e.atk*(count===1?1:e.boss?(i===0?.88:.48):.70/count+.32))),def:e.def,x:count===1?81:(i===0?79:88),y:count===1?34:[20,47,63][i],px:count===1?81:(i===0?79:88),py:count===1?34:[20,47,63][i],range:kind===1&&!boss?30:9,cd:0,taunt:0,chill:0,mark:0,weight,action:'Waiting',rewarded:false};
+  const boss=e.boss&&i===0,weight=count===1?1:e.boss?(i===0?.72:.28/(count-1)):1/count,kind=i===0?r.enemy:(r.enemy+i)%3;
+  const maxHP=Math.max(1,Math.round(e.maxHP*packHP*weight));
+  const rows=[10,26,42,58,17,49,34,65],x=count===1?81:boss?84:79+(i%2)*12,y=count===1||boss?34:rows[e.boss?i-1:i];
+  return {id:'e'+i,name:i===0?e.name:d.enemies[kind],level:e.level,boss,elite:e.elite&&i===0,maxHP,hp:legacy?Math.max(0,e.hp):maxHP,atk:Math.max(2,Math.round(e.atk*(count===1?1:e.boss?(i===0?.96:.25+.35/(count-1)):.80/count+.32))),def:e.def,kind,x,y,px:x,py:y,range:kind===1&&!boss?30:9,cd:i===0?0:1+i%2,attackCount:0,taunt:0,chill:0,mark:0,weight,action:'Waiting',rewarded:false};
  });
  s.combat={party,enemies,events:[]};syncEnemy(s);
 }
@@ -184,12 +186,16 @@ function migrateAbilities(s){
   }
   if(!Number.isFinite(unit.ward)||unit.ward<0)unit.ward=0;
  }
- for(const e of s.combat.enemies){if(!Number.isFinite(e.chill)||e.chill<0)e.chill=0;if(!Number.isFinite(e.mark)||e.mark<0)e.mark=0}
+ for(const e of s.combat.enemies){if(!Number.isFinite(e.chill)||e.chill<0)e.chill=0;if(!Number.isFinite(e.mark)||e.mark<0)e.mark=0;if(!Number.isSafeInteger(e.attackCount)||e.attackCount<0)e.attackCount=0}
 }
 function abilityCooldown(s,h,id){return s.phase==='fight'?(s.combat.party.find(a=>a.id===h.id)?.cooldowns?.[id]||0):0}
 function syncEnemy(s){const es=s.combat.enemies;s.enemy.hp=es.reduce((n,e)=>n+Math.max(0,e.hp),0);s.enemy.maxHP=es.reduce((n,e)=>n+e.maxHP,0)}
-function combatValid(c){return !!(c&&Array.isArray(c.party)&&c.party.length===4&&c.party.every((a,i)=>a.id===HEROES[i].id&&[a.x,a.y,a.px,a.py,a.cd,a.guard].every(Number.isFinite))&&Array.isArray(c.enemies)&&c.enemies.length>=1&&c.enemies.length<=3&&c.enemies.every(e=>[e.x,e.y,e.px,e.py,e.hp,e.maxHP,e.atk,e.def,e.cd,e.taunt,e.weight].every(Number.isFinite)&&e.maxHP>0&&typeof e.rewarded==='boolean')&&Array.isArray(c.events))}
-function spawn(s){const d=DUNGEONS[s.zone],r=currentRoom(s),boss=r.kind==='boss',elite=r.kind==='elite'||r.kind==='stairs',level=ELevel(s),name=boss?d.boss:d.enemies[r.enemy%3];const maxHP=Math.round((85+level*36+level*level*3)*(boss?2.9:elite?1.5:1));s.enemy={name,level,boss,elite,maxHP,hp:maxHP,atk:Math.round((7+level*4.2)*(boss?1.38:elite?1.12:1)),def:Math.round(1+level*1.4)};s.round=0;makeCombat(s);}
+function combatValid(c){return !!(c&&Array.isArray(c.party)&&c.party.length===4&&c.party.every((a,i)=>a.id===HEROES[i].id&&[a.x,a.y,a.px,a.py,a.cd,a.guard].every(Number.isFinite))&&Array.isArray(c.enemies)&&c.enemies.length>=1&&c.enemies.length<=8&&c.enemies.every(e=>[e.x,e.y,e.px,e.py,e.hp,e.maxHP,e.atk,e.def,e.cd,e.taunt,e.weight].every(Number.isFinite)&&e.maxHP>0&&typeof e.rewarded==='boolean')&&Array.isArray(c.events))}
+// Longer real battles, not a fixed wait timer. Early encounters get a much
+// larger health pool; the multiplier tapers against higher-level enemies.
+function healthPacing(level){return 1.2+4.8*Math.exp(-(level-1)/16)}
+function rewardPacing(level){return 1+.35*Math.exp(-(level-1)/20)}
+function spawn(s){const d=DUNGEONS[s.zone],r=currentRoom(s),boss=r.kind==='boss',elite=r.kind==='elite'||r.kind==='stairs',level=ELevel(s),name=boss?d.boss:d.enemies[r.enemy%3];const maxHP=Math.round((85+level*36+level*level*3)*healthPacing(level)*(boss?3.3:elite?1.55:1));s.enemy={name,level,boss,elite,maxHP,hp:maxHP,atk:Math.round((7+level*4.2)*(boss?1.48:elite?1.20:1.10)),def:Math.round(1+level*1.4)};s.round=0;makeCombat(s);}
 function autoEquipEnabled(s,h){return typeof h.autoEquip==='boolean'?h.autoEquip:!!s.autoEquip}
 function setHeroAutoEquip(s,id,mode){const h=s.heroes.find(x=>x.id===id);if(!h||!(mode===null||typeof mode==='boolean'))return false;const was=autoEquipEnabled(s,h);if(mode===null)delete h.autoEquip;else h.autoEquip=mode;if(!was&&autoEquipEnabled(s,h))applyStoredUpgrades(s,h);return true}
 function gearScore(g){if(!g)return 0;return g.slot==='weapon'?(g.atk||0):(g.atk||0)*4+(g.def||0)*3+(g.hp||0)}
@@ -251,19 +257,29 @@ function receiveGear(s,g){
 function gainXP(s,amt){for(const h of s.heroes){h.xp+=amt;while(h.xp>=xpNeed(h)){h.xp-=xpNeed(h);h.level++;h.points++;h.hp=stats(s,h).maxHP;log(s,def(h).name+' reached level '+h.level+'!','good')}}}
 function rewardEnemy(s,e,rand){
  if(e.rewarded)return;e.rewarded=true;
- const gold=Math.max(1,Math.round((e.level*5+8)*(s.enemy.boss?3:s.enemy.elite?1.6:1)*e.weight*(1+s.bless.wealth*.12))),xp=Math.max(1,Math.round((e.level*5+9)*(s.enemy.boss?2.5:s.enemy.elite?1.4:1)*e.weight*(1+s.bless.wisdom*.10)));
+ const gold=Math.max(1,Math.round((e.level*5+8)*(s.enemy.boss?3:s.enemy.elite?1.6:1)*e.weight*rewardPacing(e.level)*(1+s.bless.wealth*.12))),xp=Math.max(1,Math.round((e.level*5+9)*(s.enemy.boss?2.5:s.enemy.elite?1.4:1)*e.weight*rewardPacing(e.level)*(1+s.bless.wisdom*.10)));
  s.gold+=gold;s.totalGold+=gold;s.totalXP+=xp;s.totalKills++;s.kills[e.name]=(s.kills[e.name]||0)+1;log(s,'Defeated '+e.name+' · +'+gold+' gold, +'+xp+' XP',e.boss?'rare':'good');gainXP(s,xp);
  for(const mark of [10,50])if(s.kills[e.name]>=mark&&!s.claimed[e.name+mark]){s.claimed[e.name+mark]=true;s.ember+=mark===10?1:3;log(s,'Bestiary milestone: '+e.name+' ×'+mark+'.','rare')}
- if(e.boss||rand()<(s.enemy.elite?.75:.33)*e.weight)giveLoot(s,rand,e.boss,e.level);
+ if(e.boss||rand()<(s.enemy.elite?.82:.45)*e.weight)giveLoot(s,rand,e.boss,e.level);
 }
 function victory(s,rand){let e=s.enemy;
  for(const h of s.heroes){const max=stats(s,h).maxHP;h.hp=clamp(h.hp+Math.ceil(max*(e.boss?.5:.22)),0,max)}
  s.roomsDone++;if(s.stage===floorPlan(s).order.length-1)s.floorsDone=Math.max(s.floorsDone,s.floor+1);
  if(e.boss){s.totalClears++;s.clears[s.zone]=(s.clears[s.zone]||0)+1;if(s.clears[s.zone]===1){s.ember+=5+s.zone*2;log(s,'First clear! +'+(5+s.zone*2)+' Ember.','rare');if(s.zone===s.unlocked&&s.unlocked<DUNGEONS.length-1){s.unlocked++;log(s,'Unlocked '+DUNGEONS[s.unlocked].name+'!','rare')}}}
- phase(s,'loot',2);
+ phase(s,'loot',3);
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function approach(a,b,range,move){const d=dist(a,b);if(d<=range)return true;const n=Math.min(move,d-range+0.1);a.x=clamp(a.x+(b.x-a.x)/d*n,4,96);a.y=clamp(a.y+(b.y-a.y)/d*n,5,65);return dist(a,b)<=range+.2}
+// Soft separation prevents larger enemy packs from collapsing into one sprite.
+function spreadUnits(units,minDistance){
+ for(let pass=0;pass<3;pass++)for(let i=0;i<units.length;i++)for(let j=i+1;j<units.length;j++){
+  const a=units[i],b=units[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=minDistance)continue;
+  if(d<.01){dx=0;dy=(i+j)%2?1:-1;d=1}
+  const push=(minDistance-d)*.5;
+  a.x=clamp(a.x-dx/d*push,4,96);a.y=clamp(a.y-dy/d*push,5,65);
+  b.x=clamp(b.x+dx/d*push,4,96);b.y=clamp(b.y+dy/d*push,5,65);
+ }
+}
 function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.seconds++;if(s.phase!=='fight'){s.phaseLeft--;if(s.phaseLeft<=0)advancePhase(s,rand);return {damage:0}}
  const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];s.round++;let total=0,used=[];
  for(const a of [...p,...es]){a.px=a.x;a.py=a.y;a.cd=Math.max(0,a.cd-1);for(const status of ['guard','ward','taunt','chill','mark'])if(a[status]>0)a[status]--;a.action='Waiting'}
@@ -323,9 +339,12 @@ function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.s
   const live=liveHeroes();if(!live.length)break;
   const tank=live.find(h=>h.id===e.tauntedBy&&def(h).id==='sword')||live.find(h=>def(h).id==='sword'),target=e.taunt&&tank?tank:live.slice().sort((x,y)=>dist(e,unit(x))-dist(e,unit(y)))[0],a=unit(target);
   if(!approach(e,a,e.range,(e.boss?11:13)*(e.chill>0?.6:1))){e.action='Approaching';continue}
+  if(e.cd>0){e.action=e.cd===1?'Preparing strike':'Recovering';continue}
+  e.cd=e.boss?3:2;e.attackCount++;
   const raw=Math.max(1,e.atk*(.8+rand()*.4)*(e.chill>0?.75:1)-stats(s,target).def*.65),harm=Math.max(1,Math.round(raw*protection(a)));target.hp=Math.max(0,target.hp-harm);act(e,'hurt',a,harm,'');
-  if(e.boss&&s.round%4===0){for(const h of live.filter(h=>h!==target)){const b=unit(h);if(dist(e,b)<38){const splash=Math.max(1,Math.round(raw*.35*protection(b)));h.hp=Math.max(0,h.hp-splash);act(e,'hurt',b,splash,'Boss sweep')}}}
+  if(e.boss&&e.attackCount%2===0){for(const h of live.filter(h=>h!==target)){const b=unit(h);if(dist(e,b)<38){const splash=Math.max(1,Math.round(raw*.35*protection(b)));h.hp=Math.max(0,h.hp-splash);act(e,'hurt',b,splash,'Boss sweep')}}}
  }
+ spreadUnits(liveEnemies(),10);spreadUnits(p.filter(a=>s.heroes.find(h=>h.id===a.id).hp>0),8);
  if(s.heroes.every(h=>h.hp<=0)){s.retreats++;s.failed=true;phase(s,'exit',exitTime(s));log(s,'The party retreats to Lantern Refuge. Permanent progress retained.','bad')}
  return {damage:total,used,events};
 }
@@ -342,6 +361,6 @@ function train(s,id){let h=s.heroes.find(x=>x.id===id);if(!h)return false;let co
 function trainCost(h){return 30+10*h.level+35*(h.training||0)}
 function simulate(s,seconds,rand=Math.random){const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,ember:s.ember,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));if(s.running)for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,ember:s.ember-before.ember,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
 function valid(s){return !!(s&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<DUNGEONS.length&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<DUNGEONS.length&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&Number.isFinite(s.ember)&&s.bless&&Array.isArray(s.bag)&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,selectZone,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+const API={healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,selectZone,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);
