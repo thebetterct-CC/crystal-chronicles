@@ -8,7 +8,7 @@ const slotKey=n=>PREFIX+n;
 function inspect(storage,n){
  if(!validSlot(n))return {status:'invalid',state:null};
  try{const raw=storage.getItem(slotKey(n));if(raw===null)return {status:'empty',state:null};
-  const data=JSON.parse(raw);return E.valid(data)?{status:'saved',state:data}:{status:'damaged',state:null};
+  const data=JSON.parse(raw);return E.valid(data)?{status:'saved',state:E.migrate(data)}:{status:'damaged',state:null};
  }catch{return {status:'damaged',state:null}}
 }
 function write(storage,n,data,now=Date.now()){

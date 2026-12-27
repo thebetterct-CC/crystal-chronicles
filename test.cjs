@@ -1,5 +1,7 @@
 const assert=require('node:assert/strict'),E=require('./dist/engine');
-assert.equal(E.DUNGEONS.length,18);
+assert.equal(E.DUNGEONS.length,54);
+const freshInitial=E.initial;function fullyLearned(roster){const state=freshInitial(roster);for(const h of state.heroes)for(const a of E.activeAbilities(h))h.abilityRanks[a.id]=1;return state}
+const unlockAll=s=>{for(const h of s.heroes)for(const a of E.activeAbilities(h))h.abilityRanks[a.id]=1;return s};
 assert.equal(E.BIOMES.length,13);
 const layouts=new Set(),types=new Set();let max=0,min=Infinity,branch=false;
 for(let z=0;z<E.DUNGEONS.length;z++){const d=E.DUNGEONS[z];for(let seed=0;seed<300;seed++){
@@ -18,10 +20,10 @@ for(let z=0;z<E.DUNGEONS.length;z++){const d=E.DUNGEONS[z];for(let seed=0;seed<3
  assert.deepEqual(l,E.generateLayout(z,seed));
 }}
 assert.equal(min,5);assert.equal(max,24);assert(layouts.size>20);assert(branch);for(const t of ['cache','shrine','elite','stairs','boss'])assert(types.has(t));
-let s=E.initial();assert(E.valid(s));assert.equal(s.phase,'travel');assert(!E.selectZone(s,1));
+let s=fullyLearned();assert(E.valid(s));assert.equal(s.phase,'travel');assert(!E.selectZone(s,1));
 let phases=new Set();for(let i=0;i<1000;i++){phases.add(s.phase);E.tick(s,()=>.5)}for(const p of ['travel','explore','fight','loot','exit','return','rest'])assert(phases.has(p),'Phase missing '+p);
 assert(s.totalKills>0);assert(s.unlocked>=1);assert(s.ember>=5);assert(s.heroes.every(h=>h.level>1));assert(s.trips>0);
-assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));assert(E.train(s,'mage'));
+assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));assert(!E.train(s,'mage'));
 const old=s.zone,stage=s.stage;assert(E.selectZone(s,1));assert.equal(s.zone,old);assert.equal(s.stage,stage);assert.equal(s.queuedZone,1);assert(!s.autoRoute);
 for(let i=0;i<10000&&s.queuedZone!==null;i++)E.tick(s,()=>.5);assert.equal(s.zone,1);assert.equal(s.queuedZone,null);assert.equal(s.pinnedZone,1);
 E.setAutoRoute(s,true);assert(s.autoRoute);
@@ -30,16 +32,16 @@ s.running=true;E.simulate(s,500);assert(s.totalKills>n);
 // v0.2 save migration, preserve character/item/currency and current room
 const copy=JSON.parse(JSON.stringify(s));assert(E.valid(copy));delete copy.layout;delete copy.layoutVersion;delete copy.floor;delete copy.roomsDone;delete copy.floorsDone;copy.stage=3;copy.phase='fight';let oldGold=copy.gold,oldLevel=copy.heroes[0].level,oldKills=copy.totalKills;assert(E.valid(copy));E.migrate(copy);assert.equal(copy.phase,'fight');assert.equal(copy.stage,3);assert.equal(copy.gold,oldGold);assert.equal(copy.heroes[0].level,oldLevel);assert.equal(copy.totalKills,oldKills);assert(E.valid(copy));assert.equal(E.totalRooms(copy),5);assert(!E.valid({version:1}));
 // High-strength expedition through the final three-floor location, including ascent.
-let big=E.initial();big.unlocked=17;big.heroes.forEach(h=>{h.level=250;h.skills=[100,100,100];h.hp=E.stats(big,h).maxHP});big.phase='rest';big.phaseTotal=1;big.phaseLeft=1;E.selectZone(big,17);E.tick(big,()=>.5);assert.equal(big.zone,17);assert.equal(big.layout.floors.length,3);const seedBefore=big.layout.seed,floorCounts=big.layout.floors.map(f=>f.order.length),planned=E.totalRooms(big);
+let big=fullyLearned();big.unlocked=53;big.heroes.forEach(h=>{h.level=250;h.skills=[100,100,100];h.hp=E.stats(big,h).maxHP});big.phase='rest';big.phaseTotal=1;big.phaseLeft=1;E.selectZone(big,53);E.tick(big,()=>.5);assert.equal(big.zone,53);assert.equal(big.layout.floors.length,3);const seedBefore=big.layout.seed,floorCounts=big.layout.floors.map(f=>f.order.length),planned=E.totalRooms(big);
 const down=new Set(),up=new Set();let saveVerified=false;
 for(let i=0;i<10000&&big.phase!=='rest';i++){if(big.phase==='exit')up.add(big.floor);else down.add(big.floor);E.tick(big,()=>.5);if(!saveVerified&&big.floor===1){big=JSON.parse(JSON.stringify(big));assert(E.valid(big));assert.equal(big.layout.seed,seedBefore);E.migrate(big);saveVerified=true}}
-assert.equal(big.phase,'rest');assert.equal(big.roomsDone,planned);assert.equal(big.floorsDone,3);assert.equal(big.clears[17],1);assert.equal(big.kills[E.DUNGEONS[17].boss],1);assert.equal(down.size,3);assert.equal(up.size,3);
+assert.equal(big.phase,'rest');assert.equal(big.roomsDone,planned);assert.equal(big.floorsDone,3);assert.equal(big.clears[53],1);assert.equal(big.kills[E.DUNGEONS[53].boss],1);assert.equal(down.size,3);assert.equal(up.size,3);
 s.autoEquip=false;E.simulate(s,600,()=>.5);assert(s.bag.length>0);assert(E.equip(s,s.bag[0].id));if(s.bag.length)assert(E.sell(s,s.bag[0].id));
 const result=E.simulate(s,50000,()=>.5);assert.equal(result.seconds,28800);assert(s.bag.length<=E.BAG_CAPACITY);assert(E.valid(s));
-console.log('5,400 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, pause and offline cap passed.');
+console.log('16,200 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, pause and offline cap passed.');
 // Individual combatants: legacy encounter migration, target selection,
 // ranged vs melee movement, cooldown, healing, rewards, and persistence.
-const combat=E.initial();combat.phase='fight';combat.round=0;
+const combat=fullyLearned();combat.phase='fight';combat.round=0;
 const oldEnemy={...combat.enemy,hp:65};combat.enemy=oldEnemy;delete combat.combat;E.migrate(combat);
 assert.equal(combat.combat.enemies.length,1);assert.equal(combat.combat.enemies[0].hp,65);
 const unit=combat.combat.enemies[0];unit.maxHP=unit.hp=3000;unit.atk=10;unit.def=0;
@@ -56,7 +58,7 @@ const restored=JSON.parse(JSON.stringify(combat));assert(E.valid(restored));E.mi
 step=E.tick(combat,()=>.5);assert(!step.used.includes('Guard Break'));assert(!step.used.includes('Twin Shot'));
 // A clustered pair with distinct individual HP: ranged attack on weakest ratio,
 // area damage, and a single bestiary/reward increment per defeated unit.
-const multi=E.initial();multi.phase='fight';const first=multi.combat.enemies[0];Object.assign(first,{id:'e0',x:59,y:28,hp:400,maxHP:400,atk:0,def:0,weight:.5});
+const multi=fullyLearned();multi.phase='fight';const first=multi.combat.enemies[0];Object.assign(first,{id:'e0',x:59,y:28,hp:400,maxHP:400,atk:0,def:0,weight:.5});
 const second={...first,id:'e1',name:E.DUNGEONS[0].enemies[1],x:60,y:45,hp:30,maxHP:400,weight:.5};multi.combat.enemies=[first,second];
 multi.combat.party.forEach((u,i)=>Object.assign(u,{x:49-i*2,y:20+i*8,cd:0}));
 const hit=E.tick(multi,()=>.5);assert(hit.events.some(x=>x.from==='mage'&&x.to==='e0'));assert(hit.events.some(x=>x.from==='mage'&&x.to==='e1'));assert(hit.events.some(x=>x.from==='ranger'&&x.to==='e1'));assert(second.hp===0);assert(second.rewarded);assert.equal(multi.totalKills,1);assert.equal(multi.roomsDone,0);assert.equal(multi.phase,'fight');
@@ -64,7 +66,7 @@ for(let i=0;i<20&&multi.phase==='fight';i++)E.tick(multi,()=>.5);
 assert.equal(multi.totalKills,2);assert.equal(multi.roomsDone,1);assert.equal(multi.phase,'loot');
 console.log('Independent AI movement, melee/ranged range, role skills, healing, cooldowns, AoE, weak-target selection, per-enemy rewards and mid-fight save verified.');
 // Paper doll: ownership, exact comparisons, swap/unequip, full-bag protection, per-hero automation.
-const armory=E.initial(),hero=armory.heroes[0];armory.autoEquip=false;armory.autoSell=false;
+const armory=fullyLearned(),hero=armory.heroes[0];armory.autoEquip=false;armory.autoSell=false;
 const oldWeapon={id:1001,hero:'sword',slot:'weapon',name:'Old Blade',rarity:'common',level:1,atk:3,def:0,hp:0};
 const newWeapon={...oldWeapon,id:1002,name:'New Blade',atk:11};
 const other={...newWeapon,id:1003,hero:'mage'};
@@ -78,20 +80,20 @@ assert(!E.autoEquipEnabled(armory,hero));assert(E.setHeroAutoEquip(armory,hero.i
 const copyArmory=JSON.parse(JSON.stringify(armory));assert(E.valid(copyArmory));assert(E.autoEquipEnabled(copyArmory,copyArmory.heroes[0]));
 assert(E.setHeroAutoEquip(armory,hero.id,null));assert(!E.autoEquipEnabled(armory,hero));armory.autoEquip=true;assert(E.autoEquipEnabled(armory,hero));
 console.log('Paper doll ownership, precise stat deltas, gear swapping, unequip, bag capacity protection, and per-hero auto-equip persistence verified.');
-const forage=E.initial();forage.autoEquip=false;E.setHeroAutoEquip(forage,'sword',true);E.simulate(forage,500,()=>.01);assert(forage.heroes[0].gear.weapon);assert(forage.heroes.slice(1).every(h=>!h.gear.weapon&&!h.gear.armor));console.log('Loot generation respects individual auto-equip overrides.');
+const forage=fullyLearned();forage.autoEquip=false;E.setHeroAutoEquip(forage,'sword',true);E.simulate(forage,500,()=>.01);assert(forage.heroes[0].gear.weapon);assert(forage.heroes.slice(1).every(h=>!h.gear.weapon&&!h.gear.armor));console.log('Loot generation respects individual auto-equip overrides.');
 // Seven functional gear types, capacity 200, legacy-save migration, independent slot persistence.
 assert.equal(E.BAG_CAPACITY,200);assert.equal(E.EQUIPMENT_SLOTS.length,7);
-const legacyGear=E.initial();legacyGear.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacyGear.heroes[0].name;delete legacyGear.heroes[0].classId;const legacyStats=E.stats(legacyGear,legacyGear.heroes[0]);
+const legacyGear=fullyLearned();legacyGear.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacyGear.heroes[0].name;delete legacyGear.heroes[0].classId;const legacyStats=E.stats(legacyGear,legacyGear.heroes[0]);
 E.migrate(legacyGear);assert.equal(legacyGear.heroes[0].gear.weapon,oldWeapon);assert.equal(Object.keys(legacyGear.heroes[0].gear).length,7);assert.deepEqual(E.stats(legacyGear,legacyGear.heroes[0]),legacyStats);
-const gearState=E.initial(),gHero=gearState.heroes[0],baseStats=E.stats(gearState,gHero);let id=3000;for(const slot of E.EQUIPMENT_SLOTS){const g=E.generateGear(id++,gHero.id,slot.id,20,'rare');assert(g.name&&g.atk+g.def+g.hp>0);gearState.bag.push(g);assert(E.equip(gearState,g.id,gHero.id));assert.equal(gHero.gear[slot.id].id,g.id)}
+const gearState=fullyLearned(),gHero=gearState.heroes[0],baseStats=E.stats(gearState,gHero);let id=3000;for(const slot of E.EQUIPMENT_SLOTS){const g=E.generateGear(id++,gHero.id,slot.id,20,'rare');assert(g.name&&g.atk+g.def+g.hp>0);gearState.bag.push(g);assert(E.equip(gearState,g.id,gHero.id));assert.equal(gHero.gear[slot.id].id,g.id)}
 assert(E.stats(gearState,gHero).atk>baseStats.atk);assert(E.stats(gearState,gHero).def>baseStats.def);assert(E.stats(gearState,gHero).maxHP>baseStats.maxHP);assert(E.unequip(gearState,gHero.id,'head'));assert.equal(gHero.gear.head,null);
-const lootState=E.initial();lootState.autoEquip=false;lootState.autoSell=false;E.simulate(lootState,28800);assert(lootState.bag.length<=200);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
+const lootState=fullyLearned();lootState.autoEquip=false;lootState.autoSell=false;E.simulate(lootState,28800);assert(lootState.bag.length<=200);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
 const allTypes=new Set(Array.from({length:100},(_,i)=>E.chooseGearSlot(()=>i/100)));assert.equal(allTypes.size,7);
 const Saves=require('./dist/saves');const memory=new Map();const storage={getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,v)};
-const legacy=E.initial();legacy.gold=4321;legacy.savedAt=123456789;legacy.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacy.heroes[0].name;delete legacy.heroes[0].classId;storage.setItem(E.SAVE_KEY,JSON.stringify(legacy));
+const legacy=fullyLearned();legacy.gold=4321;legacy.savedAt=123456789;legacy.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacy.heroes[0].name;delete legacy.heroes[0].classId;storage.setItem(E.SAVE_KEY,JSON.stringify(legacy));
 assert.equal(Saves.migrateLegacy(storage).status,'migrated');assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,1).savedAt,123456789);assert.equal(Saves.read(storage,1).heroes[0].gear.weapon.id,oldWeapon.id);assert.equal(Saves.inspect(storage,2).status,'empty');assert.equal(Saves.inspect(storage,3).status,'empty');assert.equal(Saves.startNew(storage,1),null);
 const roster=[{name:'Aster',classId:'mage'},{name:'Iris',classId:'mage'},{name:'Orin',classId:'sword'},{name:'Lumen',classId:'healer'}];
-assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=Saves.startNew(storage,2,false,555,roster);assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
+assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=unlockAll(Saves.startNew(storage,2,false,555,roster));assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
 custom.phase='fight';const cEnemy=custom.combat.enemies[0];Object.assign(cEnemy,{hp:4000,maxHP:4000,x:60,y:34,def:0,atk:5,range:9});custom.combat.enemies=[cEnemy];custom.combat.party.forEach(a=>Object.assign(a,{x:53,y:34,cd:0}));custom.heroes[2].hp=30;
 E.setAbilityAuto(custom,'ranger','iron_aegis',false);const skills=E.tick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
 const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Starwoven Scepter');assert.equal(classGear.hero,'sword');
@@ -100,7 +102,7 @@ assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(sto
 console.log('Seven gear types, 200-item limit, duplicate-class combat, class-specific loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.');
 
 // Auto-sell uses each owner's slot and the established gear score, not item level.
-const merchant=E.initial(),mHero=merchant.heroes[0],mOther=merchant.heroes[1];
+const merchant=fullyLearned(),mHero=merchant.heroes[0],mOther=merchant.heroes[1];
 const blade=(id,atk,hero='sword',level=1)=>({id,hero,slot:'weapon',name:'Blade '+id,rarity:'common',level,atk,def:0,hp:0});
 const original=blade(6000,6),weak=blade(6001,3,'sword',99),equal=blade(6002,6),better=blade(6003,10);
 assert(merchant.autoSell);assert(E.receiveGear(merchant,original));assert.equal(mHero.gear.weapon.id,6000);
@@ -118,20 +120,20 @@ E.setPartyAutoEquip(merchant,false);assert(E.setHeroAutoEquip(merchant,'sword',n
 E.setPartyAutoEquip(merchant,true);assert.equal(mHero.gear.weapon.id,6011);assert.equal(merchant.bag.length,0);
 assert.equal(merchant.autoSellGold,merchant.gold);assert.equal(merchant.lootCount,12);
 // Old campaign cleanup: protect equipped equipment and keep upgrades for manual heroes.
-const older=E.initial();delete older.autoSell;delete older.autoSellCount;delete older.autoSellGold;older.autoEquip=false;older.heroes[0].gear.weapon=blade(6100,8);
+const older=fullyLearned();delete older.autoSell;delete older.autoSellCount;delete older.autoSellGold;older.autoEquip=false;older.heroes[0].gear.weapon=blade(6100,8);
 older.bag=[blade(6101,4),blade(6102,9),blade(6103,11),blade(6104,11),blade(6105,3,'mage')];
 const oldCopy=JSON.parse(JSON.stringify(older));E.migrate(oldCopy);assert.equal(oldCopy.heroes[0].gear.weapon.id,6100);assert.equal(oldCopy.autoSellCount,3);assert.equal(oldCopy.gold,36);assert.deepEqual(oldCopy.bag.map(g=>g.id),[6103,6105]);E.migrate(oldCopy);assert.equal(oldCopy.gold,36);
 const autoCopy=JSON.parse(JSON.stringify(older));autoCopy.autoEquip=true;E.migrate(autoCopy);assert.equal(autoCopy.heroes[0].gear.weapon.id,6103);assert.equal(autoCopy.heroes[1].gear.weapon.id,6105);assert.equal(autoCopy.bag.length,0);
 const persisted=JSON.parse(JSON.stringify(merchant));E.migrate(persisted);assert.deepEqual(persisted,merchant);
 // Offline and live use the same drop path; with auto-equip on, no ordinary trash remains.
-const idle=E.initial();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert.equal(idle.bag.length,0);
-const manual=E.initial();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=28);assert(manual.autoSellCount>0);assert.equal(new Set(manual.bag.map(g=>g.hero+':'+g.slot)).size,manual.bag.length);
+const idle=fullyLearned();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert.equal(idle.bag.length,0);
+const manual=fullyLearned();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=28);assert(manual.autoSellCount>0);assert.equal(new Set(manual.bag.map(g=>g.hero+':'+g.slot)).size,manual.bag.length);
 console.log('Auto-sale, equal gear, per-owner/slot isolation, upgrades, manual overrides, protected unequip, old-save migration, gold accounting and offline loot verified.');
 
 // Class ability system: independent toggles, cooldowns, actual effects, save compatibility.
 assert.equal(Object.values(E.ABILITIES).flat().length,12);assert.equal(new Set(Object.values(E.ABILITIES).flat().map(a=>a.id)).size,12);
 function scenario(classId,only,foes=1){
- const s=E.initial();s.phase='fight';s.round=0;s.autoEquip=false;
+ const s=fullyLearned();s.phase='fight';s.round=0;s.autoEquip=false;
  const h=s.heroes.find(h=>h.classId===classId),u=s.combat.party.find(a=>a.id===h.id);
  for(const hero of s.heroes)for(const a of E.activeAbilities(hero))assert(E.setAbilityAuto(s,hero.id,a.id,hero===h&&a.id===only));
  for(const hero of s.heroes)if(hero!==h)hero.hp=0;
@@ -158,13 +160,13 @@ q=scenario('healer','sanctuary');q.h.hp=40;q.s.heroes[0].hp=50;Object.assign(q.s
 q=scenario('healer','radiant_ward');q.h.hp=55;r=E.tick(q.s,()=>.5);assert(r.used.includes('Radiant Ward'));assert.equal(q.u.ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===q.h.id));
 q=scenario('healer',null);q.h.hp=40;r=E.tick(q.s,()=>.5);assert.equal(r.used.length,0);assert(r.events.some(x=>x.type==='attack'&&x.from===q.h.id));assert(!E.setAbilityAuto(q.s,q.h.id,'starfire',true));assert(!E.setAbilityAuto(q.s,q.h.id,'dawnlight','false'));
 // Priorities and one action per hero per round, independent duplicate-class settings.
-const twins=E.initial([{name:'A',classId:'mage'},{name:'B',classId:'mage'},{name:'C',classId:'sword'},{name:'D',classId:'healer'}]);twins.phase='fight';const foe=twins.combat.enemies[0];Object.assign(foe,{hp:10000,maxHP:10000,atk:2,def:0,x:60,y:34,boss:true});twins.combat.enemies=[foe];twins.combat.party.forEach(a=>Object.assign(a,{x:53,y:34}));
+const twins=fullyLearned([{name:'A',classId:'mage'},{name:'B',classId:'mage'},{name:'C',classId:'sword'},{name:'D',classId:'healer'}]);twins.phase='fight';const foe=twins.combat.enemies[0];Object.assign(foe,{hp:10000,maxHP:10000,atk:2,def:0,x:60,y:34,boss:true});twins.combat.enemies=[foe];twins.combat.party.forEach(a=>Object.assign(a,{x:53,y:34}));
 E.setAbilityAuto(twins,'sword','starfire',false);assert(!E.abilityEnabled(twins.heroes[0],'starfire'));assert(E.abilityEnabled(twins.heroes[1],'starfire'));r=E.tick(twins,()=>.5);assert(!r.events.some(x=>x.from==='sword'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='mage'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='sword'&&x.skill==='Frostbind'));
 for(const h of twins.heroes){const names=new Set(r.events.filter(e=>e.from===h.id&&e.skill).map(e=>e.skill));assert(names.size<=1)}
 const savedTwins=JSON.parse(JSON.stringify(twins));E.migrate(savedTwins);assert.deepEqual(savedTwins,twins);
 const legacyAbilities=JSON.parse(JSON.stringify(twins));for(const h of legacyAbilities.heroes){delete h.abilityAuto;delete h.abilityUses}for(const a of legacyAbilities.combat.party){delete a.cooldowns;delete a.ward;a.cd=1}for(const e of legacyAbilities.combat.enemies){delete e.chill;delete e.mark}
 E.migrate(legacyAbilities);assert.equal(legacyAbilities.combat.party[0].cooldowns.starfire,1);assert.equal(legacyAbilities.combat.party[2].cooldowns.guard_break,1);assert(E.abilityEnabled(legacyAbilities.heroes[0],'starfire'));assert.deepEqual(legacyAbilities.heroes[0].gear,twins.heroes[0].gear);assert(E.valid(legacyAbilities));
-const offlineAbilities=E.initial();for(const h of offlineAbilities.heroes)for(const a of E.activeAbilities(h))E.setAbilityAuto(offlineAbilities,h.id,a.id,false);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.totalKills>0);assert(offlineAbilities.heroes.every(h=>Object.values(h.abilityUses).every(n=>n===0)));
+const offlineAbilities=fullyLearned();for(const h of offlineAbilities.heroes)for(const a of E.activeAbilities(h))E.setAbilityAuto(offlineAbilities,h.id,a.id,false);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.totalKills>0);assert(offlineAbilities.heroes.every(h=>Object.values(h.abilityUses).every(n=>n===0)));
 E.setAbilityAuto(offlineAbilities,'mage','rift_bolt',true);E.simulate(offlineAbilities,1200,()=>.5);assert(offlineAbilities.heroes[1].abilityUses.rift_bolt>0);assert.equal(offlineAbilities.heroes[1].abilityUses.starfire,0);
 console.log('All 12 active abilities, triggered effects, per-hero toggles, actual cooldowns, fallback attacks, duplicate classes, migration and offline use verified.');
 
@@ -176,7 +178,7 @@ Math.random=rand09;
 try{
  const timings={encounter:[],elite:[],boss:[],stairs:[]};let sawEight=false;
  for(let trial=0;trial<18;trial++){
-  let fresh=E.initial(),fightRound=0,packSize=0;
+  let fresh=fullyLearned(),fightRound=0,packSize=0;
   for(let secs=0;secs<4500&&fresh.totalClears<4;secs++){
    const was=fresh.phase,r=E.currentRoom(fresh),kind=r.kind;
    if(was==='fight'){
@@ -204,3 +206,29 @@ try{
  assert(avg(timings.encounter)>8);assert(avg(timings.boss)>20);
  console.log('Large pack ranges, boss retinues, eight-enemy save/load, one-time rewards, early encounter pacing and three-tick victory hold verified.');
 }finally{Math.random=oldRandom}
+
+// v0.10: all skill purchases are real, independent, point-gated, and persisted.
+const tree=freshInitial(),tank=tree.heroes[0];
+assert.equal(tank.points,1);assert.equal(E.activeAbilities(tank).filter(a=>E.abilityUnlocked(tank,a.id)).length,0);
+assert(!E.setAbilityAuto(tree,tank.id,'crescent_slash',true));assert(!E.buySkill(tree,tank.id,0));
+assert(E.buyAbility(tree,tank.id,'crescent_slash'));assert.equal(tank.points,0);assert(E.abilityEnabled(tank,'crescent_slash'));assert(!E.buyAbility(tree,tank.id,'guard_break'));
+tank.points=3;assert(!E.buyAbility(tree,tank.id,'crescent_slash'),'Technique requires level 4');
+assert(!E.buySkill(tree,tank.id,1));const atkBefore=E.stats(tree,tank).atk;assert(E.buySkill(tree,tank.id,0));assert.equal(E.stats(tree,tank).atk,atkBefore+3);
+tank.level=4;assert(E.buyAbility(tree,tank.id,'crescent_slash'));assert.equal(tank.points,0);assert.equal(E.abilityRoundCooldown(tank,'crescent_slash'),3);assert(!E.buyAbility(tree,tank.id,'crescent_slash'));
+tree.phase='fight';tree.combat.enemies.forEach((e,i)=>Object.assign(e,{x:39+i%2,y:30+i%3*3,atk:1,hp:10000,maxHP:10000}));Object.assign(tree.combat.party[0],{x:35,y:34});
+const skillRound=E.tick(tree,()=>.5);assert(skillRound.used.includes('Crescent Slash'));assert.equal(E.abilityCooldown(tree,tank,'crescent_slash'),3);assert(!skillRound.used.some(a=>a!=='Crescent Slash'),'Locked abilities never cast');
+assert(E.setAbilityAuto(tree,tank.id,'crescent_slash',false));const savedTree=E.migrate(JSON.parse(JSON.stringify(tree)));assert.deepEqual(savedTree.heroes[0].abilityRanks,tank.abilityRanks);assert.equal(E.abilityEnabled(savedTree.heroes[0],'crescent_slash'),false);
+const recommended=['guard_break','starfire','twin_shot','dawnlight'],roster10=E.HEROES.map((h,i)=>({name:h.name,classId:h.id,abilityId:recommended[i]}));
+assert(E.validRoster(roster10));assert(!E.validRoster(roster10.map((h,i)=>({...h,abilityId:i===0?'starfire':h.abilityId}))));
+const chosen=freshInitial(roster10);chosen.heroes.forEach((h,i)=>{assert.equal(h.points,0);assert(E.abilityUnlocked(h,recommended[i]));assert.equal(E.activeAbilities(h).filter(a=>E.abilityUnlocked(h,a.id)).length,1)});
+const counts=E.BIOMES.map((_,i)=>E.DUNGEONS.filter(d=>d.terrain===i).length);
+assert.deepEqual(counts,[3,3,3,3,3,3,6,6,6,6,6,3,3]);assert.equal(new Set(E.DUNGEONS.map(d=>d.name)).size,54);assert.equal(new Set(E.DUNGEONS.map(d=>d.boss)).size,54);assert.equal(new Set(E.DUNGEONS.flatMap(d=>[...d.enemies,d.boss])).size,216);
+const v09=freshInitial();delete v09.worldVersion;delete v09.progressionVersion;v09.zone=6;v09.unlocked=7;v09.pinnedZone=6;v09.queuedZone=7;v09.clears={0:2,1:1,5:1,6:1};v09.heroes.forEach(h=>{delete h.abilityRanks;h.level=20;h.points=8;h.xp=Math.floor(36*Math.pow(h.level,1.34)/2);h.skills=[3,4,5]});v09.heroes[0].abilityAuto.guard_break=false;
+const oldLayout=JSON.stringify(v09.layout),oldGold10=v09.gold;assert(E.valid(v09));E.migrate(v09);assert.equal(v09.zone,E.LEGACY_ZONE_MAP[6]);assert.equal(v09.unlocked,E.LEGACY_ZONE_MAP[7]);assert.equal(v09.pinnedZone,v09.zone);assert.equal(v09.queuedZone,v09.unlocked);assert.deepEqual(v09.clears,{[E.LEGACY_ZONE_MAP[0]]:2,[E.LEGACY_ZONE_MAP[1]]:1,[E.LEGACY_ZONE_MAP[5]]:1,[E.LEGACY_ZONE_MAP[6]]:1});assert.equal(JSON.stringify(v09.layout),oldLayout);assert.equal(v09.gold,oldGold10);assert.equal(v09.heroes[0].level,20);assert.equal(v09.heroes[0].points,8);assert.deepEqual(v09.heroes[0].skills,[3,4,5]);assert(E.abilityUnlocked(v09.heroes[0],'guard_break'));assert(!E.abilityEnabled(v09.heroes[0],'guard_break'));assert(Math.abs(v09.heroes[0].xp/E.xpNeed(v09.heroes[0])-.5)<.01);const stable=JSON.stringify(v09);E.migrate(v09);assert.equal(JSON.stringify(v09),stable);
+// Complete campaign using default starter choices and no passive purchases or wisdom blessings.
+const originalRandom10=Math.random;let seed10=1234;const rand10=()=>((seed10=(Math.imul(seed10,1664525)+1013904223)>>>0)/4294967296);
+Math.random=rand10;try{const full=freshInitial(roster10);let levels=[],before=0;
+ for(let i=0;i<40000&&!full.clears[53];i++){E.tick(full,rand10);if(full.totalClears!==before){assert.equal(full.expeditionBaseXP,E.expeditionBudget(full.zone));levels.push(full.heroes[0].level);before=full.totalClears}}
+ assert.equal(Object.keys(full.clears).length,54);assert.equal(full.totalClears,54);assert.equal(full.retreats,0);assert.deepEqual(levels.slice(0,6),[2,3,4,5,6,7]);assert.equal(levels.at(-1),26);assert.equal(levels.at(-1)-levels.at(-12),3);assert.equal(full.heroes[0].points,25);assert.equal(full.totalXP,E.DUNGEONS.reduce((n,_,z)=>n+E.expeditionBudget(z),0));assert(E.valid(full));
+}finally{Math.random=originalRandom10}
+console.log('Skill points, prerequisites, active unlocks, passive stats, real cooldown reductions, independent saves, 36 new unique bosses, all 54 clears, one level per first dungeon and 3–4 clears per late level verified.');
