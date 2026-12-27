@@ -35,7 +35,7 @@ const down=new Set(),up=new Set();let saveVerified=false;
 for(let i=0;i<10000&&big.phase!=='rest';i++){if(big.phase==='exit')up.add(big.floor);else down.add(big.floor);E.tick(big,()=>.5);if(!saveVerified&&big.floor===1){big=JSON.parse(JSON.stringify(big));assert(E.valid(big));assert.equal(big.layout.seed,seedBefore);E.migrate(big);saveVerified=true}}
 assert.equal(big.phase,'rest');assert.equal(big.roomsDone,planned);assert.equal(big.floorsDone,3);assert.equal(big.clears[17],1);assert.equal(big.kills[E.DUNGEONS[17].boss],1);assert.equal(down.size,3);assert.equal(up.size,3);
 s.autoEquip=false;E.simulate(s,600,()=>.5);assert(s.bag.length>0);assert(E.equip(s,s.bag[0].id));if(s.bag.length)assert(E.sell(s,s.bag[0].id));
-const result=E.simulate(s,50000,()=>.5);assert.equal(result.seconds,28800);assert(s.bag.length<=60);assert(E.valid(s));
+const result=E.simulate(s,50000,()=>.5);assert.equal(result.seconds,28800);assert(s.bag.length<=E.BAG_CAPACITY);assert(E.valid(s));
 console.log('5,400 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, pause and offline cap passed.');
 // Individual combatants: legacy encounter migration, target selection,
 // ranged vs melee movement, cooldown, healing, rewards, and persistence.
@@ -72,10 +72,29 @@ hero.gear.weapon=oldWeapon;armory.bag=[newWeapon,other];
 const difference=E.gearComparison(armory,hero,newWeapon);assert.deepEqual(difference,{atk:8,def:0,maxHP:0});assert.equal(E.gearComparison(armory,hero,other),null);
 assert(!E.equip(armory,1003,'sword'));assert(E.equip(armory,1002,'sword'));assert.equal(hero.gear.weapon.id,1002);assert(armory.bag.some(g=>g.id===1001));
 assert(E.unequip(armory,'sword','weapon'));assert.equal(hero.gear.weapon,null);assert(armory.bag.some(g=>g.id===1002));assert(!E.unequip(armory,'sword','weapon'));
-assert(E.equip(armory,1002,'sword'));while(armory.bag.length<60)armory.bag.push({...other,id:2000+armory.bag.length});
+assert(E.equip(armory,1002,'sword'));while(armory.bag.length<E.BAG_CAPACITY)armory.bag.push({...other,id:2000+armory.bag.length});
 assert(!E.unequip(armory,'sword','weapon'));assert.equal(hero.gear.weapon.id,1002);
 assert(!E.autoEquipEnabled(armory,hero));assert(E.setHeroAutoEquip(armory,hero.id,true));assert(E.autoEquipEnabled(armory,hero));assert(!E.autoEquipEnabled(armory,armory.heroes[1]));
 const copyArmory=JSON.parse(JSON.stringify(armory));assert(E.valid(copyArmory));assert(E.autoEquipEnabled(copyArmory,copyArmory.heroes[0]));
 assert(E.setHeroAutoEquip(armory,hero.id,null));assert(!E.autoEquipEnabled(armory,hero));armory.autoEquip=true;assert(E.autoEquipEnabled(armory,hero));
 console.log('Paper doll ownership, precise stat deltas, gear swapping, unequip, bag capacity protection, and per-hero auto-equip persistence verified.');
 const forage=E.initial();forage.autoEquip=false;E.setHeroAutoEquip(forage,'sword',true);E.simulate(forage,500,()=>.01);assert(forage.heroes[0].gear.weapon);assert(forage.heroes.slice(1).every(h=>!h.gear.weapon&&!h.gear.armor));console.log('Loot generation respects individual auto-equip overrides.');
+// Seven functional gear types, capacity 200, legacy-save migration, independent slot persistence.
+assert.equal(E.BAG_CAPACITY,200);assert.equal(E.EQUIPMENT_SLOTS.length,7);
+const legacyGear=E.initial();legacyGear.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacyGear.heroes[0].name;delete legacyGear.heroes[0].classId;const legacyStats=E.stats(legacyGear,legacyGear.heroes[0]);
+E.migrate(legacyGear);assert.equal(legacyGear.heroes[0].gear.weapon,oldWeapon);assert.equal(Object.keys(legacyGear.heroes[0].gear).length,7);assert.deepEqual(E.stats(legacyGear,legacyGear.heroes[0]),legacyStats);
+const gearState=E.initial(),gHero=gearState.heroes[0],baseStats=E.stats(gearState,gHero);let id=3000;for(const slot of E.EQUIPMENT_SLOTS){const g=E.generateGear(id++,gHero.id,slot.id,20,'rare');assert(g.name&&g.atk+g.def+g.hp>0);gearState.bag.push(g);assert(E.equip(gearState,g.id,gHero.id));assert.equal(gHero.gear[slot.id].id,g.id)}
+assert(E.stats(gearState,gHero).atk>baseStats.atk);assert(E.stats(gearState,gHero).def>baseStats.def);assert(E.stats(gearState,gHero).maxHP>baseStats.maxHP);assert(E.unequip(gearState,gHero.id,'head'));assert.equal(gHero.gear.head,null);
+const lootState=E.initial();lootState.autoEquip=false;E.simulate(lootState,28800);assert(lootState.bag.length<=200);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
+const allTypes=new Set(Array.from({length:100},(_,i)=>E.chooseGearSlot(()=>i/100)));assert.equal(allTypes.size,7);
+const Saves=require('./dist/saves');const memory=new Map();const storage={getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,v)};
+const legacy=E.initial();legacy.gold=4321;legacy.savedAt=123456789;legacy.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacy.heroes[0].name;delete legacy.heroes[0].classId;storage.setItem(E.SAVE_KEY,JSON.stringify(legacy));
+assert.equal(Saves.migrateLegacy(storage).status,'migrated');assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,1).savedAt,123456789);assert.equal(Saves.read(storage,1).heroes[0].gear.weapon.id,oldWeapon.id);assert.equal(Saves.inspect(storage,2).status,'empty');assert.equal(Saves.inspect(storage,3).status,'empty');assert.equal(Saves.startNew(storage,1),null);
+const roster=[{name:'Aster',classId:'mage'},{name:'Iris',classId:'mage'},{name:'Orin',classId:'sword'},{name:'Lumen',classId:'healer'}];
+assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=Saves.startNew(storage,2,false,555,roster);assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
+custom.phase='fight';const cEnemy=custom.combat.enemies[0];Object.assign(cEnemy,{hp:4000,maxHP:4000,x:60,y:34,def:0,atk:5,range:9});custom.combat.enemies=[cEnemy];custom.combat.party.forEach(a=>Object.assign(a,{x:53,y:34,cd:0}));custom.heroes[2].hp=30;
+const skills=E.tick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
+const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Starwoven Scepter');assert.equal(classGear.hero,'sword');
+custom.gold=999;assert(Saves.write(storage,2,custom,777));assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);assert(Saves.startNew(storage,3,false,888));assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
+assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(storage,2,true,999));assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
+console.log('Seven gear types, 200-item limit, duplicate-class combat, class-specific loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.');
