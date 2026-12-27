@@ -24,3 +24,6 @@ v0.5: polished sprites, sound, Android/PC packaging, save migration and synchron
 - Is offline progress useful without making active check-ins pointless?
 ### Known limitations
 Prototype balancing is deliberately quick. No cloud sync, native app, manual encounter commands, selectable jobs, detailed narrative events, or final endgame. Offline speed always uses 1x simulation. Loot overflow auto-sells at 60 items. The browser saves to local storage, so exports are recommended.
+
+## v0.2 — Living overworld
+The game now uses a simulation-driven expedition loop: Lantern Refuge → road travel → dungeon entrance → exploration → combat → looting → next room → exit → return → rest. Auto-routing selects the highest unlocked dungeon within a level threshold and falls back following a defeat. Manual farm routes take effect at the next departure, preserving current expedition progress. Existing v0.1 saves migrate without resetting heroes, gear, XP, gold or dungeon unlocks. Pixel artwork uses original overhead maps with roads, town, six landmarks and connected dungeon rooms. Current layouts are compact and reusable; future versions can add procedural floor generation, enemy packs, genuine pathfinding and expanded towns.
