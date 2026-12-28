@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.26 — Radiance (2026-12-28)
+
+Select a hero and job under Customize to preview regalia and replay each art. Battle effect switches leave auto-casting unchanged. Existing job ranks count immediately.
+
 ## v0.25 — Royal Forge (2026-12-28)
 
 This is the complete, buildless browser-game source for the milestone release. The game uses original artwork and JavaScript, with no external dependencies.

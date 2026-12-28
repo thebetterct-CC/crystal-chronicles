@@ -181,3 +181,7 @@ Every art adds two three-rank effects and a finisher. The effects resolve after 
 Dominion → Forge refines wood, stone, iron and aether. Quick refining pays the base yield. The anvil gives three heat adjustments per strike and five strikes per batch. Exact strikes improve XP and yield. A batch persists between sessions. Smithing caps at 20 and unlocks rare, epic and legendary equipment at 2, 4 and 7. Gear matches the selected hero's level and enters the bag protected. Epic and legendary items require Starsteel. Set pieces still come from bosses.
 
 Tempering increases an affix tier if its value will improve. Replacing an affix costs Aetherglass and retains its tier. The player can inspect the result before committing. These operations preserve other rolls and set membership.
+
+## Radiance · v0.26
+
+Job ranks 3, 8, 16, 32, 50 and 75 grant gold trim, aura, starfall, diadem, halo and a unique mantle. Rank comes from the equipped job or the hero’s stored job record. Each hero saves independent visual choices by job in appearance. Previewing future unlocks is temporary. The simulation emits cast event ranges and target IDs so one timeline handles each cast with smaller impacts for secondary targets. Cosmetic choices never affect combat calculations.

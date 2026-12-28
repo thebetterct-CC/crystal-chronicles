@@ -257,7 +257,7 @@ function renderCustomize(){
  const current=E.jobOf(h),j=E.JOBS.find(x=>x.id===previewId)||current,open=E.jobOpen(state,j);
  const buttons=E.JOBS.slice().sort((a,b)=>Number(E.jobOpen(state,b))-Number(E.jobOpen(state,a))).map(x=>'<button data-job="'+x.id+'" style="--gem:'+x.color+'" class="job18 '+(x===j?'chosen ':'')+(E.jobOpen(state,x)?'':'sealed')+'" aria-pressed="'+(x===j)+'"><i></i><span>'+x.name+'</span><small>'+(x===current?'Equipped · R'+E.jobRank(h):E.jobOpen(state,x)?'Rank '+E.jobRank(h.jobBook?.[x.id]||{}):'Locked')+'</small></button>').join('');
  const arts=E.activeAbilities({jobId:j.id,classId:j.base});
- updateMarkup('customBody','<div class="customTop"><button class="secondary compact" data-custom="back">‹ Company</button><h2>'+esc(E.def(h).name)+'</h2><span>Lv. '+h.level+'</span></div><div class="work18"><div class="panel stage18" style="--gem:'+j.color+'"><div class="scene18"><canvas width="384" height="216" id="jobScene"></canvas><span>'+esc(j.biome<0?'Founding job':E.BIOMES[j.biome])+'</span></div><h2>'+j.name+'</h2><p>'+j.trait+'</p><div class="job-arts21">'+arts.map(a=>'<article><div class="job-art-icon">'+a.icon+'</div><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.type)+' · '+a.mp+' MP</small><p>'+esc(a.description)+'</p></div></article>').join('')+'</div><button class="primary" id="equipJob" '+(!open||current===j?'disabled':'')+'>'+(!open?'Liberate '+E.BIOMES[j.biome]:current===j?'Equipped':'Equip '+j.name)+'</button>'+(current===j?'<button class="secondary" id="study19">Skill tree · Rank '+E.jobRank(h)+' · '+h.points+' SP</button>':'')+'<label>Target priority '+choice18(E.TARGETS,h.target||'Instinct','target18')+'</label><div class="subtle">Support targets shamans, guardians and hexers. Retinue targets the boss’s allies.</div></div><div class="panel collection18"><h3>Job crystals</h3><div class="jobs18">'+buttons+'</div><p class="subtle">Crystals are shared. Each hero keeps a separate skill tree and SP for each job. Gear and training stay with the hero.</p></div></div>');
+ updateMarkup('customBody','<div class="customTop"><button class="secondary compact" data-custom="back">‹ Company</button><h2>'+esc(E.def(h).name)+'</h2><span>Lv. '+h.level+'</span></div><div class="work18"><div class="panel stage18" style="--gem:'+j.color+'"><div class="scene18"><canvas width="384" height="216" id="jobScene"></canvas><span>'+esc(j.biome<0?'Founding job':E.BIOMES[j.biome])+'</span></div><h2>'+j.name+'</h2><p>'+j.trait+'</p>'+regaliaMenu(h,j,arts)+'<details><summary>Art descriptions</summary><div class="job-arts21">'+arts.map(a=>'<article><div class="job-art-icon">'+a.icon+'</div><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.type)+' · '+a.mp+' MP</small><p>'+esc(a.description)+'</p></div></article>').join('')+'</div></details><button class="primary" id="equipJob" '+(!open||current===j?'disabled':'')+'>'+(!open?'Liberate '+E.BIOMES[j.biome]:current===j?'Equipped':'Equip '+j.name)+'</button>'+(current===j?'<button class="secondary" id="study19">Skill tree · Rank '+E.jobRank(h)+' · '+h.points+' SP</button>':'')+'<label>Target priority '+choice18(E.TARGETS,h.target||'Instinct','target18')+'</label><div class="subtle">Support targets shamans, guardians and hexers. Retinue targets the boss’s allies.</div></div><div class="panel collection18"><h3>Job crystals</h3><div class="jobs18">'+buttons+'</div><p class="subtle">Crystals are shared. Each hero keeps a separate skill tree and SP for each job. Gear and training stay with the hero.</p></div></div>');
  paintJob();
 }
 function paintJob(){
@@ -266,14 +266,14 @@ function paintJob(){
  const j=E.JOBS.find(x=>x.id===previewId)||E.jobOf(h),b=j.biome<0?[3,4,0,1][E.JOBS.indexOf(j)]:j.biome;
  const c=cv.getContext('2d');c.imageSmoothingEnabled=false;backdrop(c,b);
  rect(c,0,0,384,216,'#04133060');
- const g=c.createRadialGradient(192,114,8,192,114,114);g.addColorStop(0,alphaColor(j.color,.73));g.addColorStop(1,alphaColor(j.color,0));c.fillStyle=g;c.fillRect(0,0,384,216);
+ const g=c.createRadialGradient(192,114,8,192,114,114);g.addColorStop(0,alphaColor(j.color,.16));g.addColorStop(1,alphaColor(j.color,0));c.fillStyle=g;c.fillRect(0,0,384,216);
  c.beginPath();c.ellipse(192,187,77,13,0,0,2*Math.PI);c.fillStyle='#071437ad';c.fill();c.strokeStyle=j.color;c.lineWidth=2;c.stroke();
- const p=E.SHARDS[b];for(const x of [67,317])radiantCluster(c,x,181,48,b+1,true,p);
- if(!detailedHero(c,j.id,192,186,141,false,1,150))heroSprite(c,j.id,192,186,3.4);
- crystalShard(c,192,40,28,{...p,color:j.color});
+ paintFitting(c,h,j,b);
+
 }
 $('customBody').addEventListener('click',ev=>{
  const btn=ev.target.closest('button');if(!btn||btn.disabled)return;
+ if(fittingClick(btn))return;
  if(btn.dataset.custom){customizeId=btn.dataset.custom==='back'?null:btn.dataset.custom;previewId=null;window.scrollTo(0,0)}
  else if(btn.dataset.job){previewId=btn.dataset.job;if(innerWidth<760)window.scrollTo(0,0)}
  else if(btn.id==='study19'){showTab('party');selectedHero=customizeId;heroPanel='abilities';partySignature='';render();window.scrollTo(0,0);return}
@@ -337,7 +337,7 @@ setInterval(()=>{if(!state||document.hidden)return;const now=Date.now(),elapsed=
  const steps=Math.floor(elapsed/quantum);if(steps<1)return;
  lastTick+=steps*quantum;
  for(let i=0;i<steps;i++)lastResult=E.tick(state);
- if(lastResult?.events?.length)animAt=now;
+ if(lastResult?.events?.length||(state.phase==='fight'&&state.combat?.casts?.length))animAt=now;
  render();if(now-lastSave>=5000)save();
 },60);
 /* Original pixel-art rendering, no externally sourced game assets. */
@@ -397,7 +397,7 @@ function drawGearIcon(cv){const c=cv.getContext('2d'),slot=cv.dataset.gearIcon,c
  else if(slot==='accessory'){path(c,[[6,4],[4,7],[5,13],[12,19],[19,13],[20,7],[18,4]],col,1.5);poly(c,[[12,9],[16,14],[12,21],[8,14]],'#e8d7a1');poly(c,[[12,10],[15,14],[12,19],[9,14]],col);rect(c,11,12,2,3,'#f2f6ed')}
  else if(slot==='offhand'){poly(c,[[4,4],[20,4],[20,14],[17,19],[12,23],[7,19],[4,14]],dark);poly(c,[[5,5],[19,5],[19,14],[16,18],[12,21],[8,18],[5,14]],col);rect(c,11,7,2,10,shade);rect(c,8,10,8,2,shade)}
 }
-function paintIcons(){if(activeTab==='dungeons'&&overviewOpen)document.querySelectorAll('canvas[data-conquest-region]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;worldBase(c,+cv.dataset.conquestRegion,true)});document.querySelectorAll('.screen.active canvas[data-gear-icon]').forEach(drawGearIcon);document.querySelectorAll('.screen.active canvas[data-doll]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;const h=state.heroes.find(h=>h.id===cv.dataset.doll),d=E.def(h);c.fillStyle='#0a1c3e';c.fillRect(0,0,160,176);c.fillStyle='#182e58';c.fillRect(12,12,136,152);c.fillStyle='#274168';for(let y=24;y<151;y+=16){c.fillRect(12,y,136,1)}for(let x=16;x<153;x+=16)c.fillRect(x,12,1,152);c.fillStyle='#385880';c.fillRect(26,147,108,5);c.fillStyle='#0e1839';c.fillRect(39,152,82,6);heroSprite(c,E.jobOf(h).id,80,139,3.05,h.hp<=0);if(h.gear.armor){c.strokeStyle=d.color;c.lineWidth=2;c.strokeRect(18,18,124,140)}});document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,E.jobOf(state.heroes.find(h=>h.id===cv.dataset.portrait)).id,cv.width/2,cv.height-6,cv.width/54)});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;if(!paintWorldArt(c,+cv.dataset.terrain,cv.width,cv.height))terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d');if(cv.dataset.monster==='unknown'){c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#202e46';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#a5b6cd';c.font='bold 25px system-ui';c.textAlign='center';c.fillText('?',cv.width/2,cv.height/2+8);return}let [t,b,kind=0]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);if(!frame(c,ART.enemies?.[enemyFrame(t,{boss:!!b,kind})],cv.width/2,cv.height-5,cv.height-10,cv.width-7))enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
+function paintIcons(){if(activeTab==='dungeons'&&overviewOpen)document.querySelectorAll('canvas[data-conquest-region]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;worldBase(c,+cv.dataset.conquestRegion,true)});document.querySelectorAll('.screen.active canvas[data-gear-icon]').forEach(drawGearIcon);document.querySelectorAll('.screen.active canvas[data-doll]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;const h=state.heroes.find(h=>h.id===cv.dataset.doll),d=E.def(h);c.fillStyle='#0a1c3e';c.fillRect(0,0,160,176);c.fillStyle='#182e58';c.fillRect(12,12,136,152);c.fillStyle='#274168';for(let y=24;y<151;y+=16){c.fillRect(12,y,136,1)}for(let x=16;x<153;x+=16)c.fillRect(x,12,1,152);c.fillStyle='#385880';c.fillRect(26,147,108,5);c.fillStyle='#0e1839';c.fillRect(39,152,82,6);heroSprite(c,E.jobOf(h).id,80,139,3.05,h.hp<=0,h);if(h.gear.armor){c.strokeStyle=d.color;c.lineWidth=2;c.strokeRect(18,18,124,140)}});document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,E.jobOf(state.heroes.find(h=>h.id===cv.dataset.portrait)).id,cv.width/2,cv.height-6,cv.width/54,false,state.heroes.find(h=>h.id===cv.dataset.portrait))});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;if(!paintWorldArt(c,+cv.dataset.terrain,cv.width,cv.height))terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d');if(cv.dataset.monster==='unknown'){c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#202e46';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#a5b6cd';c.font='bold 25px system-ui';c.textAlign='center';c.fillText('?',cv.width/2,cv.height/2+8);return}let [t,b,kind=0]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);if(!frame(c,ART.enemies?.[enemyFrame(t,{boss:!!b,kind})],cv.width/2,cv.height-5,cv.height-10,cv.width-7))enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
 /* Overworld and room exploration are original map layouts, driven by engine phases. */
 const scene=$('battleCanvas'),ctx=scene.getContext('2d'),worldCv=$('worldMapCanvas'),worldCtx=worldCv.getContext('2d');
 
@@ -497,7 +497,7 @@ if(discovered&&r.kind==='stairs'){for(let j=0;j<4;j++)rect(c,x+7,y-2+j*3,8-j,1,p
 let en=entrance(f);rect(c,en[0]-4,en[1]-5,8,10,'#576c65');rect(c,en[0]-2,en[1]-3,4,6,'#e8c77b');label(c,state.floor?'UP':'EXIT',en[0],en[1]-7,'#e8d093',5);
 }
 function phaseFraction(){if(!state.phaseTotal)return 1;let frac=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000));return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
-function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&elapsed<250?2:0;let bob=Math.sin(Date.now()/140)*.8;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale))heroSprite(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
+function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&elapsed<250?2:0;let bob=Math.sin(Date.now()/140)*.8;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale,h))heroSprite(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
 function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false){
  const sub=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000)),loc=E.travelPosition(state,sub),w=live?loc.world:mapWorld;
  if(live)region=loc.region;
@@ -509,7 +509,7 @@ function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false
  if(loc.leg){c.save();c.setLineDash([2,4]);path(c,[pt,loc.leg.to],'#f8dfa8be',1.4);c.restore()}
  const [x,y]=pt,cx=Math.max(22,Math.min(362,x)),cy=Math.max(25,Math.min(202,y));
  c.save();c.fillStyle='#0b1424bb';c.beginPath();c.ellipse(cx,cy+2,17,5,0,0,Math.PI*2);c.fill();c.strokeStyle='#ffdda2';c.lineWidth=1;c.stroke();c.restore();
- const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=Math.sin(Date.now()/180+i)*.7;if(!detailedHero(c,E.jobOf(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
+ const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=Math.sin(Date.now()/180+i)*.7;if(!detailedHero(c,E.jobOf(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18,h))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
  if(state.phase==='rest'){rect(c,cx+8,cy-6,3,5,'#f6a444');rect(c,cx+9,cy-8,1,4,'#fff0aa')}label(c,state.phase==='rest'?'CAMP':'PARTY',cx,Math.min(211,cy+15),'#ffeab7',6.5)
 }
 function drawDungeon(c){let t=E.dungeonAt(state.zone).terrain,f=E.floorPlan(state),r=E.currentRoom(state),p=center(r),fraction=phaseFraction(),pt=[p[0]+3,p[1]+6];roomMap(c,t);
@@ -539,14 +539,25 @@ function frame(c,f,x,y,height,maxWidth,alpha=1){
  c.save();c.globalAlpha*=alpha;c.imageSmoothingEnabled=false;c.drawImage(f.im,f.x,f.y,f.w,f.h,Math.round(x-w/2),Math.round(y-h),Math.round(w),Math.round(h));c.restore();return true;
 }
 const heroIndex={sword:0,mage:1,ranger:2,healer:3};
-function heroSprite(c,id,x,y,size=1,dead=false){if(size>=.7&&detailedHero(c,id,x,y,36*size,false,dead?.4:1,36*size))return;legacyHeroSprite(c,E.JOBS.find(j=>j.id===id)?.base||id,x,y,size,dead)}
-function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2){
- const job=E.JOBS.find(j=>j.id===id);
- if(job?.biome>=0&&ART.jobs){
-   c.save();c.translate(x,y);if(action)c.rotate(.09);
-   const ok=frame(c,ART.jobs[job.biome],0,0,height,width,alpha);c.restore();return ok
- }
- return frame(c,ART.heroes?.[heroIndex[id]+(action?4:0)],x,y,height,width,alpha)}
+function heroSprite(c,id,x,y,size=1,dead=false,h){if(size>=.7&&detailedHero(c,id,x,y,36*size,false,dead?.4:1,36*size,h))return;legacyHeroSprite(c,E.JOBS.find(j=>j.id===id)?.base||id,x,y,size,dead)}
+function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2,h,preview=false){
+ const j=E.JOBS.find(j=>j.id===id),advanced=j?.biome>=0;
+ const f=advanced?ART.jobs?.[j.biome]:ART.heroes?.[heroIndex[id]+(action?4:0)];
+ if(!f)return false;
+ c.save();c.translate(x,y);c.globalAlpha*=alpha;
+ if(action&&advanced)c.rotate(.09);
+ if(h)paintRegalia(c,h,j,f,Math.min(height,width*f.h/f.w),preview);
+ else frame(c,f,0,0,height,width);
+ c.restore();return true
+}
+const mantleAtlas=new Image();
+mantleAtlas.onload=()=>{
+ ART.mantles=frames(mantleAtlas,E.JOBS.map((j,i)=>{
+ const x=Math.round(i%5*280.4),y=[0,280,550,818][Math.floor(i/5)];
+ return [x,y,x+280,[280,550,818,1122][Math.floor(i/5)]]
+ }));updateArt()
+};
+mantleAtlas.src='art/mantles.webp';
 function updateArt(){if(state){paintIcons();if(activeTab==="customize")paintJob()}else if(titleMode==='creator')updateCreation()}
 ART.bg=[loadArt('biomes-a',()=>{}),loadArt('biomes-b',()=>{}),loadArt('archive',()=>{})];
 loadArt('jobs',im=>{
@@ -617,7 +628,7 @@ function drawArena(c){
   if(hp>0&&(a.guard||a.ward||a.chill||a.mark||a.root||a.burn||a.poison||a.decay||a.blind||a.expose||a.silence||a.regenRounds||a.inspired||h&&combat.rallied||e?.action==='Preparing strike')){
    c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':a.burn?'#ff6738':a.decay?'#a57ce7':a.poison||a.root||a.regenRounds?'#8ee177':a.silence||a.blind?'#b69ee9':a.expose?'#e2b998':a.inspired?'#ffe79d':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
   }
-  if(h){if(E.jobOf(h).biome>=0)crystalShard(c,x,y-height-3,7,E.SHARDS[E.jobOf(h).biome]);if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,attacking,alpha,attacking?53:38))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
+  if(h){if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,attacking,alpha,attacking?53:38,h))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
   else if(!frame(c,ART.enemies?.[enemyFrame(t,e)],x,y+bob,height,e.boss?95:50,alpha)){c.save();c.globalAlpha=alpha;enemySprite(c,t,e.boss,x,y,e.boss?1.3:.8);c.restore()}
   if(hp>0){const w=e?.boss?44:h?26:22;rect(c,x-w/2-1,y+3,w+2,4,'#0b1421');rect(c,x-w/2,y+4,w*ratio(hp,max)/100,2,h?'#a7efbd':e.boss?'#ffb05b':'#ed8f82');
    if(h){rect(c,x-w/2-1,y+7,w+2,3,'#0b1421');rect(c,x-w/2,y+8,w*ratio(h.mp,E.maxMP(h))/100,1.5,'#71b4ff')}if(h)floatingText(c,stunned?'STUNNED '+a.stun+'s':E.def(h).name,x,y+15,stunned?'#f0cb91':'#f1e9c8',1,7);
@@ -625,7 +636,9 @@ function drawArena(c){
   }else if(h)floatingText(c,'STUNNED '+a.stun+'s',x,y+12,'#f0cb91',.95,7);
  }
  // Attacks have distinct motion, color and timing instead of undifferentiated lines.
- for(const ev of events){
+ const skip=paintCasts(c,show?combat.casts:[],byId,pos,eventT);
+ for(const [i,ev] of events.entries()){
+  if(skip.has(i))continue;
   const from=byId.get(ev.from),to=byId.get(ev.to);if(!from||!to)continue;
   const [ax,ay]=pos(from.a),[bx,by]=pos(to.a),role=from.h?E.def(from.h).id:'enemy',skill=ev.skill||'';
   const support=ev.type==='heal'||ev.type==='buff',magic=role==='mage'||role==='healer',ranged=magic||role==='ranger'||from.e?.range>12;
@@ -647,7 +660,7 @@ function drawArena(c){
  if(combatVictory()){c.save();c.textAlign='center';c.font='bold 17px Georgia';c.fillStyle='#f9dda3';c.strokeStyle='#111725';c.lineWidth=3;c.strokeText('VICTORY',192,27);c.fillText('VICTORY',192,27);c.restore()}
 }
 let lastDraw=0;
-function draw(now=0){if(state&&!document.hidden&&now-lastDraw>32){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
+function draw(now=0){if(state&&!document.hidden&&now-lastDraw>32){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
 /* Hand-drawn original title illustration: starfield, broken mountain sanctuary, Sunheart crystal. */
 function drawTitleArt(){const cv=$('titleCanvas'),c=cv.getContext('2d');c.save();c.scale(2,2);c.imageSmoothingEnabled=false;let seed=61881;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const sky=c.createLinearGradient(0,0,0,240);sky.addColorStop(0,'#07112c');sky.addColorStop(.55,'#1d3464');sky.addColorStop(1,'#5e7790');c.fillStyle=sky;c.fillRect(0,0,320,240);

@@ -953,7 +953,7 @@ function spreadUnits(units,minDistance){
  }
 }
 function tick(s,rand=Math.random){migrate(s);s.seconds++;DominionSim.tick(s);if(s.phase!=='fight'){if(s.seconds%3===0)for(const h of s.heroes)restoreMP(h,1);s.phaseLeft--;if(s.phaseLeft<=0)advancePhase(s,rand);return {damage:0}}
- const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];s.round++;if(s.round%3===0)for(const h of s.heroes)restoreMP(h,1);let total=0,used=[];
+ const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];c.casts=[];s.round++;if(s.round%3===0)for(const h of s.heroes)restoreMP(h,1);let total=0,used=[];
  for(const a of [...p,...es]){a.px=a.x;a.py=a.y;a.cd=Math.max(0,a.cd-1);for(const status of ['guard','ward','taunt','chill','mark','root','blind','silence','expose','inspired'])if(a[status]>0)a[status]--;a.action='Waiting'}
  for(const a of p){for(const id of Object.keys(a.cooldowns))a.cooldowns[id]=Math.max(0,a.cooldowns[id]-1);
   if(a.stun>0){a.stun--;const h=s.heroes.find(h=>h.id===a.id);if(a.stun===0){const recovered=Math.min(stats(s,h).maxHP,Math.max(h.hp,Math.ceil(stats(s,h).maxHP*.20))),amount=recovered-h.hp;h.hp=recovered;if(amount>0)events.push({type:'heal',from:a.id,to:a.id,amount,skill:'Recovery'});log(s,def(h).name+' recovered from stun.','good')}}
@@ -962,11 +962,12 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;DominionSim.tick(s);if(
  const unit=h=>p.find(a=>a.id===h.id),hpRatio=h=>h.hp/stats(s,h).maxHP;
  const act=(a,type,target,amount,skill)=>{a.action=skill||({attack:'Attacking',hurt:'Attacking',heal:'Healing',buff:'Protecting'}[type]||type);events.push({type,from:a.id,to:target.id,amount,skill})};
  const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&h.mp>=mpCost(h,id);
- function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);
+ function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');const start=events.length;apply(ability.name);
   if(h.artPaths?.[id]){
    const index=activeAbilities(h).findIndex(b=>b.id===id);
    Paths.apply(Paths.paths[jobOf(h).id][index],h.artPaths[id],{a,h,unit,hit,heal,ward,status,dot,restoreMP,stats,s,liveEnemies,dist,id,setCount});
   }
+  c.casts.push({id,from:a.id,start,end:events.length,targets:[...new Set(events.slice(start).map(ev=>ev.to))]});
   a.action=ability.name;}
  function hit(a,h,e,mult,skill,options={}){
   if(e.hp<=0)return 0;

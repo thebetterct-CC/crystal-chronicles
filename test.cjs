@@ -692,3 +692,21 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(seen.size,17);assert(E.changeJob(q,h.id,'sword'));assert.equal(E.instinct(h).rank,4)
  console.log('17 distinct instincts, four gates, SP costs, fifth-round triggers and job switching passed.')
 }
+
+{
+ const fx=require('./dist/arts');
+ assert.deepEqual([...fx.ids].sort(),E.JOBS.flatMap(j=>E.activeAbilities({jobId:j.id,classId:j.base}).map(a=>a.id)).sort());
+ const traces=new Set();
+ for(const id of fx.ids){
+  const calls=[],c=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}})},{get(o,k){return o[k]??((...args)=>{assert(args.every(v=>typeof v!=='number'||Number.isFinite(v)),id);calls.push([k,...args])})}});
+  for(const t of [.08,.25,.4,.6,.8,.96])fx.draw(c,id,t,[45,100],[220,130],[[230,110]]);
+  assert(calls.length>36,id);traces.add(JSON.stringify(calls))
+ }
+ assert.equal(traces.size,51);
+ const st=fullyLearned(),h=st.heroes[0],j=E.jobOf(h);
+ h.appearance={[j.id]:{aura:false}};
+ const copy=JSON.parse(JSON.stringify(st));E.migrate(copy);assert(E.valid(copy));assert.equal(copy.heroes[0].appearance[j.id].aura,false);
+ let count=0;
+ for(let i=0;i<150;i++){E.tick(copy,()=>.5);for(const cast of copy.combat?.casts||[]){assert(fx.ids.includes(cast.id));assert(cast.end<=copy.combat.events.length);count++}}
+ assert(count);console.log('Radiance animation traces, save migration and cast events OK')
+}

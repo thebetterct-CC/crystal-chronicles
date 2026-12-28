@@ -90,3 +90,18 @@ summary{cursor:pointer;color:#dce8ff;font-size:.86rem}
  #adventure .battle-panel .battle-scene{width:min(100%,max(470px,calc((100dvh - 276px) * 1.7778)));margin-inline:auto}
  #adventure .battle-panel:has(#stallPanel:not([hidden])) .battle-scene,#adventure .battle-panel:has(#rallyPanel:not([hidden])) .battle-scene{width:min(100%,max(470px,calc((100dvh - 362px) * 1.7778)));margin-inline:auto}
 }
+
+/* Radiance */
+.work18 .stage18{position:static;min-width:0}
+.radiance{display:grid;gap:5px;text-align:left}
+.radiance header,.reel{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.radiance header{color:#ffde94;margin:6px 0;font-weight:bold}
+.radiance button{min-height:36px;font-size:.92rem;padding:6px 8px}
+.radiance small{display:block;color:#becee6;font-size:.8rem}
+.radiance button[aria-pressed=true]{background:linear-gradient(#234e82,#10295b);border-color:var(--gem);color:#ffedb4}
+.radiance button[aria-pressed=true] small{color:var(--gem)}
+.radiance button:disabled{opacity:.74}
+.facets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.reel button:first-child{flex:1;text-align:left}
+.reel button:last-child{width:74px}
+.stage18 summary{cursor:pointer;color:#cae5ff}
