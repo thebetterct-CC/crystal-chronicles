@@ -380,60 +380,71 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
  for(const formation of E.FORMATIONS){const t=E.initial(roster10);t.formation=formation;E.simulate(t,500,()=>.5);assert(t.lastBattle);assert(E.valid(t))}
  console.log('17 job crystals, shared unlocks, skill transfer, old saves, equipment, targeting, formations and reports passed.');
 }
-// v0.19. Test gates even with banked SP, plus job-specific progression on all jobs.
+// v0.21. Job rank gates, independent trees and all 51 distinct active arts.
 {
- const q=E.initial();const h=q.heroes[0];for(const j of E.JOBS.slice(4))q.jobCrystals[j.id]=1;
+ const q=E.initial(),h=q.heroes[0],ids=new Set(),passives=new Set();
+ for(const j of E.JOBS.slice(4))q.jobCrystals[j.id]=1;
  for(const j of E.JOBS){
   if(E.jobOf(h)!==j)assert(E.changeJob(q,h.id,j.id));
   const [a,b,c]=E.activeAbilities(h).map(x=>x.id);
+  for(const art of E.activeAbilities(h)){assert(!ids.has(art.id));ids.add(art.id)}
+  for(const sk of E.def(h).skills){assert(!passives.has(sk[0]));passives.add(sk[0])}
   assert.equal(E.knownArts(h),0);assert.equal(h.points,1);assert(E.buyAbility(q,h.id,a));h.points=100;
   h.jobWins=23;assert(!E.buyAbility(q,h.id,b));h.jobWins=24;assert(E.buyAbility(q,h.id,b));assert.equal(h.points,97);
   h.jobWins=89;assert(!E.buyAbility(q,h.id,c));h.jobWins=90;assert(E.buyAbility(q,h.id,c));assert.equal(h.points,92);
-  for(const t of E.TALENTS)assert(E.buyTalent(q,h.id,t[0]));
-  assert.equal(E.mpCost(h,a),E.MP_COST[a]-1);assert.equal(E.knownArts(h),3);assert.equal(E.jobRank(q.heroes[1]),1);
+  for(const k of [0,1,2])assert(E.buySkill(q,h.id,k));
+  assert.equal(E.knownArts(h),3);assert.equal(E.jobRank(q.heroes[1]),1);
  }
+ assert.equal(ids.size,51);assert.equal(passives.size,51);
  const saved=E.migrate(JSON.parse(JSON.stringify(q)));
- for(const j of E.JOBS){assert(E.changeJob(saved,h.id,j.id));const x=saved.heroes[0];assert.equal(E.jobRank(x),16);assert.equal(x.points,84);assert.equal(E.knownArts(x),3);assert.equal(x.talents.flow,1)}
- console.log('17 independent jobs, 24/90 victory gates, eight talents, save round-trip and SP accounting verified.');
+ for(const j of E.JOBS){assert(E.changeJob(saved,h.id,j.id));const x=saved.heroes[0];assert.equal(E.jobRank(x),16);assert.equal(x.points,89);assert.deepEqual(x.skills,[1,1,1]);assert.equal(E.knownArts(x),3)}
+ console.log('51 distinct arts and linked passive names, 24/90 victory gates, save round-trip and SP accounting verified.');
 }
+// Legacy active and inactive job progress migrates by family slot and retired talents refund precisely.
 {
- const q=E.initial(),h=q.heroes.find(hero=>E.activeAbilities(hero).some(a=>a.id==='dawnlight'));
- assert(E.buyAbility(q,h.id,'dawnlight'));assert.equal(E.abilityRoundCooldown(h,'dawnlight'),2);
- h.jobWins=18;h.points=2;assert(E.buyAbility(q,h.id,'dawnlight'));assert.equal(E.abilityRoundCooldown(h,'dawnlight'),1);
+ const q=E.initial(),h=q.heroes[0];q.jobCrystals.grove=1;q.jobCrystals.ash=1;assert(E.changeJob(q,h.id,'grove'));delete q.jobKitVersion;
+ h.abilityRanks={sanctuary:2,dawnlight:1,radiant_ward:0};h.abilityAuto={sanctuary:false,dawnlight:true,radiant_ward:true};
+ h.abilityUses={sanctuary:30,dawnlight:50,radiant_ward:0};h.points=3;h.skills=[6,4,2];h.jobWins=90;h.talents={force:10,reserve:4,signature:3,heritage:1};
+ h.jobBook.ash={points:2,skills:[0,0,0],abilityRanks:{starfire:1,frostbind:0,rift_bolt:0},abilityAuto:{starfire:false},abilityUses:{starfire:20},jobWins:24,talents:{flow:4,precision:5}};
+ q.combat.party[0].cooldowns={sanctuary:3,dawnlight:1,radiant_ward:0};
+ const m=E.migrate(JSON.parse(JSON.stringify(q))),x=m.heroes[0];
+ assert.deepEqual(x.abilityRanks,{verdant_circle:2,lifebloom:1,briar_covenant:0});assert.equal(x.abilityAuto.verdant_circle,false);assert.equal(m.combat.party[0].cooldowns.verdant_circle,3);
+ assert.deepEqual(x.skills,[6,4,2]);assert.equal(x.points,3+18+4+7+2);assert(!x.talents);
+ E.migrate(m);assert.equal(x.points,34);assert(E.changeJob(m,x.id,'ash'));assert.equal(x.points,12);assert.equal(x.abilityRanks.inferno,1);assert.equal(x.abilityAuto.inferno,false);
+ assert(E.changeJob(m,x.id,'grove'));assert.equal(x.points,34);assert.equal(x.abilityRanks.verdant_circle,2);
+ console.log('Retired talents refund active and inactive jobs once; learned arts, rank, SP, auto-use, cooldowns and invested passives survive.');
 }
-// v0.20. Each job keeps the original art IDs but has a signature and two ranks-based specialization paths.
-{
- const names=new Set();
- for(const j of E.JOBS){
-  const q=E.initial(),h=q.heroes[0];
-  q.jobCrystals[j.id]=1;if(j.id!==E.jobOf(h).id)assert(E.changeJob(q,h.id,j.id));
-  const art=E.signatureArt(j),base=E.ABILITIES[j.base];
-  assert.deepEqual(E.activeAbilities(h).map(a=>a.id),base.map(a=>a.id));
-  assert(!names.has(art.name));names.add(art.name);
-  h.points=100;h.jobWins=36;
-  assert(!E.buyTalent(q,h.id,'signature'));assert(E.buyAbility(q,h.id,art.id));assert(!E.buyTalent(q,h.id,'signature'));
-  h.jobWins=42;assert(E.buyTalent(q,h.id,'signature'));assert(!E.buyTalent(q,h.id,'signature'));
-  h.jobWins=66;assert(E.buyTalent(q,h.id,'heritage'));
-  const copy=E.migrate(JSON.parse(JSON.stringify(q)));assert.equal(copy.heroes[0].talents.signature,1);
-  assert.equal(copy.heroes[0].talents.heritage,1);
-  q.phase='fight';q.round=0;h.mp=E.maxMP(h);
-  for(const [i,x] of q.heroes.entries()){
-   x.hp=Math.ceil(E.stats(q,x).maxHP*.35);if(i!==0){x.mp=0;for(const a of E.activeAbilities(x))x.abilityAuto[a.id]=false}
-   Object.assign(q.combat.party[i],{x:40+i,y:30,cd:0});
-  }
-  const e=q.combat.enemies[0];Object.assign(e,{x:47,y:30,hp:2000,maxHP:4000,atk:1,def:30,boss:true,mark:0,chill:j.id==='ice'?3:0});
-  const second={...e,id:'e99',boss:false,x:48,y:45};q.combat.enemies=[e,second];
-  const out=E.tick(q,()=>.5);
-  assert(out.used.includes(art.name),j.name+' did not cast '+art.name);
-  assert.equal(h.abilityUses[art.id],1);assert(h.mp>=0);
-  if(j.id==='moon')assert.equal(e.mark,7);
-  if(j.id==='marsh')assert(second.chill>=4);
-  if(j.id==='spore')assert(e.mark>=3&&second.mark>=3);
-  if(j.id==='sand')assert(q.combat.party[0].guard>=6&&e.taunt>0);
-  if(j.id==='prism')assert(q.combat.party.slice(1).every(a=>a.ward>=4));
-  if(j.id==='star')assert(q.heroes[0].mp>=0);
+// Exercise every crystal art independently with scoped conditions allowing its AI to cast.
+function artTest21(j,art){
+ const q=E.initial(),h=q.heroes[0];q.jobCrystals[j.id]=1;
+ if(j.id!==E.jobOf(h).id)assert(E.changeJob(q,h.id,j.id));assert(E.buyAbility(q,h.id,art.id));
+ q.phase='fight';q.round=0;h.mp=E.maxMP(h);
+ for(const [i,x] of q.heroes.entries()){
+  x.hp=Math.ceil(E.stats(q,x).maxHP*.35);if(i!==0){x.mp=0;for(const a of E.activeAbilities(x))x.abilityAuto[a.id]=false}
+  Object.assign(q.combat.party[i],{x:40+i,y:30,cd:0});
  }
- assert.equal(names.size,17);console.log('All 17 signature arts cast with original IDs; rank gates, passives, persistence, marks, chill, guard and wards verified.');
+ const e=q.combat.enemies[0];Object.assign(e,{x:47,y:30,hp:2000,maxHP:4000,atk:1,def:30,boss:true,mark:0,chill:0,cd:5,role:'Shaman'});
+ const second={...e,id:'e99',boss:false,x:48,y:38,role:'Guardian'};q.combat.enemies=[e,second];
+ const before=h.mp,out=E.tick(q,()=>.5);
+ assert(out.used.includes(art.name),j.name+' did not cast '+art.name);assert.equal(h.abilityUses[art.id],1);
+ assert(h.mp>=0&&h.mp<=E.maxMP(h));assert(h.mp>=before-art.mp&&h.mp<=before-art.mp+((art.id==='comet_mend'||art.id==='astral_benediction')?4:art.id==='riptide_renewal'?3:0),art.name+' MP');
+ assert(E.valid(q));
+ return {q,h,e,second,out}
+}
+{
+ for(const j of E.JOBS.slice(4))for(const art of E.activeAbilities({jobId:j.id,classId:j.base}))artTest21(j,art);
+ const art=(job,id)=>{const j=E.JOBS.find(x=>x.id===job);return artTest21(j,E.activeAbilities({jobId:j.id,classId:j.base}).find(a=>a.id===id))};
+ const fire=art('ash','inferno');assert(fire.e.burn>0);const bh=fire.e.hp;E.tick(fire.q,()=>.5);assert(fire.e.hp<bh);assert(fire.q.combat.events.some(e=>e.skill==='Burning'));
+ const poison=art('spore','needleburst');assert(poison.e.poison>0||poison.second.poison>0);
+ const hex=art('marsh','bog_hex');assert(hex.e.root>0&&hex.second.root>0&&hex.e.chill>0);
+ const brand=art('moon','lunar_brand');assert(brand.e.mark>0||brand.second.mark>0);
+ const prism=art('prism','prism_bulwark');assert(prism.q.combat.party.every(a=>a.ward>0));
+ const bloom=art('grove','verdant_circle');assert(bloom.q.combat.party.every(a=>a.regenRounds>0));
+ const star=art('star','constellation');assert(star.q.heroes.slice(1).every(h=>h.mp>=8));assert(star.q.combat.party.slice(1).every(a=>a.inspired>0));
+ const voidArt=art('void','nullfield');assert(voidArt.e.silence>0&&voidArt.second.silence>0);
+ const expose=art('sand','dune_spike');assert(expose.e.expose>0||expose.second.expose>0);
+ let copy=E.migrate(JSON.parse(JSON.stringify(fire.q)));assert.deepEqual(copy.combat,fire.q.combat);
+ console.log('All 39 crystal arts cast, with burn, poison, root, mark, ward, regrowth, inspiration, silence, exposure and mid-battle save persistence verified.');
 }
 // Area generation: names and map identities are deterministic, distinct within worlds, and no world prefixes on dungeon names.
 {
@@ -445,4 +456,22 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
   for(const q of d){assert.equal(q.land,E.biomeName(q.terrain,w));assert(q.name.length<85)}
  }
  console.log('23,200 named dungeon instances and 1,300 thematic region instances verified.');
+}
+// Exercise upgraded effects, toggles, depleted mana and mixed-job campaigns.
+{
+ const j=E.JOBS.find(j=>j.id==='ash'),art=E.activeAbilities({jobId:j.id,classId:j.base})[0];
+ const fire=artTest21(j,art),q=fire.q,h=fire.h,k=E.skillBranches(h).find(x=>x.ability.id===art.id).passive;
+ h.points=10;for(let i=0;i<5;i++)assert(E.buySkill(q,h.id,k));assert.equal(E.branchRank(h,art.id),5);
+ assert(E.setAbilityAuto(q,h.id,art.id,false));q.combat.party[0].cooldowns[art.id]=0;h.mp=E.maxMP(h);
+ const count=h.abilityUses[art.id];E.tick(q,()=>.5);assert.equal(h.abilityUses[art.id],count);
+ assert(E.setAbilityAuto(q,h.id,art.id,true));h.mp=0;E.tick(q,()=>.5);assert.equal(h.abilityUses[art.id],count);
+ const voidJob=E.JOBS.find(j=>j.id==='void'),decay=artTest21(voidJob,E.activeAbilities({jobId:voidJob.id,classId:voidJob.base})[1]);
+ assert(decay.e.decay>0||decay.second.decay>0);E.tick(decay.q,()=>.5);assert(decay.q.combat.events.some(x=>x.skill==='Decay'));
+ for(const jobs of [['grave','ash','moon','grove'],['sand','ice','spore','tide'],['prism','void','shade','star'],['grave','marsh','moon','tide']]){
+  const s=E.initial();
+  jobs.forEach((key,i)=>{const x=s.heroes[i];s.jobCrystals[key]=1;assert(E.changeJob(s,x.id,key));x.jobWins=90;x.points=35;for(const a of E.activeAbilities(x))assert(E.buyAbility(s,x.id,a.id));for(const k of [0,1,2])for(let n=0;n<4;n++)assert(E.buySkill(s,x.id,k));x.hp=E.stats(s,x).maxHP;x.mp=E.maxMP(x)});
+  for(let n=0;n<2500;n++){E.tick(s,()=>.37);if(n%100===0){assert(E.valid(s));for(const x of s.heroes){assert(Number.isFinite(x.hp)&&x.hp>=0);assert(Number.isFinite(x.mp)&&x.mp>=0&&x.mp<=E.maxMP(x))}}}
+  assert(s.totalKills>0&&s.totalClears>0);
+ }
+ console.log('Independent toggles, mana depletion, passive upgrades, decay and four mixed-job expeditions verified.');
 }

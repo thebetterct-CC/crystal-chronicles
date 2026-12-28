@@ -1,6 +1,7 @@
 (function(root){
 'use strict';
 const Atlas=typeof module!=='undefined'?require('./atlas.js'):root.CrystalAtlas;
+const JobKits=typeof module!=='undefined'?require('./jobs.js'):root.CrystalJobs;
 const HEROES=[
  {id:'sword',name:'Kael',job:'Vanguard',hp:110,atk:15,def:7,color:'#d9a366',ability:'Guard Break',skills:[['Might','+3 attack per rank','atk',3],['Iron Resolve','+12 maximum HP','hp',12],['Bulwark','+2 defense','def',2]]},
  {id:'mage',name:'Lyra',job:'Arcanist',hp:70,atk:22,def:2,color:'#b99cea',ability:'Starfire',skills:[['Astral Force','+4 attack per rank','atk',4],['Ward','+10 maximum HP','hp',10],['Arcane Aegis','+2 defense','def',2]]},
@@ -33,7 +34,7 @@ const ABILITIES={
 const MANA={sword:36,mage:60,ranger:44,healer:68};
 const MP_COST={iron_aegis:14,guard_break:10,crescent_slash:14,starfire:18,frostbind:13,rift_bolt:16,twin_shot:11,hunters_mark:10,volley:15,sanctuary:22,dawnlight:15,radiant_ward:12};
 for(const a of Object.values(ABILITIES).flat())a.mp=MP_COST[a.id];
-function maxMP(h){return MANA[h.classId||h.id]+4*talent(h,"reserve")+Math.min(20,Math.floor((h.level-1)/2))+gearBonus(h,'mp')+trainingRank(h,'focus')*trainingValue(h,'focus')}
+function maxMP(h){return MANA[h.classId||h.id]+Math.min(20,Math.floor((h.level-1)/2))+gearBonus(h,'mp')+trainingRank(h,'focus')*trainingValue(h,'focus')}
 function restoreMP(h,amount){h.mp=Math.min(maxMP(h),Math.max(0,(Number.isFinite(h.mp)?h.mp:maxMP(h))+amount))}
 const SIGNATURE={sword:'guard_break',mage:'starfire',ranger:'twin_shot',healer:'dawnlight'};
 function activeAbilities(h){return JOB_ABILITIES[h.jobId||h.classId||h.id]||ABILITIES[h.classId||h.id]||[]}
@@ -44,7 +45,7 @@ function abilityRoundCooldown(h,id){const a=activeAbilities(h).find(a=>a.id===id
 function setAbilityAuto(s,heroId,id,enabled){const h=s.heroes.find(h=>h.id===heroId);if(!h||typeof enabled!=='boolean'||!abilityUnlocked(h,id))return false;if(!h.abilityAuto)h.abilityAuto=abilityMap(h,true);h.abilityAuto[id]=enabled;return true}
 const TREE_BRANCHES={sword:[1,2,0],mage:[0,2,1],ranger:[0,2,1],healer:[1,0,2]};
 function skillBranches(h){return activeAbilities(h).map((ability,i)=>({ability,passive:TREE_BRANCHES[h.classId||h.id][i]}))}
-const JOB_FIELDS=['points','skills','abilityRanks','abilityAuto','abilityUses','jobWins','talents'];
+const JOB_FIELDS=['points','skills','abilityRanks','abilityAuto','abilityUses','jobWins'];
 function jobRank(h){return 1+Math.floor((h.jobWins||0)/6)}
 function knownArts(h){return activeAbilities(h).filter(a=>h.abilityRanks[a.id]).length}
 function requiredRank(h,id){return abilityUnlocked(h,id)?4:[1,5,16][knownArts(h)]}
@@ -57,28 +58,16 @@ function jobVictory(s,h){
  h.points+=gain;
  if(rank===5||rank===16)log(s,def(h).name+' · '+jobOf(h).name+' rank '+rank+' · +'+gain+' SP. A new art is available.','rare')
 }
-const TALENTS=[
- ['force','Potency','+3% attack damage and spell healing',10,2],
- ['reserve','Mana well','+4 maximum MP',10,2],
- ['precision','Precision','+1% critical chance',10,3],
- ['ward','Fortitude','+1% damage resistance',10,4],
- ['flow','Efficiency','−1 MP per cast',4,6],
- ['pierce','Penetration','Ignore 2% more defense',10,8],
- ['ruin','Ferocity','+4% critical damage',10,10],
- ['rhythm','Rhythm','+1 MP per basic attack',2,14]
-];
-function talentsFor(h){return [...TALENTS,...JOB_TALENTS[jobOf(h).id]]}
-function talent(h,key){return h.talents?.[key]||0}
-function talentInfo(h,t){
- const n=talent(h,t[0]),special=t[0]==='signature'||t[0]==='heritage',need=t[4]+n*(special?6:t[0]==='rhythm'?10:2),cost=special?2+Math.floor(n/2):1+Math.floor(n/4),requiresArt=t[0]==='signature'&&!abilityUnlocked(h,JOB_ARTS[jobOf(h).id][0]);
- return {n,need,cost,requiresArt,can:n<t[3]&&!requiresArt&&jobRank(h)>=need&&h.points>=cost}
+// Removed talent grid: refund each retired rank at its actual former SP cost.
+const RETIRED_TALENT_LIMITS={force:10,reserve:10,precision:10,ward:10,flow:4,pierce:10,ruin:10,rhythm:2,signature:3,heritage:3};
+function talentRefund(record){
+ let refund=0;for(const [key,max] of Object.entries(RETIRED_TALENT_LIMITS)){
+  const count=Math.min(max,Math.max(0,Math.floor(Number(record.talents?.[key])||0)));
+  for(let n=0;n<count;n++)refund+=key==='signature'||key==='heritage'?2+Math.floor(n/2):1+Math.floor(n/4)
+ }
+ return refund
 }
-function buyTalent(s,id,key){
- const h=s.heroes.find(x=>x.id===id),t=h&&talentsFor(h).find(x=>x[0]===key);if(!h||!t)return false;
- const info=talentInfo(h,t);if(!info.can)return false;
- h.points-=info.cost;h.talents??={};h.talents[key]=info.n+1;return true
-}
-function mpCost(h,id){return MP_COST[id]-talent(h,'flow')}
+function mpCost(h,id){return MP_COST[id]??0}
 function buyAbility(s,heroId,id){const h=s.heroes.find(h=>h.id===heroId);if(!h||!canBuyAbility(h,id))return false;const cost=abilityCost(h,id);h.points-=cost;h.abilityRanks[id]=(h.abilityRanks[id]||0)+1;if(h.abilityRanks[id]===1)h.abilityAuto[id]=true;log(s,def(h).name+(h.abilityRanks[id]===1?' learned ':' mastered ')+activeAbilities(h).find(a=>a.id===id).name+'.','good');return true}
 function canBuyPassive(h,k){return Number.isInteger(k)&&k>=0&&k<3&&h.points>=1&&skillBranches(h).some(b=>b.passive===k&&abilityUnlocked(h,b.ability.id))}
 const DUNGEONS=[
@@ -384,8 +373,8 @@ function emptyGear(){return Object.fromEntries(EQUIPMENT_SLOTS.map(slot=>[slot.i
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function validRoster(roster){return Array.isArray(roster)&&roster.length===4&&roster.every(r=>r&&typeof r.name==='string'&&r.name.trim().length>=1&&r.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(r.name)&&HEROES.some(c=>c.id===r.classId)&&(r.abilityId===undefined||r.abilityId===''||ABILITIES[r.classId].some(a=>a.id===r.abilityId)))}
 function makeHeroes(roster){const chosen=roster===undefined?HEROES.map(c=>({name:c.name,classId:c.id})):roster;if(!validRoster(chosen))throw new Error('Invalid party');return chosen.map((r,i)=>{const c=HEROES.find(d=>d.id===r.classId);return {id:HEROES[i].id,classId:c.id,name:r.name.trim(),level:1,xp:0,points:r.abilityId?0:1,skills:[0,0,0],abilityRanks:Object.fromEntries(ABILITIES[c.id].map(a=>[a.id,a.id===r.abilityId?1:0])),hp:c.hp,mp:MANA[c.id],gear:emptyGear(),abilityAuto:abilityMap({classId:c.id},true),abilityUses:abilityMap({classId:c.id},0)}})}
-function initial(roster){let s={version:1,formation:"Balanced",jobCrystals:{},timeVersion:1,roamVersion:1,worldVersion:3,cosmosVersion:1,restoredWorlds:{},farmWorld:0,progressionVersion:2,economyVersion:1,liberated:{},autoSellRarities:[...AUTO_SELL_DEFAULT],trainingGold:0,storageMissed:0,stall:null,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);startTravel(s,null);s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;return s}
-function def(h){const d=HEROES.find(x=>x.id===(h.classId||h.id));if(h.jobId&&JOB_INDEX[h.jobId])return {...d,name:h.name||d.name,job:jobOf(h).name};return h.name&&h.name!==d.name?{...d,name:h.name}:d}
+function initial(roster){let s={version:1,jobKitVersion:1,formation:"Balanced",jobCrystals:{},timeVersion:1,roamVersion:1,worldVersion:3,cosmosVersion:1,restoredWorlds:{},farmWorld:0,progressionVersion:2,economyVersion:1,liberated:{},autoSellRarities:[...AUTO_SELL_DEFAULT],trainingGold:0,storageMissed:0,stall:null,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);startTravel(s,null);s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;return s}
+function def(h){const d=HEROES.find(x=>x.id===(h.classId||h.id)),j=jobOf(h);return {...d,name:h.name||d.name,job:j.name,color:j.color,skills:JOB_PASSIVES[j.id]}}
 const RARITIES=[
  {id:'common',name:'Common',min:0,max:0},{id:'uncommon',name:'Uncommon',min:1,max:2},{id:'rare',name:'Rare',min:3,max:4},{id:'epic',name:'Epic',min:5,max:5},{id:'legendary',name:'Legendary',min:6,max:6}
 ];
@@ -414,7 +403,7 @@ function trainCost(h,id='power'){if(trainingRank(h,id)>=trainingCap(h,id))return
 function train(s,heroId,id='power'){const h=s.heroes.find(x=>x.id===heroId),t=TRAININGS.find(x=>x.id===id);if(!h||!t)return false;const cost=trainCost(h,id);if(!Number.isFinite(cost)||s.gold<cost)return false;const hp=stats(s,h).maxHP,mp=maxMP(h);h.trainingRanks||={};h.trainingRanks[id]=trainingRank(h,id)+1;s.gold-=cost;s.trainingGold=(s.trainingGold||0)+cost;h.hp=Math.min(stats(s,h).maxHP,h.hp+Math.max(0,stats(s,h).maxHP-hp));h.mp=Math.min(maxMP(h),h.mp+Math.max(0,maxMP(h)-mp));log(s,def(h).name+' trained '+t.name+' · −'+cost+' gold.','good');return true}
 function stats(s,h){const d=def(h),bonus=gearTotals(h),growth=statGrowth(h.level);
  return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*growth),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth),
- crit:Math.min(55,8+bonus.crit+talent(h,"precision")+(jobOf(h).id==='ranger'?2*heritage(h):0)),critPower:Math.min(150,50+bonus.critPower+4*talent(h,"ruin")),heal:Math.min(100,bonus.heal+3*talent(h,"force")+(jobOf(h).id==='healer'?2*heritage(h):0)),pierce:Math.min(75,bonus.pierce+2*talent(h,"pierce")),resist:Math.min(45,bonus.resist+talent(h,"ward")),regen:Math.min(4,bonus.regen+talent(h,"rhythm"))}
+ crit:Math.min(55,8+bonus.crit),critPower:Math.min(150,50+bonus.critPower),heal:Math.min(100,bonus.heal),pierce:Math.min(75,bonus.pierce),resist:Math.min(45,bonus.resist),regen:Math.min(4,bonus.regen)}
 }
 const xpNeed=h=>xpNeedAt(h.level);
 const partyLevel=s=>Math.min(...s.heroes.map(h=>h.level));
@@ -457,36 +446,55 @@ const JOBS=[
 ];
 function AIText(id){return {sword:'Guard allies and draw enemies into melee.',mage:'Chill dangerous foes and blast clusters.',ranger:'Hunt weakened targets with ranged attacks.',healer:'Heal wounds and protect allies with wards.'}[id]}
 const JOB_INDEX=Object.fromEntries(JOBS.map(j=>[j.id,j]));
-// [stable art ID, visible name, effect, signature talent, per-rank effect, heritage talent, per-rank effect]
-// Stable IDs allow pre-0.20 learned arts and toggles to carry into the new jobs.
-const JOB_ARTS={
- sword:['guard_break','Guard Break','','Shield Wall','+1 self-guard round from Guard Break','Iron Stance','+2% resistance while guarding'],
- mage:['starfire','Starfire','','Falling Stars','+8% attack power to Starfire splash damage','Aether Discipline','Refund 1 MP after every spell'],
- ranger:['twin_shot','Twin Shot','','Second Arrow','+8% attack power to the second arrow','Keen Instinct','+2% critical chance'],
- healer:['dawnlight','Dawnlight','','Beacon of Mercy','+10% attack power to Dawnlight healing','Gentle Light','+2% healing power'],
- grove:['sanctuary','Verdant Circle','Also restore 3% of each target’s maximum HP.','Deep Roots','+1% maximum HP restored by Verdant Circle','Living Canopy','+1% maximum HP to periodic Regrowth'],
- moon:['hunters_mark','Lunar Brand','Mark lasts 6 rounds. Prioritizes unmarked durable foes.','Silver Oath','+1 round to Lunar Brand','Moonlit Hunt','+5% damage to marked enemies'],
- grave:['guard_break','Soul Reaver','Restore an extra 15% of damage dealt as HP.','Reaping Edge','+4% damage dealt restored by Soul Reaver','Deathless','+2% of all damage dealt restored as HP'],
- ash:['starfire','Inferno','Splash damage is 95% attack power.','Wildfire','+7% attack power to Inferno splash','Combustion','+3% spell damage'],
- star:['radiant_ward','Astral Benediction','Also restore 4 MP to the warded ally.','Celestial Gift','+1 MP restored by Astral Benediction','Star Current','+1 MP per periodic party pulse'],
- shade:['twin_shot','Executioner’s Fang','Each arrow deals 25% extra damage to foes below half HP.','Final Cut','+7% damage to wounded foes from these arrows','Killing Intent','+5% damage to foes below half HP'],
- marsh:['frostbind','Bog Hex','Chill nearby enemies within 20 units of the target.','Deep Mire','+1 round to Bog Hex chill','Mirecraft','+1 round to chill from basic attacks'],
- sand:['iron_aegis','Sirocco Bastion','Guard for 5 rounds and taunt foes within 40 units for 3 rounds.','Dune Rampart','+1 self-guard round from Sirocco Bastion','Sandstone Skin','+3% damage reduction while guarding'],
- ice:['frostbind','Absolute Zero','May target chilled foes; deals double damage to them. Prioritizes durable targets.','Permafrost','+10% attack power to Absolute Zero','Winter’s Grip','+5% damage to chilled foes'],
- tide:['sanctuary','Healing Tide','Healing radius increases to 42 units; also restore 2% of target maximum HP.','High Tide','+1% maximum HP restored by Healing Tide','Ocean’s Embrace','+1 round to wards from healing spells'],
- spore:['volley','Sporeburst','Mark every target for 3 rounds before hitting it.','Spore Cloud','+8% attack power to Sporeburst','Mycelial Bond','+1 round to marks from basic attacks'],
- prism:['iron_aegis','Prism Bulwark','Ward the entire living party, regardless of distance.','Refracted Light','+1 round to Prism Bulwark party wards','Crystal Resonance','+1 round to periodic party wards'],
- void:['rift_bolt','Event Horizon','Ignore an additional 25 percentage points of enemy defense.','Singularity','+5 percentage points of armor penetration to Event Horizon','Void Siphon','+1 MP per basic attack']
+// The founding arts are already unique. Give each its own mastery effect;
+// crystal jobs use their fully independent kits in jobs.js.
+const FOUNDING_BRANCHES={
+ sword:[['Shield Formation','+1 ally ward round per 3 ranks'],['Ironclad Edge','+2 percentage points of armor penetration per rank'],['Crescent Technique','+3% attack power to Crescent Slash per rank']],
+ mage:[['Falling Stars','+3% attack power to Starfire splash per rank'],['Winter Rune','+1 chill round per 3 ranks'],['Rift Weaving','+3% attack power to Rift Bolt per rank']],
+ ranger:[['Split Arrow','+3% attack power to the second shot per rank'],['Tracker’s Eye','+1 mark round per 3 ranks'],['Rain of Arrows','+3% attack power to Volley per rank']],
+ healer:[['Hallowed Ground','+3% attack power to Sanctuary healing per rank'],['Beacon of Mercy','+3% attack power to Dawnlight healing per rank'],['Luminous Aegis','+1 ward round per 3 ranks']]
 };
-const JOB_ABILITIES={},JOB_TALENTS={};
+const JOB_ABILITIES={},JOB_PASSIVES={};
 for(const j of JOBS){
- const [id,name,extra,sigLabel,sigEffect,heritageLabel,heritageEffect]=JOB_ARTS[j.id];
- JOB_ABILITIES[j.id]=ABILITIES[j.base].map(a=>a.id!==id?a:{...a,name,signature:true,description:(j.id==='ash'?'Deal 155% attack damage to a target and 95% to enemies clustered within 28 units of it.':j.id==='moon'?'Deal 110% attack damage and mark the target for 6 rounds. Marked enemies take 20% more damage from the party.':j.id==='sand'?a.description.replace('for 4 rounds','for 5 rounds'):a.description)+(extra&&j.id!=='ash'?' '+extra:''),trigger:j.id==='ice'?'When a boss, elite, or durable foe is in range, including chilled foes.':j.id==='tide'?'When at least two allies within 42 units are below 80% HP.':a.trigger});
- JOB_TALENTS[j.id]=[['signature',sigLabel,sigEffect,3,8],['heritage',heritageLabel,heritageEffect,j.id==='prism'?2:3,12]];
+ const base=HEROES.find(h=>h.id===j.base),advanced=JobKits.JOB_KITS[j.id];
+ JOB_ABILITIES[j.id]=advanced||ABILITIES[j.base].map((a,i)=>({...a,passive:FOUNDING_BRANCHES[j.id][i][0],effect:FOUNDING_BRANCHES[j.id][i][1]}));
+ JOB_PASSIVES[j.id]=base.skills.map(x=>[...x]);
+ JOB_ABILITIES[j.id].forEach((a,i)=>{
+  MP_COST[a.id]=a.mp;
+  const k=TREE_BRANCHES[j.base][i],old=base.skills[k],unit=k===0?'attack and healing power':k===1?'maximum HP':'defense';
+  JOB_PASSIVES[j.id][k]=[a.passive,'+'+old[3]+' '+unit+' per rank. '+a.effect+' (first 10 ranks).',old[2],old[3]];
+ })
 }
-function signatureArt(j){return JOB_ABILITIES[j.id].find(a=>a.signature)}
-function artRank(h){return talent(h,'signature')}
-function heritage(h){return talent(h,'heritage')}
+function branchRank(h,id){
+ const a=activeAbilities(h),i=a.findIndex(x=>x.id===id);
+ return i<0?0:Math.min(10,Math.max(0,h.skills?.[TREE_BRANCHES[h.classId||h.id][i]]||0))
+}
+// Preserve learned slots, cooldowns and auto-use preferences when upgrading an
+// old save, including inactive jobs. Old talent SP is returned to that job.
+function migrateJobKits(s){
+ if(s.jobKitVersion===1)return;
+ function convert(record,j,active){
+  if(!record||!j)return 0;
+  const old=ABILITIES[j.base],next=JOB_ABILITIES[j.id],advanced=j.biome>=0;
+  const remap=(map,fallback)=>Object.fromEntries(next.map((a,i)=>[a.id,map?.[a.id]??map?.[old[i].id]??fallback]));
+  if(record.abilityRanks)record.abilityRanks=remap(record.abilityRanks,0);
+  if(record.abilityAuto)record.abilityAuto=remap(record.abilityAuto,true);
+  if(record.abilityUses)record.abilityUses=advanced?Object.fromEntries(next.map(a=>[a.id,record.abilityUses[a.id]??0])):remap(record.abilityUses,0);
+  if(active?.cooldowns)active.cooldowns=remap(active.cooldowns,0);
+  const refund=talentRefund(record);
+  if(refund)record.points=(record.points||0)+refund;
+  delete record.talents;
+  return refund
+ }
+ let refund=0;
+ for(const h of s.heroes){
+  refund+=convert(h,jobOf(h),s.combat?.party?.find(x=>x.id===h.id));
+  for(const [key,record] of Object.entries(h.jobBook||{}))refund+=convert(record,JOB_INDEX[key]);
+  h.mp=clamp(h.mp,0,maxMP(h))
+ }
+ s.jobKitVersion=1;
+ if(refund)log(s,'The company’s skill trees have changed. '+refund+' SP returned to the corresponding jobs.','rare');
+}
 
 const TARGETS=['Instinct','Nearest','Weakest','Support','Boss','Retinue'],FORMATIONS=['Balanced','Phalanx','Spread'];
 function jobOf(h){return JOB_INDEX[h.jobId]||JOB_INDEX[h.classId||h.id]}
@@ -497,15 +505,16 @@ function grantJob(s,b,silent=false){
  if(!silent){s.lastCrystal=j.id;log(s,'◆ '+j.name+' job crystal · '+BIOMES[b],'rare')}
 }
 function changeJob(s,id,key){
+ migrateJobKits(s);
  const h=s.heroes.find(x=>x.id===id),j=JOBS.find(x=>x.id===key);
  if(!h||!j||!jobOpen(s,j)||jobOf(h)===j)return false;
  const unit=s.combat.party.find(u=>u.id===id),old=activeAbilities(h),hp=h.hp/stats(s,h).maxHP,mp=h.mp/maxMP(h);
- const transfer=map=>Object.fromEntries(ABILITIES[j.base].map((a,i)=>[a.id,map[old[i].id]]));
+ const transfer=map=>Object.fromEntries(JOB_ABILITIES[j.id].map((a,i)=>[a.id,map[old[i].id]||0]));
  h.jobBook??={};
  h.jobBook[jobOf(h).id]=Object.fromEntries(JOB_FIELDS.map(k=>[k,h[k]]));
  unit.cooldowns=transfer(unit.cooldowns);
  h.classId=j.base;h.jobId=j.id;
- const record=h.jobBook[j.id]||{points:1,skills:[0,0,0],abilityRanks:abilityMap(h,0),abilityAuto:abilityMap(h,true),abilityUses:abilityMap(h,0),jobWins:0,talents:{}};
+ const record=h.jobBook[j.id]||{points:1,skills:[0,0,0],abilityRanks:abilityMap(h,0),abilityAuto:abilityMap(h,true),abilityUses:abilityMap(h,0),jobWins:0};
  for(const key of JOB_FIELDS)h[key]=record[key];
  delete h.jobBook[j.id];
  h.hp=hp>0?Math.max(1,Math.floor(hp*stats(s,h).maxHP)):0;h.mp=Math.floor(mp*maxMP(h));
@@ -669,6 +678,7 @@ function migrate(s){
  if(!s.jobCrystals){s.jobCrystals={};for(const [key,v] of Object.entries(s.liberated||{}))if(v)grantJob(s,Number(key)%BIOMES.length,true)}
  if(!FORMATIONS.includes(s.formation))s.formation='Balanced';
  if(!s.combat.metrics)prepareBattle(s);
+ migrateJobKits(s);
  migrateAbilities(s);
  if(!Number.isFinite(s.autoSellCount))s.autoSellCount=0;
  if(!Number.isFinite(s.autoSellGold))s.autoSellGold=0;
@@ -730,7 +740,7 @@ function migrateAbilities(s){
   if(!h.abilityAuto||typeof h.abilityAuto!=='object'||Array.isArray(h.abilityAuto))h.abilityAuto=abilityMap(h,true);
   if(!h.abilityUses||typeof h.abilityUses!=='object'||Array.isArray(h.abilityUses))h.abilityUses=abilityMap(h,0);
   if(!unit.cooldowns||typeof unit.cooldowns!=='object'||Array.isArray(unit.cooldowns)){
-   unit.cooldowns=abilityMap(h,0);unit.cooldowns[SIGNATURE[classId]]=clamp(unit.cd||0,0,ABILITIES[classId].find(a=>a.id===SIGNATURE[classId]).cooldown);
+   unit.cooldowns=abilityMap(h,0);const slot=ABILITIES[classId].findIndex(a=>a.id===SIGNATURE[classId]),art=activeAbilities(h)[slot];unit.cooldowns[art.id]=clamp(unit.cd||0,0,art.cooldown);
   }
   for(const a of activeAbilities(h)){
    if(!Number.isInteger(h.abilityRanks[a.id])||h.abilityRanks[a.id]<0||h.abilityRanks[a.id]>2)h.abilityRanks[a.id]=0;
@@ -861,7 +871,7 @@ function spreadUnits(units,minDistance){
 }
 function tick(s,rand=Math.random){migrate(s);s.seconds++;if(s.phase!=='fight'){if(s.seconds%3===0)for(const h of s.heroes)restoreMP(h,1);s.phaseLeft--;if(s.phaseLeft<=0)advancePhase(s,rand);return {damage:0}}
  const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];s.round++;if(s.round%3===0)for(const h of s.heroes)restoreMP(h,1);let total=0,used=[];
- for(const a of [...p,...es]){a.px=a.x;a.py=a.y;a.cd=Math.max(0,a.cd-1);for(const status of ['guard','ward','taunt','chill','mark'])if(a[status]>0)a[status]--;a.action='Waiting'}
+ for(const a of [...p,...es]){a.px=a.x;a.py=a.y;a.cd=Math.max(0,a.cd-1);for(const status of ['guard','ward','taunt','chill','mark','root','blind','silence','expose','inspired'])if(a[status]>0)a[status]--;a.action='Waiting'}
  for(const a of p){for(const id of Object.keys(a.cooldowns))a.cooldowns[id]=Math.max(0,a.cooldowns[id]-1);
   if(a.stun>0){a.stun--;const h=s.heroes.find(h=>h.id===a.id);if(a.stun===0){const recovered=Math.min(stats(s,h).maxHP,Math.max(h.hp,Math.ceil(stats(s,h).maxHP*.20))),amount=recovered-h.hp;h.hp=recovered;if(amount>0)events.push({type:'heal',from:a.id,to:a.id,amount,skill:'Recovery'});log(s,def(h).name+' recovered from stun.','good')}}
  }
@@ -869,67 +879,108 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;if(s.phase!=='fight'){i
  const unit=h=>p.find(a=>a.id===h.id),hpRatio=h=>h.hp/stats(s,h).maxHP;
  const act=(a,type,target,amount,skill)=>{a.action=skill||({attack:'Attacking',hurt:'Attacking',heal:'Healing',buff:'Protecting'}[type]||type);events.push({type,from:a.id,to:target.id,amount,skill})};
  const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&h.mp>=mpCost(h,id);
- function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;if(jobOf(h).id==='mage')restoreMP(h,heritage(h));used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
- function hit(a,h,e,mult,skill){if(e.hp<=0)return;const st=stats(s,h),j=jobOf(h).id,signature=skill===signatureArt(jobOf(h)).name,penetration=j==='void'&&signature?Math.min(1,st.pierce/100+.25+.05*artRank(h)):st.pierce/100,damage=Math.max(1,Math.round((st.atk*(.85+rand()*.3)-e.def*.55*(1-penetration))*mult*(rand()<st.crit/100?1+st.critPower/100:1)*(e.mark>0?1.2:1)));const shield=liveEnemies().some(x=>x!==e&&x.role==='Guardian'&&dist(x,e)<30);
- const barrier=e.boss&&c.guardian===1&&liveEnemies().length>1;
- const boost=j==='moon'&&e.mark?1.30+.05*heritage(h):j==='ash'&&skill?1.16+.03*heritage(h):j==='shade'&&e.hp<e.maxHP*.5?(1.35+.05*heritage(h))*(signature?1.25+.07*artRank(h):1):j==='ice'&&e.chill?1.32+.05*heritage(h):1;
- const base=Math.round(damage*boost*(1+.03*talent(h,"force"))),dealt=Math.min(e.hp,Math.max(1,Math.round(base*(barrier?.48:shield?.78:1))));
- if(barrier||shield)c.metrics.blocked+=Math.max(0,Math.min(e.hp,base)-dealt);
- if(j==='grave')h.hp=Math.min(st.maxHP,h.hp+Math.round(dealt*(.08+.02*heritage(h)+(signature?.15+.04*artRank(h):0))));
- if(!skill&&j==='marsh')e.chill=Math.max(e.chill,3+heritage(h));
- if(!skill&&j==='spore')e.mark=Math.max(e.mark,3+heritage(h));e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill);if(e.hp<=0)rewardEnemy(s,e,rand);}
- function heal(a,h,target,mult,flat,skill){const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round((stats(s,h).atk*mult+flat)*(1+stats(s,h).heal/100)));if(amount>0){target.hp+=amount;c.metrics.healed+=amount;if(h.jobId==="tide")unit(target).ward=Math.max(2+heritage(h),unit(target).ward);act(a,'heal',unit(target),amount,skill)}}
- function hurtHero(e,h,harm,skill){const a=unit(h);if(a.stun||h.hp<=0)return;const j=jobOf(h).id,reduction=a.guard?(j==='sand'?.25+.03*heritage(h):j==='sword'?.02*heritage(h):0):0,dealt=Math.min(h.hp,Math.max(1,Math.round(harm*(1-reduction))));c.metrics.taken+=dealt;h.hp-=dealt;act(e,'hurt',a,dealt,skill);if(h.hp===0){c.metrics.stuns++;a.stun=4;a.action='Stunned · 4s';log(s,def(h).name+' is stunned for 4 seconds.','bad')}}
+ function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
+ function hit(a,h,e,mult,skill,options={}){
+  if(e.hp<=0)return 0;
+  const st=stats(s,h),j=jobOf(h).id,penetration=Math.min(1,st.pierce/100+(e.expose?.20:0)+(options.pierce||0)),damage=Math.max(1,Math.round((st.atk*(.85+rand()*.3)-e.def*.55*(1-penetration))*mult*(rand()<st.crit/100?1+st.critPower/100:1)*(e.mark>0?1.2:1)));
+  const shield=liveEnemies().some(x=>x!==e&&x.role==='Guardian'&&!x.silence&&dist(x,e)<30),barrier=e.boss&&c.guardian===1&&liveEnemies().length>1;
+  const boost=j==='moon'&&e.mark?1.30:j==='ash'&&skill?1.16:j==='shade'&&e.hp<e.maxHP*.5?1.35:j==='ice'&&e.chill?1.32:1;
+  const base=Math.round(damage*boost*(a.inspired?1.2:1)),dealt=Math.min(e.hp,Math.max(1,Math.round(base*(barrier?.48:shield?.78:1))));
+  if(barrier||shield)c.metrics.blocked+=Math.max(0,Math.min(e.hp,base)-dealt);
+  if(j==='grave')h.hp=Math.min(st.maxHP,h.hp+Math.round(dealt*(.08+(options.leech||0))));
+  if(!skill&&j==='marsh')e.chill=Math.max(e.chill,3);
+  if(!skill&&j==='spore')e.mark=Math.max(e.mark,3);
+  e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill);if(e.hp<=0)rewardEnemy(s,e,rand);return dealt
+ }
+ function heal(a,h,target,mult,flat,skill){
+  const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round((stats(s,h).atk*mult+flat)*(1+stats(s,h).heal/100)*(a.inspired?1.2:1)));
+  if(amount>0){target.hp+=amount;c.metrics.healed+=amount;if(h.jobId==='tide')unit(target).ward=Math.max(2,unit(target).ward);act(a,'heal',unit(target),amount,skill)}
+ }
+ function hurtHero(e,h,harm,skill){const a=unit(h);if(a.stun||h.hp<=0)return;const reduction=a.guard&&jobOf(h).id==='sand'?.25:0,dealt=Math.min(h.hp,Math.max(1,Math.round(harm*(1-reduction))));c.metrics.taken+=dealt;h.hp-=dealt;act(e,'hurt',a,dealt,skill);if(h.hp===0){c.metrics.stuns++;a.stun=4;a.action='Stunned · 4s';log(s,def(h).name+' is stunned for 4 seconds.','bad')}}
  function ward(a,target,duration,skill){target.ward=Math.max(target.ward||0,duration);act(a,'buff',target,0,skill)}
+ function status(e,key,duration){if(e.hp>0)e[key]=Math.max(e[key]||0,duration)}
+ function dot(a,h,e,key,mult,duration,name){
+  if(e.hp<=0)return;
+  const amount=Math.max(1,Math.round(stats(s,h).atk*mult*(a.inspired?1.2:1)*(h.jobId==='ash'&&key==='burn'?1.16:1)));
+  if(!e[key]||amount>=e[key+'Damage']){e[key+'Damage']=amount;e[key+'By']=a.id;e[key+'Name']=name}
+  e[key]=Math.max(e[key]||0,duration)
+ }
+ // Non-stacking damage over time and healing over time are saved with units.
+ // Apply them before actions; reward each enemy using the usual one-time path.
+ for(const e of es)for(const key of ['burn','poison','decay'])if(e.hp>0&&e[key]>0){
+  const amount=Math.min(e.hp,Math.max(1,e[key+'Damage']||1));e[key]--;e.hp-=amount;total+=amount;
+  events.push({type:'attack',from:e[key+'By'],to:e.id,amount,skill:key==='burn'?'Burning':key==='decay'?'Decay':'Poison'});
+  if(e.hp<=0)rewardEnemy(s,e,rand);
+ }
+ for(const x of s.heroes){const u=unit(x);if(u.regenRounds>0){
+  u.regenRounds--;const amount=Math.min(Math.max(0,stats(s,x).maxHP-x.hp),Math.ceil(stats(s,x).maxHP*(u.regenPct||0)/100));if(amount>0){x.hp+=amount;c.metrics.healed+=amount;events.push({type:'heal',from:u.regenBy||x.id,to:x.id,amount,skill:'Regrowth'})}
+ }}
  for(const a of p){
   const h=s.heroes.find(h=>h.id===a.id);if(a.stun>0||h.hp<=0){a.action='Stunned · '+a.stun+'s';continue}
-  const classId=def(h).id,j=jobOf(h).id,ar=artRank(h),hr=heritage(h),ai=AI[classId],alive=liveEnemies();if(!alive.length)break;
-  const has=id=>ready(a,h,id),use=(id,f)=>cast(a,h,id,f);
-  const living=liveHeroes();
-  if(h.jobId==='star'&&s.round%5===0)s.heroes.forEach(x=>restoreMP(x,3+hr));
-  if(h.jobId==='prism'&&s.round%6===0)for(const x of living)ward(a,unit(x),2+hr,'Prism');
-  if(h.jobId==='grove'&&s.round%6===0){const x=s.heroes.slice().sort((u,v)=>hpRatio(u)-hpRatio(v))[0];heal(a,h,x,0,Math.ceil(stats(s,x).maxHP*(.05+.01*hr)),'Regrowth')}
-  // Support abilities can consume the round before moving toward an enemy.
-  if(classId==='healer'){
-   const near=s.heroes.filter(x=>dist(a,unit(x))<=(j==='tide'?42:35)),injured=near.filter(x=>hpRatio(x)<.8);
-   if(has('sanctuary')&&injured.length>=2){use('sanctuary',name=>near.forEach(x=>heal(a,h,x,1.05,6+stats(s,x).maxHP*(j==='grove'?.03+.01*ar:j==='tide'?.02+.01*ar:0),name)));continue}
-   const wounded=s.heroes.filter(x=>hpRatio(x)<.76).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
-   if(has('dawnlight')&&wounded){if(approach(a,unit(wounded),35,ai.move))use('dawnlight',name=>heal(a,h,wounded,1.8+(j==='healer'?.10*ar:0),10,name));else a.action='Moving to heal';continue}
-   const wardTarget=living.filter(x=>hpRatio(x)<.9&&unit(x).ward===0).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
-   if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=mpCost(h,'radiant_ward')+mpCost(h,'dawnlight'))){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>{ward(a,unit(wardTarget),3,name);if(j==='star')restoreMP(wardTarget,4+ar)});else a.action='Moving to protect';continue}
+  const classId=def(h).id,j=jobOf(h).id,ai=AI[classId],alive=liveEnemies();if(!alive.length)break;
+  const has=id=>ready(a,h,id),use=(id,f)=>cast(a,h,id,f),living=liveHeroes(),r=id=>branchRank(h,id),step=id=>Math.floor(r(id)/3);
+  if(j==='star'&&s.round%5===0)s.heroes.forEach(x=>restoreMP(x,3));
+  if(j==='prism'&&s.round%6===0)for(const x of living)ward(a,unit(x),2,'Prism');
+  if(j==='grove'&&s.round%6===0){const x=s.heroes.slice().sort((u,v)=>hpRatio(u)-hpRatio(v))[0];heal(a,h,x,0,Math.ceil(stats(s,x).maxHP*.05),'Regrowth')}
+  const choose=pool=>pool.length?(priority(a,h,pool)||pool.slice().sort((x,y)=>classId==='ranger'?x.hp/x.maxHP-y.hp/y.maxHP||dist(a,x)-dist(a,y):classId==='mage'?pool.filter(z=>dist(y,z)<28).length-pool.filter(z=>dist(x,z)<28).length||dist(a,x)-dist(a,y):dist(a,x)-dist(a,y))[0]):null;
+  const target=choose(alive);
+  if(JobKits.JOB_KITS[j]){
+   const attempt=(id,selected,range,fn,ally=false)=>{
+    if(!has(id)||!selected)return false;
+    if(!approach(a,ally?unit(selected):selected,range,ai.move)){a.action=ally?'Moving to aid':'Advancing';return true}
+    use(id,name=>fn(selected,name));return true
+   };
+   const done=JobKits.perform(j,{
+    a,h,alive,living,heroes:s.heroes,range:ai.range,dist,ratio:hpRatio,unit,rank:r,choose,mpRatio:x=>x.mp/maxMP(x),maxHP:x=>stats(s,x).maxHP,
+    weak:pool=>pool.slice().sort((x,y)=>hpRatio(x)-hpRatio(y))[0],
+    durable:e=>e.boss||e.elite||e.hp>=stats(s,h).atk*3||['Shaman','Guardian','Hexer','Nullifier'].includes(e.role),
+    cluster:(pool,radius,count)=>choose(pool.filter(e=>pool.filter(x=>dist(e,x)<=radius).length>=count)),
+    near:radius=>alive.filter(e=>dist(a,e)<=radius),
+    hit:(e,mult,name,opts)=>hit(a,h,e,mult,name,opts),heal:(x,mult,flat,name)=>heal(a,h,x,mult,flat,name),
+    ward:(x,duration,name)=>ward(a,unit(x),duration,name),guard:(duration,name)=>{a.guard=Math.max(a.guard,duration);act(a,'buff',a,0,name)},
+    status,dot:(e,key,mult,duration,name)=>dot(a,h,e,key,mult,duration,name),
+    regrow:(x,pct,duration,name)=>{const u=unit(x);if(!u.regenRounds||pct>=u.regenPct){u.regenPct=pct;u.regenBy=a.id}u.regenRounds=Math.max(u.regenRounds||0,duration);act(a,'buff',u,0,name)},
+    inspire:(x,duration,name)=>{const u=unit(x);u.inspired=Math.max(u.inspired||0,duration);act(a,'buff',u,0,name)},
+    mana:(x,n,name)=>{const before=x.mp;restoreMP(x,n);if(x.mp>before)act(a,'buff',unit(x),0,name)},
+    taunt:(pool,duration)=>pool.forEach(e=>{if(e.hp>0){e.taunt=duration;e.tauntedBy=a.id}}),
+    off:(id,t,range,fn)=>attempt(id,t,range,fn),aid:(id,t,range,fn)=>attempt(id,t,range,fn,true),self:(id,condition,fn)=>{if(!has(id)||!condition)return false;use(id,fn);return true}
+   });
+   if(done)continue;
+  }else{
+   // The four founding jobs keep their original, distinct first-world roles.
+   if(classId==='healer'){
+    const near=s.heroes.filter(x=>dist(a,unit(x))<=35),injured=near.filter(x=>hpRatio(x)<.8);
+    if(has('sanctuary')&&injured.length>=2){use('sanctuary',name=>near.forEach(x=>heal(a,h,x,1.05+.03*r('sanctuary'),6,name)));continue}
+    const wounded=s.heroes.filter(x=>hpRatio(x)<.76).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
+    if(has('dawnlight')&&wounded){if(approach(a,unit(wounded),35,ai.move))use('dawnlight',name=>heal(a,h,wounded,1.8+.03*r('dawnlight'),10,name));else a.action='Moving to heal';continue}
+    const wardTarget=living.filter(x=>hpRatio(x)<.9&&unit(x).ward===0).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
+    if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=mpCost(h,'radiant_ward')+mpCost(h,'dawnlight'))){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>ward(a,unit(wardTarget),3+step('radiant_ward'),name));else a.action='Moving to protect';continue}
+   }
+   if(classId==='sword'&&has('iron_aegis')&&a.guard<=1&&alive.some(e=>dist(a,e)<=35)){
+    const nearby=living.filter(x=>dist(a,unit(x))<=30),wounded=nearby.filter(x=>x!==h&&hpRatio(x)<.65);
+    if(hpRatio(h)<.45||wounded.length>=2){use('iron_aegis',name=>{a.guard=4;act(a,'buff',a,0,name);for(const ally of nearby)if(ally!==h)ward(a,unit(ally),3+step('iron_aegis'),name)});continue}
+   }
+   if(classId==='sword'&&has('crescent_slash')&&!has('guard_break')){
+    const nearby=alive.filter(e=>dist(a,e)<=20);if(nearby.length>=2){use('crescent_slash',name=>nearby.forEach(e=>hit(a,h,e,1.15+.03*r('crescent_slash'),name)));continue}
+   }
+   if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';continue}
+   if(classId==='sword'){
+    if(has('guard_break')){use('guard_break',name=>{a.guard=Math.max(a.guard,3);for(const e of alive)if(dist(a,e)<40){e.taunt=3;e.tauntedBy=a.id;}hit(a,h,target,1.6,name,{pierce:.02*r('guard_break')})});continue}
+    const nearby=alive.filter(e=>dist(a,e)<=20);if(has('crescent_slash')&&nearby.length>=2){use('crescent_slash',name=>nearby.forEach(e=>hit(a,h,e,1.15+.03*r('crescent_slash'),name)));continue}
+   }else if(classId==='mage'){
+    if(has('starfire')){use('starfire',name=>{hit(a,h,target,1.55,name);for(const e of alive)if(e!==target&&dist(target,e)<28)hit(a,h,e,.7+.03*r('starfire'),name)});continue}
+    const dangerous=alive.filter(e=>dist(a,e)<=ai.range&&!e.chill&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
+    if(has('frostbind')&&dangerous){use('frostbind',name=>{hit(a,h,dangerous,.95,name);status(dangerous,'chill',3+step('frostbind'))});continue}
+    if(has('rift_bolt')){use('rift_bolt',name=>hit(a,h,target,1.8+.03*r('rift_bolt'),name));continue}
+   }else if(classId==='ranger'){
+    if(has('twin_shot')){use('twin_shot',name=>{hit(a,h,target,.98,name);const second=target.hp>0?target:liveEnemies().filter(e=>dist(a,e)<=ai.range).sort((x,y)=>x.hp-y.hp)[0];if(second)hit(a,h,second,.85+.03*r('twin_shot'),name)});continue}
+    const durable=alive.filter(e=>dist(a,e)<=ai.range&&!e.mark&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
+    if(has('hunters_mark')&&durable){use('hunters_mark',name=>{hit(a,h,durable,1.1,name);status(durable,'mark',4+step('hunters_mark'))});continue}
+    const reachable=alive.filter(e=>dist(a,e)<=ai.range);if(has('volley')&&reachable.length>=2){use('volley',name=>reachable.forEach(e=>hit(a,h,e,.85+.03*r('volley'),name)));continue}
+   }
   }
-  if(classId==='sword'&&has('iron_aegis')&&a.guard<=1&&alive.some(e=>dist(a,e)<=35)){
-   const nearby=living.filter(x=>dist(a,unit(x))<=30),wounded=nearby.filter(x=>x!==h&&hpRatio(x)<.65);
-   if(hpRatio(h)<.45||wounded.length>=2){use('iron_aegis',name=>{a.guard=j==='sand'?5+ar:4;act(a,'buff',a,0,name);if(j==='sand')for(const e of alive)if(dist(a,e)<40){e.taunt=3;e.tauntedBy=a.id}for(const ally of (j==='prism'?living:nearby))if(ally!==h)ward(a,unit(ally),3+(j==='prism'?ar:0),name)});continue}
-  }
-  const target=priority(a,h,alive)||alive.slice().sort((x,y)=>classId==='ranger'?x.hp/x.maxHP-y.hp/y.maxHP||dist(a,x)-dist(a,y):classId==='mage'?alive.filter(z=>dist(y,z)<28).length-alive.filter(z=>dist(x,z)<28).length||dist(a,x)-dist(a,y):dist(a,x)-dist(a,y))[0];
-  // Vanguard's wider sweep is available even just outside basic melee range.
-  if(classId==='sword'&&has('crescent_slash')&&!has('guard_break')){
-   const nearby=alive.filter(e=>dist(a,e)<=20);if(nearby.length>=2){use('crescent_slash',name=>nearby.forEach(e=>hit(a,h,e,1.15,name)));continue}
-  }
-  if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';continue}
-  if(classId==='sword'){
-   if(has('guard_break')){use('guard_break',name=>{a.guard=Math.max(a.guard,3+(j==='sword'?ar:0));for(const e of alive)if(dist(a,e)<40){e.taunt=3;e.tauntedBy=a.id;}hit(a,h,target,1.6,name)});continue}
-   const nearby=alive.filter(e=>dist(a,e)<=20);if(has('crescent_slash')&&nearby.length>=2){use('crescent_slash',name=>nearby.forEach(e=>hit(a,h,e,1.15,name)));continue}
-  }else if(classId==='mage'){
-   const dangerous=alive.filter(e=>dist(a,e)<=ai.range&&(!e.chill||j==='ice')&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
-   const frost=()=>use('frostbind',name=>{hit(a,h,dangerous,(.95+(j==='ice'?.10*ar:0))*(j==='ice'&&dangerous.chill?2:1),name);if(dangerous.hp>0)dangerous.chill=Math.max(dangerous.chill,3+(j==='marsh'?ar:0));if(j==='marsh')for(const e of alive)if(dist(dangerous,e)<=20&&e.hp>0)e.chill=Math.max(e.chill,3+ar)});
-   if((j==='ice'||j==='marsh')&&has('frostbind')&&dangerous){frost();continue}
-   if(j==='void'&&has('rift_bolt')&&(target.boss||target.elite)){use('rift_bolt',name=>hit(a,h,target,1.8,name));continue}
-   if(has('starfire')){use('starfire',name=>{hit(a,h,target,1.55,name);for(const e of alive)if(e!==target&&dist(target,e)<28)hit(a,h,e,j==='ash'?.95+.07*ar:.7+(j==='mage'?.08*ar:0),name)});continue}
-   if(has('frostbind')&&dangerous){frost();continue}
-   if(has('rift_bolt')){use('rift_bolt',name=>hit(a,h,target,1.8,name));continue}
-  }else if(classId==='ranger'){
-   const durable=alive.filter(e=>dist(a,e)<=ai.range&&!e.mark&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
-   const mark=()=>use('hunters_mark',name=>{hit(a,h,durable,1.1,name);if(durable.hp>0)durable.mark=j==='moon'?6+ar:4});
-   const reachable=alive.filter(e=>dist(a,e)<=ai.range),volley=()=>use('volley',name=>reachable.forEach(e=>{if(j==='spore')e.mark=Math.max(e.mark,3);hit(a,h,e,.85+(j==='spore'?.08*ar:0),name)}));
-   if(j==='moon'&&has('hunters_mark')&&durable){mark();continue}
-   if(j==='spore'&&has('volley')&&reachable.length>=2){volley();continue}
-   if(has('twin_shot')){use('twin_shot',name=>{hit(a,h,target,.98,name);const second=target.hp>0?target:liveEnemies().filter(e=>dist(a,e)<=ai.range).sort((x,y)=>x.hp-y.hp)[0];if(second)hit(a,h,second,.85+(j==='ranger'?.08*ar:0),name)});continue}
-   if(has('hunters_mark')&&durable){mark();continue}
-   if(has('volley')&&reachable.length>=2){volley();continue}
-  }
-  hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen+(j==="void"?3+hr:0));
+  if(JobKits.JOB_KITS[j]&&!approach(a,target,ai.range,ai.move)){a.action='Advancing';continue}
+  hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen+(j==='void'?3:0));
  }
  syncEnemy(s);
  if(!liveEnemies().length){recordFight(s,false);victory(s,rand);return {damage:total,defeated:true,used,events}}
@@ -940,14 +991,15 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;if(s.phase!=='fight'){i
   const mend=(x,p,name)=>{const n=Math.min(x.maxHP-x.hp,Math.ceil(x.maxHP*p));if(n>0){x.hp+=n;c.metrics.mended+=n;act(e,'heal',x,n,name)}};
   if(e.boss&&c.guardian===0&&s.round%6===0&&liveEnemies().length>1)mend(e,.04,'Root renewal');
   if(e.boss&&c.guardian===2&&s.round%8===0){for(const x of live){const n=Math.min(5,x.mp);x.mp-=n;c.metrics.drained+=n}act(e,'hurt',a,0,'Grave toll')}
-  if(e.role==='Shaman'&&s.round%5===0){const x=liveEnemies().sort((u,v)=>u.hp/u.maxHP-v.hp/v.maxHP)[0];if(x.hp<x.maxHP){mend(x,.04,'Mend');continue}}
+  if(e.role==='Shaman'&&!e.silence&&s.round%5===0){const x=liveEnemies().sort((u,v)=>u.hp/u.maxHP-v.hp/v.maxHP)[0];if(x.hp<x.maxHP){mend(x,.04,'Mend');continue}}
+  if(e.root&&dist(e,a)>e.range){e.action='Rooted';continue}
   if(!approach(e,a,e.range,(e.boss?11:13)*(e.chill>0?.6:1))){e.action='Approaching';continue}
   if(e.cd>0){e.action=e.cd===1?'Preparing strike':'Recovering';continue}
   e.cd=e.boss?3:2;e.attackCount++;
-  if(e.role==='Nullifier'){a.guard=0;a.ward=0}
-  if(e.role==='Hexer'){const n=Math.min(target.mp,4);target.mp-=n;c.metrics.drained+=n}
+  if(e.role==='Nullifier'&&!e.silence){a.guard=0;a.ward=0}
+  if(e.role==='Hexer'&&!e.silence){const n=Math.min(target.mp,4);target.mp-=n;c.metrics.drained+=n}
   const fury=e.role==='Berserker'&&e.hp<e.maxHP*.5?1.45:e.role==='Devourer'?1+.12*(es.length-liveEnemies().length):1;
-  const raw=Math.max(1,e.atk*fury*(.8+rand()*.4)*(e.chill>0?.75:1)-stats(s,target).def*.65),harm=Math.max(1,Math.round(raw*protection(a)*(1-stats(s,target).resist/100)));hurtHero(e,target,harm,'');
+  const raw=Math.max(1,e.atk*fury*(.8+rand()*.4)*(e.chill>0?.75:1)*(e.blind?.75:1)-stats(s,target).def*.65),harm=Math.max(1,Math.round(raw*protection(a)*(1-stats(s,target).resist/100)));hurtHero(e,target,harm,'');
   if(e.boss&&e.attackCount%2===0){for(const h of live.filter(h=>h!==target)){const b=unit(h);if(dist(e,b)<38){const splash=Math.max(1,Math.round(raw*.35*protection(b)*(1-stats(s,h).resist/100)));hurtHero(e,h,splash,'Boss sweep')}}}
  }
  syncEnemy(s);if(s.round>=retreatLimit(s)){recordFight(s,true);retreat(s);return {damage:total,used,events,retreated:true}}
@@ -967,6 +1019,6 @@ function gearComparison(s,h,g){if(!g||g.hero!==h.id||!EQUIPMENT_SLOTS.some(x=>x.
 function sell(s,id){let i=s.bag.findIndex(g=>g.id===id);if(i<0)return false;let g=s.bag.splice(i,1)[0],v=value(g);s.gold+=v;s.totalGold+=v;return true}
 function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
 function valid(s){return !!(s&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={biomeName,signatureArt,talentsFor,jobRank,requiredRank,TALENTS,talentInfo,buyTalent,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+const API={biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);
