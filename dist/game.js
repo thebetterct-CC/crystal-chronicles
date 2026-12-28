@@ -5,7 +5,7 @@ let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error
 const migration=S.migrateLegacy(storage);
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
 function save(){if(!state||activeSlot===null)return true;if(S.write(storage,activeSlot,state)){lastSave=Date.now();return true}notify('Unable to save in this browser. Export a manual backup.');return false}
-function backendElapsed(ms){let seconds=Math.floor(ms/1000);if(!state||seconds<2||!state.running)return;let r=E.simulate(state,seconds);if(seconds>=30){$('offlineText').textContent='While you were away ('+Math.min(8,seconds/3600).toFixed(2)+' hours), the company defeated '+fmt(r.kills)+' enemies, cleared '+fmt(r.clears)+' dungeons, earned '+fmt(r.gold)+' gold and recovered '+fmt(r.loot)+' items. '+(r.sold?'Auto-sold '+fmt(r.sold)+' items for '+fmt(r.saleGold)+' gold. ':'')+(r.ember?'Ember earned: '+r.ember+'.':'');if(!$('offlineDialog').open)$('offlineDialog').showModal()}save()}
+function backendElapsed(ms){let seconds=Math.floor(ms/1000);if(!state||seconds<2||!state.running)return;let r=E.simulate(state,seconds);if(seconds>=30){$('offlineText').textContent='While you were away ('+Math.min(8,seconds/3600).toFixed(2)+' hours), the company defeated '+fmt(r.kills)+' enemies, cleared '+fmt(r.clears)+' dungeons, earned '+fmt(r.gold)+' gold and recovered '+fmt(r.loot)+' items. '+(r.sold?'Auto-sold '+fmt(r.sold)+' items for '+fmt(r.saleGold)+' gold. ':'')+(r.crystals?'Crystals earned: '+r.crystals+'.':'');if(!$('offlineDialog').open)$('offlineDialog').showModal()}save()}
 function renderTitle(mode='home'){
  titleMode=mode;const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
  $('titleHome').hidden=mode!=='home';$('titleSlots').hidden=!['new','continue'].includes(mode);$('titleClosed').hidden=mode!=='closed';$('titleCreator').hidden=mode!=='creator';document.querySelector('.title-shell').classList.toggle('creator-mode',mode==='creator');
@@ -55,34 +55,38 @@ function meter(a,b,cls=''){return '<div class="meter '+cls+'"><i style="width:'+
 function portrait(h,size=42){return '<canvas class="portrait" width="'+size+'" height="'+size+'" data-portrait="'+h.id+'" aria-label="'+esc(E.def(h).name)+' portrait"></canvas>'}
 const inWorld=()=>['travel','return','rest'].includes(state.phase);
 function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex'].includes(name))return;if(!automatic&&['adventure','dungeons'].includes(name))followParty=false;if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons')mapRegion=E.DUNGEONS[state.zone].mapRegion;activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));render();window.scrollTo({top:0,behavior:'instant'})}
-function header(){ $('gold').textContent=fmt(state.gold);$('ember').textContent=fmt(state.ember);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
+function header(){ $('gold').textContent=fmt(state.gold);$('crystals').textContent=fmt(state.crystals);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
 const combatVictory=()=>state.phase==='loot'&&state.combat.enemies.length>0&&state.combat.enemies.every(e=>e.hp<=0)&&!['cache','shrine'].includes(E.currentRoom(state).kind);
 const arenaVisible=()=>state.phase==='fight'||combatVictory();
 function renderAdventure(){let d=E.DUNGEONS[state.zone],e=state.enemy;
  const world=['travel','return','rest'].includes(state.phase),f=E.floorPlan(state),r=E.currentRoom(state),n=f.order.length,fn=state.layout.floors.length;
  const roomType={encounter:'Encounter',elite:'Elite encounter',cache:'Treasure cache',shrine:'Sanctuary',stairs:'Guarded stairs',boss:'Boss chamber'}[r.kind];
- const phaseNames={travel:'Travelling to '+d.name,explore:'Exploring room '+(state.stage+1)+' of '+n,fight:roomType+' · Room '+(state.stage+1)+' of '+n,loot:r.kind==='shrine'?'Restoring vitality':'Collecting rewards',descend:'Descending to floor '+(state.floor+2),exit:state.failed?'Retreating to the entrance':'Returning to the entrance',return:'Returning to Lantern Refuge',rest:'Resting at Lantern Refuge'};
- $('regionName').textContent=world?E.WORLD_REGIONS[d.mapRegion].toUpperCase():d.biome.toUpperCase();$('dungeonName').textContent=d.name;$('difficulty').textContent='LV. '+d.lvl;$('encounterName').textContent=phaseNames[state.phase];
+ const phaseNames={travel:'Travelling to '+d.name,explore:'Exploring room '+(state.stage+1)+' of '+n,fight:roomType+' · Room '+(state.stage+1)+' of '+n,loot:r.kind==='shrine'?'Restoring vitality':'Collecting rewards',descend:'Descending to floor '+(state.floor+2),exit:state.failed?'Retreating to the entrance':'Returning to the entrance',return:'Returning to Sunheart Castle',rest:'Resting at Sunheart Castle'};
+ $('regionName').textContent=world?E.WORLD_REGIONS[d.mapRegion].toUpperCase():d.biome.toUpperCase();$('dungeonName').textContent=d.name;$('difficulty').textContent='LV. '+state.expeditionLevel+(state.expeditionMode==='farm'?' · SCALED':'');$('encounterName').textContent=phaseNames[state.phase];
  const enemies=state.combat.enemies,alive=enemies.filter(a=>a.hp>0),victory=combatVictory(),show=arenaVisible();$('enemyName').textContent=(victory?'Room cleared':e.boss?e.name+' · Boss & retinue':e.elite?'Elite warband':'Enemy group')+' · '+alive.length+'/'+enemies.length+' remaining';$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=!show;$('zoneLabel').textContent=world?'AWAITING ENTRY':'FLOOR '+(state.floor+1)+' / '+fn+' · ROOM '+(state.stage+1);$('turnLabel').textContent=victory?'VICTORY · '+state.round+'s':state.phase==='fight'?'ROUND '+(state.round+1)+' · '+state.round+'s':phaseNames[state.phase].toUpperCase();
  $('followDungeon').textContent='Follow party: '+(followParty?'ON':'OFF');$('floorView').hidden=!show;$('floorView').textContent=floorView?'View combat':'View floor map';$('combatActions').hidden=!show;$('combatActions').innerHTML=show?enemies.map(a=>'<div class="enemy-unit '+(a.hp<=0?'defeated':a.action==='Preparing strike'?'windup':'')+'"><span class="enemy-label">'+(a.boss?'★ ':a.elite?'◆ ':'')+esc(a.name)+'</span><strong>'+fmt(a.hp)+' / '+fmt(a.maxHP)+'</strong>'+meter(a.hp,a.maxHP,'red')+'<small>'+esc(a.hp<=0?'Defeated':a.chill?'Chilled':a.mark?'Marked':a.action||'Ready')+'</small></div>').join(''):'';
  $('runStatus').textContent=state.running?'● '+(state.phase==='fight'?'Battling':combatVictory()?'Room cleared':state.phase==='rest'?'Resting':'Exploring'):'Ⅱ Paused';$('runStatus').classList.toggle('paused',!state.running);$('pauseBtn').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('speedBtn').textContent='Speed: '+state.speed+'×';$('autoRouteBtn').textContent='Route: '+(state.autoRoute?'AUTO':'FARM');
+ const rally=state.phase==='fight'&&state.round>=60;$('rallyPanel').hidden=!rally;$('rallyTitle').textContent=state.combat.rallied?'Crystal Rally active':'Crystal Rally available';$('rallyBtn').disabled=!!state.combat.rallied;$('rallyBtn').textContent=state.combat.rallied?'✦ Active':'✦ Rally party';
  const clearedBefore=state.layout.floors.slice(0,state.floor).reduce((sum,a)=>sum+a.order.length,0),roomDone=Math.max(0,Math.min(n,state.roomsDone-clearedBefore));
  $('progressSummary').innerHTML='<span>'+esc(d.name)+'</span><strong>'+state.roomsDone+' / '+E.totalRooms(state)+' rooms</strong>';
  $('floorPips').innerHTML=state.layout.floors.map((floor,i)=>'<div class="floor-chip '+(i<state.floorsDone?'done':'')+' '+(!world&&i===state.floor?'current':'')+'">Floor '+(i+1)+' <span>'+floor.order.length+' rooms</span></div>').join('');
  $('encounterPips').innerHTML=world?'<div class="route-meter"><span>'+esc(phaseNames[state.phase])+'</span>'+meter(state.phaseTotal-state.phaseLeft,state.phaseTotal)+'</div>':Array.from({length:n},(_,i)=>'<div class="pip '+(i<roomDone?'done':i===state.stage?'current':'')+'" title="Room '+(i+1)+'"></div>').join('');
- $('partyMini').innerHTML=state.heroes.map(h=>{let st=E.stats(state,h),def=E.def(h),combatant=state.combat.party.find(a=>a.id===h.id);return '<div class="hero-mini">'+portrait(h)+'<div class="hero-info"><div class="hero-line"><strong>'+esc(def.name)+'</strong><span>Lv. '+h.level+'</span></div>'+meter(h.hp,st.maxHP)+'<div class="hero-sub"><span>'+def.job+'</span><span>'+fmt(h.hp)+' / '+fmt(st.maxHP)+' HP</span></div>'+(state.phase==='fight'?'<div class="ai-action" style="color:'+def.color+'">'+esc(combatant?.action||'Preparing')+(h.hp>0&&combatant?.guard?' <span class="combat-buff">Guard</span>':'')+(h.hp>0&&combatant?.ward?' <span class="combat-buff">Ward</span>':'')+'</div>':'')+'</div></div>'}).join('');
+ $('partyMini').innerHTML=state.heroes.map(h=>{let st=E.stats(state,h),def=E.def(h),combatant=state.combat.party.find(a=>a.id===h.id);return '<div class="hero-mini">'+portrait(h)+'<div class="hero-info"><div class="hero-line"><strong>'+esc(def.name)+'</strong><span>Lv. '+h.level+'</span></div>'+meter(h.hp,st.maxHP)+'<div class="hero-sub"><span>'+def.job+'</span><span>'+fmt(h.hp)+' / '+fmt(st.maxHP)+' HP</span></div>'+(state.phase==='fight'?'<div class="ai-action" style="color:'+def.color+'">'+esc(combatant?.stun?'Stunned · '+combatant.stun+'s':combatant?.action||'Preparing')+(state.combat.rallied?' <span class="combat-buff rally-buff">Rally</span>':'')+(h.hp>0&&combatant?.guard?' <span class="combat-buff">Guard</span>':'')+(h.hp>0&&combatant?.ward?' <span class="combat-buff">Ward</span>':'')+'</div>':'')+'</div></div>'}).join('');
  $('combatLog').innerHTML=state.log.slice(0,8).map(x=>'<div class="log-line '+esc(x.type)+'">'+esc(x.text)+'</div>').join('');
- $('chapterTitle').textContent=d.story;$('chapterText').textContent=d.text;$('battleHint').textContent=state.autoRoute?'Auto route: the company prioritizes unlocked, unconquered dungeons.':'Farm route: '+E.DUNGEONS[state.pinnedZone].name+' after the current trip.';
- if(state.queuedZone!==null)$('battleHint').textContent='Next expedition queued: '+E.DUNGEONS[state.queuedZone].name+'.';
+ $('chapterTitle').textContent=d.story;$('chapterText').textContent=d.text;$('battleHint').textContent=(state.expeditionMode==='farm'?'Scaled expedition · Lv. '+state.expeditionLevel+'. ':'')+(state.autoRoute?(Object.values(state.clears).filter(Boolean).length===E.DUNGEONS.length?'Campaign conquered · automatic farming in the final biome.':'Automatic progression: prioritizes unconquered dungeons.'):'Next expedition: farm '+E.BIOMES[state.farmBiome]+' at party level.');
 }
 function range(a,b){return a===b?String(a):a+'–'+b}
 const mapBiomeOptions=()=>E.BIOMES.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
 function renderDungeons(){
  const d=E.DUNGEONS[state.zone],cleared=Object.values(state.clears).filter(Boolean).length,local=E.DUNGEONS.map((d,i)=>({d,i})).filter(x=>x.d.terrain===mapRegion),localClear=local.filter(x=>state.clears[x.i]).length;
  $('dungeonCount').textContent=cleared+' / '+E.DUNGEONS.length+' CONQUERED';$('atlasRegion').textContent=E.BIOMES[mapRegion]+' · '+localClear+'/'+local.length;
- $('atlasStatus').textContent=(state.running?'':'Paused · ')+(state.phase==='travel'?'Travelling to '+d.name:state.phase==='return'?'Returning from '+d.name:state.phase==='rest'?'Resting at Lantern Refuge':'Exploring '+d.name)+' · Expedition '+(state.trips+1);$('followWorld').textContent='Follow party: '+(followParty?'ON':'OFF');$('worldPause').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('worldSpeed').textContent='Speed: '+state.speed+'×';$('autoRouteMap').textContent=state.autoRoute?'Automatic expeditions enabled':'Enable automatic expeditions';$('autoRouteMap').disabled=state.autoRoute;
+ $('atlasStatus').textContent=(state.running?'':'Paused · ')+(state.phase==='travel'?'Travelling to '+d.name:state.phase==='return'?'Returning from '+d.name:state.phase==='rest'?'Resting at Sunheart Castle':'Exploring '+d.name)+' · Expedition '+(state.trips+1);$('followWorld').textContent='Follow party: '+(followParty?'ON':'OFF');$('worldPause').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('worldSpeed').textContent='Speed: '+state.speed+'×';$('autoRouteMap').textContent=state.autoRoute?'Automatic expeditions enabled':'Enable automatic expeditions';$('autoRouteMap').disabled=state.autoRoute;
  if(!$('mapBiome').options.length)$('mapBiome').innerHTML=mapBiomeOptions();$('mapBiome').value=String(mapRegion);$('biomeBack').disabled=mapRegion===0;$('biomeNext').disabled=mapRegion===E.BIOMES.length-1;
- const markup=local.map(({d,i})=>{const locked=i>state.unlocked;return '<article id="destination-'+i+'" class="panel card '+(locked?'locked':i===state.zone?'selected':'')+'"><div class="card-heading"><canvas class="portrait biome-thumb" width="70" height="70" data-terrain="'+d.terrain+'"></canvas><div><span class="tag">LV. '+d.lvl+' · '+esc(d.biome)+'</span><h3>'+esc(d.name)+'</h3><div class="subtle">'+(state.clears[i]?'✓ '+fmt(state.clears[i])+' clears':locked?'Locked':'Not yet conquered')+'</div></div></div><div class="dungeon-size"><span>'+range(d.minFloors,d.maxFloors)+' floors</span><span>'+range(d.minRooms,d.maxRooms)+' rooms / floor</span><span>'+range(d.minFloors*d.minRooms,d.maxFloors*d.maxRooms)+' total</span></div><div class="desc">'+esc(d.desc)+'</div><div class="subtle">Boss: '+esc(d.boss)+'</div><button class="'+(!state.autoRoute&&i===state.pinnedZone?'secondary':'primary')+'" data-zone="'+i+'" '+(locked||!state.autoRoute&&i===state.pinnedZone?'disabled':'')+'>'+(locked?'Clear previous dungeon':!state.autoRoute&&i===state.pinnedZone?'Farming selected':'Farm this dungeon')+'</button></article>'}).join('');
+ const eligible=E.biomeCompleted(state,mapRegion),selected=!state.autoRoute&&state.farmBiome===mapRegion;
+ $('farmTitle').textContent=eligible?(selected?'Farming selected · '+E.BIOMES[mapRegion]:'Farm '+E.BIOMES[mapRegion]):'Biome farming locked';
+ $('farmDesc').textContent=eligible?'Random dungeon · scales to party Lv. '+E.partyLevel(state)+' at departure. '+(selected?'Selected for future expeditions.':'Route changes after the current trip.'):'Conquer every dungeon in this biome first ('+localClear+'/'+local.length+').';
+ $('farmBiomeBtn').disabled=!eligible||selected;$('farmBiomeBtn').textContent=selected?'✓ Selected':'Farm biome';
+ const markup=local.map(({d,i})=>{const locked=i>state.unlocked;return '<article id="destination-'+i+'" class="panel card dungeon-check '+(locked?'locked':i===state.zone?'selected':'')+'"><div class="card-heading"><canvas class="portrait biome-thumb" width="50" height="50" data-terrain="'+d.terrain+'"></canvas><div><span class="tag">LV. '+d.lvl+'</span><h3>'+esc(d.name)+'</h3><div class="subtle">'+(state.clears[i]?'✓ Conquered':locked?'▧ Locked':'◈ Not yet conquered')+(i===state.zone?' · Current expedition':'')+'</div></div></div><div class="dungeon-size"><span>'+range(d.minFloors,d.maxFloors)+' floors</span><span>'+range(d.minRooms,d.maxRooms)+' rooms / floor</span></div><div class="subtle">Boss: '+esc(d.boss)+'</div></article>'}).join('');
  if($('dungeonList').dataset.markup!==markup){$('dungeonList').innerHTML=markup;$('dungeonList').dataset.markup=markup}
  const pins=local.map(({d,i})=>{let [x,y]=mapPoint(i),flag=state.clears[i]?'cleared':i>state.unlocked?'locked':'open';return '<button class="world-pin '+flag+' '+(i===state.zone?'current':'')+'" data-map-pin="'+i+'" style="left:'+(x/384*100)+'%;top:'+(y/216*100)+'%" aria-label="'+esc(d.name)+' · '+flag+'" title="'+esc(d.name)+'"><span class="pin-icon">'+(flag==='locked'?'▣':'◆')+'</span>'+(flag==='cleared'?'<span class="pin-check">✓</span>':'')+'<span class="pin-label">'+esc(d.name)+'</span></button>'}).join('');
  if($('mapPins').dataset.markup!==pins){$('mapPins').innerHTML=pins;$('mapPins').dataset.markup=pins}
@@ -120,12 +124,24 @@ function renderParty(){
  if(partySignature!==body){const scroll=partySignature?$('heroDetail').querySelector('.armory-list')?.scrollTop||0:0;$('heroDetail').innerHTML=body;partySignature=body;const list=$('heroDetail').querySelector('.armory-list');if(list)list.scrollTop=scroll}
  $('profileHP').textContent=fmt(h.hp)+' / '+fmt(st.maxHP);$('profileHPMeter').innerHTML=meter(h.hp,st.maxHP);$('profileXP').textContent=fmt(h.xp)+' / '+fmt(E.xpNeed(h));$('profileXPMeter').innerHTML=meter(h.xp,E.xpNeed(h),'xp');if(heroPanel==='abilities')updateAbilityReadouts(h);
 }
-function renderCamp(){ $('campList').innerHTML=E.BLESSINGS.map(b=>{let r=state.bless[b.id],cost=E.blessingCost(state,b.id);return '<article class="panel card"><div class="card-heading"><div class="item-icon">'+b.icon+'</div><div><h3>'+b.name+'</h3><span class="tag">RANK '+r+' / '+b.max+'</span></div></div><div class="desc">'+b.desc+'</div><button class="primary" data-bless="'+b.id+'" '+(r>=b.max||state.ember<cost?'disabled':'')+'>'+(r>=b.max?'Max rank':'Upgrade · '+cost+' Ember')+'</button></article>'}).join('');
- $('stats').innerHTML=[['Monsters defeated',state.totalKills],['Dungeons cleared',state.totalClears],['Expeditions departed',state.trips],['Retreats',state.retreats],['Gold earned',state.totalGold],['Items recovered',state.lootCount],['Items sold automatically',state.autoSellCount],['Gold from automatic sales',state.autoSellGold],['Experience earned per hero',state.totalXP],['Simulated adventure time',Math.floor(state.seconds/60)+'m '+state.seconds%60+'s']].map(([a,b])=>'<div class="stat-row"><span>'+a+'</span><strong>'+ (typeof b==='number'?fmt(b):b)+'</strong></div>').join('')}
+const FACILITIES={might:'Royal Forge',life:'Infirmary',wealth:'Treasury',wisdom:'Arcane Archive'};
+function drawCastle(){
+ if(!state||activeTab!=='camp')return;const cv=$('castleCanvas'),c=cv.getContext('2d'),tier=E.castleStage(state);
+ c.imageSmoothingEnabled=false;c.fillStyle='#101d2c';c.fillRect(0,0,cv.width,cv.height);
+ if(ART.castle?.complete&&ART.castle.naturalWidth){
+  const im=ART.castle,w=im.naturalWidth/2,h=im.naturalHeight/3,x=tier.index%2*w,y=Math.floor(tier.index/2)*h;
+  c.drawImage(im,x+1,y+1,w-2,h-2,0,0,cv.width,cv.height);
+ }else{c.fillStyle='#c9decb';c.font='20px Georgia';c.textAlign='center';c.fillText(tier.name,cv.width/2,cv.height/2);}
+}
+function renderCamp(){
+ const tier=E.castleStage(state);$('castleTier').textContent='CASTLE TIER '+(tier.index+1)+' / '+E.CASTLE_TIERS.length;$('castleName').textContent=tier.name;$('castleRanks').textContent=tier.ranks+' / 80 upgrades';$('castleArtLabel').textContent=tier.name;$('castleNext').textContent=tier.next?'Next: '+tier.next.name:'Citadel fully built';$('castleTotal').textContent=tier.next?tier.ranks+' / '+tier.next.min:tier.ranks+' / 80';$('castleMeter').style.width=tier.next?pct(tier.ranks-tier.min,tier.next.min-tier.min):'100%';drawCastle();
+ const markup=E.BLESSINGS.map(b=>{let r=state.bless[b.id],cost=E.blessingCost(state,b.id);return '<article class="panel card facility-card"><div class="card-heading"><div class="item-icon facility-icon '+b.id+'">'+b.icon+'</div><div><h3>'+FACILITIES[b.id]+'</h3><span class="tag">'+b.name+' · RANK '+r+' / '+b.max+'</span></div></div><div class="desc">'+b.desc+'</div>'+meter(r,b.max)+'<button class="primary" data-bless="'+b.id+'" '+(r>=b.max||state.crystals<cost?'disabled':'')+'>'+(r>=b.max?'Max rank':'Upgrade · '+cost+' crystals')+'</button></article>'}).join('');
+ if($('campList').dataset.markup!==markup){$('campList').innerHTML=markup;$('campList').dataset.markup=markup}
+ $('stats').innerHTML=[['Monsters defeated',state.totalKills],['Dungeons cleared',state.totalClears],['Expeditions departed',state.trips],['Gold earned',state.totalGold],['Items recovered',state.lootCount],['Items sold automatically',state.autoSellCount],['Gold from automatic sales',state.autoSellGold],['Experience earned per hero',state.totalXP],['Simulated adventure time',Math.floor(state.seconds/60)+'m '+state.seconds%60+'s']].map(([a,b])=>'<div class="stat-row"><span>'+a+'</span><strong>'+ (typeof b==='number'?fmt(b):b)+'</strong></div>').join('')}
 function renderCodex(){
  const all=E.DUNGEONS.flatMap(d=>[...d.enemies.map((n,kind)=>({n,d,b:false,kind})),{n:d.boss,d,b:true,kind:0}]);
  $('codexCount').textContent=all.filter(x=>state.kills[x.n]).length+' / '+all.length+' DISCOVERED';if(!$('codexBiome').options.length)$('codexBiome').innerHTML=mapBiomeOptions();$('codexBiome').value=String(codexBiome);
- const markup=all.filter(x=>x.d.terrain===codexBiome).map(x=>{let k=state.kills[x.n]||0;return '<article class="panel card '+(!k?'locked':'')+'"><div class="card-heading"><canvas class="portrait" width="55" height="55" data-monster="'+x.d.terrain+':'+Number(x.b)+':'+x.kind+'"></canvas><div><h3>'+(k?esc(x.n):'Unknown creature')+'</h3><div class="tag">'+(x.b?'BOSS · ':'')+esc(x.d.name)+'</div></div></div><div class="desc">'+fmt(k)+' defeated · '+(k>=50?'All milestones completed':k>=10?'Next: 50 kills (+3 Ember)':'Next: 10 kills (+1 Ember)')+'</div>'+meter(k,k>=10?50:10)+'</article>'}).join('');
+ const markup=all.filter(x=>x.d.terrain===codexBiome).map(x=>{let k=state.kills[x.n]||0;return '<article class="panel card '+(!k?'locked':'')+'"><div class="card-heading"><canvas class="portrait" width="55" height="55" data-monster="'+x.d.terrain+':'+Number(x.b)+':'+x.kind+'"></canvas><div><h3>'+(k?esc(x.n):'Unknown creature')+'</h3><div class="tag">'+(x.b?'BOSS · ':'')+esc(x.d.name)+'</div></div></div><div class="desc">'+fmt(k)+' defeated · '+(k>=50?'All milestones completed':k>=10?'Next: 50 kills (+3 crystals)':'Next: 10 kills (+1 crystal)')+'</div>'+meter(k,k>=10?50:10)+'</article>'}).join('');
  if($('codexList').dataset.markup!==markup){$('codexList').innerHTML=markup;$('codexList').dataset.markup=markup}
 }
 function render(){if(!state)return;if(followParty&&['adventure','dungeons'].includes(activeTab)){const desired=inWorld()?'dungeons':'adventure';if(desired!==activeTab){showTab(desired,true);return}if(activeTab==='dungeons')mapRegion=E.DUNGEONS[state.zone].mapRegion;}header();({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
@@ -145,11 +161,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(d.defaultAuto){if(E.setHeroAutoEquip(state,d.defaultAuto,null))refresh('Using the party auto-equip default.');return}
  if(d.mapPin!==undefined){document.getElementById('destination-'+d.mapPin)?.scrollIntoView({behavior:'smooth',block:'center'});return}
  if(d.region!==undefined){followParty=false;mapRegion=+d.region;render();return}
- if(d.zone!==undefined){if(E.selectZone(state,+d.zone)){refresh('Route queued for next trip.')}return}
  if(d.skill){let [id,k]=d.skill.split(':');if(E.buySkill(state,id,+k))refresh('Passive rank increased.');return}
 
  if(d.sell){if(E.sell(state,+d.sell))refresh('Equipment sold.');return}
- if(d.bless){if(E.buyBless(state,d.bless))refresh('Permanent blessing upgraded.');return}
+ if(d.bless){if(E.buyBless(state,d.bless))refresh('Castle facility upgraded.');return}
 });
 $('pauseBtn').onclick=()=>{state.running=!state.running;lastTick=Date.now();refresh(state.running?'Expedition resumed.':'Expedition paused.')};
 $('speedBtn').onclick=()=>{state.speed=state.speed===1?2:state.speed===2?4:1;lastTick=Date.now();animAt=0;refresh('Battle speed: '+state.speed+'×')};
@@ -158,7 +173,9 @@ function toggleFollow(){followParty=!followParty;render()}
 $('followDungeon').onclick=toggleFollow;$('followWorld').onclick=toggleFollow;
 $('floorView').onclick=()=>{floorView=!floorView;render()};
 $('worldPause').onclick=()=>$('pauseBtn').click();$('worldSpeed').onclick=()=>$('speedBtn').click();
-$('routeBtn').onclick=()=>showTab('dungeons');$('autoRouteBtn').onclick=()=>{E.setAutoRoute(state,!state.autoRoute);refresh(state.autoRoute?'Automatic expeditions enabled.':'Farming the current dungeon.')};$('autoRouteMap').onclick=()=>{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled.')};
+$('routeBtn').onclick=()=>showTab('dungeons');$('autoRouteBtn').onclick=()=>{if(state.autoRoute)showTab('dungeons');else{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled for the next trip.')}};$('autoRouteMap').onclick=()=>{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled.')};
+$('farmBiomeBtn').onclick=()=>{if(E.selectBiome(state,mapRegion)){followParty=false;refresh('Biome farming selected for the next trip.')}};
+$('rallyBtn').onclick=()=>{if(E.rallyParty(state))refresh('Crystal Rally active until the battle ends.')};
 $('autoEquipBtn').onclick=()=>{E.setPartyAutoEquip(state,!state.autoEquip);refresh('Automatic equipment '+(state.autoEquip?'enabled.':'disabled.'))};
 $('autoSellBtn').onclick=()=>{const before=state.autoSellCount;E.setAutoSell(state,!E.autoSellEnabled(state));const sold=state.autoSellCount-before;refresh(E.autoSellEnabled(state)?'Auto-sell enabled.'+(sold?' Sold '+sold+' obsolete items.':''):'Auto-sell disabled.')};
 $('settings').onclick=()=>{$('settingsDialog').showModal()};$('returnTitleBtn').onclick=()=>leaveGame('home');
@@ -287,7 +304,7 @@ function worldBase(c,region){
  const dark=c.createLinearGradient(0,0,0,216);dark.addColorStop(0,'#060b1b35');dark.addColorStop(.5,'#0000');dark.addColorStop(1,'#0c142c50');c.fillStyle=dark;c.fillRect(0,0,384,216);
  const route=MAP_PATHS[region];c.save();c.setLineDash([2,4]);path(c,route,'#131523b5',3);path(c,route,'#e9d398bf',1.5);c.restore();
  if(region===E.DUNGEONS[state.zone].terrain){c.save();c.setLineDash([3,3]);path(c,routeTo(state.zone),'#fff2a5',2);c.restore()}
- const [tx,ty]=route[0];c.fillStyle='#162238da';c.strokeStyle='#d8cba4';c.lineWidth=1;c.beginPath();c.arc(tx,ty,7,0,Math.PI*2);c.fill();c.stroke();label(c,region===0?'Lantern Refuge':'Trailhead',tx,Math.min(211,ty+14),'#f3e2b7',6.5)
+ const [tx,ty]=route[0];c.fillStyle='#162238da';c.strokeStyle='#d8cba4';c.lineWidth=1;c.beginPath();c.arc(tx,ty,7,0,Math.PI*2);c.fill();c.stroke();label(c,region===0?'Sunheart Castle':'Trailhead',tx,Math.min(211,ty+14),'#f3e2b7',6.5)
 }
 function center(r){const cells=E.floorPlan(state).cells,loX=Math.min(...cells.map(a=>a.x)),hiX=Math.max(...cells.map(a=>a.x)),loY=Math.min(...cells.map(a=>a.y)),hiY=Math.max(...cells.map(a=>a.y));return [Math.round(120+(r.x-(loX+hiX)/2)*57),Math.round(74+(r.y-(loY+hiY)/2)*47)]}
 function entrance(f){const root=center(f.cells[0]);return [Math.max(8,root[0]-28),root[1]]}
@@ -340,7 +357,7 @@ function drawDungeon(c){let t=E.DUNGEONS[state.zone].terrain,f=E.floorPlan(state
 }
 function drawWaiting(c){let t=E.DUNGEONS[state.zone].terrain,p=PALETTES[t];rect(c,0,0,240,150,p[0]);for(let i=0;i<38;i++){let x=(i*73)%240,y=(i*43)%150;rect(c,x,y,2,2,p[3])}landmark(c,120,68,t,false);label(c,E.DUNGEONS[state.zone].name,120,89,'#f2d593',9);label(c,state.phase==='travel'?'The company is travelling':state.phase==='return'?'The company is returning':'The company is resting',120,108,'#bdd5cb',7);label(c,'Visit World to follow the journey',120,121,'#acccc1',6)}
 /* Original painted pixel-art assets, drawn at a fixed virtual resolution. */
-const ART={bg:[],heroes:null,enemies:null};
+const ART={bg:[],heroes:null,enemies:null,castle:new Image()};ART.castle.onload=drawCastle;ART.castle.src='art/castle.webp';
 function loadArt(name,ready){const im=new Image();im.onload=()=>ready(im);im.src='art/'+name+'.png';return im}
 function frames(im,boxes){
  const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;
@@ -413,7 +430,7 @@ function drawArena(c){
   let [x,y]=pos(a),hp=h?h.hp:e.hp,max=h?E.stats(state,h).maxHP:e.maxHP;
   const hits=incoming(a.id),out=events.filter(ev=>ev.from===a.id),isHit=hits.some(ev=>ev.type==='attack'||ev.type==='hurt');
   if(e&&hp<=0&&!(isHit&&eventT<.88))continue;
-  const alpha=hp>0?1:h? .36:Math.max(0,1-eventT/ .88);
+  const stunned=h&&a.stun>0,alpha=stunned?.55:hp>0?1:h?.36:Math.max(0,1-eventT/.88);
   const attacking=out.length&&eventT<.62,depth=.91+(a.y/68)*.15;
   const height=(h?42:e.boss?70:e.elite?44:34)*depth;
   const target=out.length&&byId.get(out[0].to);
@@ -421,15 +438,15 @@ function drawArena(c){
   if(isHit&&eventT>.22&&eventT<.55)x+=(h?-1:1)*Math.sin(eventT*35)*2;
   const bob=hp>0&&state.running&&!attacking?Math.sin(now/260+a.y)*.75:0;
   c.save();c.globalAlpha=alpha;c.fillStyle='#07101bb0';c.beginPath();c.ellipse(x,y+1,e?.boss?23:h?13:15,4.5,0,0,Math.PI*2);c.fill();c.restore();
-  if(hp>0&&(a.guard||a.ward||a.chill||a.mark||e?.action==='Preparing strike')){
-   c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
+  if(hp>0&&(a.guard||a.ward||a.chill||a.mark||h&&combat.rallied||e?.action==='Preparing strike')){
+   c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
   }
-  if(h){if(!detailedHero(c,E.def(h).id,x,y+bob,height,attacking,alpha,attacking?53:38))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0)}
+  if(h){if(!detailedHero(c,E.def(h).id,x,y+bob,height,attacking,alpha,attacking?53:38))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
   else if(!frame(c,ART.enemies?.[enemyFrame(t,e)],x,y+bob,height,e.boss?95:50,alpha)){c.save();c.globalAlpha=alpha;enemySprite(c,t,e.boss,x,y,e.boss?1.3:.8);c.restore()}
   if(hp>0){const w=e?.boss?44:h?26:22;rect(c,x-w/2-1,y+3,w+2,4,'#0b1421');rect(c,x-w/2,y+4,w*ratio(hp,max)/100,2,h?'#a7efbd':e.boss?'#ffb05b':'#ed8f82');
-   if(h)floatingText(c,E.def(h).name,x,y+12,'#f1e9c8',1,7);
+   if(h)floatingText(c,stunned?'STUNNED '+a.stun+'s':E.def(h).name,x,y+12,stunned?'#f0cb91':'#f1e9c8',1,7);
    else if(e.boss)floatingText(c,e.name,x,y-height-4,'#ffe0a1',1);
-  }else if(h)floatingText(c,'DOWN',x,y+12,'#e5a7a3',.85);
+  }else if(h)floatingText(c,'STUNNED '+a.stun+'s',x,y+12,'#f0cb91',.95,7);
  }
  // Attacks have distinct motion, color and timing instead of undifferentiated lines.
  for(const ev of events){
