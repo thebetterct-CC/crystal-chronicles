@@ -562,3 +562,54 @@ function artTest21(j,art,setId){
  copy.dominion.mine.cells[2]=9;assert(!E.valid(copy))
  console.log('Dominion migration, worker output, moving, building, expansion, offline growth, cargo, mining, persistence and invalid saves passed.')
 }
+
+{
+ const T=require('./dist/trades'),D=require('./dist/dominion'),s=E.initial(),d=s.dominion
+ delete d.trades
+ d.depth=4;D.board(d);d.mine.moves=7
+ assert(E.valid(s));E.migrate(s);assert.equal(d.trades[2].xp,200);assert.equal(d.mine.moves,7)
+ const t=d.trades
+ assert(!T.craft(d,0,'tool'))
+ for(let i=0;i<80;i++)T.passive(d)
+ assert(t.every(x=>x.goods===1&&x.passive===0))
+ for(let i=0;i<7;i++)D.dig(d,0)
+ assert.equal(t[2].rounds,5)
+ for(let n=0;n<40;n++){
+  const g=T.board(d,0)
+  const options=[0,1,2]
+  const solution=options.flatMap(a=>options.flatMap(b=>options.map(c=>[a,b,c]))).find(path=>path.reduce((sum,k)=>sum+g.cuts[k],0)===g.target)
+  for(const k of solution)T.play(d,0,k)
+  assert.equal(t[0].rounds,n+1)
+ }
+ const pair=T.board(d,1)
+ for(let j=0;j<6;j++){
+  const slots=pair.c.map((v,k)=>v===j?k:-1).filter(x=>x>=0)
+  for(const k of slots)T.play(d,1,k)
+ }
+ assert.equal(t[1].best,6);assert.equal(t[1].goods,4)
+ const farm=T.board(d,3);farm.c.fill(4)
+ T.play(d,3,0);assert.equal(farm.c[1],5);assert.equal(farm.c[5],4)
+ assert.deepEqual(E.migrate(JSON.parse(JSON.stringify(s))).dominion,d)
+ for(let k=1;k<=5;k++)T.play(d,3,k)
+ assert.equal(t[3].rounds,1)
+ for(let n=0;n<12;n++){
+  const g=T.board(d,4)
+  for(let mask=1;mask<512&&t[4].game;mask++){
+   T.play(d,4,-1)
+   for(let k=0;k<9&&t[4].game;k++)if(mask&(1<<k))T.play(d,4,k)
+  }
+  assert.equal(t[4].rounds,n+1)
+ }
+ const h=s.heroes[0];h.level=40
+ const before=E.stats(s,h)
+ d.stock.fill(1e6)
+ for(const x of t){x.xp=T.need(50);x.goods=500}
+ for(let i=0;i<5;i++)for(const kind of ['tool','project']){
+  for(let j=1;j<=5;j++){assert(T.craft(d,i,kind));assert.equal(t[i][kind],j)}
+  assert(!T.craft(d,i,kind))
+ }
+ const after=E.stats(s,h)
+ for(const key of ['atk','def','maxHP','crit'])assert(after[key]>before[key])
+ assert.equal(T.boost(t[0]),148);assert(E.valid(s));t[0].tool=6;assert(!E.valid(s))
+ console.log('Guilds migration, crew goods, all five minigames, mid-round persistence, 50 workshop ranks, job stats and save validation passed.')
+}

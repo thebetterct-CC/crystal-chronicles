@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const TradeSim=typeof module!=='undefined'?require('./trades.js'):root.Trades;
 const DominionSim=typeof module!=='undefined'?require('./dominion.js'):root.Dominion;
 const Atlas=typeof module!=='undefined'?require('./atlas.js'):root.CrystalAtlas;
 const JobKits=typeof module!=='undefined'?require('./jobs.js'):root.CrystalJobs;
@@ -445,8 +446,8 @@ function trainingCap(h,id){const t=TRAININGS.find(x=>x.id===id);return t?t.max+4
 function trainCost(h,id='power'){if(trainingRank(h,id)>=trainingCap(h,id))return Infinity;return Math.round((80*Math.pow(trainingRank(h,id)+1,1.82)+18*h.level)*economyGrowth(h.level))}
 function train(s,heroId,id='power'){const h=s.heroes.find(x=>x.id===heroId),t=TRAININGS.find(x=>x.id===id);if(!h||!t)return false;const cost=trainCost(h,id);if(!Number.isFinite(cost)||s.gold<cost)return false;const hp=stats(s,h).maxHP,mp=maxMP(h);h.trainingRanks||={};h.trainingRanks[id]=trainingRank(h,id)+1;s.gold-=cost;s.trainingGold=(s.trainingGold||0)+cost;h.hp=Math.min(stats(s,h).maxHP,h.hp+Math.max(0,stats(s,h).maxHP-hp));h.mp=Math.min(maxMP(h),h.mp+Math.max(0,maxMP(h)-mp));log(s,def(h).name+' trained '+t.name+' · −'+cost+' gold.','good');return true}
 function stats(s,h){const d=def(h),bonus=gearTotals(h),growth=statGrowth(h.level);
- return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*growth),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth),
- crit:Math.min(55,8+bonus.crit),critPower:Math.min(150,50+bonus.critPower),heal:Math.min(100,bonus.heal),pierce:Math.min(75,bonus.pierce),resist:Math.min(45,bonus.resist),regen:Math.min(4,bonus.regen)}
+ return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*(1+.03*TradeSim.rank(s,3))*growth),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(1+.02*TradeSim.rank(s,2))*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(1+.03*TradeSim.rank(s,1))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth),
+ crit:Math.min(55,8+2*TradeSim.rank(s,4)+bonus.crit),critPower:Math.min(150,50+bonus.critPower),heal:Math.min(100,bonus.heal),pierce:Math.min(75,bonus.pierce),resist:Math.min(45,bonus.resist),regen:Math.min(4,bonus.regen)}
 }
 const xpNeed=h=>xpNeedAt(h.level);
 const partyLevel=s=>Math.min(...s.heroes.map(h=>h.level));
@@ -604,7 +605,7 @@ function liberatedCount(s,w=0){return BIOMES.filter((_,i)=>biomeCompleted(s,i,w)
 function worldShardReward(w){return {gold:Math.round(25000*(w+1)*economyGrowth((w+1)*WORLD_LEVELS)),crystals:100+40*w}}
 function restoreWorld(s,w){if(!worldCompleted(s,w)||s.restoredWorlds?.[w])return false;s.restoredWorlds||={};s.restoredWorlds[w]=true;const r=worldShardReward(w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ WORLD RESTORED! '+worldName(w)+' rejoins the Crystal. +'+r.gold+' gold · +'+r.crystals+' crystals · +10% permanent battle gold.','rare');return true}
 function liberate(s,biome,w=0){const key=w*BIOMES.length+biome;if(!biomeCompleted(s,biome,w)||s.liberated?.[key])return false;s.liberated||={};s.liberated[key]=true;grantJob(s,biome);const r=liberationReward(biome,w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ '+biomeName(biome,w)+' LIBERATED in '+worldName(w)+' · +'+r.gold+' gold · +'+r.crystals+' crystals.','rare');restoreWorld(s,w);return true}
-const goldBoost=s=>1+s.bless.wealth*.12+Object.keys(s.liberated||{}).length*.03+worldsRestored(s)*.10;
+const goldBoost=s=>1+.04*TradeSim.rank(s,0)+s.bless.wealth*.12+Object.keys(s.liberated||{}).length*.03+worldsRestored(s)*.10;
 const RETREAT_ROUNDS=130,RALLY_EXTENSION=40;
 function retreatLimit(s){return RETREAT_ROUNDS+(s.combat.rallied?RALLY_EXTENSION:0)}
 function retreat(s){if(s.phase!=='fight')return false;const wasRecovery=s.expeditionMode==='recovery';const candidate=firstUncleared(s);const target=s.stall?.zone??(s.expeditionMode==='progression'||candidate<0?s.zone:candidate);const failedLevel=s.expeditionLevel;s.stall={zone:target,attempts:(s.stall?.attempts||0)+1,recoveryLevel:Math.max(1,wasRecovery?failedLevel-3:Math.min(partyLevel(s),dungeonAt(s.zone).lvl)-2)};s.failed=true;s.retreats++;s.autoRoute=true;s.farmBiome=null;log(s,'Expedition stalled. Returning safely; recovery farming until you resume progression. Invest gold in training and improve gear.','bad');phase(s,'exit',exitTime(s));return true}

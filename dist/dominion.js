@@ -1,18 +1,20 @@
 (function(root){
 'use strict'
+const T=typeof module!=='undefined'?require('./trades.js'):root.Trades
 const names=['Hearthstead','Sawmill','Quarry','Iron mine','Windmill','Aether spire'],
  resources=['Wood','Stone','Iron','Food','Aether'],wards=['Westwood','Crown Heights','Ember Ridge'],
  ornaments=['Fountain','Cherry grove','Winged sentinel'],special=[[1,4],[5],[2,3]]
 const make=k=>({k,lv:1,w:k?1:0})
 function init(s){
- return s.dominion??={pop:8,stock:[50,45,20,35,12],plots:[make(1),make(4),null,make(0),make(5),null,make(3),make(2),null],open:[true,true,false],art:0,clock:0,delay:0,depth:0,best:0}
+ const d=s.dominion??={pop:8,stock:[50,45,20,35,12],plots:[make(1),make(4),null,make(0),make(5),null,make(3),make(2),null],open:[true,true,false],art:0,clock:0,delay:0,depth:0,best:0}
+ T.init(d);return d
 }
 const capacity=d=>d.plots.reduce((n,p)=>n+(p?.k===0?8+4*p.lv:0),0)
 const free=d=>d.pop-d.plots.reduce((n,p)=>n+(p?.w||0),0)
 const rank=d=>d.plots.reduce((n,p)=>n+(p?.lv||0),0)
 function output(d,i){
  const p=d.plots[i];if(!p?.k)return 0;
- return (1+p.w*2)*p.lv*(special[Math.floor(i/3)].includes(p.k)?1.25:1)
+ return (1+T.boost(d.trades[p.k-1])/100)*(1+p.w*2)*p.lv*(special[Math.floor(i/3)].includes(p.k)?1.25:1)
 }
 function rates(d){
  const a=resources.map(()=>0)
@@ -24,6 +26,7 @@ function tick(s){
  if(d.delay)d.delay--
  d.clock=(d.clock+1)%60
  if(d.clock%15===0)rates(d).forEach((r,i)=>d.stock[i]+=r)
+ if(!d.clock)T.passive(d)
  if(!d.clock&&d.pop<capacity(d)&&d.stock[3]>=10){d.pop++;d.stock[3]-=10}
 }
 // Costs are in gold followed by the five storehouse resources.
@@ -79,7 +82,7 @@ function group(c,i){
 function dig(d,i){
  if(!Number.isInteger(i)||i<0||i>=36)return
  const m=board(d),c=m.cells,k=c[i],vein=group(c,i),n=vein.length
- const value=Math.ceil(n*(n+1)/2*(1+Math.min(1,d.depth*.02)))
+ const value=Math.ceil(n*(n+1)/2*(1+Math.min(1,d.depth*.02))*(1+T.boost(d.trades[2])/100))
  const r=[1,2,4,0][k]
  d.stock[r]+=value;m.score+=n*n
  vein.forEach(j=>c[j]=-1)
@@ -92,7 +95,7 @@ function dig(d,i){
  if(!--m.moves){
   d.depth++;d.best=Math.max(d.best,m.score)
   const bonus=Math.floor(m.score/8);d.stock[2]+=bonus
-  result+=' · Shaft cleared! +'+bonus+' iron';delete d.mine
+  result='Shaft cleared · +'+bonus+' iron · '+T.finish(d,2,m.score,m.score>=220?3:m.score>=100?2:1);delete d.mine
  }
  return result
 }
@@ -100,7 +103,7 @@ function valid(d){
  if(d===undefined)return true
  const num=(x,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(x)&&x>=0&&x<=max
  const arr=(a,n,test)=>Array.isArray(a)&&a.length===n&&a.every(test)
- return !!d&&arr(d.stock,5,x=>Number.isFinite(x)&&x>=0)&&num(d.clock,59)&&num(d.delay,120)&&num(d.depth)&&num(d.best)&&num(d.art,2)&&
+ return !!d&&T.valid(d.trades)&&arr(d.stock,5,x=>Number.isFinite(x)&&x>=0)&&num(d.clock,59)&&num(d.delay,120)&&num(d.depth)&&num(d.best)&&num(d.art,2)&&
  arr(d.open,3,x=>typeof x==='boolean')&&arr(d.plots,9,(p,i)=>p===null||p&&num(p.k,5)&&num(p.lv,10)&&p.lv>0&&num(p.w,p.k?p.lv+2:0)&&(i%3!==2||d.open[i/3|0]))&&
  names.every((_,k)=>d.plots.some(p=>p?.k===k))&&num(d.pop,capacity(d))&&free(d)>=0&&
  (d.mine===undefined||d.mine&&num(d.mine.moves,10)&&d.mine.moves>0&&num(d.mine.score)&&arr(d.mine.cells,36,x=>num(x,3)))

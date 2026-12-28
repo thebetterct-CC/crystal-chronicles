@@ -165,3 +165,9 @@ The Dominion starts with three districts on a single island. Eight plots are ope
 Production ticks every 15 seconds, including offline simulation. Every minute one resident may arrive for ten food if a home is available. No population is lost. Supplies restore a quarter of maximum HP to conscious heroes and a quarter of MP to all heroes with a two-minute cooldown. The Castle tab retains legacy facilities and training.
 
 Mining scores orthogonally connected veins by squared size. A shaft ends after ten picks. Each completed shaft adds two percentage points of yield up to double base yield. All resources, buildings and unfinished boards are stored in each campaign.
+
+## v0.24 — Guilds
+
+Forestry, Stonecraft, Mining, Farming and Aethercraft each have 50 levels shared across a campaign's Dominion. Each level above one adds two percentage points to yield. The first five crew members per profession earn one XP per minute each, including offline, and make a specialty material every 80 combined crew XP. Passive materials continue at level 50. Active rounds award 50 to 80 XP and one to three materials on success. Prior mine shafts grant 50 XP each on migration.
+
+The workshop trades raw and specialty resources for five permanent tool ranks per profession and five ranks of each expedition project. Tool upgrades increase yield by ten percentage points per rank. Trade projects require materials from two different professions and affect gold drops, defense, attack, maximum HP or critical chance. Critical chance remains subject to its existing cap.

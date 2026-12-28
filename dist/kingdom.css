@@ -60,3 +60,45 @@
  .head23{gap:4px}
  .head23 h2{font-size:1.3rem}
 }
+#mine23{grid-template-columns:minmax(220px,1fr) minmax(0,3.2fr)}
+.rail24{display:grid;gap:7px}
+.skill24{min-width:0;border:1px solid #6787b4;border-radius:6px;display:grid;grid-template-columns:25% 1fr;align-items:center;gap:10px;text-align:left;background:var(--glass);padding:10px}
+.skill24[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 3px 0 var(--gold);background:linear-gradient(130deg,#355884,#193465)}
+.skill24>div:first-child{aspect-ratio:1}.skill24 span{float:right;color:var(--gold);font-size:.84rem}
+.skill24 .meter{height:6px}
+.banner24{padding:18px;min-height:95px;background:linear-gradient(90deg,#041333fa,transparent 90%),url(art/trades.webp) center calc(var(--row)*20%)/100% 600%;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid #7890b4}
+#realm .banner24 h3{font-size:1.7rem;margin-top:4px}
+.inside24{padding:16px}
+.split24,.recipes24{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(180px,1fr);gap:16px;align-items:center}
+.play24,.recipes24 article{background:linear-gradient(#081933,#0d2246);border-radius:5px;padding:14px;text-align:center;border:1px solid #426089}
+.grid24{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:6px;margin:14px auto;max-width:min(40vh,370px)}
+.grid3{max-width:255px}
+.grid6{gap:4px}
+.tile24{display:grid;place-content:center;aspect-ratio:1;line-height:1.1;font-size:clamp(18px,3.2vh,32px);border-radius:6px;background:linear-gradient(140deg,#ffffff22,transparent 60%),#122346;box-shadow:inset 0 -4px #0004,inset 0 1px #fff4;border:1px solid currentColor;text-shadow:0 0 9px currentColor;padding:0;touch-action:manipulation}
+.tile24:active{transform:scale(.9)}.tile24:disabled{opacity:.27}
+.tile24.lit24{background:radial-gradient(#7edfff,#3248ac 75%);color:#fff8cb;font-size:2rem}
+.dark24{color:#677ca6}.tile24.timber24{background:repeating-linear-gradient(175deg,#794221,#a36235 6px);color:#ffe3ae;font-size:1rem}
+.crop24,.ripe24{font-size:1.05rem;background:linear-gradient(#336844,#154342);color:#b7ffaf}.ripe24{color:#ffefaa;background:linear-gradient(#99773c,#70432c)}
+.tile24 b{font-size:1.4rem}.legend24{display:flex;justify-content:space-evenly;gap:4px;font-size:.83rem}
+.log24{height:16px;background:#070f1a;outline:1px solid #896549;margin:12px}.log24 i{height:100%;display:block;background:linear-gradient(#eca964,#924117)}
+.reward24{margin-top:10px;color:var(--gold);min-height:25px}
+.passive24,.learn24{border-top:1px solid #7ba6da70;margin-top:14px;padding-top:15px;color:#98efda;font-size:.9rem}
+#realm .passive24 small{margin-top:5px}
+.recipes24{grid-template-columns:1fr 1fr;align-items:stretch;margin-bottom:12px}
+.recipes24 article{display:flex;flex-direction:column;text-align:left}.recipes24 ul{margin:auto 0 10px;padding:0}.recipes24 li{display:flex;justify-content:space-between;gap:6px;font-size:.82rem;color:#a4ebda;border-top:1px solid #89b2e83b;padding:9px 0}.recipes24 li b{white-space:nowrap}.recipes24 .missing24{color:#ffb398}
+@media(max-width:930px){
+ #mine23{grid-template-columns:1fr}.rail24{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .skill24{display:block;padding:6px 1px;font-size:clamp(.65rem,2.7vw,.85rem);text-align:center}
+ .skill24>div:first-child{max-width:42px;margin:auto}.skill24 span{display:block;float:none;font-size:.75rem}
+ #realm .skill24 small{font-size:.65rem;overflow-wrap:anywhere}
+}
+@media(max-width:650px){
+ .inside24{padding:8px}.recipes24,.split24{grid-template-columns:1fr;gap:6px}
+ .banner24{padding:8px 12px;min-height:60px}#realm .banner24 h3{font-size:1.25rem}
+ .play24{padding:9px}.grid24{margin:9px auto}
+ #realm .skill24 small{display:none}
+ #realm .passive24:before{content:"Crew progress · "}
+}
+.phone24{display:none}
+@media(max-width:650px){.phone24{display:block;color:var(--gold);margin-bottom:5px}}
+@media(max-width:390px){.skill24 strong{font-size:.58rem;overflow-wrap:anywhere}}
