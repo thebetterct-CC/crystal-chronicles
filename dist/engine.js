@@ -1,5 +1,7 @@
 (function(root){
 'use strict';
+const Smith=typeof module!=='undefined'?require('./smith.js'):root.RoyalSmith;
+const Paths=typeof module!=='undefined'?require('./paths.js'):root.JobPaths;
 const TradeSim=typeof module!=='undefined'?require('./trades.js'):root.Trades;
 const DominionSim=typeof module!=='undefined'?require('./dominion.js'):root.Dominion;
 const Atlas=typeof module!=='undefined'?require('./atlas.js'):root.CrystalAtlas;
@@ -50,15 +52,45 @@ function skillBranches(h){return activeAbilities(h).map((ability,i)=>({ability,p
 const JOB_FIELDS=['points','skills','abilityRanks','abilityAuto','abilityUses','jobWins'];
 function jobRank(h){return 1+Math.floor((h.jobWins||0)/6)}
 function knownArts(h){return activeAbilities(h).filter(a=>h.abilityRanks[a.id]).length}
-function requiredRank(h,id){return abilityUnlocked(h,id)?4:[1,5,16][knownArts(h)]}
+function requiredRank(h,id){return abilityUnlocked(h,id)?4:[1,12,32][knownArts(h)]}
 function abilityCost(h,id){return !abilityUnlocked(h,id)?[1,3,5][knownArts(h)]:h.abilityRanks[id]===1?2:0}
 function canBuyAbility(h,id){const cost=abilityCost(h,id);return activeAbilities(h).some(a=>a.id===id)&&cost>0&&h.points>=cost&&jobRank(h)>=requiredRank(h,id)}
+function instinct(h){
+ const id=jobOf(h).id,[name,desc]=Paths.instincts[id],rank=h.instincts?.[id]||0,gate=[8,22,52,75][rank],cost=rank+2
+ return {id,name,desc,rank,gate,cost,available:rank<4&&jobRank(h)>=gate&&h.points>=cost}
+}
+function raiseInstinct(s,id){
+ const h=s.heroes.find(x=>x.id===id)
+ if(!h)return false
+ const n=instinct(h);if(!n.available)return false
+ h.points-=n.cost;h.instincts??={};h.instincts[n.id]=n.rank+1;return true
+}
+function pathNodes(h,id){
+ const i=activeAbilities(h).findIndex(a=>a.id===id)
+ if(i<0)return []
+ const ranks=h.artPaths?.[id]||[0,0,0]
+ return Paths.paths[jobOf(h).id][i].map((node,k)=>{
+  const rank=ranks[k]
+  const lock=rank===node.max?'Mastered':!abilityUnlocked(h,id)?'Learn art first':jobRank(h)<node.gate?'Job rank '+node.gate:k&&ranks[k-1]<2?'Previous node rank 2':''
+  return {...node,rank,lock,available:!lock&&h.points>=node.cost}
+ })
+}
+function investPath(s,hero,id,k){
+ const h=s.heroes.find(x=>x.id===hero),node=h&&pathNodes(h,id)[k]
+ if(!Number.isInteger(k)||!node?.available)return false
+ h.points-=node.cost;h.artPaths??={};h.artPaths[id]??=[0,0,0];h.artPaths[id][k]++
+ return true
+}
+function validPaths(h){
+ if(h.instincts!==undefined&&(!h.instincts||!Object.values(h.instincts).every(n=>Number.isInteger(n)&&n>=0&&n<=4)))return false
+ return h.artPaths===undefined||!!h.artPaths&&typeof h.artPaths==='object'&&Object.values(h.artPaths).every(r=>Array.isArray(r)&&r.length===3&&r.every((n,k)=>Number.isInteger(n)&&n>=0&&n<=[3,3,1][k]))
+}
 function jobVictory(s,h){
  h.jobWins=(h.jobWins||0)+1;
  if(h.jobWins%6)return;
- const rank=jobRank(h),gain=rank===5?3:rank===16?5:rank<=40||rank%4===0?1:0;
+ const rank=jobRank(h),gain=rank===12?3:rank===32?5:rank<=60||rank%4===0?1:0;
  h.points+=gain;
- if(rank===5||rank===16)log(s,def(h).name+' · '+jobOf(h).name+' rank '+rank+' · +'+gain+' SP. A new art is available.','rare')
+ if(rank===12||rank===32)log(s,def(h).name+' · '+jobOf(h).name+' rank '+rank+' · +'+gain+' SP. A new art is available.','rare')
 }
 // Removed talent grid: refund each retired rank at its actual former SP cost.
 const RETIRED_TALENT_LIMITS={force:10,reserve:10,precision:10,ward:10,flow:4,pierce:10,ruin:10,rhythm:2,signature:3,heritage:3};
@@ -930,7 +962,12 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;DominionSim.tick(s);if(
  const unit=h=>p.find(a=>a.id===h.id),hpRatio=h=>h.hp/stats(s,h).maxHP;
  const act=(a,type,target,amount,skill)=>{a.action=skill||({attack:'Attacking',hurt:'Attacking',heal:'Healing',buff:'Protecting'}[type]||type);events.push({type,from:a.id,to:target.id,amount,skill})};
  const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&h.mp>=mpCost(h,id);
- function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
+ function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);
+  if(h.artPaths?.[id]){
+   const index=activeAbilities(h).findIndex(b=>b.id===id);
+   Paths.apply(Paths.paths[jobOf(h).id][index],h.artPaths[id],{a,h,unit,hit,heal,ward,status,dot,restoreMP,stats,s,liveEnemies,dist,id,setCount});
+  }
+  a.action=ability.name;}
  function hit(a,h,e,mult,skill,options={}){
   if(e.hp<=0)return 0;
   const st=stats(s,h),j=jobOf(h).id,penetration=Math.min(1,st.pierce/100+(e.expose?(setCount(h,7)>=4?.55:.20):0)+(options.pierce||0)),damage=Math.max(1,Math.round((st.atk*(.85+rand()*.3)-e.def*.55*(1-penetration))*mult*(rand()<st.crit/100?1+st.critPower/100:1)*(e.mark>0?1.2:1)));
@@ -974,7 +1011,9 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;DominionSim.tick(s);if(
  }}
  for(const a of p){
   const h=s.heroes.find(h=>h.id===a.id);if(a.stun>0||h.hp<=0){a.action='Stunned · '+a.stun+'s';continue}
-  const classId=def(h).id,j=jobOf(h).id,ai=AI[classId],alive=liveEnemies();if(!alive.length)break;
+  const classId=def(h).id,j=jobOf(h).id,ai=AI[classId];
+  if(s.round%5===0&&h.instincts?.[j])Paths.pulse(j,h.instincts[j],{a,h,s,unit,liveEnemies,hit,ward,heal,stats,status,dot,restoreMP,maxMP,dist,setCount});
+  const alive=liveEnemies();if(!alive.length)break;
   const has=id=>ready(a,h,id),use=(id,f)=>cast(a,h,id,f),living=liveHeroes(),r=id=>branchRank(h,id),step=id=>Math.floor(r(id)/3);
   if(j==='star'&&s.round%5===0)s.heroes.forEach(x=>restoreMP(x,3));
   if(j==='prism'&&s.round%6===0)for(const x of living)ward(a,unit(x),2,'Prism');
@@ -1078,7 +1117,7 @@ function gearComparison(s,h,g){if(!g||g.hero!==h.id||!EQUIPMENT_SLOTS.some(x=>x.
 
 function sell(s,id){const g=inventory(s).find(x=>x.id===id);if(!g)return false;const src=storage(s,g);src.splice(src.indexOf(g),1);const v=value(g);s.gold+=v;s.totalGold+=v;return true}
 function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
-function valid(s){return !!(s&&DominionSim.valid(s.dominion)&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&(!s.vault||Array.isArray(s.vault)&&s.vault.every(g=>g&&SETS[g.setId]))&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={inventory,full,VAULT_CAPACITY,SETS,setCount,setHit,awardSet,biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+function valid(s){return !!(s&&Smith.valid(s.forge)&&Array.isArray(s.heroes)&&s.heroes.every(h=>h&&validPaths(h))&&DominionSim.valid(s.dominion)&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&(!s.vault||Array.isArray(s.vault)&&s.vault.every(g=>g&&SETS[g.setId]))&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
+const API={instinct,raiseInstinct,pathNodes,investPath,inventory,full,VAULT_CAPACITY,SETS,setCount,setHit,awardSet,biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);

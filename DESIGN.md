@@ -171,3 +171,13 @@ Mining scores orthogonally connected veins by squared size. A shaft ends after t
 Forestry, Stonecraft, Mining, Farming and Aethercraft each have 50 levels shared across a campaign's Dominion. Each level above one adds two percentage points to yield. The first five crew members per profession earn one XP per minute each, including offline, and make a specialty material every 80 combined crew XP. Passive materials continue at level 50. Active rounds award 50 to 80 XP and one to three materials on success. Prior mine shafts grant 50 XP each on migration.
 
 The workshop trades raw and specialty resources for five permanent tool ranks per profession and five ranks of each expedition project. Tool upgrades increase yield by ten percentage points per rank. Trade projects require materials from two different professions and affect gold drops, defense, attack, maximum HP or critical chance. Critical chance remains subject to its existing cap.
+
+## v0.25 — Royal Forge
+
+This revision supersedes the earlier art gates. Each hero chooses arts in any order at job ranks 1, 12 and 32 (0, 66 and 186 battle victories). Prior purchases persist. Ranks 12 and 32 grant 3 and 5 SP. Other ranks through 60 grant one SP each, then one every fourth rank. The original linked stat and cooldown upgrades remain.
+
+Every art adds two three-rank effects and a finisher. The effects resolve after casting and require job ranks 2, 14 and 42. A later node requires two ranks in the preceding node. A fully enhanced branch costs 13 additional SP. Each job also has an independent instinct that checks its battlefield conditions every fifth combat round while conscious. Its ranks unlock at 8, 22, 52 and 75 for 2, 3, 4 and 5 SP. Investments belong to each hero and persist across job changes.
+
+Dominion → Forge refines wood, stone, iron and aether. Quick refining pays the base yield. The anvil gives three heat adjustments per strike and five strikes per batch. Exact strikes improve XP and yield. A batch persists between sessions. Smithing caps at 20 and unlocks rare, epic and legendary equipment at 2, 4 and 7. Gear matches the selected hero's level and enters the bag protected. Epic and legendary items require Starsteel. Set pieces still come from bosses.
+
+Tempering increases an affix tier if its value will improve. Replacing an affix costs Aetherglass and retains its tier. The player can inspect the result before committing. These operations preserve other rolls and set membership.

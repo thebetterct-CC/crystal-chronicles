@@ -1,5 +1,5 @@
 # Crystal Chronicles — The Shattered Dawn
-## v0.24 — Guilds (2026-12-28)
+## v0.25 — Royal Forge (2026-12-28)
 
 This is the complete, buildless browser-game source for the milestone release. The game uses original artwork and JavaScript, with no external dependencies.
 

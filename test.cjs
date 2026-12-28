@@ -394,15 +394,15 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
   for(const art of E.activeAbilities(h)){assert(!ids.has(art.id));ids.add(art.id)}
   for(const sk of E.def(h).skills){assert(!passives.has(sk[0]));passives.add(sk[0])}
   assert.equal(E.knownArts(h),0);assert.equal(h.points,1);assert(E.buyAbility(q,h.id,a));h.points=100;
-  h.jobWins=23;assert(!E.buyAbility(q,h.id,b));h.jobWins=24;assert(E.buyAbility(q,h.id,b));assert.equal(h.points,97);
-  h.jobWins=89;assert(!E.buyAbility(q,h.id,c));h.jobWins=90;assert(E.buyAbility(q,h.id,c));assert.equal(h.points,92);
+  h.jobWins=65;assert(!E.buyAbility(q,h.id,b));h.jobWins=66;assert(E.buyAbility(q,h.id,b));assert.equal(h.points,97);
+  h.jobWins=185;assert(!E.buyAbility(q,h.id,c));h.jobWins=186;assert(E.buyAbility(q,h.id,c));assert.equal(h.points,92);
   for(const k of [0,1,2])assert(E.buySkill(q,h.id,k));
   assert.equal(E.knownArts(h),3);assert.equal(E.jobRank(q.heroes[1]),1);
  }
  assert.equal(ids.size,51);assert.equal(passives.size,51);
  const saved=E.migrate(JSON.parse(JSON.stringify(q)));
- for(const j of E.JOBS){assert(E.changeJob(saved,h.id,j.id));const x=saved.heroes[0];assert.equal(E.jobRank(x),16);assert.equal(x.points,89);assert.deepEqual(x.skills,[1,1,1]);assert.equal(E.knownArts(x),3)}
- console.log('51 distinct arts and linked passive names, 24/90 victory gates, save round-trip and SP accounting verified.');
+ for(const j of E.JOBS){assert(E.changeJob(saved,h.id,j.id));const x=saved.heroes[0];assert.equal(E.jobRank(x),32);assert.equal(x.points,89);assert.deepEqual(x.skills,[1,1,1]);assert.equal(E.knownArts(x),3)}
+ console.log('51 distinct arts and linked passive names, 66/186 victory gates, save round-trip and SP accounting verified.');
 }
 // Legacy active and inactive job progress migrates by family slot and retired talents refund precisely.
 {
@@ -419,10 +419,11 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
  console.log('Retired talents refund active and inactive jobs once; learned arts, rank, SP, auto-use, cooldowns and invested passives survive.');
 }
 // Exercise every crystal art independently with scoped conditions allowing its AI to cast.
-function artTest21(j,art,setId){
+function artTest21(j,art,setId,enhance=false){
  const q=E.initial(),h=q.heroes[0];q.jobCrystals[j.id]=1;
  if(setId!=null)for(const {id} of E.EQUIPMENT_SLOTS.slice(0,4))h.gear[id]={slot:id,setId,atk:0,def:0,hp:0,affixes:[]};
  if(j.id!==E.jobOf(h).id)assert(E.changeJob(q,h.id,j.id));assert(E.buyAbility(q,h.id,art.id));
+ if(enhance)h.artPaths={[art.id]:[3,3,1]};
  q.phase='fight';q.round=0;h.mp=E.maxMP(h);
  for(const [i,x] of q.heroes.entries()){
   x.hp=Math.ceil(E.stats(q,x).maxHP*.35);if(i!==0){x.mp=0;for(const a of E.activeAbilities(x))x.abilityAuto[a.id]=false}
@@ -432,7 +433,7 @@ function artTest21(j,art,setId){
  const second={...e,id:'e99',boss:false,x:48,y:38,role:'Guardian'};q.combat.enemies=[e,second];
  const before=h.mp,out=E.tick(q,()=>.5);
  assert(out.used.includes(art.name),j.name+' did not cast '+art.name);assert.equal(h.abilityUses[art.id],1);
- assert(h.mp>=0&&h.mp<=E.maxMP(h));assert(h.mp>=before-art.mp&&h.mp<=before-art.mp+((art.id==='comet_mend'||art.id==='astral_benediction')?4:art.id==='riptide_renewal'?3:0),art.name+' MP');
+ assert(h.mp>=0&&h.mp<=E.maxMP(h));if(!enhance)assert(h.mp>=before-art.mp&&h.mp<=before-art.mp+((art.id==='comet_mend'||art.id==='astral_benediction')?4:art.id==='riptide_renewal'?3:0),art.name+' MP');
  assert(E.valid(q));
  return {q,h,e,second,out}
 }
@@ -474,7 +475,7 @@ function artTest21(j,art,setId){
  assert(decay.e.decay>0||decay.second.decay>0);E.tick(decay.q,()=>.5);assert(decay.q.combat.events.some(x=>x.skill==='Decay'));
  for(const jobs of [['grave','ash','moon','grove'],['sand','ice','spore','tide'],['prism','void','shade','star'],['grave','marsh','moon','tide']]){
   const s=E.initial();
-  jobs.forEach((key,i)=>{const x=s.heroes[i];s.jobCrystals[key]=1;assert(E.changeJob(s,x.id,key));x.jobWins=90;x.points=35;for(const a of E.activeAbilities(x))assert(E.buyAbility(s,x.id,a.id));for(const k of [0,1,2])for(let n=0;n<4;n++)assert(E.buySkill(s,x.id,k));x.hp=E.stats(s,x).maxHP;x.mp=E.maxMP(x)});
+  jobs.forEach((key,i)=>{const x=s.heroes[i];s.jobCrystals[key]=1;assert(E.changeJob(s,x.id,key));x.jobWins=186;x.points=35;for(const a of E.activeAbilities(x))assert(E.buyAbility(s,x.id,a.id));for(const k of [0,1,2])for(let n=0;n<4;n++)assert(E.buySkill(s,x.id,k));x.hp=E.stats(s,x).maxHP;x.mp=E.maxMP(x)});
   for(let n=0;n<2500;n++){E.tick(s,()=>.37);if(n%100===0){assert(E.valid(s));for(const x of s.heroes){assert(Number.isFinite(x.hp)&&x.hp>=0);assert(Number.isFinite(x.mp)&&x.mp>=0&&x.mp<=E.maxMP(x))}}}
   assert(s.totalKills>0&&s.totalClears>0);
  }
@@ -612,4 +613,82 @@ function artTest21(j,art,setId){
  for(const key of ['atk','def','maxHP','crit'])assert(after[key]>before[key])
  assert.equal(T.boost(t[0]),148);assert(E.valid(s));t[0].tool=6;assert(!E.valid(s))
  console.log('Guilds migration, crew goods, all five minigames, mid-round persistence, 50 workshop ranks, job stats and save validation passed.')
+}
+// Royal Forge and art paths
+{
+ const F=require('./dist/smith'),s=E.initial(),h=s.heroes[0],f=F.init(s)
+ assert(!F.smith(s,'start'))
+ s.dominion.stock.fill(10000);s.gold=1e7
+ s.dominion.trades.forEach(t=>t.goods=100)
+ function solve(heat,target,steps){
+  if(heat===target)return []
+  if(steps&&heat>=0&&heat<=12)for(const [k,v] of [['heat',3],['cool',-2]]){
+   const path=solve(heat+v,target,steps-1)
+   if(path)return [k,...path]
+  }
+ }
+ for(let n=0;n<12;n++){
+  assert(F.smith(s,'start'));assert(!F.smith(s,'quick'))
+  assert(E.valid(s));assert.deepEqual(E.migrate(JSON.parse(JSON.stringify(s))).forge,f)
+  for(let j=0;j<5;j++){
+   for(const move of solve(f.batch.heat,f.batch.goal,3))assert(F.smith(s,move))
+   assert(F.smith(s,'strike'))
+  }
+  assert.equal(f.perfect,n+1)
+ }
+ assert(F.smith(s,'quick'));f.bars=200
+ for(const slot of E.EQUIPMENT_SLOTS){
+  const g=F.make(s,h.id,slot.id,4)
+  assert(g.kept&&s.bag.includes(g));assert.equal(g.affixes.length,6)
+ }
+ const g=E.awardSet(s,18);assert(E.equip(s,g.id,h.id))
+ const key=E.AFFIXES.find(x=>!g.affixes.some(a=>a.id===x.id)).id
+ const before=g.setId,other=g.affixes.slice(1),q=F.quote(g,0,key)
+ assert(q);assert(!F.rework(s,s.heroes[1].id,g.id,0,key))
+ assert(F.rework(s,h.id,g.id,0,key));assert.equal(g.setId,before);assert.deepEqual(other,g.affixes.slice(1));assert.deepEqual(g.affixes[0],q.affix)
+ const copy=E.migrate(JSON.parse(JSON.stringify(s)));assert(E.valid(copy))
+ const names=new Set()
+ for(const j of E.JOBS){
+  s.jobCrystals[j.id]=1
+  if(j.id!==E.jobOf(h).id)assert(E.changeJob(s,h.id,j.id))
+  h.points=100;h.jobWins=246
+  for(const a of E.activeAbilities(h)){
+   if(!E.abilityUnlocked(h,a.id))assert(E.buyAbility(s,h.id,a.id))
+   assert(!E.investPath(s,h.id,a.id,1))
+   for(const [k,node] of E.pathNodes(h,a.id).entries()){
+    names.add(node.name)
+    for(let r=0;r<node.max;r++)assert(E.investPath(s,h.id,a.id,k))
+    assert(!E.investPath(s,h.id,a.id,k))
+   }
+   if(j.biome!=null&&j.biome>=0)artTest21(j,a,null,true)
+  }
+ }
+ assert.equal(names.size,153)
+ assert(E.changeJob(s,h.id,'sword'));assert.deepEqual(E.pathNodes(h,'guard_break').map(n=>n.rank),[3,3,1])
+ assert(E.valid(JSON.parse(JSON.stringify(s))))
+ console.log('Perfect batches, all slots, affix isolation, set identity, all 153 job upgrades and re-equipped paths passed.')
+}
+{
+ const q=E.initial(),h=q.heroes[0],seen=new Set()
+ for(const j of E.JOBS){
+  q.jobCrystals[j.id]=1
+  if(E.jobOf(h).id!==j.id)assert(E.changeJob(q,h.id,j.id))
+  h.points=20
+  for(const gate of [8,22,52,75]){
+   h.jobWins=(gate-1)*6-1;assert(!E.raiseInstinct(q,h.id))
+   h.jobWins++;assert(E.raiseInstinct(q,h.id))
+  }
+  assert.equal(h.points,6);assert(!E.raiseInstinct(q,h.id))
+  const n=E.instinct(h);seen.add(n.name)
+  q.phase='fight';q.round=4
+  for(const x of q.heroes){x.hp=Math.ceil(E.stats(q,x).maxHP*.4);x.mp=0}
+  for(const u of q.combat.party)Object.assign(u,{guard:5,ward:4,regenRounds:2,stun:0})
+  for(const e of q.combat.enemies)Object.assign(e,{hp:1e6,maxHP:1e6,atk:1,cd:20,taunt:5,blind:4,chill:4,root:4,silence:4,mark:4})
+  const event=E.tick(q,()=>.5)
+  assert(E.valid(q));assert(Number.isFinite(event.damage))
+  if(j.id==='sword')assert(q.combat.events.some(x=>x.skill===n.name))
+  if(j.id==='void')assert(q.combat.enemies.every(e=>e.decay>0))
+ }
+ assert.equal(seen.size,17);assert(E.changeJob(q,h.id,'sword'));assert.equal(E.instinct(h).rank,4)
+ console.log('17 distinct instincts, four gates, SP costs, fifth-round triggers and job switching passed.')
 }

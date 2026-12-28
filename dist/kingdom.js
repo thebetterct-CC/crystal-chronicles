@@ -37,17 +37,18 @@ function inspect23(d){
 function renderRealm(){
  const D=D23,d=D.init(state)
  if(last23!==state){
-  resetGuild();last23=state;view23='land';moving23=false;site23=0
+  resetForge();resetGuild();last23=state;view23='land';moving23=false;site23=0
   $('realm').innerHTML='<div class="head23"><h2>Skybound Dominion</h2><div id="tabs23"></div></div><div id="watch23" class="panel"></div><div id="stock23"></div><div id="city23" class="layout23"><div><div class="isle23"><div id="plots23"></div><div id="folk23"></div></div><div id="civic23" class="panel"></div></div><aside class="panel info23" id="info23"></aside></div><div id="mine23" class="layout23"></div>'
  }
  const land=view23==='land'
  $('palace').hidden=view23!=='palace';$('city23').hidden=!land;$('mine23').hidden=land||view23==='palace';$('stock23').hidden=view23==='palace'
- updateMarkup('tabs23',[['land','City'],['guild','Guilds'],['shop','Workshop'],['palace','Castle']].map(([k,n])=>cmd23(k,n,'',false,view23===k?'primary':'secondary')).join(''))
+ updateMarkup('tabs23',[['land','City'],['guild','Guilds'],['shop','Workshop'],['forge','Forge'],['palace','Castle']].map(([k,n])=>cmd23(k,n,'',false,view23===k?'primary':'secondary')).join(''))
  const fight=state.phase==='fight',available=!d.delay&&D.can(state,D.cargo)
  updateMarkup('watch23','<button class="watchLink" data-tab="adventure"><b>⚔ '+esc(E.dungeonAt(state.zone).name)+' ›</b><span>'+(state.stall?'Recovery · ':'')+(fight?'Enemy '+Math.ceil(100*state.enemy.hp/state.enemy.maxHP)+'% HP':esc(state.phase))+'</span></button><div class="bars23">'+state.heroes.map(h=>'<div>'+esc(E.def(h).name)+meter(h.hp,E.stats(state,h).maxHP)+meter(h.mp,E.maxMP(h),'mp')+'</div>').join('')+'</div><div>'+cmd23('cargo',d.delay?'Resupply · '+d.delay+'s':'Send supplies','',!available)+'<small>25 Food · 10 Aether · +25% HP & MP</small></div>')
  if(view23==='palace')return true
  const rates=D.rates(d)
  updateMarkup('stock23',D.resources.map((n,i)=>'<div><span>'+n+'</span><b>'+fmt(Math.floor(d.stock[i]))+'</b><small>+'+ +(rates[i]*4).toFixed(2)+'/min</small></div>').join(''))
+ if(view23==='forge'){renderForge();return false}
  if(!land){renderGuild(d);return false}
  updateMarkup('plots23',map23(d))
  updateMarkup('folk23',Array.from({length:Math.min(18,d.pop)},(_,i)=>'<i style="--j:'+i+';animation-delay:-'+i*3.7+'s;animation-duration:'+(14+i%7)+'s"></i>').join(''))
@@ -59,7 +60,7 @@ function renderRealm(){
 $('realm').addEventListener('click',ev=>{
  const b=ev.target.closest('button[data-realm]');if(!b||b.disabled||!state)return
  const {realm:k,value}=b.dataset,v=Number(value),d=state.dominion
- if(['land','guild','shop','palace'].includes(k)){view23=k;moving23=false}
+ if(['land','guild','shop','forge','palace'].includes(k)){view23=k;moving23=false}
  else if(k==='site'){
   if(moving23&&site23!==v&&!D23.action(state,'move',site23,v))return notify('Open this plot before moving here.')
   site23=v;moving23=false
