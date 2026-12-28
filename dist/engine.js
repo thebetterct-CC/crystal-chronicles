@@ -50,7 +50,27 @@ function setAbilityAuto(s,heroId,id,enabled){const h=s.heroes.find(h=>h.id===her
 const TREE_BRANCHES={sword:[1,2,0],mage:[0,2,1],ranger:[0,2,1],healer:[1,0,2]};
 function skillBranches(h){return activeAbilities(h).map((ability,i)=>({ability,passive:TREE_BRANCHES[h.classId||h.id][i]}))}
 const JOB_FIELDS=['points','skills','abilityRanks','abilityAuto','abilityUses','jobWins'];
-function jobRank(h){return 1+Math.floor((h.jobWins||0)/6)}
+const MAX_JOB_RANK=99,MAX_JOB_WINS=(MAX_JOB_RANK-1)*6;
+function jobRank(h){return Math.min(MAX_JOB_RANK,1+Math.floor((h.jobWins||0)/6))}
+const legacies={
+ sword:'def',mage:'atk',ranger:'atk',healer:'hp',grove:'hp',moon:'atk',grave:'def',
+ ash:'atk',star:'hp',shade:'atk',marsh:'hp',sand:'def',ice:'def',tide:'hp',
+ spore:'hp',prism:'def',void:'atk'
+};
+function reward(j){
+ const stat=legacies[j.id],pct=stat==='def'?6:4;
+ return {stat,pct,label:'+'+pct+'% '+stat.toUpperCase()}
+}
+function mastered(h){
+ const active=jobOf(h);
+ return JOBS.filter(j=>(j===active?h.jobWins:h.jobBook?.[j.id]?.jobWins)>=MAX_JOB_WINS)
+}
+function masteryBonus(h){
+ const total={hp:0,atk:0,def:0};
+ if(!h.jobBook&&!(h.jobWins>=MAX_JOB_WINS))return total;
+ for(const j of mastered(h)){const {stat,pct}=reward(j);total[stat]+=pct}
+ return total
+}
 function knownArts(h){return activeAbilities(h).filter(a=>h.abilityRanks[a.id]).length}
 function requiredRank(h,id){return abilityUnlocked(h,id)?4:[1,12,32][knownArts(h)]}
 function abilityCost(h,id){return !abilityUnlocked(h,id)?[1,3,5][knownArts(h)]:h.abilityRanks[id]===1?2:0}
@@ -86,6 +106,11 @@ function validPaths(h){
  return h.artPaths===undefined||!!h.artPaths&&typeof h.artPaths==='object'&&Object.values(h.artPaths).every(r=>Array.isArray(r)&&r.length===3&&r.every((n,k)=>Number.isInteger(n)&&n>=0&&n<=[3,3,1][k]))
 }
 function jobVictory(s,h){
+ if(h.jobWins>=MAX_JOB_WINS)return;
+ if(h.jobWins===MAX_JOB_WINS-1){
+  const j=jobOf(h);
+  log(s,'✦ '+def(h).name+' mastered '+j.name+'! '+reward(j).label+' on all jobs. Companion crystal unlocked.','rare')
+ }
  h.jobWins=(h.jobWins||0)+1;
  if(h.jobWins%6)return;
  const rank=jobRank(h),gain=rank===12?3:rank===32?5:rank<=60||rank%4===0?1:0;
@@ -477,8 +502,8 @@ function trainingValue(h,id){return id==='power'?5+Math.floor(h.level*.32):id===
 function trainingCap(h,id){const t=TRAININGS.find(x=>x.id===id);return t?t.max+4*Math.floor(Math.max(0,h.level-1)/WORLD_LEVELS):0}
 function trainCost(h,id='power'){if(trainingRank(h,id)>=trainingCap(h,id))return Infinity;return Math.round((80*Math.pow(trainingRank(h,id)+1,1.82)+18*h.level)*economyGrowth(h.level))}
 function train(s,heroId,id='power'){const h=s.heroes.find(x=>x.id===heroId),t=TRAININGS.find(x=>x.id===id);if(!h||!t)return false;const cost=trainCost(h,id);if(!Number.isFinite(cost)||s.gold<cost)return false;const hp=stats(s,h).maxHP,mp=maxMP(h);h.trainingRanks||={};h.trainingRanks[id]=trainingRank(h,id)+1;s.gold-=cost;s.trainingGold=(s.trainingGold||0)+cost;h.hp=Math.min(stats(s,h).maxHP,h.hp+Math.max(0,stats(s,h).maxHP-hp));h.mp=Math.min(maxMP(h),h.mp+Math.max(0,maxMP(h)-mp));log(s,def(h).name+' trained '+t.name+' · −'+cost+' gold.','good');return true}
-function stats(s,h){const d=def(h),bonus=gearTotals(h),growth=statGrowth(h.level);
- return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*(1+.03*TradeSim.rank(s,3))*growth),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(1+.02*TradeSim.rank(s,2))*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(1+.03*TradeSim.rank(s,1))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth),
+function stats(s,h){const d=def(h),bonus=gearTotals(h),growth=statGrowth(h.level),carry=masteryBonus(h);
+ return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*(1+.03*TradeSim.rank(s,3))*growth*(1+carry.hp/100)),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(1+.02*TradeSim.rank(s,2))*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth*(1+carry.atk/100)),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(1+.03*TradeSim.rank(s,1))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth*(1+carry.def/100)),
  crit:Math.min(55,8+2*TradeSim.rank(s,4)+bonus.crit),critPower:Math.min(150,50+bonus.critPower),heal:Math.min(100,bonus.heal),pierce:Math.min(75,bonus.pierce),resist:Math.min(45,bonus.resist),regen:Math.min(4,bonus.regen)}
 }
 const xpNeed=h=>xpNeedAt(h.level);
@@ -755,6 +780,11 @@ function migrate(s){DominionSim.init(s);
  if(!FORMATIONS.includes(s.formation))s.formation='Balanced';
  if(!s.combat.metrics)prepareBattle(s);
  migrateJobKits(s);
+ for(const h of s.heroes){
+  for(const record of [h,...Object.values(h.jobBook||{})]){
+   if(record?.jobWins>MAX_JOB_WINS)record.jobWins=MAX_JOB_WINS
+  }
+ }
  migrateAbilities(s);
  if(!Number.isFinite(s.autoSellCount))s.autoSellCount=0;
  if(!Number.isFinite(s.autoSellGold))s.autoSellGold=0;
@@ -1119,6 +1149,6 @@ function gearComparison(s,h,g){if(!g||g.hero!==h.id||!EQUIPMENT_SLOTS.some(x=>x.
 function sell(s,id){const g=inventory(s).find(x=>x.id===id);if(!g)return false;const src=storage(s,g);src.splice(src.indexOf(g),1);const v=value(g);s.gold+=v;s.totalGold+=v;return true}
 function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
 function valid(s){return !!(s&&Smith.valid(s.forge)&&Array.isArray(s.heroes)&&s.heroes.every(h=>h&&validPaths(h))&&DominionSim.valid(s.dominion)&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&(!s.vault||Array.isArray(s.vault)&&s.vault.every(g=>g&&SETS[g.setId]))&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={instinct,raiseInstinct,pathNodes,investPath,inventory,full,VAULT_CAPACITY,SETS,setCount,setHit,awardSet,biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+const API={MAX_JOB_RANK,mastered,masteryBonus,reward,instinct,raiseInstinct,pathNodes,investPath,inventory,full,VAULT_CAPACITY,SETS,setCount,setHit,awardSet,biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);

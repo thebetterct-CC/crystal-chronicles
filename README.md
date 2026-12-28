@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.27 — Mastery
+
+At rank 99 each job grants a permanent bonus to its hero and a floating companion crystal. Choose one or hide it under Customize. All bonuses remain active.
+
 ## v0.26 — Radiance (2026-12-28)
 
 Select a hero and job under Customize to preview regalia and replay each art. Battle effect switches leave auto-casting unchanged. Existing job ranks count immediately.

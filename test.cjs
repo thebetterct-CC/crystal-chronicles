@@ -710,3 +710,30 @@ function artTest21(j,art,setId,enhance=false){
  for(let i=0;i<150;i++){E.tick(copy,()=>.5);for(const cast of copy.combat?.casts||[]){assert(fx.ids.includes(cast.id));assert(cast.end<=copy.combat.events.length);count++}}
  assert(count);console.log('Radiance animation traces, save migration and cast events OK')
 }
+
+{
+ const game=fullyLearned(),hero=game.heroes[0],original=E.jobOf(hero)
+ hero.jobWins=587
+ const base=E.stats(game,hero)
+ for(let n=0;n<500&&!E.mastered(hero).length;n++)E.tick(game,()=>.5)
+ assert.equal(hero.jobWins,588);assert.equal(E.jobRank(hero),99)
+ assert.equal(E.stats(game,hero).def,Math.round(base.def*1.06))
+ for(let n=0;n<250;n++)E.tick(game,()=>.5)
+ assert.equal(hero.jobWins,588)
+ assert.equal(game.log.filter(l=>l.text.includes('mastered '+original.name)).length<=1,true)
+ hero.jobWins=2222;hero.points=450
+ assert(E.changeJob(game,hero.id,'mage'))
+ assert.equal(E.jobRank(hero),1)
+ assert.equal(E.masteryBonus(hero).def,6)
+ hero.jobWins=1333
+ const save=JSON.parse(JSON.stringify(game));E.migrate(save);E.migrate(save)
+ const x=save.heroes[0]
+ assert.equal(x.jobBook[original.id].jobWins,588);assert.equal(x.jobWins,588)
+ assert.deepEqual(E.masteryBonus(x),{hp:0,atk:4,def:6})
+ assert(E.changeJob(save,x.id,original.id));assert.equal(x.points,450)
+ assert.equal(E.mastered(x).length,2);assert.equal(E.mastered(save.heroes[1]).length,0)
+ for(const j of E.JOBS){assert(E.reward(j).stat);save.jobCrystals[j.id]=1;E.changeJob(save,x.id,j.id);x.jobWins=588}
+ assert.equal(E.mastered(x).length,17)
+ assert.deepEqual(E.masteryBonus(x),{hp:24,atk:24,def:30})
+ console.log('Mastery cap, migration, SP retention and all 17 cross-job bonuses passed')
+}

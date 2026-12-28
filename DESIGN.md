@@ -185,3 +185,7 @@ Tempering increases an affix tier if its value will improve. Replacing an affix 
 ## Radiance · v0.26
 
 Job ranks 3, 8, 16, 32, 50 and 75 grant gold trim, aura, starfall, diadem, halo and a unique mantle. Rank comes from the equipped job or the hero’s stored job record. Each hero saves independent visual choices by job in appearance. Previewing future unlocks is temporary. The simulation emits cast event ranges and target IDs so one timeline handles each cast with smaller impacts for secondary targets. Cosmetic choices never affect combat calculations.
+
+## Mastery · v0.27
+
+Each job caps at 588 victories. Active and stored jobs contribute once per hero. Bonuses add within each stat before rounding. Older saves keep SP and investments when capped. The companion is a cosmetic choice shared across the hero’s jobs.

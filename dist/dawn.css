@@ -105,3 +105,7 @@ summary{cursor:pointer;color:#dce8ff;font-size:.86rem}
 .reel button:first-child{flex:1;text-align:left}
 .reel button:last-child{width:74px}
 .stage18 summary{cursor:pointer;color:#cae5ff}
+.gift27,.legacy27{border:1px solid #b3995b;background:linear-gradient(110deg,#302947,#122648);padding:9px 12px;border-radius:6px;color:#ffe49f;font-size:.94rem}
+.legacy27 label{display:grid;gap:6px;margin:12px 0 6px}
+.legacy27 select{width:100%;min-width:0}
+.legacy27 p,.legacy27 small{color:#c6d9f2}

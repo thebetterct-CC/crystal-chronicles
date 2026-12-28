@@ -13,7 +13,8 @@ function regaliaMenu(h,j,arts){
   const locked=rank<r,on=worn(h,j,k)&&(!locked||showFuture)
   return `<button data-piece="${k}" aria-pressed="${on}" ${locked?'disabled':''}>${label}<small>${locked?'Rank '+r:on?'◆ On':'Off'}</small></button>`
  }).join('')
- return `<section class="radiance"><header>Regalia · Rank ${rank}${rank<75?`<button data-future aria-pressed="${showFuture}">${showFuture?'End preview':'Preview rank 75'}</button>`:''}</header>
+ return `<section class="radiance"><header>Regalia · Rank ${rank}${rank<99?`<button data-future aria-pressed="${showFuture}">${showFuture?'End preview':'Preview rank 99'}</button>`:''}</header>
+ <div class="gift27">${rank===99?'✦ Mastered':'Rank 99 · Mastery'} · ${E.reward(j).label} on all jobs<br><small>${j.name} companion crystal${rank===99?' unlocked':showFuture?' · Preview only':''}</small></div>
  <div class="facets">${pieces}</div>
  <header>Art animations <small>Battle effects</small></header>
  ${arts.map(a=>`<div class="reel"><button data-reel="${a.id}" aria-label="Preview ${esc(a.name)}">▶　${esc(a.name)}</button><button aria-label="${esc(a.name)} battle effect" data-piece="${a.id}" aria-pressed="${worn(h,j,a.id)}">${worn(h,j,a.id)?'◆ On':'Off'}</button></div>`).join('')}</section>`
@@ -73,7 +74,7 @@ function gilt(f){
  return gilding.get(f)
 }
 function paintRegalia(c,h,j,f,H,preview){
- const R=preview?75:rankFor(h,j),t=Date.now()/1000%6283,color=j.color
+ const R=preview?99:rankFor(h,j),t=Date.now()/1000%6283,color=j.color
  const [trim,aura,motes,crest,halo,mantle]=finery.map(([key,r])=>R>=r&&worn(h,j,key))
  const tau=Math.PI*2,W=H*f.w/f.h
  c.save();c.scale(H/100,H/100)
@@ -107,4 +108,44 @@ function paintRegalia(c,h,j,f,H,preview){
   const a=(t*.34+i/9)%1,x=Math.cos(i*16+t*.8)*H*.62,y=-H*a*1.16,d=Math.max(.8,H*.024)*Math.sin(a*Math.PI)
   c.fillStyle=i%2?color:'#fff9ce';c.fillRect(x-d,y-d*.33,d*2,d*.66);c.fillRect(x-d*.33,y-d,d*.66,d*2)
  }
+ const crystal=preview?j:companion(h,E.mastered(h))
+ if(crystal)drawCompanion(c,crystal,H,W,t)
+
+}
+
+// The companion belongs to the hero, independent of the job being worn.
+function companion(h,earned){
+ return h.crystalCompanion==='off'?null:earned.find(j=>j.id===h.crystalCompanion)||earned[0]
+}
+function legacyMenu(h){
+ const earned=E.mastered(h)
+ if(!earned.length)return ''
+ const a=E.masteryBonus(h),chosen=companion(h,earned)
+ return `<section class="legacy27"><h3>✦ Mastery</h3>
+ <p>Permanent on all jobs for ${esc(E.def(h).name)}</p>
+ <strong>${Object.entries(a).filter(([,v])=>v).map(([k,v])=>'+'+v+'% '+k.toUpperCase()).join('　')}</strong>
+ <label>Companion crystal<select id="companion27">
+ <option value="off" ${!chosen?'selected':''}>Hidden</option>
+ ${earned.map(j=>`<option value="${j.id}" ${chosen===j?'selected':''}>${esc(j.name)} · ${E.reward(j).label}</option>`).join('')}
+ </select></label><small>All bonuses stack even when the crystal is hidden.</small></section>`
+}
+document.getElementById('customBody').addEventListener('change',ev=>{
+ if(ev.target.id!=='companion27')return
+ fittingHero.crystalCompanion=ev.target.value
+ showFuture=false;castingDemo=null;save();renderCustomize();paintIcons()
+})
+function drawCompanion(c,j,H,W,t){
+ const size=Math.max(3,H*.095),x=Math.max(.58*H,W*.51)+size*.6,y=H*(-.79+.044*Math.sin(2.6*t))
+ c.save();c.translate(x,y);c.scale(size,size)
+ const glow=c.createRadialGradient(0,0,0,0,0,2.3)
+ glow.addColorStop(0,'#ffffff');glow.addColorStop(.41,j.color);glow.addColorStop(1,alphaColor(j.color,0))
+ c.fillStyle=glow;c.fillRect(-2.4,-2.4,4.8,4.8)
+ c.rotate(.13*Math.sin(t*2))
+ const face=(col,...pts)=>{c.beginPath();for(const [u,v] of pts)c.lineTo(u,v);c.closePath();c.fillStyle=col;c.fill()}
+ const top=[0,-1],bot=[0,1],left=[-.62,-.1],right=[.62,-.1],mid=[.16*Math.sin(3*t),.12]
+ face('#ffdf83',[0,-1.27],[.8,-.1],[0,1.27],[-.8,-.1])
+ face(j.color,top,right,bot,left);face('#fffce1',top,left,mid)
+ face('#121947a0',mid,right,bot);face('#ffffff77',top,mid,right)
+ c.strokeStyle='#fff1ad';c.lineWidth=.1;c.beginPath();c.ellipse(0,.05,1.15,.26,-.43,0,Math.PI*2);c.stroke()
+ c.restore()
 }
