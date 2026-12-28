@@ -134,3 +134,30 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 .castle-facilities>.destination-title{margin:0 0 10px}
 .castle-layout+.stats-panel{margin-top:18px}
 @media(min-width:900px){.castle-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.castle-facilities .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.castle-facilities .card{padding:11px;gap:5px;min-width:0}.castle-facilities .card-heading{align-items:flex-start;gap:8px}.castle-facilities .card-heading h3{font-size:.95rem}.castle-facilities .item-icon{width:30px;height:30px;flex:0 0 30px}.castle-facilities .tag{font-size:.58rem;white-space:normal}.castle-facilities .card .desc{font-size:.74rem}.castle-facilities .card button{font-size:.75rem;padding:10px 6px}}
+
+/* v0.12: one expedition view, panoramic scenes, resource-aware heroes. */
+.meter.mp{height:5px;background:#101c39;margin-top:4px}.meter.mp i{background:linear-gradient(90deg,#417bde,#8dc9ff)}
+.mana-text{color:#a8caff!important}.sector-picker{display:flex;align-items:center;gap:10px;max-width:780px;margin:0 auto 10px;font-size:.78rem;color:#c6d3e9}.sector-picker select{flex:1;min-width:0}
+#adventure .adventure-grid{display:flex;flex-direction:column;gap:12px}
+#adventure .battle-panel{min-width:0;padding:12px}
+#adventure .battle-scene{aspect-ratio:16/9;width:100%;height:auto;max-height:none;margin:8px 0}
+#adventure #battleCanvas{width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;display:block}
+#adventure .right-column{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;align-items:start}
+#adventure #partyMini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#adventure .hero-mini{margin:0;min-width:0}.battle-controls{margin-top:6px}.rally-panel{margin-bottom:8px}.scene-toolbar{display:flex;flex-wrap:wrap;gap:6px}
+#dungeons .map-stage{max-width:none;width:100%;aspect-ratio:16/9}.map-stage #worldMapCanvas{width:100%;height:100%;object-fit:contain}
+#dungeons .atlas-head,#dungeons .biome-nav,#dungeons .atlas-route,#dungeons .sector-picker{max-width:none}
+@media(max-width:760px){#adventure .battle-panel{padding:7px}#adventure .right-column{grid-template-columns:1fr}#adventure .hero-mini{padding:5px;gap:6px}#adventure .hero-mini .portrait{width:29px;height:29px}#adventure .hero-sub{font-size:.65rem}#adventure .hero-line strong{font-size:.8rem}#adventure .battle-controls button{padding:8px 5px;font-size:.72rem}.sector-picker{margin-top:8px}}
+@media(max-width:400px){#adventure #partyMini{grid-template-columns:1fr}}
+/* Fit the entire landscape and combatants above the fixed navigation on wide screens. */
+#dungeons .map-stage{width:min(100%,900px)}
+#dungeons .map-stage #worldMapCanvas{max-width:none;width:100%;height:100%;object-fit:fill}
+#dungeons .atlas-head,#dungeons .biome-nav,#dungeons .sector-picker{width:min(100%,900px)}
+.sector-picker select{appearance:auto;background:#102343;border:1px solid #8c9dc2;border-radius:5px;padding:8px 10px;color:#f1e3c1;font:inherit;min-height:39px}
+#adventure .scene-toolbar{justify-content:flex-start}
+#adventure #routeBtn{display:none}
+@media(min-width:761px){
+ #adventure .battle-scene{width:min(100%,max(420px,calc((100dvh - 455px) * 1.7778)));margin:8px auto}
+ #adventure .battle-panel:has(#rallyPanel:not([hidden])) .battle-scene{width:min(100%,max(420px,calc((100dvh - 525px) * 1.7778)))}
+ #adventure .battle-panel:has(.enemy-hud[hidden]) .battle-scene{width:min(100%,max(420px,calc((100dvh - 420px) * 1.7778)))}
+}

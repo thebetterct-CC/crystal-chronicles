@@ -29,6 +29,11 @@ const ABILITIES={
   {id:'radiant_ward',name:'Radiant Ward',icon:'◇',type:'Protection',cooldown:4,description:'Ward a wounded living ally for 3 rounds, reducing damage taken by 30%.',trigger:'When a living ally below 90% HP has no active ward. Move into range if necessary.'}
  ]
 };
+const MANA={sword:36,mage:60,ranger:44,healer:68};
+const MP_COST={iron_aegis:14,guard_break:10,crescent_slash:14,starfire:18,frostbind:13,rift_bolt:16,twin_shot:11,hunters_mark:10,volley:15,sanctuary:22,dawnlight:15,radiant_ward:12};
+for(const a of Object.values(ABILITIES).flat())a.mp=MP_COST[a.id];
+function maxMP(h){return MANA[h.classId||h.id]+Math.min(20,Math.floor((h.level-1)/2))}
+function restoreMP(h,amount){h.mp=Math.min(maxMP(h),Math.max(0,(Number.isFinite(h.mp)?h.mp:maxMP(h))+amount))}
 const SIGNATURE={sword:'guard_break',mage:'starfire',ranger:'twin_shot',healer:'dawnlight'};
 function activeAbilities(h){return ABILITIES[h.classId||h.id]||[]}
 function abilityUnlocked(h,id){return activeAbilities(h).some(a=>a.id===id)&&!!h.abilityRanks?.[id]}
@@ -128,7 +133,8 @@ const NEW_LOCATIONS=[
  ]
 ];
 function xpNeedAt(level){const early=Math.min(5,Math.max(0,level-1)),late=Math.max(0,level-6);return Math.round(1000+30*early+140*late+5.5*late*late)}
-function expeditionBudget(zone){return Math.round(1000+Math.min(zone,5)*30+Math.max(0,zone-5)*6)}
+function legacyExpeditionBudget(zone){return Math.round(1000+Math.min(zone,5)*30+Math.max(0,zone-5)*6)}
+function expeditionBudget(zone){return DUNGEONS[zone]?.xpBudget??legacyExpeditionBudget(zone)}
 const LEGACY_ZONE_MAP={};
 let expectedLevel=1,expectedRemainder=0;
 DUNGEONS.length=0;
@@ -148,10 +154,71 @@ for(let terrain=0;terrain<BIOMES.length;terrain++){
   Object.assign(d,{id,lvl:expectedLevel,biome:BIOMES[terrain],mapRegion:terrain,localIndex,minFloors:minF,maxFloors:maxF,minRooms:minR,maxRooms:maxR});
   if(d.legacyId!==null)LEGACY_ZONE_MAP[d.legacyId]=id;
   DUNGEONS.push(d);
-  expectedRemainder+=expeditionBudget(id);
+  expectedRemainder+=legacyExpeditionBudget(id);
   while(expectedRemainder>=xpNeedAt(expectedLevel)){expectedRemainder-=xpNeedAt(expectedLevel);expectedLevel++}
  });
 }
+const V11_DUNGEONS=DUNGEONS.map(d=>({...d}));
+const V11_ZONE_MAP={};
+const OLD_09_MAP={...LEGACY_ZONE_MAP};
+// Each region is broken into navigable sectors, not a crowded atlas of hundreds of pins.
+// Count and size are calibrated by simulated real-time expedition playtests.
+const BIOME_COUNTS=[14,15,16,17,18,18,18,18,19,19,20,20,20];
+const SECTOR_NAMES=[
+ ['Mosswood','Briarwood','Greenveil','Oakheart','Feywild','Rootglade','Fernreach','Wildbloom'],
+ ['Moonveil','Silverbough','Lunarfall','Duskmere','Paleglass','Nightbloom','Nocturne','Starwell'],
+ ['Ashbone','Gravehush','Ossuary','Marrowdeep','Ghostlight','Hollowcrypt','Barrowveil','Dreadmourn'],
+ ['Cinderfall','Embercrest','Basaltreach','Obsidian','Ashpeak','Lavaborn','Ironflame','Scorchveil'],
+ ['Starlace','Etherward','Cometfall','Nebulaveil','Celestia','Astralbloom','Skyglass','Cosmicreach'],
+ ['Duskveil','Shadowmere','Lanternfall','Midnight','Umbravale','Blackspire','Veilward','Ebonwatch'],
+ ['Reedglass','Mistfen','Mirewood','Siltwater','Willowmere','Bogveil','Marshlight','Fenreach'],
+ ['Ochregold','Saffronveil','Suncleft','Duneshade','Miragefall','Sandglass','Solaris','Amberwind'],
+ ['Rimefang','Snowveil','Frostbloom','Aurorafall','Ivorycrown','Iceglass','Wintermere','Glacierwind'],
+ ['Tidelantern','Brineglass','Pearlmist','Gullwind','Stormtide','Coralreach','Reeflight','Saltveil'],
+ ['Bluecap','Pollenveil','Violetroot','Sporelight','Glowmoss','Mycelium','Lumenwood','Silkspore'],
+ ['Facetlight','Prismfall','Rainbow','Gemveil','Crystalwake','Shardspire','Glassbloom','Auricvein'],
+ ['Inkveil','Unwritten','Evershade','Quillbound','Silence','Pagefall','Nullstar','Voidlight']
+];
+const SITE_TYPES=[
+ ['Grove','Hollow','Watchtower','Shrine','Burrows','Keep'],
+ ['Cloister','Hall','Sanctum','Spire','Vault','Abbey'],
+ ['Catacomb','Crypt','Ossuary','Reliquary','Tomb','Chapel'],
+ ['Mine','Forge','Caldera','Bastion','Crater','Pass'],
+ ['Observatory','Causeway','Spire','Conservatory','Nexus','Sanctum'],
+ ['Gate','Citadel','Keep','Chasm','Tower','Sanctum'],
+ ['Warrens','Marsh','Temple','Hollow','Shrine','Citadel'],
+ ['Burrows','Canyon','Necropolis','Palace','Oasis','Vault'],
+ ['Grotto','Cavern','Abbey','Sepulcher','Tunnels','Keep'],
+ ['Caves','Reef','Lighthouse','Sanctum','Galleon','Bastion'],
+ ['Den','Grotto','Maze','Caverns','Throne','Nexus'],
+ ['Mine','Labyrinth','Reliquary','Vault','Spire','Cavern'],
+ ['Scriptorium','Vault','Archive','Library','Sanctum','Observatory']
+];
+const SITE_BOSSES=['Guardian','Ancient','Warden','Sovereign','Sentinel','Keeper'];
+const SITE_DESC=['A winding threshold hides sentries and lost relics.','A hidden sanctuary is contested by a powerful guardian.','Twisting passages conceal a fortified warband.','A ruined stronghold stands at the edge of the realm.','An ancient chamber protects fragments of lost magic.','An imposing citadel shelters an elite defender.'];
+DUNGEONS.length=0;expectedLevel=1;expectedRemainder=0;
+for(let terrain=0;terrain<BIOMES.length;terrain++){
+ const old=V11_DUNGEONS.filter(d=>d.terrain===terrain),count=BIOME_COUNTS[terrain],slots=new Map(old.map((d,i)=>[Math.round(i*(count-1)/(old.length-1)),d])),names=new Set(old.map(d=>d.name));let serial=0;
+ for(let localIndex=0;localIndex<count;localIndex++){
+  const previous=slots.get(localIndex);let d;
+  if(previous)d={...previous};
+  else{
+   let name,stem,type,typeIndex;do{stem=SECTOR_NAMES[terrain][Math.floor(serial/6)%8];typeIndex=serial%6;type=SITE_TYPES[terrain][typeIndex];name=stem+' '+type;serial++}while(names.has(name));names.add(name);
+   const base=old[Math.floor(localIndex*old.length/count)];d={...base,name,story:name,desc:SITE_DESC[typeIndex],text:SITE_DESC[typeIndex]+' The company seeks the Sunheart’s scattered crystals.',enemies:[...base.enemies],boss:'The '+stem+' '+type+' '+SITE_BOSSES[typeIndex],legacyId:null};
+  }
+  const id=DUNGEONS.length,early=terrain===0,progress=localIndex/count;
+  const minFloors=early?(localIndex<4?1:progress<.55?1:2):terrain<4?(progress<.5?1:2):terrain<8?2:3;
+  const maxFloors=early?(localIndex<4?1:2):terrain<4?2:3;
+  const minRooms=early?(localIndex<2?5:6):terrain<4?6:7,maxRooms=early?(localIndex===0?5:8):8;
+  const xpBudget=Math.round(xpNeedAt(expectedLevel)/Math.min(4,1+Math.max(0,expectedLevel-6)/6));
+  Object.assign(d,{id,lvl:expectedLevel,xpBudget,terrain,biome:BIOMES[terrain],mapRegion:terrain,localIndex,sector:Math.floor(localIndex/(old.length===3?3:6)),sectorIndex:localIndex%(old.length===3?3:6),minFloors,maxFloors,minRooms,maxRooms});
+  if(previous)V11_ZONE_MAP[previous.id]=id;
+  DUNGEONS.push(d);expectedRemainder+=xpBudget;
+  while(expectedRemainder>=xpNeedAt(expectedLevel)){expectedRemainder-=xpNeedAt(expectedLevel);expectedLevel++}
+ }
+}
+for(const [k,v] of Object.entries(OLD_09_MAP))LEGACY_ZONE_MAP[k]=V11_ZONE_MAP[v];
+const BIOME_ZONES=BIOMES.map((_,i)=>DUNGEONS.filter(d=>d.terrain===i).map(d=>d.id));
 const WORLD_REGIONS=BIOMES;
 const BLESSINGS=[
  {id:'might',name:'Forge of Dawn',desc:'+5% party attack per rank',icon:'⚔',cost:3,max:20},
@@ -180,18 +247,18 @@ function emptyGear(){return Object.fromEntries(EQUIPMENT_SLOTS.map(slot=>[slot.i
 
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function validRoster(roster){return Array.isArray(roster)&&roster.length===4&&roster.every(r=>r&&typeof r.name==='string'&&r.name.trim().length>=1&&r.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(r.name)&&HEROES.some(c=>c.id===r.classId)&&(r.abilityId===undefined||r.abilityId===''||ABILITIES[r.classId].some(a=>a.id===r.abilityId)))}
-function makeHeroes(roster){const chosen=roster===undefined?HEROES.map(c=>({name:c.name,classId:c.id})):roster;if(!validRoster(chosen))throw new Error('Invalid party');return chosen.map((r,i)=>{const c=HEROES.find(d=>d.id===r.classId);return {id:HEROES[i].id,classId:c.id,name:r.name.trim(),level:1,xp:0,points:r.abilityId?0:1,skills:[0,0,0],abilityRanks:Object.fromEntries(ABILITIES[c.id].map(a=>[a.id,a.id===r.abilityId?1:0])),hp:c.hp,gear:emptyGear(),abilityAuto:abilityMap({classId:c.id},true),abilityUses:abilityMap({classId:c.id},0)}})}
-function initial(roster){let s={version:1,worldVersion:2,progressionVersion:2,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);s.phase='travel';s.phaseLeft=travelTime(0);s.phaseTotal=s.phaseLeft;s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;return s}
+function makeHeroes(roster){const chosen=roster===undefined?HEROES.map(c=>({name:c.name,classId:c.id})):roster;if(!validRoster(chosen))throw new Error('Invalid party');return chosen.map((r,i)=>{const c=HEROES.find(d=>d.id===r.classId);return {id:HEROES[i].id,classId:c.id,name:r.name.trim(),level:1,xp:0,points:r.abilityId?0:1,skills:[0,0,0],abilityRanks:Object.fromEntries(ABILITIES[c.id].map(a=>[a.id,a.id===r.abilityId?1:0])),hp:c.hp,mp:MANA[c.id],gear:emptyGear(),abilityAuto:abilityMap({classId:c.id},true),abilityUses:abilityMap({classId:c.id},0)}})}
+function initial(roster){let s={version:1,worldVersion:3,progressionVersion:2,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);s.phase='travel';s.phaseLeft=travelTime(0);s.phaseTotal=s.phaseLeft;s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;return s}
 function def(h){const d=HEROES.find(x=>x.id===(h.classId||h.id));return h.name&&h.name!==d.name?{...d,name:h.name}:d}
 function stats(s,h){const d=def(h),bonus=EQUIPMENT_SLOTS.reduce((n,slot)=>{const g=h.gear[slot.id];n.hp+=g?.hp||0;n.atk+=g?.atk||0;n.def+=g?.def||0;return n},{hp:0,atk:0,def:0});
  return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp)*(1+s.bless.life*.08)),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk)*(1+s.bless.might*.05)*(s.phase==="fight"&&s.combat?.rallied?1.6:1)),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def)*(s.phase==="fight"&&s.combat?.rallied?1.35:1))}
 }
 const xpNeed=h=>xpNeedAt(h.level);
 const partyLevel=s=>Math.min(...s.heroes.map(h=>h.level));
-const biomeZones=biome=>DUNGEONS.filter(d=>d.terrain===biome).map(d=>d.id);
+const biomeZones=biome=>BIOME_ZONES[biome]||[];
 function biomeCompleted(s,biome){const zs=biomeZones(biome);return zs.length>0&&zs.every(z=>s.clears[z]>0)}
 function farmBudget(level){return Math.round(xpNeedAt(level)/Math.min(4,1+Math.max(0,level-6)/6))}
-function currentBudget(s){return s.expeditionMode==='farm'?farmBudget(s.expeditionLevel):expeditionBudget(s.zone)}
+function currentBudget(s){return s.expeditionBudgetOverride??(s.expeditionMode==='farm'?farmBudget(s.expeditionLevel):expeditionBudget(s.zone))}
 const CASTLE_TIERS=[{name:'Weathered Keep',min:0},{name:'Restored Keep',min:1},{name:'Fortified Hold',min:6},{name:'Royal Bastion',min:16},{name:'Crystal Palace',min:31},{name:'Sunheart Citadel',min:51}];
 function castleStage(s){const ranks=Object.values(s.bless).reduce((a,b)=>a+b,0);let index=0;for(let i=1;i<CASTLE_TIERS.length;i++)if(ranks>=CASTLE_TIERS[i].min)index=i;return {...CASTLE_TIERS[index],index,ranks,next:CASTLE_TIERS[index+1]||null}}
 
@@ -199,7 +266,7 @@ function log(s,text,type=''){s.log.unshift({text,type});if(s.log.length>24)s.log
 const WORLD_POINTS=[[53,53],[104,42],[157,55],[201,40],[192,110],[113,121]];
 const TOWN=[39,116];
 const PHASES=['travel','explore','fight','loot','descend','exit','return','rest'];
-function travelTime(z){const d=DUNGEONS[z];return 7+d.localIndex*2+Math.floor(d.terrain/3)*3}
+function travelTime(z){const d=DUNGEONS[z];return 7+d.sectorIndex*2+Math.floor(d.terrain/3)*3}
 function phase(s,name,duration){s.phase=name;s.phaseLeft=duration;s.phaseTotal=duration}
 function seeded(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}}
 function randomInt(rand,a,b){return a+Math.floor(rand()*(b-a+1))}
@@ -224,14 +291,16 @@ function moveTime(s){const f=floorPlan(s);return s.stage===0?3:Math.max(2,2*room
 function exitTime(s){const f=floorPlan(s);return Math.max(3,2*roomPath(f,f.order[s.stage],0).length)}
 function layoutValid(l){return l&&Number.isInteger(l.seed)&&Array.isArray(l.floors)&&l.floors.length>=1&&l.floors.length<=3&&l.floors.every((f,i)=>Array.isArray(f.cells)&&f.cells.length>=5&&f.cells.length<=8&&Array.isArray(f.order)&&f.order.length===f.cells.length&&new Set(f.order).size===f.cells.length&&f.order[0]===0&&new Set(f.cells.map(r=>r.x+','+r.y)).size===f.cells.length&&f.cells.every((r,j)=>r.id===j&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&r.x>=0&&r.x<4&&r.y>=0&&r.y<3&&(j===0?r.parent===-1:Number.isInteger(r.parent)&&r.parent>=0&&r.parent<j&&Math.abs(f.cells[r.parent].x-r.x)+Math.abs(f.cells[r.parent].y-r.y)===1)&&['encounter','elite','cache','shrine','stairs','boss'].includes(r.kind))&&f.order.every(id=>Number.isInteger(id)&&id>=0&&id<f.cells.length)&&f.cells[f.order.at(-1)].kind===(i===l.floors.length-1?'boss':'stairs'))}
 function migrate(s){
- if(s.worldVersion!==2){
-  // Numeric locations from v0.9 are remapped to the expanded campaign.
-  const remap=z=>LEGACY_ZONE_MAP[z]??0;
+ if(s.worldVersion!==3){
+  // Preserve the exact previous trip, XP budget, clears and frontier.
+  const isV11=s.worldVersion===2,oldZone=isV11?s.zone:OLD_09_MAP[s.zone]??0,remap=z=>isV11?V11_ZONE_MAP[z]??0:LEGACY_ZONE_MAP[z]??0;
+  if(s.expeditionMode!=='farm')s.expeditionBudgetOverride=legacyExpeditionBudget(oldZone);
+  if(!Number.isFinite(s.expeditionLevel))s.expeditionLevel=V11_DUNGEONS[oldZone].lvl;
   s.zone=remap(s.zone);s.unlocked=Math.max(s.zone,remap(s.unlocked));
   if(Number.isInteger(s.pinnedZone))s.pinnedZone=remap(s.pinnedZone);
   if(Number.isInteger(s.queuedZone))s.queuedZone=remap(s.queuedZone);
-  s.clears=Object.fromEntries(Object.entries(s.clears||{}).filter(([z])=>Object.hasOwn(LEGACY_ZONE_MAP,z)).map(([z,n])=>[remap(z),n]));
-  s.worldVersion=2;
+  s.clears=Object.fromEntries(Object.entries(s.clears||{}).filter(([z])=>Object.hasOwn(isV11?V11_ZONE_MAP:LEGACY_ZONE_MAP,z)).map(([z,n])=>[remap(z),n]));
+  s.worldVersion=3;
  }
  if(s.progressionVersion!==2){
   for(const h of s.heroes){const oldNeed=Math.floor(36*Math.pow(h.level,1.34));h.xp=Math.floor(clamp((h.xp||0)/Math.max(1,oldNeed),0,.999)*xpNeed(h));h.abilityRanks=abilityMap(h,1);}
@@ -253,7 +322,7 @@ function migrate(s){
  if(!Number.isFinite(s.trips))s.trips=0;if(!Number.isFinite(s.retreats))s.retreats=0;if(!Number.isFinite(s.phaseLeft)||!Number.isFinite(s.phaseTotal)){s.phase='fight';s.phaseLeft=0;s.phaseTotal=0}
  // Preserve the current five-room expedition from v0.1/v0.2; next departure generates a new dungeon.
  if(s.layoutVersion!==1||!s.layout){const cells=[[0,0],[1,0],[2,0],[2,1],[1,1]].map(([x,y],i)=>({id:i,x,y,parent:i-1,kind:i===4?'boss':'encounter',enemy:i%3,shape:0}));s.layout={seed:0,floors:[{cells,order:[0,1,2,3,4]}]};s.floor=0;s.stage=clamp(s.stage||0,0,4);s.roomsDone=s.stage+(['loot','exit','return','rest'].includes(s.phase)&&!s.failed?1:0);s.floorsDone=s.roomsDone===5?1:0;s.layoutVersion=1;delete s.combat}
- for(const h of s.heroes){if(!h.classId)h.classId=h.id;if(!h.name)h.name=def(h).name;for(const slot of EQUIPMENT_SLOTS)if(!Object.hasOwn(h.gear,slot.id))h.gear[slot.id]=null;}
+ for(const h of s.heroes){if(!h.classId)h.classId=h.id;if(!h.name)h.name=def(h).name;if(!Number.isFinite(h.mp))h.mp=maxMP(h);else h.mp=clamp(h.mp,0,maxMP(h));for(const slot of EQUIPMENT_SLOTS)if(!Object.hasOwn(h.gear,slot.id))h.gear[slot.id]=null;}
  if(!combatValid(s.combat))makeCombat(s,true);
  migrateAbilities(s);
  if(!Number.isFinite(s.autoSellCount))s.autoSellCount=0;
@@ -269,11 +338,11 @@ function depart(s,rand=Math.random){
  }
  if(biome!==null){const list=biomeZones(biome),other=list.filter(z=>z!==s.zone),pool=other.length?other:list;chosen=pool[Math.min(pool.length-1,Math.floor(rand()*pool.length))];}
  if(chosen===undefined||chosen<0)chosen=s.unlocked;
- s.zone=chosen;s.expeditionMode=biome===null?'progression':'farm';s.expeditionLevel=biome===null?DUNGEONS[chosen].lvl:Math.max(lv,DUNGEONS[chosen].lvl);
+ delete s.expeditionBudgetOverride;s.zone=chosen;s.expeditionMode=biome===null?'progression':'farm';s.expeditionLevel=biome===null?Math.min(DUNGEONS[chosen].lvl,lv+2):Math.max(lv,DUNGEONS[chosen].lvl);
  s.failed=false;s.recovery=0;s.trips++;newExpedition(s);spawn(s);phase(s,'travel',travelTime(s.zone));
  log(s,'Company leaves Sunheart Castle for '+DUNGEONS[s.zone].name+' · '+(biome===null?'Expedition':'Scaled farm Lv. '+s.expeditionLevel)+' · '+s.layout.floors.length+' floor(s), '+totalRooms(s)+' rooms.','good')
 }
-function clearRoom(s,rand){const r=currentRoom(s);if(r.kind==='cache'){const coins=Math.round((12+ELevel(s)*7)*(1+s.bless.wealth*.12));s.gold+=coins;s.totalGold+=coins;giveLoot(s,rand,false);log(s,'Treasure cache! +'+coins+' gold and an item.','rare')}else{for(const h of s.heroes){const m=stats(s,h).maxHP;h.hp=clamp(h.hp+Math.ceil(m*.6),0,m)}log(s,'Restored vitality at a sanctuary.','good')}s.roomsDone++;phase(s,'loot',2)}
+function clearRoom(s,rand){const r=currentRoom(s);if(r.kind==='cache'){const coins=Math.round((12+ELevel(s)*7)*(1+s.bless.wealth*.12));s.gold+=coins;s.totalGold+=coins;giveLoot(s,rand,false);log(s,'Treasure cache! +'+coins+' gold and an item.','rare')}else{for(const h of s.heroes){const m=stats(s,h).maxHP;h.hp=clamp(h.hp+Math.ceil(m*.6),0,m);restoreMP(h,Math.ceil(maxMP(h)*.35))}log(s,'Restored HP and MP at a sanctuary.','good')}s.roomsDone++;phase(s,'loot',2)}
 function ELevel(s){return (s.expeditionLevel||DUNGEONS[s.zone].lvl)+Math.min(3,s.floor+Math.floor(s.stage/3))}
 function advancePhase(s,rand){switch(s.phase){
 case 'travel':phase(s,'explore',moveTime(s));log(s,'Entered '+DUNGEONS[s.zone].name+' · Floor 1 of '+s.layout.floors.length+'.','good');break;
@@ -282,7 +351,7 @@ case 'loot': if(s.stage===floorPlan(s).order.length-1){if(s.floor===s.layout.flo
 case 'descend':s.floor++;s.stage=0;spawn(s);phase(s,'explore',moveTime(s));log(s,'Entered floor '+(s.floor+1)+' of '+s.layout.floors.length+'.','good');break;
 case 'exit':if(s.floor>0){s.floor--;s.stage=floorPlan(s).order.length-1;phase(s,'exit',exitTime(s));log(s,'Ascending to floor '+(s.floor+1)+'.')}else{phase(s,'return',travelTime(s.zone));log(s,'Returning to Sunheart Castle.')}break;
 case 'return':phase(s,'rest',4);log(s,'Arrived at Sunheart Castle. Resting and resupplying.','good');break;
-case 'rest':for(const h of s.heroes)h.hp=stats(s,h).maxHP;depart(s,rand);break;
+case 'rest':for(const h of s.heroes){h.hp=stats(s,h).maxHP;h.mp=maxMP(h)}depart(s,rand);break;
 }}
 function setAutoRoute(s,enabled){migrate(s);if(enabled){s.autoRoute=true;s.farmBiome=null;log(s,'Automatic expeditions enabled for the next trip.','good');return true}return false}
 function selectBiome(s,biome){migrate(s);if(!Number.isInteger(biome)||!biomeCompleted(s,biome))return false;s.autoRoute=false;s.farmBiome=biome;log(s,'Next expedition: level-scaled farming in '+BIOMES[biome]+'.','good');return true}
@@ -409,7 +478,7 @@ function rewardEnemy(s,e,rand){
 function victory(s,rand){let e=s.enemy;
  for(const h of s.heroes){const max=stats(s,h).maxHP;h.hp=clamp(h.hp+Math.ceil(max*(e.boss?.5:.30)),0,max)}
  s.roomsDone++;if(s.stage===floorPlan(s).order.length-1)s.floorsDone=Math.max(s.floorsDone,s.floor+1);
- if(e.boss){const xp=grantExpeditionXP(s,currentBudget(s)-s.expeditionBaseXP);log(s,'Expedition complete · +'+xp+' clear XP','good');s.totalClears++;s.clears[s.zone]=(s.clears[s.zone]||0)+1;if(s.clears[s.zone]===1){const reward=5+Math.floor(s.zone/3)*2;s.crystals+=reward;log(s,'First clear! +'+reward+' crystals.','rare');if(s.zone===s.unlocked&&s.unlocked<DUNGEONS.length-1){s.unlocked++;log(s,'Unlocked '+DUNGEONS[s.unlocked].name+'!','rare')}}}
+ if(e.boss){const xp=grantExpeditionXP(s,currentBudget(s)-s.expeditionBaseXP);log(s,'Expedition complete · +'+xp+' clear XP','good');s.totalClears++;s.clears[s.zone]=(s.clears[s.zone]||0)+1;if(s.clears[s.zone]===1){const reward=5+Math.floor(DUNGEONS[s.zone].terrain/2);s.crystals+=reward;log(s,'First clear! +'+reward+' crystals.','rare');if(s.zone===s.unlocked&&s.unlocked<DUNGEONS.length-1){s.unlocked++;log(s,'Unlocked '+DUNGEONS[s.unlocked].name+'!','rare')}}}
  phase(s,'loot',3);
 }
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -424,8 +493,8 @@ function spreadUnits(units,minDistance){
   b.x=clamp(b.x+dx/d*push,4,96);b.y=clamp(b.y+dy/d*push,5,65);
  }
 }
-function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.seconds++;if(s.phase!=='fight'){s.phaseLeft--;if(s.phaseLeft<=0)advancePhase(s,rand);return {damage:0}}
- const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];s.round++;let total=0,used=[];
+function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.seconds++;if(s.phase!=='fight'){if(s.seconds%3===0)for(const h of s.heroes)restoreMP(h,1);s.phaseLeft--;if(s.phaseLeft<=0)advancePhase(s,rand);return {damage:0}}
+ const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];s.round++;if(s.round%3===0)for(const h of s.heroes)restoreMP(h,1);let total=0,used=[];
  for(const a of [...p,...es]){a.px=a.x;a.py=a.y;a.cd=Math.max(0,a.cd-1);for(const status of ['guard','ward','taunt','chill','mark'])if(a[status]>0)a[status]--;a.action='Waiting'}
  for(const a of p){for(const id of Object.keys(a.cooldowns))a.cooldowns[id]=Math.max(0,a.cooldowns[id]-1);
   if(a.stun>0){a.stun--;const h=s.heroes.find(h=>h.id===a.id);if(a.stun===0){const recovered=Math.min(stats(s,h).maxHP,Math.max(h.hp,Math.ceil(stats(s,h).maxHP*.20))),amount=recovered-h.hp;h.hp=recovered;if(amount>0)events.push({type:'heal',from:a.id,to:a.id,amount,skill:'Recovery'});log(s,def(h).name+' recovered from stun.','good')}}
@@ -433,8 +502,8 @@ function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.s
  const liveEnemies=()=>es.filter(e=>e.hp>0),liveHeroes=()=>s.heroes.filter(h=>h.hp>0&&!p.find(a=>a.id===h.id).stun);
  const unit=h=>p.find(a=>a.id===h.id),hpRatio=h=>h.hp/stats(s,h).maxHP;
  const act=(a,type,target,amount,skill)=>{a.action=skill||({attack:'Attacking',hurt:'Attacking',heal:'Healing',buff:'Protecting'}[type]||type);events.push({type,from:a.id,to:target.id,amount,skill})};
- const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0;
- function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
+ const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&h.mp>=MP_COST[id];
+ function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=MP_COST[id];a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
  function hit(a,h,e,mult,skill){if(e.hp<=0)return;const st=stats(s,h),damage=Math.max(1,Math.round((st.atk*(.85+rand()*.3)-e.def*.55)*mult*(rand()<.08?1.5:1)*(e.mark>0?1.2:1)));const dealt=Math.min(e.hp,damage);e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill);if(e.hp<=0)rewardEnemy(s,e,rand);}
  function heal(a,h,target,mult,flat,skill){const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round(stats(s,h).atk*mult+flat));if(amount>0){target.hp+=amount;act(a,'heal',unit(target),amount,skill)}}
  function hurtHero(e,h,harm,skill){const a=unit(h);if(a.stun||h.hp<=0)return;const dealt=Math.min(h.hp,harm);h.hp-=dealt;act(e,'hurt',a,dealt,skill);if(h.hp===0){a.stun=4;a.action='Stunned · 4s';log(s,def(h).name+' is stunned for 4 seconds.','bad')}}
@@ -451,7 +520,7 @@ function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.s
    const wounded=s.heroes.filter(x=>hpRatio(x)<.76).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
    if(has('dawnlight')&&wounded){if(approach(a,unit(wounded),35,ai.move))use('dawnlight',name=>heal(a,h,wounded,1.8,10,name));else a.action='Moving to heal';continue}
    const wardTarget=living.filter(x=>hpRatio(x)<.9&&unit(x).ward===0).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
-   if(has('radiant_ward')&&wardTarget){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>ward(a,unit(wardTarget),3,name));else a.action='Moving to protect';continue}
+   if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=MP_COST.radiant_ward+MP_COST.dawnlight)){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>ward(a,unit(wardTarget),3,name));else a.action='Moving to protect';continue}
   }
   if(classId==='sword'&&has('iron_aegis')&&a.guard<=1&&alive.some(e=>dist(a,e)<=35)){
    const nearby=living.filter(x=>dist(a,unit(x))<=30),wounded=nearby.filter(x=>x!==h&&hpRatio(x)<.65);
@@ -477,7 +546,7 @@ function tick(s,rand=Math.random){migrate(s);if(!s.running)return {damage:0};s.s
    if(has('hunters_mark')&&durable){use('hunters_mark',name=>{hit(a,h,durable,1.1,name);if(durable.hp>0)durable.mark=4});continue}
    const reachable=alive.filter(e=>dist(a,e)<=ai.range);if(has('volley')&&reachable.length>=2){use('volley',name=>reachable.forEach(e=>hit(a,h,e,.85,name)));continue}
   }
-  hit(a,h,target,1,'');
+  hit(a,h,target,1,'');restoreMP(h,2);
  }
  syncEnemy(s);
  if(!liveEnemies().length){victory(s,rand);return {damage:total,defeated:true,used,events}}
@@ -508,7 +577,7 @@ function sell(s,id){let i=s.bag.findIndex(g=>g.id===id);if(i<0)return false;let 
 function train(){return false} // SP are earned by leveling, not purchased with gold.
 function trainCost(h){return 30+10*h.level+35*(h.training||0)}
 function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));if(s.running)for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
-function valid(s){return !!(s&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.worldVersion===2?DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.worldVersion===2?DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={LEGACY_ZONE_MAP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+function valid(s){return !!(s&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
+const API={LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);
