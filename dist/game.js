@@ -5,7 +5,7 @@ let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error
 const migration=S.migrateLegacy(storage);
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
 function save(){if(!state||activeSlot===null)return true;if(S.write(storage,activeSlot,state)){lastSave=Date.now();return true}notify('Unable to save in this browser. Export a manual backup.');return false}
-function backendElapsed(ms){let seconds=Math.floor(ms/1000);if(!state||seconds<2||!state.running)return;let r=E.simulate(state,seconds);if(seconds>=30){$('offlineText').textContent='While you were away ('+Math.min(8,seconds/3600).toFixed(2)+' hours), the company defeated '+fmt(r.kills)+' enemies, cleared '+fmt(r.clears)+' dungeons, earned '+fmt(r.gold)+' gold and recovered '+fmt(r.loot)+' items. '+(r.sold?'Auto-sold '+fmt(r.sold)+' items for '+fmt(r.saleGold)+' gold. ':'')+(r.crystals?'Crystals earned: '+r.crystals+'.':'');if(!$('offlineDialog').open)$('offlineDialog').showModal()}save()}
+function backendElapsed(ms){let seconds=Math.floor(ms/1000);if(!state||seconds<2)return;let r=E.simulate(state,seconds);if(seconds>=30){$('offlineText').textContent='While you were away ('+Math.min(8,seconds/3600).toFixed(2)+' hours), the company defeated '+fmt(r.kills)+' enemies, cleared '+fmt(r.clears)+' dungeons, earned '+fmt(r.gold)+' gold and recovered '+fmt(r.loot)+' items. '+(r.sold?'Auto-sold '+fmt(r.sold)+' items for '+fmt(r.saleGold)+' gold. ':'')+(r.crystals?'Crystals earned: '+r.crystals+'.':'');if(!$('offlineDialog').open)$('offlineDialog').showModal()}save()}
 function renderTitle(mode='home'){
  titleMode=mode;const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
  $('titleHome').hidden=mode!=='home';$('titleSlots').hidden=!['new','continue'].includes(mode);$('titleClosed').hidden=mode!=='closed';$('titleCreator').hidden=mode!=='creator';document.querySelector('.title-shell').classList.toggle('creator-mode',mode==='creator');
@@ -30,7 +30,7 @@ function leaveGame(mode='home'){
 function launchGame(data,slot,continuing){
  state=E.migrate(data);activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
  document.body.classList.remove('at-title');$('gameSubtitle').textContent='THE SHATTERED DAWN · SAVE '+slot;
- if(continuing)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
+ const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
 }
 function chooseSave(slot){
  const entry=S.inspect(storage,slot);
@@ -65,7 +65,7 @@ function renderAdventure(){let d=E.dungeonAt(state.zone),e=state.enemy;
  $('regionName').textContent=E.worldName(loc.world).split(' · ')[0].toUpperCase()+' · '+E.BIOMES[loc.region].toUpperCase();$('dungeonName').textContent=d.name;$('difficulty').textContent='LV. '+state.expeditionLevel+(state.expeditionMode==='farm'?' · SCALED':state.expeditionMode==='recovery'?' · RECOVERY':'');$('encounterName').textContent=phaseNames[state.phase];
  const enemies=state.combat.enemies,alive=enemies.filter(a=>a.hp>0),victory=combatVictory(),show=arenaVisible();$('enemyName').textContent=(victory?'Room cleared':e.boss?e.name+' · Boss & retinue':e.elite?'Elite warband':'Enemy group');$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=!show;$('zoneLabel').textContent=world?E.BIOMES[loc.region].toUpperCase():'FLOOR '+(state.floor+1)+' · ROOM '+(state.stage+1);$('turnLabel').textContent=victory?'VICTORY · '+state.round+'s':state.phase==='fight'?'BATTLE · '+state.round+'s':phaseNames[state.phase].toUpperCase();
  $('followDungeon').textContent='Live view';$('followDungeon').disabled=!floorView;$('floorView').hidden=world||!show;$('floorView').textContent=floorView?'Battle view':'Floor map';$('exploreViewLabel').textContent=world?'OVERWORLD':show&&!floorView?'BATTLEFIELD':'DUNGEON FLOOR';$('combatActions').hidden=!show;$('combatActions').innerHTML=show?enemies.map(a=>'<div class="enemy-unit '+(a.hp<=0?'defeated':a.action==='Preparing strike'?'windup':'')+'"><span class="enemy-label">'+(a.boss?'★ ':a.elite?'◆ ':'')+esc(a.name)+'</span><strong>'+fmt(a.hp)+' / '+fmt(a.maxHP)+'</strong>'+meter(a.hp,a.maxHP,'red')+'<small>'+esc(a.hp<=0?'Defeated':a.chill?'Chilled':a.mark?'Marked':a.action||'Ready')+'</small></div>').join(''):'';
- $('runStatus').textContent=state.running?'● '+(state.phase==='fight'?'Battling':combatVictory()?'Room cleared':state.phase==='rest'?'Resting':state.phase==='travel'?'Travelling':'Exploring'):'Ⅱ Paused';$('runStatus').classList.toggle('paused',!state.running);$('pauseBtn').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('speedBtn').textContent='Speed: '+state.speed+'×';$('autoRouteBtn').textContent='Route: '+(state.stall?'RECOVERY':state.autoRoute?'AUTO':'FARM');
+ $('runStatus').textContent='● '+(state.phase==='fight'?'Battling':combatVictory()?'Room cleared':state.phase==='rest'?'Resting':state.phase==='travel'?'Travelling':'Exploring');$('autoRouteBtn').textContent='Route: '+(state.stall?'RECOVERY':state.autoRoute?'AUTO':'FARM');
  $('stallPanel').hidden=!state.stall;if(state.stall){$('stallDesc').textContent='Failed at '+E.dungeonAt(state.stall.zone).name+'. The party is earning gold and gear in safer dungeons. Spend gold and skill points, then resume progression.'}
  const rally=state.phase==='fight'&&state.round>=60;$('rallyPanel').hidden=!rally;$('rallyTitle').textContent=state.combat.rallied?'Crystal Rally active':'Crystal Rally available';$('rallyBtn').disabled=!!state.combat.rallied;$('rallyBtn').textContent=state.combat.rallied?'✦ Active':'✦ Rally party';$('rallyDesc').textContent=(state.combat.rallied?'Rally active: +60% ATK and +35% DEF. ':'+60% ATK, +35% DEF and 40s extra time. ')+'Retreat in '+Math.max(0,E.retreatLimit(state)-state.round)+'s if this room remains uncleared.';
  $('partyMini').innerHTML=state.heroes.map(h=>{let st=E.stats(state,h),def=E.def(h),combatant=state.combat.party.find(a=>a.id===h.id);return '<div class="hero-mini">'+portrait(h)+'<div class="hero-info"><div class="hero-line"><strong>'+esc(def.name)+'</strong><span>Lv. '+h.level+'</span></div>'+meter(h.hp,st.maxHP)+'<div class="hero-sub"><span>'+def.job+'</span><span>'+fmt(h.hp)+' / '+fmt(st.maxHP)+' HP</span></div>'+meter(h.mp,E.maxMP(h),'mp')+'<div class="hero-sub mana-text"><span>MP</span><span>'+fmt(h.mp)+' / '+E.maxMP(h)+'</span></div>'+(state.phase==='fight'?'<div class="ai-action" style="color:'+def.color+'">'+esc(combatant?.stun?'Stunned · '+combatant.stun+'s':combatant?.action||'Preparing')+(state.combat.rallied?' <span class="combat-buff rally-buff">Rally</span>':'')+(h.hp>0&&combatant?.guard?' <span class="combat-buff">Guard</span>':'')+(h.hp>0&&combatant?.ward?' <span class="combat-buff">Ward</span>':'')+'</div>':'')+'</div></div>'}).join('');
@@ -102,8 +102,8 @@ function renderDungeons(){
   updateMarkup('worldConquestGrid',grid);return;
  }
  $('atlasRegion').textContent=E.BIOMES[mapRegion];
- $('atlasStatus').textContent=(state.running?'':'Paused · ')+(state.phase==='travel'?'Travelling to '+d.name:state.phase==='rest'?'Camping outside '+d.name:'Exploring '+d.name);
- $('worldPause').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('worldSpeed').textContent='Speed: '+state.speed+'×';$('autoRouteMap').textContent=state.stall?'Resume expedition':state.autoRoute?'Exploring automatically':'Resume exploration';$('autoRouteMap').disabled=state.autoRoute&&!state.stall;
+ $('atlasStatus').textContent=(state.phase==='travel'?'Travelling to '+d.name:state.phase==='rest'?'Camping outside '+d.name:'Exploring '+d.name);
+ $('autoRouteMap').textContent=state.stall?'Resume expedition':state.autoRoute?'Exploring automatically':'Resume exploration';$('autoRouteMap').disabled=state.autoRoute&&!state.stall;
  updateMarkup('mapBiome',mapBiomeOptions());$('mapBiome').value=String(mapRegion);const order=biomeOrder(mapWorld);$('biomeBack').disabled=mapRegion===order[0];$('biomeNext').disabled=mapRegion===order.at(-1);
  $('biomeAtlas').classList.toggle('radiant-biome',liberated);$('biomeAtlas').style.setProperty('--shard-color',E.SHARDS[mapRegion].color);$('liberationNote').textContent=liberated?'✦ The land shines once more':'';$('liberationNote').hidden=!liberated;
  const eligible=liberated,selected=!state.autoRoute&&state.farmBiome===mapRegion&&(state.farmWorld??0)===mapWorld;
@@ -211,13 +211,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(d.sell){if(E.sell(state,+d.sell))refresh('Equipment sold.');return}
  if(d.bless){if(E.buyBless(state,d.bless))refresh('Castle facility upgraded.');return}
 });
-$('pauseBtn').onclick=()=>{state.running=!state.running;lastTick=Date.now();refresh(state.running?'Expedition resumed.':'Expedition paused.')};
-$('speedBtn').onclick=()=>{state.speed=state.speed===1?2:state.speed===2?4:1;lastTick=Date.now();animAt=0;refresh('Battle speed: '+state.speed+'×')};
 $('worldBack').onclick=()=>setMapWorld(mapWorld-1);$('worldNext').onclick=()=>setMapWorld(mapWorld+1);$('worldLive').onclick=()=>setMapWorld(E.travelPosition(state).world);$('worldJump').onchange=()=>{const n=Math.round(Number($('worldJump').value));if(Number.isFinite(n)&&n>=1)setMapWorld(n-1);else $('worldJump').value=mapWorld+1};$('mapBiome').onchange=()=>setMapRegion(Number($('mapBiome').value));$('biomeBack').onclick=()=>setMapRegion(biomeOrder(mapWorld)[biomeOrder(mapWorld).indexOf(mapRegion)-1]);$('biomeNext').onclick=()=>setMapRegion(biomeOrder(mapWorld)[biomeOrder(mapWorld).indexOf(mapRegion)+1]);$('worldOverviewBtn').onclick=()=>{overviewOpen=!overviewOpen;render();window.scrollTo({top:0,behavior:'instant'})};$('overviewLive').onclick=()=>showTab('adventure');$('codexBiome').onchange=()=>{codexBiome=Number($('codexBiome').value);render()};
 function toggleFollow(){floorView=false;showTab('adventure')}
 $('followDungeon').onclick=toggleFollow;$('followWorld').onclick=toggleFollow;
 $('floorView').onclick=()=>{floorView=!floorView;render()};
-$('worldPause').onclick=()=>$('pauseBtn').click();$('worldSpeed').onclick=()=>$('speedBtn').click();
 $('routeBtn').onclick=()=>showTab('dungeons');$('autoRouteBtn').onclick=()=>{if(state.stall){showTab('dungeons')}else if(state.autoRoute)showTab('dungeons');else{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled for the next trip.')}};$('autoRouteMap').onclick=()=>{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled.')};
 $('farmBiomeBtn').onclick=()=>{if(E.selectBiome(state,mapRegion,mapWorld)){followParty=false;refresh('Biome farming selected for the next trip.')}};
 $('resumeFrontier').onclick=()=>{if(E.resumeProgression(state))refresh('The company will resume frontier progression after this trip.')};$('trainFromStall').onclick=()=>showTab('camp');$('rallyBtn').onclick=()=>{if(E.rallyParty(state))refresh('Crystal Rally active until the battle ends.')};
@@ -232,10 +229,9 @@ $('importFile').onchange=async()=>{try{let f=$('importFile').files[0];if(!f)retu
 $('resetBtn').onclick=()=>{const slot=activeSlot;if(!save())return;leaveGame('new');pendingSlot=slot;showCreator(slot)};
 document.addEventListener('visibilitychange',()=>{if(!state){hiddenAt=0;return}if(document.hidden){save();hiddenAt=Date.now()}else{if(hiddenAt)backendElapsed(Date.now()-hiddenAt);hiddenAt=0;lastTick=Date.now();render()}});
 window.addEventListener('pagehide',()=>{if(state&&!document.hidden)save()});
-// One visual combat round per live tick, including at 2× and 4×.
-setInterval(()=>{if(!state||document.hidden)return;const now=Date.now(),elapsed=now-lastTick,quantum=1000/state.speed;
+// One simulation second per real elapsed second; offline catch-up uses elapsed wall time.
+setInterval(()=>{if(!state||document.hidden)return;const now=Date.now(),elapsed=now-lastTick,quantum=1000;
  if(elapsed>20000){backendElapsed(elapsed);lastTick=now;animAt=0;render();return}
- if(!state.running){lastTick=now;if(now-lastSave>=5000)save();return}
  const steps=Math.floor(elapsed/quantum);if(steps<1)return;
  lastTick+=steps*quantum;
  for(let i=0;i<steps;i++)lastResult=E.tick(state);
@@ -398,10 +394,10 @@ if(discovered&&r.kind==='stairs'){for(let j=0;j<4;j++)rect(c,x+7,y-2+j*3,8-j,1,p
 });
 let en=entrance(f);rect(c,en[0]-4,en[1]-5,8,10,'#576c65');rect(c,en[0]-2,en[1]-3,4,6,'#e8c77b');label(c,state.floor?'UP':'EXIT',en[0],en[1]-7,'#e8d093',5);
 }
-function phaseFraction(){if(!state.phaseTotal)return 1;let frac=state.running?Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000*state.speed)):0;return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
-function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&state.running&&elapsed<250?2:0;let bob=state.running?Math.sin(Date.now()/140)*.8:0;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.def(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale))heroSprite(c,E.def(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
+function phaseFraction(){if(!state.phaseTotal)return 1;let frac=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000));return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
+function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&elapsed<250?2:0;let bob=Math.sin(Date.now()/140)*.8;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.def(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale))heroSprite(c,E.def(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
 function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false){
- const sub=state.running?Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000*state.speed)):0,loc=E.travelPosition(state,sub),w=live?loc.world:mapWorld;
+ const sub=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000)),loc=E.travelPosition(state,sub),w=live?loc.world:mapWorld;
  if(live)region=loc.region;
  worldBase(c,region,false,w);
  if(live){for(const z of E.biomeZones(region,w)){const d=E.dungeonAt(z),[x,y]=mapPoint(z),flag=A.markerState(state,z);c.fillStyle=flag==='cleared'?'#1d614b':flag==='open'?'#674d2e':'#27324a';c.strokeStyle=flag==='cleared'?'#c0f6bc':flag==='open'?'#eed295':'#b2b9c8';c.lineWidth=.9;c.beginPath();c.arc(x,y,6.2,0,Math.PI*2);c.fill();c.stroke();label(c,markerIcon(z),x,y+2.2,flag==='cleared'?'#d5ffca':'#fff2c7',7);if(z===state.zone){c.strokeStyle='#ffe4a4';c.lineWidth=1.5;c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.stroke();label(c,d.name,Math.max(50,Math.min(334,x)),y-12,'#fff1bf',6.5)}}}
@@ -411,7 +407,7 @@ function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false
  if(loc.leg){c.save();c.setLineDash([2,4]);path(c,[pt,loc.leg.to],'#f8dfa8be',1.4);c.restore()}
  const [x,y]=pt,cx=Math.max(22,Math.min(362,x)),cy=Math.max(25,Math.min(202,y));
  c.save();c.fillStyle='#0b1424bb';c.beginPath();c.ellipse(cx,cy+2,17,5,0,0,Math.PI*2);c.fill();c.strokeStyle='#ffdda2';c.lineWidth=1;c.stroke();c.restore();
- const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=state.running?Math.sin(Date.now()/180+i)*.7:0;if(!detailedHero(c,E.def(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
+ const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=Math.sin(Date.now()/180+i)*.7;if(!detailedHero(c,E.def(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
  if(state.phase==='rest'){rect(c,cx+8,cy-6,3,5,'#f6a444');rect(c,cx+9,cy-8,1,4,'#fff0aa')}label(c,state.phase==='rest'?'CAMP':'PARTY',cx,Math.min(211,cy+15),'#ffeab7',6.5)
 }
 function drawDungeon(c){let t=E.dungeonAt(state.zone).terrain,f=E.floorPlan(state),r=E.currentRoom(state),p=center(r),fraction=phaseFraction(),pt=[p[0]+3,p[1]+6];roomMap(c,t);
@@ -481,14 +477,14 @@ function floatingText(c,str,x,y,color,alpha,size=9){
  c.save();c.globalAlpha=alpha;c.font='bold '+size+'px system-ui';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#10121e';c.lineWidth=2.4;c.strokeText(str,x,y);c.fillStyle=color;c.fillText(str,x,y);c.restore()
 }
 function drawArena(c){
- const t=E.dungeonAt(state.zone).terrain,combat=state.combat,now=Date.now(),time=state.running?now:animAt;
+ const t=E.dungeonAt(state.zone).terrain,combat=state.combat,now=Date.now(),time=now;
  backdrop(c,t);
  // Gentle atmospheric glow, ground haze and a darkened frame for readable combat.
  const ground=c.createLinearGradient(0,100,0,216);ground.addColorStop(0,'#10152100');ground.addColorStop(.65,'#10152135');ground.addColorStop(1,'#101521a0');c.fillStyle=ground;c.fillRect(0,100,384,116);
  const vignette=c.createRadialGradient(192,108,75,192,108,235);vignette.addColorStop(0,'#060d1800');vignette.addColorStop(1,'#060d18b0');c.fillStyle=vignette;c.fillRect(0,0,384,216);
  for(let i=0;i<24;i++){const x=(i*79+time*.004*(i%3+1))%384,y=12+(i*31+Math.sin(time/1700+i)*7)%165;rect(c,x,y,i%5===0?2:1,1,i%3?'#f8d99a78':'#d7f9e78e')}
- const roundMs=1000/state.speed,age=now-animAt,eventT=age/roundMs,show=state.running&&eventT>=0&&eventT<.96;
- const moveT=state.running?Math.min(1,Math.max(0,(now-lastTick)/(roundMs*.46))):1;
+ const roundMs=1000,age=now-animAt,eventT=age/roundMs,show=eventT>=0&&eventT<.96;
+ const moveT=Math.min(1,Math.max(0,(now-lastTick)/(roundMs*.46)));
  const pos=a=>[25+(a.px+(a.x-a.px)*moveT)*3.36,101+(a.py+(a.y-a.py)*moveT)*1.39];
  const units=[...combat.party.map(a=>({a,h:state.heroes.find(h=>h.id===a.id)})),...combat.enemies.map(a=>({a,e:a}))].sort((a,b)=>pos(a.a)[1]-pos(b.a)[1]);
  const byId=new Map(units.map(u=>[u.a.id,u])),events=show?combat.events:[];
@@ -504,7 +500,7 @@ function drawArena(c){
   const target=out.length&&byId.get(out[0].to);
   if(attacking&&target&&(e?.range<12||h&&E.def(h).id==='sword')){const tx=pos(target.a)[0];x+=Math.sign(tx-x)*Math.sin(Math.PI*Math.min(1,eventT/.65))*7}
   if(isHit&&eventT>.22&&eventT<.55)x+=(h?-1:1)*Math.sin(eventT*35)*2;
-  const bob=hp>0&&state.running&&!attacking?Math.sin(now/260+a.y)*.75:0;
+  const bob=hp>0&&!attacking?Math.sin(now/260+a.y)*.75:0;
   c.save();c.globalAlpha=alpha;c.fillStyle='#07101bb0';c.beginPath();c.ellipse(x,y+1,e?.boss?23:h?13:15,4.5,0,0,Math.PI*2);c.fill();c.restore();
   if(hp>0&&(a.guard||a.ward||a.chill||a.mark||h&&combat.rallied||e?.action==='Preparing strike')){
    c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()

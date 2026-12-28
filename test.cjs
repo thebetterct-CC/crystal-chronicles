@@ -46,8 +46,8 @@ while(!E.biomeCompleted(s,0)&&s.seconds<18000){if(s.seconds%10===0){for(const h 
 assert(E.biomeCompleted(s,0));const old=s.zone,stage=s.stage,trips=s.trips;assert(E.selectBiome(s,0));assert.equal(s.zone,old);assert.equal(s.stage,stage);assert.equal(s.farmBiome,0);assert(!s.autoRoute);
 for(let i=0;i<10000&&s.trips===trips;i++)E.tick(s,()=>.5);assert.equal(E.DUNGEONS[s.zone].terrain,0);assert.notEqual(s.zone,old);assert.equal(s.expeditionMode,'farm');assert.equal(s.expeditionLevel,E.partyLevel(s));assert(s.enemy.level>=E.partyLevel(s));
 E.setAutoRoute(s,true);assert(s.autoRoute);
-s.running=false;let n=s.totalKills;E.simulate(s,120);assert.equal(s.totalKills,n);
-s.running=true;E.simulate(s,500);assert(s.totalKills>n);
+s.running=false;s.speed=4;let beforeSeconds=s.seconds;E.simulate(s,120);assert.equal(s.seconds,beforeSeconds+120);assert.equal(s.running,true);assert.equal(s.speed,1);
+let n=s.totalKills;E.simulate(s,500);assert(s.totalKills>n);
 // v0.2 save migration, preserve character/item/currency and current room
 const copy=JSON.parse(JSON.stringify(s));assert(E.valid(copy));delete copy.layout;delete copy.layoutVersion;delete copy.floor;delete copy.roomsDone;delete copy.floorsDone;copy.stage=3;copy.phase='fight';let oldGold=copy.gold,oldLevel=copy.heroes[0].level,oldKills=copy.totalKills;assert(E.valid(copy));E.migrate(copy);assert.equal(copy.phase,'fight');assert.equal(copy.stage,3);assert.equal(copy.gold,oldGold);assert.equal(copy.heroes[0].level,oldLevel);assert.equal(copy.totalKills,oldKills);assert(E.valid(copy));assert.equal(E.totalRooms(copy),5);assert(!E.valid({version:1}));
 // High-strength expedition through the final three-floor location, including ascent.
@@ -57,7 +57,7 @@ for(let i=0;i<10000&&big.phase!=='rest';i++){if(big.phase==='exit')up.add(big.fl
 assert.equal(big.phase,'rest');assert.equal(big.roomsDone,planned);assert.equal(big.floorsDone,3);assert.equal(big.clears[LAST],1);assert.equal(big.kills[E.DUNGEONS[LAST].boss],1);assert.equal(down.size,3);assert.equal(up.size,3);
 s.autoEquip=false;s.autoSell=false;E.simulate(s,1800,()=>.5);assert(s.bag.length>0);assert(E.equip(s,s.bag[0].id));if(s.bag.length)assert(E.sell(s,s.bag[0].id));
 const result=E.simulate(s,50000,()=>.5);assert.equal(result.seconds,28800);assert(s.bag.length<=E.BAG_CAPACITY);assert(E.valid(s));
-console.log('69,600 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, pause and offline cap passed.');
+console.log('69,600 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, fixed-time and offline cap passed.');
 // Individual combatants: legacy encounter migration, target selection,
 // ranged vs melee movement, cooldown, healing, rewards, and persistence.
 const combat=fullyLearned();combat.phase='fight';combat.round=0;
@@ -353,3 +353,17 @@ const legacyReturn=fullyLearned();delete legacyReturn.roamVersion;legacyReturn.p
 const walker=fullyLearned();walker.heroes.forEach(h=>{h.level=25;h.skills=[70,70,70];h.hp=E.stats(walker,h).maxHP});let from=walker.zone,fieldCamp=false,returns=0;for(let i=0;i<2000&&walker.zone===from;i++){if(walker.phase==='rest')fieldCamp=true;if(walker.phase==='return')returns++;E.tick(walker,()=>.5)}assert(fieldCamp);assert.equal(returns,0);assert.equal(walker.zone,1);assert.equal(walker.journey.from,0);assert.equal(walker.journey.to,1);assert.deepEqual(walker.journey.legs[0].from,E.mapLocation(0).point);assert(E.valid(walker));
 const fog=fullyLearned();assert.equal(E.revealedRoomIds(fog).length,1);assert.equal(E.revealedRoomIds(fog)[0],0);fog.stage=2;assert.deepEqual(E.revealedRoomIds(fog),E.floorPlan(fog).order.slice(0,3));assert(!E.revealedRoomIds(fog).includes(E.floorPlan(fog).order.at(-1)));
 console.log('Direct journeys, region/world crossings, field camps, saved mid-path interpolation, legacy travel migration and hidden room discovery verified.');
+
+// v0.17: legacy 1×/2×/4× and paused saves normalize, without changing progress.
+for(const speed of [1,2,4])for(const running of [false,true]){
+ const legacy=E.initial();delete legacy.timeVersion;legacy.speed=speed;legacy.running=running;
+ const gold=legacy.gold,seconds=legacy.seconds,zone=legacy.zone;assert(E.valid(legacy));
+ E.migrate(legacy);assert.equal(legacy.speed,1);assert.equal(legacy.running,true);
+ assert.equal(!!legacy.skipLegacyOffline,!running);assert.equal(legacy.gold,gold);assert.equal(legacy.zone,zone);assert.equal(legacy.seconds,seconds);
+ E.migrate(legacy);assert.equal(!!legacy.skipLegacyOffline,!running);
+ E.simulate(legacy,3,()=>.5);assert.equal(legacy.seconds,seconds+3);
+}
+const fs17=require('node:fs'), html17=fs17.readFileSync(__dirname+'/dist/index.html','utf8'), ui17=fs17.readFileSync(__dirname+'/dist/game.js','utf8');
+for(const removed of ['pauseBtn','speedBtn','worldPause','worldSpeed'])assert(!html17.includes(removed)&&!ui17.includes(removed));
+assert(ui17.includes('quantum=1000;'));assert(ui17.includes('continuing&&!skipOffline'));assert(!ui17.includes('state.speed'));
+console.log('Fixed 1× realtime simulation, former paused/speed save migration, no retroactive pause rewards, and removed time controls verified.');

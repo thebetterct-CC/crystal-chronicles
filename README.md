@@ -1,0 +1,31 @@
+# Crystal Chronicles — The Shattered Dawn
+## v0.17 — The Living World (development milestone, 2026-12-28)
+
+This is the complete, buildless browser-game source for the milestone release. The game uses original artwork and JavaScript, with no external dependencies.
+
+### Play locally (Windows, macOS or Linux)
+1. Extract the entire ZIP to a folder.
+2. Install Python 3 if it is not already installed.
+3. Open a terminal or PowerShell in the extracted project folder.
+4. Run `python -m http.server 8080 --directory dist` (use `python3` on macOS/Linux or `py` on Windows if needed).
+5. Open http://localhost:8080/ in your browser. Leave the terminal open while playing. Press Ctrl+C to stop the local server.
+
+The local browser origin has its own save slots, separate from the published game. Do not directly open individual HTML files; use the local web server. No package installation or build is needed.
+
+### Protect your characters
+Open your adventure in the published game, select Settings (gear icon), then Export save. Back up each occupied slot's JSON in a safe place. To resume on another browser or on a locally hosted copy, create an adventure in the target slot, open Settings, select Import save, choose the exported JSON and confirm replacement of that intended slot. Browser-local save data is not part of this source archive. Offline simulation remains capped at eight elapsed hours per catch-up. The game runs at fixed real-time 1× speed.
+
+### Develop and test
+- `dist/index.html`: layout and menus.
+- `dist/style.css`: visual theme and responsive styles.
+- `dist/game.js`: UI, rendering, real-time clock, and browser interactions.
+- `dist/engine.js`: simulation, party AI, loot, skills, progression and save migrations.
+- `dist/atlas.js`: world-map geometry and art helpers.
+- `dist/saves.js`: three independent local save slots.
+- `dist/art/`: original art assets.
+- `DESIGN.md`: chronological design history and milestone features.
+- `test.cjs`: regression tests. Install Node.js (v18 or newer) and run `node test.cjs` in the project folder.
+
+The original private Site is https://emberveil-idle-jrpg.wanderingstarfish33.chatgpt.site. The hosting manifest identifies this existing Site; keep it unchanged when maintaining that deployment. For an independent new hosting target, use the contents of `dist/` on a static web server and configure that target separately. No credentials, personal save files or Git metadata are included.
+
+To make further source backups, archive the project folder at each tested milestone and keep copies outside the hosting service.
