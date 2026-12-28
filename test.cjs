@@ -651,7 +651,7 @@ function artTest21(j,art,setId,enhance=false){
  for(const j of E.JOBS){
   s.jobCrystals[j.id]=1
   if(j.id!==E.jobOf(h).id)assert(E.changeJob(s,h.id,j.id))
-  h.points=100;h.jobWins=246
+  h.points=100;h.jobWins=E.rankCost(42)
   for(const a of E.activeAbilities(h)){
    if(!E.abilityUnlocked(h,a.id))assert(E.buyAbility(s,h.id,a.id))
    assert(!E.investPath(s,h.id,a.id,1))
@@ -675,7 +675,7 @@ function artTest21(j,art,setId,enhance=false){
   if(E.jobOf(h).id!==j.id)assert(E.changeJob(q,h.id,j.id))
   h.points=20
   for(const gate of [8,22,52,75]){
-   h.jobWins=(gate-1)*6-1;assert(!E.raiseInstinct(q,h.id))
+   h.jobWins=E.rankCost(gate)-1;assert(!E.raiseInstinct(q,h.id))
    h.jobWins++;assert(E.raiseInstinct(q,h.id))
   }
   assert.equal(h.points,6);assert(!E.raiseInstinct(q,h.id))
@@ -713,27 +713,51 @@ function artTest21(j,art,setId,enhance=false){
 
 {
  const game=fullyLearned(),hero=game.heroes[0],original=E.jobOf(hero)
- hero.jobWins=587
+ hero.jobWins=E.rankCost(99)-1;game.restoredWorlds={0:true,1:true,2:true}
  const base=E.stats(game,hero)
  for(let n=0;n<500&&!E.mastered(hero).length;n++)E.tick(game,()=>.5)
- assert.equal(hero.jobWins,588);assert.equal(E.jobRank(hero),99)
- assert.equal(E.stats(game,hero).def,Math.round(base.def*1.06))
+ assert.equal(hero.jobWins,E.MAX_JOB_WINS);assert.equal(E.jobRank(hero),99)
+ assert.equal(E.stats(game,hero).def,Math.round(E.stats(game,{...hero,jobWins:0}).def*1.06))
  for(let n=0;n<250;n++)E.tick(game,()=>.5)
- assert.equal(hero.jobWins,588)
+ assert.equal(hero.jobWins,E.MAX_JOB_WINS)
  assert.equal(game.log.filter(l=>l.text.includes('mastered '+original.name)).length<=1,true)
- hero.jobWins=2222;hero.points=450
+ delete game.rankCurve;hero.jobWins=2222;hero.points=450
  assert(E.changeJob(game,hero.id,'mage'))
  assert.equal(E.jobRank(hero),1)
  assert.equal(E.masteryBonus(hero).def,6)
  hero.jobWins=1333
  const save=JSON.parse(JSON.stringify(game));E.migrate(save);E.migrate(save)
  const x=save.heroes[0]
- assert.equal(x.jobBook[original.id].jobWins,588);assert.equal(x.jobWins,588)
+ assert.equal(x.jobBook[original.id].jobWins,E.MAX_JOB_WINS);assert.equal(x.jobWins,E.MAX_JOB_WINS)
  assert.deepEqual(E.masteryBonus(x),{hp:0,atk:4,def:6})
  assert(E.changeJob(save,x.id,original.id));assert.equal(x.points,450)
  assert.equal(E.mastered(x).length,2);assert.equal(E.mastered(save.heroes[1]).length,0)
- for(const j of E.JOBS){assert(E.reward(j).stat);save.jobCrystals[j.id]=1;E.changeJob(save,x.id,j.id);x.jobWins=588}
+ for(const j of E.JOBS){assert(E.reward(j).stat);save.jobCrystals[j.id]=1;E.changeJob(save,x.id,j.id);x.jobWins=E.MAX_JOB_WINS}
  assert.equal(E.mastered(x).length,17)
  assert.deepEqual(E.masteryBonus(x),{hp:24,atk:24,def:30})
  console.log('Mastery cap, migration, SP retention and all 17 cross-job bonuses passed')
+}
+{
+ const s=fullyLearned(),h=s.heroes[0]
+ assert.equal(E.rankCost(99)-E.rankCost(32),672)
+ for(let n=1;n<99;n++)assert.equal(E.jobRank({jobWins:E.rankCost(n)}),n)
+ h.jobWins=E.rankCost(99)-1
+ for(let i=0;i<500&&h.jobWins<E.rankCost(99);i++)E.tick(s,()=>.5)
+ assert.equal(h.jobWins,E.rankCost(99));assert.equal(E.jobRank(h),98)
+ assert(!E.knightUnlocked(h));assert(E.changeJob(s,h.id,'mage'))
+ for(let w=0;w<3;w++){
+  for(const d of E.worldDungeons(w))s.clears[d.id]=1
+  assert(E.restoreWorld(s,w));assert.equal(E.mastered(h).length,w===2?1:0)
+ }
+ assert.equal(E.jobRank(h),1)
+ assert(E.changeJob(s,h.id,'sword'));assert.equal(E.jobRank(h),99)
+ for(const j of E.JOBS.slice(1)){
+  s.jobCrystals[j.id]=1;assert(E.changeJob(s,h.id,j.id));assert(!E.knightUnlocked(h));h.jobWins=E.MAX_JOB_WINS
+ }
+ assert(E.knightUnlocked(h));assert(!E.knightUnlocked(s.heroes[1]))
+ const legacy=fullyLearned();delete legacy.rankCurve
+ legacy.heroes[0].jobWins=6*74+3;legacy.heroes[1].jobWins=588
+ E.migrate(legacy);E.migrate(legacy)
+ assert.equal(E.jobRank(legacy.heroes[0]),75);assert.equal(E.jobRank(legacy.heroes[1]),99)
+ console.log('World gate, stored job promotion, legacy ranks and Rainbow Crystal Knight passed')
 }

@@ -14,13 +14,17 @@ function regaliaMenu(h,j,arts){
   return `<button data-piece="${k}" aria-pressed="${on}" ${locked?'disabled':''}>${label}<small>${locked?'Rank '+r:on?'◆ On':'Off'}</small></button>`
  }).join('')
  return `<section class="radiance"><header>Regalia · Rank ${rank}${rank<99?`<button data-future aria-pressed="${showFuture}">${showFuture?'End preview':'Preview rank 99'}</button>`:''}</header>
- <div class="gift27">${rank===99?'✦ Mastered':'Rank 99 · Mastery'} · ${E.reward(j).label} on all jobs<br><small>${j.name} companion crystal${rank===99?' unlocked':showFuture?' · Preview only':''}</small></div>
+ <div class="gift27">${rank===99?'✦ Mastered':'Rank 99 · Mastery'} · ${E.reward(j).label} on all jobs<br><small>${j.name} companion crystal${rank===99?' unlocked':showFuture?' · Preview only':''}</small>${rank===99?'':'<small>After rank 32, clear dungeons to advance. Mastery requires three restored worlds.</small>'}</div>
  <div class="facets">${pieces}</div>
  <header>Art animations <small>Battle effects</small></header>
  ${arts.map(a=>`<div class="reel"><button data-reel="${a.id}" aria-label="Preview ${esc(a.name)}">▶　${esc(a.name)}</button><button aria-label="${esc(a.name)} battle effect" data-piece="${a.id}" aria-pressed="${worn(h,j,a.id)}">${worn(h,j,a.id)?'◆ On':'Off'}</button></div>`).join('')}</section>`
 }
 function fittingClick(btn){
  const d=btn.dataset
+ if('knight' in d&&E.knightUnlocked(fittingHero)){
+  fittingHero.rainbowKnight=fittingHero.rainbowKnight===false
+  save();renderCustomize();paintIcons();return true
+ }
  if(d.reel){
   castingDemo={id:d.reel,time:Date.now()}
   const cv=$('jobScene')
@@ -119,9 +123,11 @@ function companion(h,earned){
 }
 function legacyMenu(h){
  const earned=E.mastered(h)
- if(!earned.length)return ''
+ const toggle=earned.length===E.JOBS.length
+ const knight=`<div class="knight28"><img alt="" src="art/rainbow.webp"><div><strong>Rainbow Crystal Knight</strong>${toggle?`<small>Wear this armor on any job.</small><button class="secondary compact" data-knight aria-pressed="${h.rainbowKnight!==false}">${h.rainbowKnight===false?'Equip appearance':'Restore job sprite'}</button>`:'<small>Master every job with this hero to unlock.</small>'}</div></div>`
+ if(!earned.length)return knight
  const a=E.masteryBonus(h),chosen=companion(h,earned)
- return `<section class="legacy27"><h3>✦ Mastery</h3>
+ return `${knight}<section class="legacy27"><h3>✦ Mastery</h3>
  <p>Permanent on all jobs for ${esc(E.def(h).name)}</p>
  <strong>${Object.entries(a).filter(([,v])=>v).map(([k,v])=>'+'+v+'% '+k.toUpperCase()).join('　')}</strong>
  <label>Companion crystal<select id="companion27">

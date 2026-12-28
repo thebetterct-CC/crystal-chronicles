@@ -189,3 +189,9 @@ Job ranks 3, 8, 16, 32, 50 and 75 grant gold trim, aura, starfall, diadem, halo 
 ## Mastery · v0.27
 
 Each job caps at 588 victories. Active and stored jobs contribute once per hero. Bonuses add within each stat before rounding. Older saves keep SP and investments when capped. The companion is a cosmetic choice shared across the hero’s jobs.
+
+## Prismatic Dawn · v0.28
+
+Training uses six battle victories per rank through 32. After that each successful dungeon, including farming, gives one point to each equipped job. Reaching rank 32 + n requires 2n + round(538 × (n/67)²) dungeon points. The final 672-point threshold and three restored worlds are both required. A job awaiting the world milestone banks its progress even when unequipped. Worlds count across the adventure. Prior ranks carry over once, including mastery.
+
+All-job mastery automatically equips the Rainbow Crystal Knight appearance for that hero. The Customize switch restores the usual sprites without changing abilities. The theme setting is local to the browser and shared by the three save slots.

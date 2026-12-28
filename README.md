@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.28 — Prismatic Dawn
+
+Choose Classic or a job theme in Settings. Master all 17 jobs on one hero to wear Rainbow Crystal Knight armor on any job. Toggle the appearance in Customize.
+
 ## v0.27 — Mastery
 
 At rank 99 each job grants a permanent bonus to its hero and a floating companion crystal. Choose one or hide it under Customize. All bonuses remain active.

@@ -171,10 +171,12 @@ function renderEquipment(h){const d=E.def(h),st=E.stats(state,h),gear=E.inventor
  return '<div class="character-grid"><section class="panel character-paper"><div class="panel-title"><h3>Equipped gear</h3><span class="subtle">'+E.EQUIPMENT_SLOTS.filter(slot=>h.gear[slot.id]).length+'/'+E.EQUIPMENT_SLOTS.length+' slots</span></div><div class="paper-doll"><div class="doll-side">'+tiles.weapon+tiles.offhand+tiles.hands+'</div><div class="doll-center"><div class="doll-stage"><canvas class="doll-canvas" width="160" height="176" data-doll="'+h.id+'" aria-label="'+esc(d.name)+' full body character"></canvas><div class="doll-name">'+esc(d.name)+'</div></div>'+tiles.accessory+'</div><div class="doll-side">'+tiles.head+tiles.armor+tiles.feet+'</div></div><div class="character-stat-grid"><div class="stat-cell"><small>MAX HP</small><strong>'+fmt(st.maxHP)+'</strong></div><div class="stat-cell"><small>ATTACK</small><strong>'+fmt(st.atk)+'</strong></div><div class="stat-cell"><small>DEFENSE</small><strong>'+fmt(st.def)+'</strong></div></div><div class="effective-affixes"><span>Crit '+st.crit+'%</span><span>Crit damage +'+st.critPower+'%</span><span>Healing +'+st.heal+'%</span><span>Penetration '+st.pierce+'%</span><span>Damage reduction '+st.resist+'%</span><span>Basic attack MP +'+(2+st.regen)+'</span></div>'+(gearFilter!=='all'&&h.gear[gearFilter]?'<div class="equipped-affixes"><strong class="'+gearRarity(h.gear[gearFilter])+'-item">'+esc(h.gear[gearFilter].name)+'</strong>'+affixList(h.gear[gearFilter])+'</div>':'<p class="subtle equipped-hint">Select an equipped slot to inspect its affixes.</p>')+wornSets(h)+'<div class="personal-auto"><div><strong>Auto-equip</strong><span class="subtle">'+(typeof h.autoEquip==='boolean'?'Personal setting':'Uses party default')+'</span></div><button class="secondary compact" aria-pressed="'+auto+'" data-personal-auto="'+h.id+'">'+(auto?'ON':'OFF')+'</button>'+(typeof h.autoEquip==='boolean'?'<button class="text-btn" data-default-auto="'+h.id+'">Use default</button>':'')+'</div>'+(state.bag.length>=E.BAG_CAPACITY?'<p class="minor bag-full-note">Bag full. Sell a regular item to make room for gear swaps.</p>':'')+'</section><section class="panel armory-panel"><div class="panel-title"><h3>Spare equipment</h3><span class="subtle">'+count+' stored</span></div><div class="armory-filters"><button class="secondary compact '+(gearFilter==='all'?'active-filter':'')+'" data-slot="all" aria-pressed="'+(gearFilter==='all')+'">All</button><button class="secondary compact" data-slot="sets" aria-pressed="'+(gearFilter==='sets')+'">◆ Sets</button>'+E.EQUIPMENT_SLOTS.map(slot=>'<button class="secondary compact '+(gearFilter===slot.id?'active-filter':'')+'" data-slot="'+slot.id+'" aria-pressed="'+(gearFilter===slot.id)+'">'+slot.name+'</button>').join('')+'</div>'+filterSets(h)+'<div class="armory-list">'+(items||'<div class="armory-empty"><span class="empty-glyph">◇</span><strong>No '+(gearFilter==='sets'?'set pieces':gearFilter==='all'?'compatible items':slotTitle(gearFilter).toLowerCase()+' items')+'</strong><p class="subtle">'+(gearFilter==='sets'?'Defeat dungeon bosses for set pieces. Choose a recipient in the Codex.':E.autoSellEnabled(state)?'Selected obsolete rarities auto-sell. Protected gear and upgrades stay here.':'Recovered gear for '+esc(d.name)+' will appear here.')+'</p></div>')+'</div><div class="armory-foot"><span class="subtle">'+storageLabel()+'</span><span class="subtle">Auto-sell: '+(E.autoSellEnabled(state)?'ON':'OFF')+'</span></div></section></div>'
 }
 function mastery19(h){
- const rank=E.jobRank(h),wins=h.jobWins||0,count=E.knownArts(h),need=[1,12,32][count],cost=[1,3,5][count];
+ const rank=E.jobRank(h),count=E.knownArts(h),need=[1,12,32][count],cost=[1,3,5][count];
  if(rank===E.MAX_JOB_RANK)return '<div class="master19"><div><strong>✦ Mastered · Rank 99</strong><span>'+E.reward(E.jobOf(h)).label+' on all jobs</span></div>'+meter(6,6,'mp')+'<small>Choose a companion crystal in Customize. Hero levels still grant SP.</small></div>';
+ const {done,goal,unit}=E.jobProgress(h),left=goal-done;
+ const progress=left?left+' '+unit+(left===1?'':'s')+' to rank '+(rank+1):'Training complete · Restore three worlds to master this job';
  const next=count===3?'All three arts learned':rank>=need?'Choose an art · '+cost+' SP':'Next art at job rank '+need+' · '+cost+' SP';
- return '<div class="master19"><div><strong>Job rank '+rank+'</strong><span>'+next+'</span></div>'+meter(wins%6,6,'mp')+'<small>'+ (6-wins%6)+' battle victories to rank '+(rank+1)+' · '+(rank>=96?'Mastery at 99 · '+E.reward(E.jobOf(h)).label:rank===11?'+3 SP':rank===31?'+5 SP':rank<60||(rank+1)%4===0?'+1 SP':'Next SP at rank '+(4*Math.ceil((rank+1)/4)))+'</small></div>';
+ return '<div class="master19"><div><strong>Job rank '+rank+'</strong><span>'+next+'</span></div>'+meter(done,goal,'mp')+'<small>'+progress+' · '+(rank>=96?'Mastery at 99 · '+E.reward(E.jobOf(h)).label:rank===11?'+3 SP':rank===31?'+5 SP':rank<60||(rank+1)%4===0?'+1 SP':'Next SP at rank '+(4*Math.ceil((rank+1)/4)))+'</small></div>';
 }
 function instinct25(h){
  const n=E.instinct(h)
@@ -543,14 +545,18 @@ const heroIndex={sword:0,mage:1,ranger:2,healer:3};
 function heroSprite(c,id,x,y,size=1,dead=false,h){if(size>=.7&&detailedHero(c,id,x,y,36*size,false,dead?.4:1,36*size,h))return;legacyHeroSprite(c,E.JOBS.find(j=>j.id===id)?.base||id,x,y,size,dead)}
 function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2,h,preview=false){
  const j=E.JOBS.find(j=>j.id===id),advanced=j?.biome>=0;
- const f=advanced?ART.jobs?.[j.biome]:ART.heroes?.[heroIndex[id]+(action?4:0)];
+ const knight=h&&ART.knight&&E.knightUnlocked(h)&&h.rainbowKnight!==false;
+ const f=knight?ART.knight:advanced?ART.jobs?.[j.biome]:ART.heroes?.[heroIndex[id]+(action?4:0)];
  if(!f)return false;
  c.save();c.translate(x,y);c.globalAlpha*=alpha;
- if(action&&advanced)c.rotate(.09);
+ if(action&&(advanced||knight))c.rotate(.09);
  if(h)paintRegalia(c,h,j,f,Math.min(height,width*f.h/f.w),preview);
  else frame(c,f,0,0,height,width);
  c.restore();return true
 }
+const prismatic=new Image();
+prismatic.onload=()=>{ART.knight=frames(prismatic,[[0,0,prismatic.width,prismatic.height]])[0];updateArt()};
+prismatic.src='art/rainbow.webp';
 const mantleAtlas=new Image();
 mantleAtlas.onload=()=>{
  ART.mantles=frames(mantleAtlas,E.JOBS.map((j,i)=>{

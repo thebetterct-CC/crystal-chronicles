@@ -1,0 +1,18 @@
+.choose28{display:grid;gap:7px;color:var(--gold);margin:12px 0 18px}
+#theme28{width:100%;min-height:42px;padding:6px}
+.enamel{--gold:var(--accent);--line:color-mix(in srgb,var(--accent) 56%,var(--night));--ink:var(--night);--panel:var(--bright);--panel2:var(--night);--glass:var(--lace),linear-gradient(130deg,var(--bright),var(--night) 85%);--rim:inset 0 0 0 2px var(--night),inset 0 0 0 3px color-mix(in srgb,var(--accent) 26%,transparent),0 5px 20px #0005}
+.enamel body,.enamel .title-screen{background:radial-gradient(ellipse at top,var(--bright),transparent 80%),var(--night) fixed}
+.enamel :is(.top,.nav){background:var(--lace),linear-gradient(95deg,var(--night),var(--bright),var(--night));border-color:var(--accent)}
+.enamel :is(.panel,dialog,.crewRow,.save-slot,.save-card,.creation-card,.title-shell,.master19,.legacy27,.gift27,.training-hall,.heirloom){background:var(--glass);border-color:var(--line);box-shadow:var(--rim)}
+.enamel :is(.brand h1,h2,h3,.eyebrow,.panel-title,.master19 strong,.radiance header,.title-logo){color:var(--accent)}
+.enamel .crest,.enamel .panel-title h3:before,.enamel .destination-title:before,.enamel .choose28 span:before{content:"";display:inline-block;width:1.18em;height:1.18em;vertical-align:middle;background:var(--seal) center/contain no-repeat;color:transparent;filter:drop-shadow(0 0 6px var(--bright));text-shadow:none;margin-right:.35em}
+.enamel .crest{width:30px;height:30px;flex-shrink:0;margin:0}
+.enamel :is(.nav .tab.active,button.secondary,.icon-btn,select,.job18,.doll-slot,.character-switch button,.radiance button,.tactics18 select){background:linear-gradient(var(--bright),var(--night));border-color:var(--line);color:white}
+.enamel :is(.nav .tab.active,.job18.chosen,.character-switch button.active,button[aria-pressed=true]){border-color:var(--accent);color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.enamel :is(.hero-mini,.armory-item,.training-hall-row,.job-arts21 article,.skill-card,.path-node,.enemy-unit,.settings-actions button.secondary,option,.setLine,.setPreview,.tree-root){background:var(--night);border-color:var(--line)}
+.enamel button.primary{background:linear-gradient(white,var(--accent));border-color:var(--accent);color:var(--night);box-shadow:inset 0 0 0 1px var(--line)}
+.enamel :is(.panel-title,.castle-heading,.title-home .title-options,.title-options .title-option){border-color:var(--line)}
+.enamel .title-option:is(:hover,:focus-visible){background:var(--bright)}
+.knight28{display:flex;gap:12px;align-items:center;text-align:left;border:1px solid var(--gold);padding:10px;border-radius:5px;background:linear-gradient(115deg,#401730,#292758,#0a4345);color:#ffefbc}
+.knight28 img{width:62px;image-rendering:pixelated}
+.knight28 small{display:block;color:white}
