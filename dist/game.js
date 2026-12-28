@@ -30,7 +30,7 @@ function leaveGame(mode='home'){
 function launchGame(data,slot,continuing){
  state=E.migrate(data);activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
  document.body.classList.remove('at-title');$('gameSubtitle').textContent='THE SHATTERED DAWN · SAVE '+slot;
- const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
+ const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
 }
 function chooseSave(slot){
  const entry=S.inspect(storage,slot);
@@ -54,7 +54,7 @@ const pct=(a,b)=>ratio(a,b)+'%';
 function meter(a,b,cls=''){return '<div class="meter '+cls+'"><i style="width:'+pct(a,b)+'"></i></div>'}
 function portrait(h,size=42){return '<canvas class="portrait" width="'+size+'" height="'+size+'" data-portrait="'+h.id+'" aria-label="'+esc(E.def(h).name)+' portrait"></canvas>'}
 const inWorld=()=>['travel','return','rest'].includes(state.phase);
-function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex'].includes(name))return;if(!automatic&&name==='dungeons')followParty=false;if(!automatic&&name==='adventure'){followParty=true;floorView=false;}if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons'){const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;}activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name||name==='dungeons'&&x.dataset.tab==='adventure'));render();window.scrollTo({top:0,behavior:'instant'})}
+function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex','customize'].includes(name))return;if(!automatic&&name==='dungeons')followParty=false;if(!automatic&&name==='adventure'){followParty=true;floorView=false;}if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons'){const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;}if(name==="customize"&&activeTab!==name){customizeId=null;previewId=null}activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name||name==='dungeons'&&x.dataset.tab==='adventure'));render();window.scrollTo({top:0,behavior:'instant'})}
 function header(){ $('gold').textContent=fmt(state.gold);$('crystals').textContent=fmt(state.crystals);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
 const combatVictory=()=>state.phase==='loot'&&state.combat.enemies.length>0&&state.combat.enemies.every(e=>e.hp<=0)&&!['cache','shrine'].includes(E.currentRoom(state).kind);
 const arenaVisible=()=>state.phase==='fight'||combatVictory();
@@ -69,7 +69,7 @@ function renderAdventure(){let d=E.dungeonAt(state.zone),e=state.enemy;
  $('stallPanel').hidden=!state.stall;if(state.stall){$('stallDesc').textContent='Failed at '+E.dungeonAt(state.stall.zone).name+'. The party is earning gold and gear in safer dungeons. Spend gold and skill points, then resume progression.'}
  const rally=state.phase==='fight'&&state.round>=60;$('rallyPanel').hidden=!rally;$('rallyTitle').textContent=state.combat.rallied?'Crystal Rally active':'Crystal Rally available';$('rallyBtn').disabled=!!state.combat.rallied;$('rallyBtn').textContent=state.combat.rallied?'✦ Active':'✦ Rally party';$('rallyDesc').textContent=(state.combat.rallied?'Rally active: +60% ATK and +35% DEF. ':'+60% ATK, +35% DEF and 40s extra time. ')+'Retreat in '+Math.max(0,E.retreatLimit(state)-state.round)+'s if this room remains uncleared.';
  $('partyMini').innerHTML=state.heroes.map(h=>{let st=E.stats(state,h),def=E.def(h),combatant=state.combat.party.find(a=>a.id===h.id);return '<div class="hero-mini">'+portrait(h)+'<div class="hero-info"><div class="hero-line"><strong>'+esc(def.name)+'</strong><span>Lv. '+h.level+'</span></div>'+meter(h.hp,st.maxHP)+'<div class="hero-sub"><span>'+def.job+'</span><span>'+fmt(h.hp)+' / '+fmt(st.maxHP)+' HP</span></div>'+meter(h.mp,E.maxMP(h),'mp')+'<div class="hero-sub mana-text"><span>MP</span><span>'+fmt(h.mp)+' / '+E.maxMP(h)+'</span></div>'+(state.phase==='fight'?'<div class="ai-action" style="color:'+def.color+'">'+esc(combatant?.stun?'Stunned · '+combatant.stun+'s':combatant?.action||'Preparing')+(state.combat.rallied?' <span class="combat-buff rally-buff">Rally</span>':'')+(h.hp>0&&combatant?.guard?' <span class="combat-buff">Guard</span>':'')+(h.hp>0&&combatant?.ward?' <span class="combat-buff">Ward</span>':'')+'</div>':'')+'</div></div>'}).join('');
- $('combatLog').innerHTML=state.log.slice(0,8).map(x=>'<div class="log-line '+esc(x.type)+'">'+esc(x.text)+'</div>').join('');
+ battleNotes();$('combatLog').innerHTML=state.log.slice(0,8).map(x=>'<div class="log-line '+esc(x.type)+'">'+esc(x.text)+'</div>').join('');
  $('chapterTitle').textContent=d.story;$('chapterText').textContent=d.text;
  const hint=state.stall?'Recovery farming: train your heroes with gold, equip better gear and resume progression when ready.':state.zone===3&&!state.clears[3]?'A dangerous guardian waits ahead. Prepare your company before challenging it.':'';
  $('battleHint').textContent=hint;$('battleHint').hidden=!hint;
@@ -185,7 +185,60 @@ function renderCodex(){
  const markup=all.filter(x=>x.d.terrain===codexBiome).map(x=>{let k=state.kills[x.n]||0;return '<article class="panel card '+(!k?'locked':'')+'"><div class="card-heading"><canvas class="portrait" width="55" height="55" data-monster="'+(k?x.d.terrain+':'+Number(x.b)+':'+x.kind:'unknown')+'"></canvas><div><h3>'+(k?esc(x.n):'Unknown creature')+'</h3><div class="tag">'+(k&&x.b?'BOSS · ':'')+(k?esc(x.d.name):'Unrecorded')+'</div></div></div><div class="desc">'+fmt(k)+' defeated · '+(k>=50?'All milestones completed':k>=10?'Next: 50 kills (+3 crystals)':'Next: 10 kills (+1 crystal)')+'</div>'+meter(k,k>=10?50:10)+'</article>'}).join('');
  if($('codexList').dataset.markup!==markup){$('codexList').innerHTML=markup;$('codexList').dataset.markup=markup}
 }
-function render(){if(!state)return;header();({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
+function render(){if(!state)return;header();if(state.lastCrystal&&state.lastCrystal!==state.seenCrystal){const j=E.JOBS.find(x=>x.id===state.lastCrystal);if(j)notify('◆ '+j.name+' crystal · Customize');state.seenCrystal=state.lastCrystal}({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,customize:renderCustomize,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
+let customizeId=null,previewId=null;
+const guardianNotes=['Root renewal · Living attendants heal the guardian every 6s.','Moonveil · Attendants absorb 52% of incoming boss damage.','Grave toll · All heroes lose 5 MP every 8s.'];
+function battleNotes(){
+ const c=state.combat,r=state.stall&&state.lastDefeat||state.lastBattle;
+ const effects=a=>[a.chill&&'Chill '+a.chill,a.mark&&'Mark '+a.mark,a.taunt&&'Taunt '+a.taunt].filter(Boolean).join(' · ');
+ const roles=[...new Set(c.enemies.filter(e=>e.hp>0&&e.role).map(e=>e.role))];
+ const note=state.phase==='fight'?guardianNotes[c.guardian]:'';
+ $('guardianNote').textContent=note||'';$('guardianNote').hidden=!note;
+ if(state.phase==='fight')document.querySelectorAll('#combatActions .enemy-unit').forEach((el,i)=>{
+  const x=c.enemies[i];if(x.hp>0){const line=document.createElement('small');line.className='effect18';line.textContent=[x.role,effects(x)].filter(Boolean).join(' · ');el.append(line)}
+ });
+ $('report18').hidden=!r&&!roles.length;
+ $('reportLabel').textContent=state.stall&&state.lastDefeat?'Retreat report':r?'Battle report':'Enemy tactics';
+ $('reportBody').innerHTML=(r?'<strong>'+esc(E.dungeonAt(r.zone).name)+' · '+(r.lost?'Retreated':'Victory')+' · '+r.round+'s</strong><p>'+fmt(r.taken)+' damage taken · '+fmt(r.healed)+' healing · '+fmt(r.stuns)+' stuns</p><p>'+fmt(r.drained)+' MP lost · '+fmt(r.mended)+' enemy healing · '+fmt(r.blocked)+' damage blocked</p>'+(r.lost?'<p>'+fmt(r.left)+'% enemy HP remained. '+esc(r.hint)+'</p>':''):'')+(state.phase==='fight'?roles.map(x=>'<div><b>'+esc(x)+'</b> · '+E.ROLE_INFO[E.ROLES.indexOf(x)]+'</div>').join(''):'');
+ if(state.stall&&state.lastDefeat)$('stallDesc').textContent=E.dungeonAt(state.stall.zone).name+' · '+state.lastDefeat.hint+' Recovery farming is active.';
+}
+function choice18(values,current,id){return '<select id="'+id+'">'+values.map(v=>'<option '+(current===v?'selected':'')+'>'+v+'</option>').join('')+'</select>'}
+function renderCustomize(){
+ const h=state.heroes.find(x=>x.id===customizeId),last=E.JOBS.find(x=>x.id===state.lastCrystal);
+ if(!h){
+ updateMarkup('customBody','<h2>Customize</h2>'+(last?'<p class="crystalNews">◆ '+last.name+' crystal found in '+E.BIOMES[last.biome]+'</p>':'')+
+ '<div class="crew18">'+state.heroes.map(x=>'<button class="panel crewRow" data-custom="'+x.id+'">'+portrait(x,56)+'<strong>'+esc(E.def(x).name)+'</strong><span>'+E.jobOf(x).name+' · Lv. '+x.level+'</span><b>›</b></button>').join('')+'</div><div class="panel tactics18"><label>Formation '+choice18(E.FORMATIONS,state.formation,'formation18')+'</label><p>'+({Balanced:'Front line ahead, healers behind.',Spread:'Wide spacing limits splash damage.',Phalanx:'Close ranks for group healing and wards.'}[state.formation])+' Applies next encounter.</p></div>');return}
+ const current=E.jobOf(h),j=E.JOBS.find(x=>x.id===previewId)||current,open=E.jobOpen(state,j);
+ const buttons=E.JOBS.slice().sort((a,b)=>Number(E.jobOpen(state,b))-Number(E.jobOpen(state,a))).map(x=>'<button data-job="'+x.id+'" style="--gem:'+x.color+'" class="job18 '+(x===j?'chosen ':'')+(E.jobOpen(state,x)?'':'sealed')+'" aria-pressed="'+(x===j)+'"><i></i><span>'+x.name+'</span><small>'+(x===current?'Equipped':E.jobOpen(state,x)?'':'Locked')+'</small></button>').join('');
+ const base=E.HEROES.find(x=>x.id===j.base);
+ updateMarkup('customBody','<div class="customTop"><button class="secondary compact" data-custom="back">‹ Company</button><h2>'+esc(E.def(h).name)+'</h2><span>Lv. '+h.level+'</span></div><div class="work18"><div class="panel stage18" style="--gem:'+j.color+'"><div class="scene18"><canvas width="384" height="216" id="jobScene"></canvas><span>'+esc(j.biome<0?'Founding job':E.BIOMES[j.biome])+'</span></div><h2>'+j.name+'</h2><p>'+j.trait+'</p><div class="subtle">'+base.job+' arts · '+E.ABILITIES[j.base].map(a=>a.name).join(' · ')+'</div><button class="primary" id="equipJob" '+(!open||current===j?'disabled':'')+'>'+(!open?'Liberate '+E.BIOMES[j.biome]:current===j?'Equipped':'Equip '+j.name)+'</button><label>Target priority '+choice18(E.TARGETS,h.target||'Instinct','target18')+'</label><div class="subtle">Support targets shamans, guardians and hexers. Retinue targets the boss’s allies.</div></div><div class="panel collection18"><h3>Job crystals</h3><div class="jobs18">'+buttons+'</div><p class="subtle">Crystals are shared. Gear and training stay with the hero. Ability ranks transfer by slot.</p></div></div>');
+ paintJob();
+}
+function paintJob(){
+ const cv=$('jobScene');if(!cv||!state)return;
+ const h=state.heroes.find(x=>x.id===customizeId);if(!h)return;
+ const j=E.JOBS.find(x=>x.id===previewId)||E.jobOf(h),b=j.biome<0?[3,4,0,1][E.JOBS.indexOf(j)]:j.biome;
+ const c=cv.getContext('2d');c.imageSmoothingEnabled=false;backdrop(c,b);
+ rect(c,0,0,384,216,'#04133060');
+ const g=c.createRadialGradient(192,114,8,192,114,114);g.addColorStop(0,alphaColor(j.color,.73));g.addColorStop(1,alphaColor(j.color,0));c.fillStyle=g;c.fillRect(0,0,384,216);
+ c.beginPath();c.ellipse(192,187,77,13,0,0,2*Math.PI);c.fillStyle='#071437ad';c.fill();c.strokeStyle=j.color;c.lineWidth=2;c.stroke();
+ const p=E.SHARDS[b];for(const x of [67,317])radiantCluster(c,x,181,48,b+1,true,p);
+ if(!detailedHero(c,j.base,192,186,141,false,1,150))heroSprite(c,j.base,192,186,3.4);
+ crystalShard(c,192,40,28,{...p,color:j.color});
+}
+$('customBody').addEventListener('click',ev=>{
+ const btn=ev.target.closest('button');if(!btn||btn.disabled)return;
+ if(btn.dataset.custom){customizeId=btn.dataset.custom==='back'?null:btn.dataset.custom;previewId=null;window.scrollTo(0,0)}
+ else if(btn.dataset.job){previewId=btn.dataset.job;if(innerWidth<760)window.scrollTo(0,0)}
+ else if(btn.id==='equipJob'&&E.changeJob(state,customizeId,previewId)){save();notify('Job equipped.');partySignature=''}
+ else return;render()
+});
+$('customBody').addEventListener('change',ev=>{
+ if(ev.target.id==='formation18')state.formation=ev.target.value;
+ if(ev.target.id==='target18')state.heroes.find(h=>h.id===customizeId).target=ev.target.value;
+ save();render()
+});
+
 function refresh(message){if(message)notify(message);save();render()}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.titleChoice){if(d.titleChoice==='closed')leaveGame('closed');else renderTitle(d.titleChoice);return}
  if(d.saveSlot){chooseSave(+d.saveSlot);return}
@@ -439,7 +492,7 @@ function frame(c,f,x,y,height,maxWidth,alpha=1){
 const heroIndex={sword:0,mage:1,ranger:2,healer:3};
 function heroSprite(c,id,x,y,size=1,dead=false){if(size>=.7&&detailedHero(c,id,x,y,36*size,false,dead?.4:1,36*size))return;legacyHeroSprite(c,id,x,y,size,dead)}
 function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2){return frame(c,ART.heroes?.[heroIndex[id]+(action?4:0)],x,y,height,width,alpha)}
-function updateArt(){if(state)paintIcons();else if(titleMode==='creator')updateCreation()}
+function updateArt(){if(state){paintIcons();if(activeTab==="customize")paintJob()}else if(titleMode==='creator')updateCreation()}
 ART.bg=[loadArt('biomes-a',()=>{}),loadArt('biomes-b',()=>{}),loadArt('archive',()=>{})];
 loadArt('heroes',im=>{
  ART.heroes=frames(im,[
@@ -505,7 +558,7 @@ function drawArena(c){
   if(hp>0&&(a.guard||a.ward||a.chill||a.mark||h&&combat.rallied||e?.action==='Preparing strike')){
    c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
   }
-  if(h){if(!detailedHero(c,E.def(h).id,x,y+bob,height,attacking,alpha,attacking?53:38))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
+  if(h){if(E.jobOf(h).biome>=0)crystalShard(c,x,y-height-3,7,E.SHARDS[E.jobOf(h).biome]);if(!detailedHero(c,E.def(h).id,x,y+bob,height,attacking,alpha,attacking?53:38))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
   else if(!frame(c,ART.enemies?.[enemyFrame(t,e)],x,y+bob,height,e.boss?95:50,alpha)){c.save();c.globalAlpha=alpha;enemySprite(c,t,e.boss,x,y,e.boss?1.3:.8);c.restore()}
   if(hp>0){const w=e?.boss?44:h?26:22;rect(c,x-w/2-1,y+3,w+2,4,'#0b1421');rect(c,x-w/2,y+4,w*ratio(hp,max)/100,2,h?'#a7efbd':e.boss?'#ffb05b':'#ed8f82');
    if(h){rect(c,x-w/2-1,y+7,w+2,3,'#0b1421');rect(c,x-w/2,y+8,w*ratio(h.mp,E.maxMP(h))/100,1.5,'#71b4ff')}if(h)floatingText(c,stunned?'STUNNED '+a.stun+'s':E.def(h).name,x,y+15,stunned?'#f0cb91':'#f1e9c8',1,7);

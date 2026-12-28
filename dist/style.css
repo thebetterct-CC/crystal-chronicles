@@ -284,3 +284,31 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 .battle-panel .minor:not([hidden]){margin-top:10px}.conquest-region-info{gap:4px}.conquest-region-name strong{font-size:.81rem}.map-overview .conquest-pin.locked{opacity:.75}
 @media(max-width:560px){.codex-completion{grid-template-columns:1fr;gap:12px}.conquest-region-name strong{font-size:.75rem}}
 @media(min-width:800px){#dungeons .map-stage{width:min(100%,900px,max(480px,calc((100dvh - 375px) * 1.7778)))}}
+/* v0.18 */
+#customBody{max-width:980px;margin:auto}
+.crew18,.tactics18,.crystalNews{max-width:620px;margin:14px auto}
+.crew18,.collection18,.jobs18,.stage18{display:grid;gap:8px}
+.crewRow,.job18,.customTop,.stage18 label,.tactics18 label{display:flex;align-items:center;gap:12px}
+.crewRow{padding:6px 16px;text-align:left;color:#fff;width:100%;font-size:1rem}
+.crewRow span,.customTop span{margin-left:auto;color:#bed3ef;font-size:.88rem}
+.crewRow strong{overflow-wrap:anywhere;min-width:0}
+.crewRow b,.crystalNews,#guardianNote,.effect18,#report18 summary{color:#ffdf9b!important}
+.crewRow:hover,.job18:hover{border-color:#ffe49e}
+.tactics18,.collection18,.stage18{padding:16px}
+.tactics18 p,.collection18 p,.stage18 p,#reportBody p{margin:4px 0;line-height:1.45}
+.customTop{margin:10px 0 18px}.customTop h2{margin:0;overflow-wrap:anywhere}
+.work18{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.stage18{text-align:center;gap:12px;position:sticky;top:12px}
+.stage18 h2{color:var(--gem);margin:0}
+.scene18{position:relative;border:1px solid #7997c2;overflow:hidden;border-radius:6px}
+.scene18 canvas{display:block;width:100%;image-rendering:pixelated}
+.scene18 span{position:absolute;bottom:0;left:0;right:0;background:#071631aa;font-size:.84rem;color:white;padding:4px}
+#customBody select{border-radius:5px;background:#0c1d40;border:1px solid #91a9cb;color:#fff;font:inherit;padding:8px;min-width:0;flex:1}
+.job18{background:#132c50;border:1px solid #52749b;color:#f2f6ff;text-align:left;border-radius:5px;padding:10px 12px;font-size:.94rem;min-height:44px}
+.job18 small{margin-left:auto;color:#c8d7e9}.job18.sealed{background:#0e1b35;color:#a0b3cc}
+.job18.chosen{border-color:var(--gem);box-shadow:inset 3px 0 var(--gem);background:#27426c}
+.job18 i{width:16px;height:25px;clip-path:polygon(50% 0,100% 33%,82% 82%,50% 100%,14% 78%,0 33%);background:conic-gradient(from 145deg,#192846,var(--gem),#fff,var(--gem),#192846)}
+.job18.sealed i{filter:grayscale(1);opacity:.6}
+#report18,#guardianNote{padding:10px 12px;background:#091931ad;border-radius:5px;margin:8px 0;font-size:.9rem}
+#report18 summary{cursor:pointer}#reportBody{margin-top:10px;line-height:1.5}
+@media(max-width:759px){.work18{grid-template-columns:1fr}.stage18{position:static}.stage18,.collection18{padding:10px}.crewRow{gap:7px;padding:4px 8px}.crewRow span{font-size:.75rem}.customTop h2{font-size:1.1rem}.nav{gap:1px}.nav .tab{font-size:clamp(.61rem,2.7vw,.8rem);padding-inline:0}}

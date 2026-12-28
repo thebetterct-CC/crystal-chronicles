@@ -367,3 +367,16 @@ const fs17=require('node:fs'), html17=fs17.readFileSync(__dirname+'/dist/index.h
 for(const removed of ['pauseBtn','speedBtn','worldPause','worldSpeed'])assert(!html17.includes(removed)&&!ui17.includes(removed));
 assert(ui17.includes('quantum=1000;'));assert(ui17.includes('continuing&&!skipOffline'));assert(!ui17.includes('state.speed'));
 console.log('Fixed 1× realtime simulation, former paused/speed save migration, no retroactive pause rewards, and removed time controls verified.');
+// Job collection, old-save reconciliation, shared jobs, tactics and replay.
+{
+ const s=E.initial(roster10);assert.equal(E.JOBS.length,17);assert(!E.changeJob(s,'sword','grove'));
+ for(let b=0;b<13;b++){for(const z of E.biomeZones(b))s.clears[z]=1;assert(E.liberate(s,b));assert(!E.liberate(s,b))}
+ const legacy=JSON.parse(JSON.stringify(s));delete legacy.jobCrystals;E.migrate(legacy);assert.deepEqual(legacy.jobCrystals,s.jobCrystals);
+ const h=s.heroes[0],gear=h.gear,name=h.name,ranks={...h.abilityRanks};h.target='Support';
+ for(const j of E.JOBS.slice(4)){assert(E.changeJob(s,h.id,j.id));assert(E.changeJob(s,'mage',j.id));assert.equal(E.def(h).job,j.name);assert.equal(s.jobCrystals[j.id],1);assert(E.valid(s));E.migrate(s);assert.equal(h.name,name);assert.equal(h.gear,gear);assert.equal(h.target,'Support')}
+ assert(E.changeJob(s,h.id,'sword'));assert.deepEqual(h.abilityRanks,ranks);
+ const enemies=[{x:3,y:1,hp:10,boss:true},{x:10,y:1,hp:2,role:'Shaman'}];
+ assert.equal(E.priority({x:1,y:1},h,enemies),enemies[1]);h.target='Boss';assert.equal(E.priority({x:1,y:1},h,enemies),enemies[0]);
+ for(const formation of E.FORMATIONS){const t=E.initial(roster10);t.formation=formation;E.simulate(t,500,()=>.5);assert(t.lastBattle);assert(E.valid(t))}
+ console.log('17 job crystals, shared unlocks, skill transfer, old saves, equipment, targeting, formations and reports passed.');
+}
