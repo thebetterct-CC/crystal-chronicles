@@ -318,3 +318,7 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 .talentTitle{margin:24px 0 12px}.talents19{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
 .talents19>div{display:grid;gap:8px;grid-template-rows:auto 1fr auto;background:#102448;border:1px solid #5777a5;border-radius:6px;padding:12px}
 .talents19 strong{color:#ffe2a3}.talents19 button{min-height:40px}
+
+.specialization20>div,.signature20{border:1px solid #b2a06c66;background:linear-gradient(145deg,#2c2945,#182745);border-radius:6px;padding:10px}
+.signature20{color:#ece2b6;text-align:left;margin:8px 0}
+.signature20 p{color:#d0d5e6;font-size:.85rem;margin:5px 0 0}

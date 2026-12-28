@@ -36,7 +36,7 @@ for(const a of Object.values(ABILITIES).flat())a.mp=MP_COST[a.id];
 function maxMP(h){return MANA[h.classId||h.id]+4*talent(h,"reserve")+Math.min(20,Math.floor((h.level-1)/2))+gearBonus(h,'mp')+trainingRank(h,'focus')*trainingValue(h,'focus')}
 function restoreMP(h,amount){h.mp=Math.min(maxMP(h),Math.max(0,(Number.isFinite(h.mp)?h.mp:maxMP(h))+amount))}
 const SIGNATURE={sword:'guard_break',mage:'starfire',ranger:'twin_shot',healer:'dawnlight'};
-function activeAbilities(h){return ABILITIES[h.classId||h.id]||[]}
+function activeAbilities(h){return JOB_ABILITIES[h.jobId||h.classId||h.id]||ABILITIES[h.classId||h.id]||[]}
 function abilityUnlocked(h,id){return activeAbilities(h).some(a=>a.id===id)&&!!h.abilityRanks?.[id]}
 function abilityEnabled(h,id){return abilityUnlocked(h,id)&&h.abilityAuto?.[id]!==false}
 function abilityMap(h,defaultValue){return Object.fromEntries(activeAbilities(h).map(a=>[a.id,defaultValue]))}
@@ -67,13 +67,14 @@ const TALENTS=[
  ['ruin','Ferocity','+4% critical damage',10,10],
  ['rhythm','Rhythm','+1 MP per basic attack',2,14]
 ];
+function talentsFor(h){return [...TALENTS,...JOB_TALENTS[jobOf(h).id]]}
 function talent(h,key){return h.talents?.[key]||0}
 function talentInfo(h,t){
- const n=talent(h,t[0]),need=t[4]+n*(t[0]==='rhythm'?10:2),cost=1+Math.floor(n/4);
- return {n,need,cost,can:n<t[3]&&jobRank(h)>=need&&h.points>=cost}
+ const n=talent(h,t[0]),special=t[0]==='signature'||t[0]==='heritage',need=t[4]+n*(special?6:t[0]==='rhythm'?10:2),cost=special?2+Math.floor(n/2):1+Math.floor(n/4),requiresArt=t[0]==='signature'&&!abilityUnlocked(h,JOB_ARTS[jobOf(h).id][0]);
+ return {n,need,cost,requiresArt,can:n<t[3]&&!requiresArt&&jobRank(h)>=need&&h.points>=cost}
 }
 function buyTalent(s,id,key){
- const h=s.heroes.find(x=>x.id===id),t=TALENTS.find(x=>x[0]===key);if(!h||!t)return false;
+ const h=s.heroes.find(x=>x.id===id),t=h&&talentsFor(h).find(x=>x[0]===key);if(!h||!t)return false;
  const info=talentInfo(h,t);if(!info.can)return false;
  h.points-=info.cost;h.talents??={};h.talents[key]=info.n+1;return true
 }
@@ -229,6 +230,47 @@ const SITE_TYPES=[
 ];
 const SITE_BOSSES=['Guardian','Ancient','Warden','Sovereign','Sentinel','Keeper'];
 const SITE_DESC=['A winding threshold hides sentries and lost relics.','A hidden sanctuary is contested by a powerful guardian.','Twisting passages conceal a fortified warband.','A ruined stronghold stands at the edge of the realm.','An ancient chamber protects fragments of lost magic.','An imposing citadel shelters an elite defender.'];
+// Local names tell the story of a land. Biome names remain stable categories for mechanics.
+const LAND_NAMES=['The Mosswood','The Silverfall March','The Silent Necropolis','The Cinder Crown','The Starlace Expanse','The Kingdom of Dusk','The Reed Sea','The Saffron Wastes','The Pale North','The Pearlward Coast','The Verdigris Deep','The Glasswilds','The Last Archive'];
+const LAND_WORDS=[
+ ['Alder','Hawthorn','Lark','Elder','Foxglove','Ivy','Yew','Sableoak','Rowan','Willow','Hazel','Thorn','Wren','Fern','Ashleaf','Wildrose'],
+ ['Lune','Ivory','Selen','Pearl','Silver','Vesper','Evenstar','Opal','Veiled','Pale','Dove','Indigo','Tallow','Lacquer','Dusksong','Hallow'],
+ ['Marrow','Sorrow','Mourn','Hush','Yewbone','Lich','Epitaph','Obole','Wraith','Dole','Sable','Dirge','Raven','Pall','Ashbone','Mort'],
+ ['Cinder','Scoria','Flint','Brass','Sulfur','Coal','Magna','Obsidian','Pyre','Ember','Char','Iron','Lava','Redstone','Soot','Furnace'],
+ ['Astra','Comet','Orison','Vega','Ether','Nova','Quasar','Lucent','Solstice','Zenith','Meteor','Lacuna','Aster','Auric','Satellite','Sidereal'],
+ ['Gloam','Umbra','Dreary','Onyx','Ebon','Sable','Veil','Noct','Blackthorn','Night','Dread','Raven','Tenebris','Gallows','Wick','Dim'],
+ ['Reed','Silt','Heron','Mire','Lotus','Moss','Frog','Cattail','Bracken','Fen','Rush','Peat','Willow','Mist','Mallow','Cypress'],
+ ['Saffron','Ochre','Copper','Sirocco','Dune','Amber','Sundial','Oasis','Gilded','Sablegrain','Mica','Jasper','Sandal','Alabaster','Fennec','Caravan'],
+ ['Rime','Frost','Snow','Glacier','Tundra','Ivory','Hail','Quartz','Aurora','Blueice','Polar','Winter','Silver','Seal','White','Crystalline'],
+ ['Pearl','Brine','Tide','Gull','Coral','Kelp','Mariner','Salt','Azure','Foam','Nacre','Shell','Dolphin','Wave','Reef','Albatross'],
+ ['Spore','Morel','Chanterelle','Lichen','Moss','Glowcap','Mycel','Truffle','Pollen','Silk','Amanita','Lumen','Puffball','Violet','Stipe','Milkwort'],
+ ['Facet','Jewel','Beryl','Prism','Tourmaline','Opal','Crystal','Topaz','Citrine','Amethyst','Diamond','Chalcedony','Jade','Sapphire','Garnet','Fluorite'],
+ ['Inkwell','Quill','Vellum','Palimpsest','Codex','Silence','Null','Oblivion','Erasure','Script','Lastlight','Sundown','Margin','Rune','Eclipse','Unwritten']
+];
+const LAND_FORMS=[
+ ['Weald','Boughs','Holt','Wilds','Glades','Forest'],['March','Terraces','Cloisters','Pale Hills','Vales','Ruins'],
+ ['Burial Fields','Barrows','Cryptlands','Grave March','Depths','Necropolis'],['Crown','Caldera','Fells','Crags','March','Ridge'],
+ ['Expanse','Reach','Sea','Firmament','Drift','Horizon'],['Dominion','Citadel','Veil','Borderlands','Throne','March'],
+ ['Fenlands','Marsh','Delta','Floodplain','Wetlands','Mere'],['Wastes','Dunes','Basin','Sands','Erg','Badlands'],
+ ['Range','Icefields','Shelf','Tundra','Fells','Reach'],['Coast','Archipelago','Shoals','Reaches','Bight','Strait'],
+ ['Deep','Hollows','Undergrowth','Galleries','Basin','Caverns'],['Wilds','Vaultlands','Labyrinth','Geodes','Ridge','Chasms'],
+ ['Archive','Stacks','Margins','Annex','Repository','Index']
+];
+const SITE_TITLES=[
+ ['Shrine of the Sleeping Hart','Hollow of the Wren','The Thornbound Gate','Old Alder Mill','Foxglove Burrow','Wellspring of the Elders','The Lanternwood','The Widow’s Oak','Yewroot Chapel','Pilgrim’s Thicket','Hearth of the Green Mother','The Broken Huntsman’s Lodge','Wildrose Watch','The Woven Canopy','The Stag’s Dream','Wrenfall Glade','The Last Seed','Coppice of Bells','The Rootbound Court','The Amber Acorn'],
+ ['The Cracked Moon Dial','Doveglass Sanctuary','House of the Pale Choir','Stairway of Tides','The Empty Reliquary','Hall of Veiled Faces','Mirror of the Second Moon','The Silver Pilgrim’s Rest','Abbey of the Candleless','The Drowned Bell','Observatory of the Waning Crescent','Cloister of Still Waters','Courtyard of the Blind Seer','The Moonstone Steps','The Forsaken Oratory','The Twilight Basilica','Vault of the Lost Calendar','The Last Lunar Gate','The Selenite Court','The Ivory Eclipse'],
+ ['Vault of the Unmourned','The Bone Chimes','Silent Processional','Ossuary of the Forgotten Crown','Burrow of the Pallbearer','Mausoleum of Nine Bells','The Sunken Sarcophagus','Crypt of Broken Oaths','The Nameless Grave','The March of Empty Armor','Chapel of the Last Rites','The Hollow Censer','Reliquary of Dust','The Raven’s Wake','Catacomb of the Two Kings','The Gravekeeper’s Lantern','The Mourners’ Well','Tomb of the Ashen Legion','The Black Obol','The Unmarked Throne'],
+ ['Cradle of the Furnace','Scoria Steps','The Charred Barracks','Basalt Crucible','The Iron Pilgrim','The Molten Anvil','Flintlock Quarry','Cave of the Red Breath','The Sulfur Crown','Tower of Smoke','The Broken Bellows','Gate of the Ember Host','The Burning Foundry','Sootveil Kiln','The Lava Basilica','Forge of the First Flame','The Pyre’s Teeth','The Furnace Road','The Brass Throne','Caldera of the Iron King'],
+ ['The Falling Orrery','Garden of Comets','Stair of Seven Suns','The Weightless Chapel','Hall of the Wandering Moon','The Ninth Meridian','The Broken Zenith','The Silent Constellation','The Comet’s Eye','The Celestial Clock','Bridge of Pale Stars','The Astral Loom','The Starless Beacon','Vault of the Second Sky','The Moonward Lens','The Observatory of Distant Suns','The Spiral of Light','The Last Meridian','The Astral Court','The Dying Star'],
+ ['The Lanternless Road','Citadel of Empty Banners','The Blackened Belfry','Keep of the Fallen Standard','The Widow’s Stair','Gate of No Return','The Court of Masks','The Raven’s Mirror','The Hollow Watch','Chapel of Unlit Candles','The Ebon Gauntlet','Hall of Abandoned Crowns','The Long Night’s Edge','The Dim Cathedral','The Last Torch','The Gloaming Bridge','The Night Market','The Palace of Veils','The Umbral Crown','The Throne of No King'],
+ ['The Heron’s Landing','Wetstone Causeway','The Drowned Orchard','Temple of the Crooked Reed','The Siltbound Ferry','The Lotus Gate','The Cypress Maze','The Peat Crown','The Lost Levee','Shrine of Standing Water','Warrens of the Lantern Eel','The Broken Sluice','The Mistbound Jetty','The Mire’s Eye','The Sunken Caravan','The River’s Teeth','The Blackwater Court','The Waterlogged Belfry','The Weeping Willow','The Flooded Crown'],
+ ['Wells of the Vanished Caravan','The Brass Sundial','The Copper Oasis','Amber Tombs','The Seven Dune Gates','The Fennec’s Burrow','The Windcarved Steps','The Scorpion’s Shrine','Hall of Sand Kings','The Shattered Obelisk','Vault of the Sun Dial','The Sandblind Fortress','The Saffron Caravanserai','The Glass Mirage','The Singing Dune','Pillars of the High Sun','The Sunken Ziggurat','The Golden Procession','The Sun’s Funeral','The Court of Burning Sands'],
+ ['The Frozen Causeway','Steps of the White Ram','The Frostbound Hearth','The Broken Sledge','The Ivory Gallery','The Glacier’s Throat','The Blue Bell Tower','Icebound Reliquary','The Silent Avalanche','The Snow Hare’s Den','The Lost Winter Road','The Pale Observatory','The Breathless Shrine','The Hailstone Gate','The Snowblind Chapel','The Northern Lights','The Rimebound Forge','The Frozen Choir','The Court Beneath Ice','The Winter Crown'],
+ ['The Sunken Dock','The Mariner’s Rest','The Salt Chapel','The Broken Lighthouse','The Pearl Diver’s Garden','The Kelp Cathedral','The Galleon’s Wake','The Coral Steps','The Foamcliff Keep','The Ninth Tide','The Tidepool Labyrinth','The Clam’s Vault','Saltwind Observatory','The Lantern of the Deep','The Seafarer’s Tomb','The Lost Anchorage','The Storm Gate','The Nacre Court','The Drowned Harbor','The Leviathan’s Cradle'],
+ ['The Silkcap Steps','The Morel Garden','The Velvet Hollows','The Golden Spore','The Lichen Library','The Lanterncap Court','The Milkwort Maze','The Smoldering Truffle','The Underspire','The Rooted Bridge','The Bioluminescent Well','The Gilded Gill','The Hollow Mycelium','The Pollen Cathedral','The Whispering Fungi','The Violet Grotto','The Toadstool Throne','The Last Bloom','The Sporebound Gate','The Living Crown'],
+ ['The Fractured Lens','Chamber of the First Facet','The Beryl Steps','The Singing Geode','The Diamond Maze','The Saffron Crystal','The Prismatic Bridge','The Mirror Quarry','The Topaz Gate','The Opal Labyrinth','The Jade Observatory','The Amethyst Well','The Pillar of Refractions','The Moonstone Vault','The Garnet Crucible','The Chandelier Hall','The Crystal Choir','The Kaleidoscope Court','The Last Prism','The Crown of Seven Colors'],
+ ['The Broken Index','The Vellum Gate','The Missing Folio','The Unread Testament','The Scribe’s Descent','The Inkless Fountain','The Folded Corridor','The Tenth Shelf','The Unfinished Atlas','The Erased Chamber','The Binding Room','The Stacks of Fallen Worlds','The Null Stair','The Silent Glossary','The Lost Footnote','The Library of Empty Stars','The Final Appendix','The Page Beyond Night','The Forbidden Manuscript','The Last Word']
+];
 DUNGEONS.length=0;expectedLevel=1;expectedRemainder=0;
 for(let terrain=0;terrain<BIOMES.length;terrain++){
  const old=V11_DUNGEONS.filter(d=>d.terrain===terrain),count=BIOME_COUNTS[terrain],slots=new Map(old.map((d,i)=>[Math.round(i*(count-1)/(old.length-1)),d])),names=new Set(old.map(d=>d.name));let serial=0;
@@ -237,14 +279,14 @@ for(let terrain=0;terrain<BIOMES.length;terrain++){
   if(previous)d={...previous};
   else{
    let name,stem,type,typeIndex;do{stem=SECTOR_NAMES[terrain][Math.floor(serial/6)%8];typeIndex=serial%6;type=SITE_TYPES[terrain][typeIndex];name=stem+' '+type;serial++}while(names.has(name));names.add(name);
-   const base=old[Math.floor(localIndex*old.length/count)];d={...base,name,story:name,desc:SITE_DESC[typeIndex],text:SITE_DESC[typeIndex]+' The company seeks the light that will restore this world-shard.',enemies:[...base.enemies],boss:'The '+stem+' '+type+' '+SITE_BOSSES[typeIndex],legacyId:null};
+   const base=old[Math.floor(localIndex*old.length/count)],boss='The '+stem+' '+type+' '+SITE_BOSSES[typeIndex];name=SITE_TITLES[terrain][localIndex];d={...base,name,story:name,desc:base.desc,text:base.desc+' The company seeks the light that will restore this world-shard.',enemies:[...base.enemies],boss,legacyId:null};
   }
   const id=DUNGEONS.length,early=terrain===0,progress=localIndex/count;
   const minFloors=early?(localIndex<4?1:progress<.55?1:2):terrain<4?(progress<.5?1:2):terrain<8?2:3;
   const maxFloors=early?(localIndex<4?1:2):terrain<4?2:3;
   const minRooms=early?(localIndex<2?5:6):terrain<4?6:7,maxRooms=early?(localIndex===0?5:8):8;
   const xpBudget=Math.round(xpNeedAt(expectedLevel)/Math.min(4,1+Math.max(0,expectedLevel-6)/6));
-  Object.assign(d,{id,lvl:expectedLevel,xpBudget,terrain,biome:BIOMES[terrain],mapRegion:terrain,localIndex,sector:Math.floor(localIndex/(old.length===3?3:6)),sectorIndex:localIndex%(old.length===3?3:6),minFloors,maxFloors,minRooms,maxRooms});
+  Object.assign(d,{id,lvl:expectedLevel,xpBudget,terrain,land:LAND_NAMES[terrain],biome:BIOMES[terrain],mapRegion:terrain,localIndex,sector:Math.floor(localIndex/(old.length===3?3:6)),sectorIndex:localIndex%(old.length===3?3:6),minFloors,maxFloors,minRooms,maxRooms});
   if(previous)V11_ZONE_MAP[previous.id]=id;
   DUNGEONS.push(d);expectedRemainder+=xpBudget;
   while(expectedRemainder>=xpNeedAt(expectedLevel)){expectedRemainder-=xpNeedAt(expectedLevel);expectedLevel++}
@@ -259,21 +301,47 @@ const worldIndex=z=>Math.floor(z/WORLD_SIZE), worldFirst=w=>w*WORLD_SIZE;
 const worldSeed=w=>Math.imul(w>>>0,2654435761)>>>0;
 const WORLD_NAMES=['Aether','Eld','Vesper','Cael','Nacre','Myrr','Sol','Thal','Astra','Nym','Iri','Zeph','Orin','Luma','Vyr','Eir'];
 const WORLD_END=['wyn','ora','aris','eth','mere','ion','veil','ara','dell','oria','reach','heim','ryn'];
-function worldName(w){if(w===0)return 'Elyndra';const r=seeded(worldSeed(w)+913);return WORLD_NAMES[Math.floor(r()*WORLD_NAMES.length)]+WORLD_END[Math.floor(r()*WORLD_END.length)]+' · '+(w+1)}
+function legacyWorldName(w){if(w===0)return 'Elyndra';const r=seeded(worldSeed(w)+913);return WORLD_NAMES[Math.floor(r()*WORLD_NAMES.length)]+WORLD_END[Math.floor(r()*WORLD_END.length)]+' · '+(w+1)}
+const WORLD_ROOTS=['Ael','Ari','Anu','Auro','Bel','Bre','Cael','Cal','Cyra','Dae','Del','Eil','Elu','Eme','Era','Ethere','Fael','Fara','Gala','Ild','Iria','Isel','Ith','Jora','Kael','Kyr','Lae','Lior','Luma','Mael','Mira','Mora','Myra','Nael','Nara','Nym','Orel','Ori','Phae','Quael','Rhea','Rho','Sael','Sera','Sile','Sol','Syl','Tala','Thal','Ther','Ula','Vael','Vera','Ves','Vira','Vyr','Wyn','Xara','Yl','Yora','Zael','Zel','Zeph','Zora'];
+const WORLD_SYLLABLES=['a','adr','ae','al','an','ar','ath','av','e','el','en','er','eth','ia','iel','in','ir','is','iv','oa','ol','on','or','os','oth','ou','ra','rin','th','u','ul','ur'];
+const WORLD_TAILS=['dryn','vara','lune','mere','wyn','oria','heim','thys','vane','dell','rion','sara','thea','neth','vyr','dris','nara','lor','thia','mora','phir','syl','lith','dora','rys','var','ciel','lora','veth','vona','dral','ria'];
+function worldName(w){
+ if(w===0)return 'Elyndra';
+ // Each of the first 65,536 worlds uses a distinct ordered triple, then the index still disambiguates.
+ const mix=(Math.imul(w-1,40503)+17219)>>>0,k=mix&65535;
+ const join=(a,b)=>/[aeiou]$/i.test(a)&&/^[aeiou]/i.test(b)?a.replace(/[aeiou]+$/i,'')+b:a+b;
+ return join(join(WORLD_ROOTS[k&63],WORLD_SYLLABLES[(k>>>6)&31]),WORLD_TAILS[(k>>>11)&31])+' · '+(w+1)
+}
+function biomeName(terrain,w=0){
+ if(w===0)return LAND_NAMES[terrain];
+ const roll=seeded(worldSeed(w)+733+Math.imul(terrain+1,3571)),pick=a=>a[Math.floor(roll()*a.length)];
+ return pick(LAND_WORDS[terrain])+' '+pick(LAND_FORMS[terrain])
+}
+function generatedSite(w,terrain,index,used){
+ const roll=seeded(worldSeed(w)+Math.imul(terrain+1,8909)+Math.imul(index+1,65521)),pick=a=>a[Math.floor(roll()*a.length)];
+ const words=LAND_WORDS[terrain],types=SITE_TYPES[terrain],land=biomeName(terrain,w);
+ const epithets=['Lost','Hidden','Forsaken','Old','Broken','Silent','Ancient','Wandering','Hallowed','Fallen','Sealed','Forgotten','Twisted','Gleaming','Sunken','Lonely'];
+ let name;
+ do{
+  const a=pick(words),b=pick(words),type=pick(types),style=Math.floor(roll()*5);
+  name=style===0?a+' '+type:style===1?'The '+pick(epithets)+' '+a+' '+type:style===2?type+' of '+a:style===3?a+' '+type+' of '+b:pick(SITE_TITLES[terrain])+' of '+land.split(' ')[0];
+ }while(used.has(name));
+ return name
+}
 const worldCache=new Map();
 function worldDungeons(w=0){
  if(w===0)return DUNGEONS;if(!Number.isSafeInteger(w)||w<0)return [];
  if(worldCache.has(w))return worldCache.get(w);
  const rand=seeded(worldSeed(w)+181),order=BIOMES.map((_,i)=>i);
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
- const out=[],used=new Set(),epithet=worldName(w).split(' · ')[0];
+ const out=[],used=new Set(),oldNames=new Set(),epithet=legacyWorldName(w).split(' · ')[0],displayWorld=worldName(w).split(' · ')[0];
  for(const terrain of order){
   const base=BIOME_ZONES[terrain].map(z=>DUNGEONS[z]),rank=order.indexOf(terrain);
   for(let i=0;i<base.length;i++){
    const b=base[i],within=out.length,reference=DUNGEONS[within],stem=SECTOR_NAMES[terrain][Math.floor(rand()*SECTOR_NAMES[terrain].length)],type=SITE_TYPES[terrain][Math.floor(rand()*SITE_TYPES[terrain].length)];
-   let name=epithet+' '+stem+' '+type;if(used.has(name))name+=' '+(i+1);used.add(name);
+   let oldName=epithet+' '+stem+' '+type;if(oldNames.has(oldName))oldName+=' '+(i+1);oldNames.add(oldName);const name=generatedSite(w,terrain,i,used);used.add(name);
    const lvl=reference.lvl+w*WORLD_LEVELS,variation=Math.floor(rand()*SITE_DESC.length);
-   out.push({...b,id:worldFirst(w)+within,world:w,worldOrder:rank,lvl,xpBudget:farmBudget(lvl),name,land:epithet+' '+stem,region:'WORLD '+(w+1)+' · '+epithet.toUpperCase(),story:name,desc:SITE_DESC[variation],text:'The corruption of '+epithet+' threatens this world-shard. Liberate its lands and restore its place in the Crystal.',enemies:b.enemies.map(n=>epithet+' '+n+' · W'+(w+1)),boss:name+' '+SITE_BOSSES[variation]+' · W'+(w+1),minFloors:Math.max(1,Math.min(3,reference.minFloors)),maxFloors:reference.maxFloors,minRooms:reference.minRooms,maxRooms:reference.maxRooms});
+   out.push({...b,id:worldFirst(w)+within,world:w,worldOrder:rank,lvl,xpBudget:farmBudget(lvl),name,land:biomeName(terrain,w),region:displayWorld,story:name,desc:b.desc,text:'The corruption of '+displayWorld+' threatens '+biomeName(terrain,w)+'. Liberate its lands and restore its place in the Crystal.',enemies:b.enemies.map(n=>epithet+' '+n+' · W'+(w+1)),boss:oldName+' '+SITE_BOSSES[variation]+' · W'+(w+1),minFloors:Math.max(1,Math.min(3,reference.minFloors)),maxFloors:reference.maxFloors,minRooms:reference.minRooms,maxRooms:reference.maxRooms});
   }
  }
  worldCache.set(w,out);if(worldCache.size>12)worldCache.delete(worldCache.keys().next().value);return out;
@@ -346,7 +414,7 @@ function trainCost(h,id='power'){if(trainingRank(h,id)>=trainingCap(h,id))return
 function train(s,heroId,id='power'){const h=s.heroes.find(x=>x.id===heroId),t=TRAININGS.find(x=>x.id===id);if(!h||!t)return false;const cost=trainCost(h,id);if(!Number.isFinite(cost)||s.gold<cost)return false;const hp=stats(s,h).maxHP,mp=maxMP(h);h.trainingRanks||={};h.trainingRanks[id]=trainingRank(h,id)+1;s.gold-=cost;s.trainingGold=(s.trainingGold||0)+cost;h.hp=Math.min(stats(s,h).maxHP,h.hp+Math.max(0,stats(s,h).maxHP-hp));h.mp=Math.min(maxMP(h),h.mp+Math.max(0,maxMP(h)-mp));log(s,def(h).name+' trained '+t.name+' · −'+cost+' gold.','good');return true}
 function stats(s,h){const d=def(h),bonus=gearTotals(h),growth=statGrowth(h.level);
  return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*growth),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth),
- crit:Math.min(55,8+bonus.crit+talent(h,"precision")),critPower:Math.min(150,50+bonus.critPower+4*talent(h,"ruin")),heal:Math.min(100,bonus.heal+3*talent(h,"force")),pierce:Math.min(75,bonus.pierce+2*talent(h,"pierce")),resist:Math.min(45,bonus.resist+talent(h,"ward")),regen:Math.min(4,bonus.regen+talent(h,"rhythm"))}
+ crit:Math.min(55,8+bonus.crit+talent(h,"precision")+(jobOf(h).id==='ranger'?2*heritage(h):0)),critPower:Math.min(150,50+bonus.critPower+4*talent(h,"ruin")),heal:Math.min(100,bonus.heal+3*talent(h,"force")+(jobOf(h).id==='healer'?2*heritage(h):0)),pierce:Math.min(75,bonus.pierce+2*talent(h,"pierce")),resist:Math.min(45,bonus.resist+talent(h,"ward")),regen:Math.min(4,bonus.regen+talent(h,"rhythm"))}
 }
 const xpNeed=h=>xpNeedAt(h.level);
 const partyLevel=s=>Math.min(...s.heroes.map(h=>h.level));
@@ -389,6 +457,37 @@ const JOBS=[
 ];
 function AIText(id){return {sword:'Guard allies and draw enemies into melee.',mage:'Chill dangerous foes and blast clusters.',ranger:'Hunt weakened targets with ranged attacks.',healer:'Heal wounds and protect allies with wards.'}[id]}
 const JOB_INDEX=Object.fromEntries(JOBS.map(j=>[j.id,j]));
+// [stable art ID, visible name, effect, signature talent, per-rank effect, heritage talent, per-rank effect]
+// Stable IDs allow pre-0.20 learned arts and toggles to carry into the new jobs.
+const JOB_ARTS={
+ sword:['guard_break','Guard Break','','Shield Wall','+1 self-guard round from Guard Break','Iron Stance','+2% resistance while guarding'],
+ mage:['starfire','Starfire','','Falling Stars','+8% attack power to Starfire splash damage','Aether Discipline','Refund 1 MP after every spell'],
+ ranger:['twin_shot','Twin Shot','','Second Arrow','+8% attack power to the second arrow','Keen Instinct','+2% critical chance'],
+ healer:['dawnlight','Dawnlight','','Beacon of Mercy','+10% attack power to Dawnlight healing','Gentle Light','+2% healing power'],
+ grove:['sanctuary','Verdant Circle','Also restore 3% of each target’s maximum HP.','Deep Roots','+1% maximum HP restored by Verdant Circle','Living Canopy','+1% maximum HP to periodic Regrowth'],
+ moon:['hunters_mark','Lunar Brand','Mark lasts 6 rounds. Prioritizes unmarked durable foes.','Silver Oath','+1 round to Lunar Brand','Moonlit Hunt','+5% damage to marked enemies'],
+ grave:['guard_break','Soul Reaver','Restore an extra 15% of damage dealt as HP.','Reaping Edge','+4% damage dealt restored by Soul Reaver','Deathless','+2% of all damage dealt restored as HP'],
+ ash:['starfire','Inferno','Splash damage is 95% attack power.','Wildfire','+7% attack power to Inferno splash','Combustion','+3% spell damage'],
+ star:['radiant_ward','Astral Benediction','Also restore 4 MP to the warded ally.','Celestial Gift','+1 MP restored by Astral Benediction','Star Current','+1 MP per periodic party pulse'],
+ shade:['twin_shot','Executioner’s Fang','Each arrow deals 25% extra damage to foes below half HP.','Final Cut','+7% damage to wounded foes from these arrows','Killing Intent','+5% damage to foes below half HP'],
+ marsh:['frostbind','Bog Hex','Chill nearby enemies within 20 units of the target.','Deep Mire','+1 round to Bog Hex chill','Mirecraft','+1 round to chill from basic attacks'],
+ sand:['iron_aegis','Sirocco Bastion','Guard for 5 rounds and taunt foes within 40 units for 3 rounds.','Dune Rampart','+1 self-guard round from Sirocco Bastion','Sandstone Skin','+3% damage reduction while guarding'],
+ ice:['frostbind','Absolute Zero','May target chilled foes; deals double damage to them. Prioritizes durable targets.','Permafrost','+10% attack power to Absolute Zero','Winter’s Grip','+5% damage to chilled foes'],
+ tide:['sanctuary','Healing Tide','Healing radius increases to 42 units; also restore 2% of target maximum HP.','High Tide','+1% maximum HP restored by Healing Tide','Ocean’s Embrace','+1 round to wards from healing spells'],
+ spore:['volley','Sporeburst','Mark every target for 3 rounds before hitting it.','Spore Cloud','+8% attack power to Sporeburst','Mycelial Bond','+1 round to marks from basic attacks'],
+ prism:['iron_aegis','Prism Bulwark','Ward the entire living party, regardless of distance.','Refracted Light','+1 round to Prism Bulwark party wards','Crystal Resonance','+1 round to periodic party wards'],
+ void:['rift_bolt','Event Horizon','Ignore an additional 25 percentage points of enemy defense.','Singularity','+5 percentage points of armor penetration to Event Horizon','Void Siphon','+1 MP per basic attack']
+};
+const JOB_ABILITIES={},JOB_TALENTS={};
+for(const j of JOBS){
+ const [id,name,extra,sigLabel,sigEffect,heritageLabel,heritageEffect]=JOB_ARTS[j.id];
+ JOB_ABILITIES[j.id]=ABILITIES[j.base].map(a=>a.id!==id?a:{...a,name,signature:true,description:(j.id==='ash'?'Deal 155% attack damage to a target and 95% to enemies clustered within 28 units of it.':j.id==='moon'?'Deal 110% attack damage and mark the target for 6 rounds. Marked enemies take 20% more damage from the party.':j.id==='sand'?a.description.replace('for 4 rounds','for 5 rounds'):a.description)+(extra&&j.id!=='ash'?' '+extra:''),trigger:j.id==='ice'?'When a boss, elite, or durable foe is in range, including chilled foes.':j.id==='tide'?'When at least two allies within 42 units are below 80% HP.':a.trigger});
+ JOB_TALENTS[j.id]=[['signature',sigLabel,sigEffect,3,8],['heritage',heritageLabel,heritageEffect,j.id==='prism'?2:3,12]];
+}
+function signatureArt(j){return JOB_ABILITIES[j.id].find(a=>a.signature)}
+function artRank(h){return talent(h,'signature')}
+function heritage(h){return talent(h,'heritage')}
+
 const TARGETS=['Instinct','Nearest','Weakest','Support','Boss','Retinue'],FORMATIONS=['Balanced','Phalanx','Spread'];
 function jobOf(h){return JOB_INDEX[h.jobId]||JOB_INDEX[h.classId||h.id]}
 function jobOpen(s,j){return j.biome<0||!!s.jobCrystals?.[j.id]}
@@ -452,7 +551,7 @@ function recordFight(s,lost){
 function liberatedCount(s,w=0){return BIOMES.filter((_,i)=>biomeCompleted(s,i,w)).length}
 function worldShardReward(w){return {gold:Math.round(25000*(w+1)*economyGrowth((w+1)*WORLD_LEVELS)),crystals:100+40*w}}
 function restoreWorld(s,w){if(!worldCompleted(s,w)||s.restoredWorlds?.[w])return false;s.restoredWorlds||={};s.restoredWorlds[w]=true;const r=worldShardReward(w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ WORLD RESTORED! '+worldName(w)+' rejoins the Crystal. +'+r.gold+' gold · +'+r.crystals+' crystals · +10% permanent battle gold.','rare');return true}
-function liberate(s,biome,w=0){const key=w*BIOMES.length+biome;if(!biomeCompleted(s,biome,w)||s.liberated?.[key])return false;s.liberated||={};s.liberated[key]=true;grantJob(s,biome);const r=liberationReward(biome,w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ '+BIOMES[biome]+' LIBERATED in '+worldName(w)+' · +'+r.gold+' gold · +'+r.crystals+' crystals.','rare');restoreWorld(s,w);return true}
+function liberate(s,biome,w=0){const key=w*BIOMES.length+biome;if(!biomeCompleted(s,biome,w)||s.liberated?.[key])return false;s.liberated||={};s.liberated[key]=true;grantJob(s,biome);const r=liberationReward(biome,w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ '+biomeName(biome,w)+' LIBERATED in '+worldName(w)+' · +'+r.gold+' gold · +'+r.crystals+' crystals.','rare');restoreWorld(s,w);return true}
 const goldBoost=s=>1+s.bless.wealth*.12+Object.keys(s.liberated||{}).length*.03+worldsRestored(s)*.10;
 const RETREAT_ROUNDS=130,RALLY_EXTENSION=40;
 function retreatLimit(s){return RETREAT_ROUNDS+(s.combat.rallied?RALLY_EXTENSION:0)}
@@ -770,38 +869,38 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;if(s.phase!=='fight'){i
  const unit=h=>p.find(a=>a.id===h.id),hpRatio=h=>h.hp/stats(s,h).maxHP;
  const act=(a,type,target,amount,skill)=>{a.action=skill||({attack:'Attacking',hurt:'Attacking',heal:'Healing',buff:'Protecting'}[type]||type);events.push({type,from:a.id,to:target.id,amount,skill})};
  const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&h.mp>=mpCost(h,id);
- function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
- function hit(a,h,e,mult,skill){if(e.hp<=0)return;const st=stats(s,h),damage=Math.max(1,Math.round((st.atk*(.85+rand()*.3)-e.def*.55*(1-st.pierce/100))*mult*(rand()<st.crit/100?1+st.critPower/100:1)*(e.mark>0?1.2:1)));const shield=liveEnemies().some(x=>x!==e&&x.role==='Guardian'&&dist(x,e)<30);
+ function cast(a,h,id,apply){const ability=activeAbilities(h).find(q=>q.id===id);h.mp-=mpCost(h,id);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;if(jobOf(h).id==='mage')restoreMP(h,heritage(h));used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');apply(ability.name);a.action=ability.name;}
+ function hit(a,h,e,mult,skill){if(e.hp<=0)return;const st=stats(s,h),j=jobOf(h).id,signature=skill===signatureArt(jobOf(h)).name,penetration=j==='void'&&signature?Math.min(1,st.pierce/100+.25+.05*artRank(h)):st.pierce/100,damage=Math.max(1,Math.round((st.atk*(.85+rand()*.3)-e.def*.55*(1-penetration))*mult*(rand()<st.crit/100?1+st.critPower/100:1)*(e.mark>0?1.2:1)));const shield=liveEnemies().some(x=>x!==e&&x.role==='Guardian'&&dist(x,e)<30);
  const barrier=e.boss&&c.guardian===1&&liveEnemies().length>1;
- const boost=h.jobId==='moon'&&e.mark?1.30:h.jobId==='ash'&&skill?1.16:h.jobId==='shade'&&e.hp<e.maxHP*.5?1.35:h.jobId==='ice'&&e.chill?1.32:1;
+ const boost=j==='moon'&&e.mark?1.30+.05*heritage(h):j==='ash'&&skill?1.16+.03*heritage(h):j==='shade'&&e.hp<e.maxHP*.5?(1.35+.05*heritage(h))*(signature?1.25+.07*artRank(h):1):j==='ice'&&e.chill?1.32+.05*heritage(h):1;
  const base=Math.round(damage*boost*(1+.03*talent(h,"force"))),dealt=Math.min(e.hp,Math.max(1,Math.round(base*(barrier?.48:shield?.78:1))));
  if(barrier||shield)c.metrics.blocked+=Math.max(0,Math.min(e.hp,base)-dealt);
- if(h.jobId==='grave')h.hp=Math.min(st.maxHP,h.hp+Math.round(dealt*.08));
- if(!skill&&h.jobId==='marsh')e.chill=3;
- if(!skill&&h.jobId==='spore')e.mark=3;e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill);if(e.hp<=0)rewardEnemy(s,e,rand);}
- function heal(a,h,target,mult,flat,skill){const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round((stats(s,h).atk*mult+flat)*(1+stats(s,h).heal/100)));if(amount>0){target.hp+=amount;c.metrics.healed+=amount;if(h.jobId==="tide")unit(target).ward=Math.max(2,unit(target).ward);act(a,'heal',unit(target),amount,skill)}}
- function hurtHero(e,h,harm,skill){const a=unit(h);if(a.stun||h.hp<=0)return;const dealt=Math.min(h.hp,h.jobId==="sand"&&a.guard?Math.max(1,Math.round(harm*.75)):harm);c.metrics.taken+=dealt;h.hp-=dealt;act(e,'hurt',a,dealt,skill);if(h.hp===0){c.metrics.stuns++;a.stun=4;a.action='Stunned · 4s';log(s,def(h).name+' is stunned for 4 seconds.','bad')}}
+ if(j==='grave')h.hp=Math.min(st.maxHP,h.hp+Math.round(dealt*(.08+.02*heritage(h)+(signature?.15+.04*artRank(h):0))));
+ if(!skill&&j==='marsh')e.chill=Math.max(e.chill,3+heritage(h));
+ if(!skill&&j==='spore')e.mark=Math.max(e.mark,3+heritage(h));e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill);if(e.hp<=0)rewardEnemy(s,e,rand);}
+ function heal(a,h,target,mult,flat,skill){const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round((stats(s,h).atk*mult+flat)*(1+stats(s,h).heal/100)));if(amount>0){target.hp+=amount;c.metrics.healed+=amount;if(h.jobId==="tide")unit(target).ward=Math.max(2+heritage(h),unit(target).ward);act(a,'heal',unit(target),amount,skill)}}
+ function hurtHero(e,h,harm,skill){const a=unit(h);if(a.stun||h.hp<=0)return;const j=jobOf(h).id,reduction=a.guard?(j==='sand'?.25+.03*heritage(h):j==='sword'?.02*heritage(h):0):0,dealt=Math.min(h.hp,Math.max(1,Math.round(harm*(1-reduction))));c.metrics.taken+=dealt;h.hp-=dealt;act(e,'hurt',a,dealt,skill);if(h.hp===0){c.metrics.stuns++;a.stun=4;a.action='Stunned · 4s';log(s,def(h).name+' is stunned for 4 seconds.','bad')}}
  function ward(a,target,duration,skill){target.ward=Math.max(target.ward||0,duration);act(a,'buff',target,0,skill)}
  for(const a of p){
   const h=s.heroes.find(h=>h.id===a.id);if(a.stun>0||h.hp<=0){a.action='Stunned · '+a.stun+'s';continue}
-  const classId=def(h).id,ai=AI[classId],alive=liveEnemies();if(!alive.length)break;
+  const classId=def(h).id,j=jobOf(h).id,ar=artRank(h),hr=heritage(h),ai=AI[classId],alive=liveEnemies();if(!alive.length)break;
   const has=id=>ready(a,h,id),use=(id,f)=>cast(a,h,id,f);
   const living=liveHeroes();
-  if(h.jobId==='star'&&s.round%5===0)s.heroes.forEach(x=>restoreMP(x,3));
-  if(h.jobId==='prism'&&s.round%6===0)for(const x of living)ward(a,unit(x),2,'Prism');
-  if(h.jobId==='grove'&&s.round%6===0){const x=s.heroes.slice().sort((u,v)=>hpRatio(u)-hpRatio(v))[0];heal(a,h,x,0,Math.ceil(stats(s,x).maxHP*.05),'Regrowth')}
+  if(h.jobId==='star'&&s.round%5===0)s.heroes.forEach(x=>restoreMP(x,3+hr));
+  if(h.jobId==='prism'&&s.round%6===0)for(const x of living)ward(a,unit(x),2+hr,'Prism');
+  if(h.jobId==='grove'&&s.round%6===0){const x=s.heroes.slice().sort((u,v)=>hpRatio(u)-hpRatio(v))[0];heal(a,h,x,0,Math.ceil(stats(s,x).maxHP*(.05+.01*hr)),'Regrowth')}
   // Support abilities can consume the round before moving toward an enemy.
   if(classId==='healer'){
-   const near=s.heroes.filter(x=>dist(a,unit(x))<=35),injured=near.filter(x=>hpRatio(x)<.8);
-   if(has('sanctuary')&&injured.length>=2){use('sanctuary',name=>near.forEach(x=>heal(a,h,x,1.05,6,name)));continue}
+   const near=s.heroes.filter(x=>dist(a,unit(x))<=(j==='tide'?42:35)),injured=near.filter(x=>hpRatio(x)<.8);
+   if(has('sanctuary')&&injured.length>=2){use('sanctuary',name=>near.forEach(x=>heal(a,h,x,1.05,6+stats(s,x).maxHP*(j==='grove'?.03+.01*ar:j==='tide'?.02+.01*ar:0),name)));continue}
    const wounded=s.heroes.filter(x=>hpRatio(x)<.76).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
-   if(has('dawnlight')&&wounded){if(approach(a,unit(wounded),35,ai.move))use('dawnlight',name=>heal(a,h,wounded,1.8,10,name));else a.action='Moving to heal';continue}
+   if(has('dawnlight')&&wounded){if(approach(a,unit(wounded),35,ai.move))use('dawnlight',name=>heal(a,h,wounded,1.8+(j==='healer'?.10*ar:0),10,name));else a.action='Moving to heal';continue}
    const wardTarget=living.filter(x=>hpRatio(x)<.9&&unit(x).ward===0).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
-   if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=mpCost(h,'radiant_ward')+mpCost(h,'dawnlight'))){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>ward(a,unit(wardTarget),3,name));else a.action='Moving to protect';continue}
+   if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=mpCost(h,'radiant_ward')+mpCost(h,'dawnlight'))){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>{ward(a,unit(wardTarget),3,name);if(j==='star')restoreMP(wardTarget,4+ar)});else a.action='Moving to protect';continue}
   }
   if(classId==='sword'&&has('iron_aegis')&&a.guard<=1&&alive.some(e=>dist(a,e)<=35)){
    const nearby=living.filter(x=>dist(a,unit(x))<=30),wounded=nearby.filter(x=>x!==h&&hpRatio(x)<.65);
-   if(hpRatio(h)<.45||wounded.length>=2){use('iron_aegis',name=>{a.guard=4;act(a,'buff',a,0,name);for(const ally of nearby)if(ally!==h)ward(a,unit(ally),3,name)});continue}
+   if(hpRatio(h)<.45||wounded.length>=2){use('iron_aegis',name=>{a.guard=j==='sand'?5+ar:4;act(a,'buff',a,0,name);if(j==='sand')for(const e of alive)if(dist(a,e)<40){e.taunt=3;e.tauntedBy=a.id}for(const ally of (j==='prism'?living:nearby))if(ally!==h)ward(a,unit(ally),3+(j==='prism'?ar:0),name)});continue}
   }
   const target=priority(a,h,alive)||alive.slice().sort((x,y)=>classId==='ranger'?x.hp/x.maxHP-y.hp/y.maxHP||dist(a,x)-dist(a,y):classId==='mage'?alive.filter(z=>dist(y,z)<28).length-alive.filter(z=>dist(x,z)<28).length||dist(a,x)-dist(a,y):dist(a,x)-dist(a,y))[0];
   // Vanguard's wider sweep is available even just outside basic melee range.
@@ -810,20 +909,27 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;if(s.phase!=='fight'){i
   }
   if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';continue}
   if(classId==='sword'){
-   if(has('guard_break')){use('guard_break',name=>{a.guard=Math.max(a.guard,3);for(const e of alive)if(dist(a,e)<40){e.taunt=3;e.tauntedBy=a.id;}hit(a,h,target,1.6,name)});continue}
+   if(has('guard_break')){use('guard_break',name=>{a.guard=Math.max(a.guard,3+(j==='sword'?ar:0));for(const e of alive)if(dist(a,e)<40){e.taunt=3;e.tauntedBy=a.id;}hit(a,h,target,1.6,name)});continue}
    const nearby=alive.filter(e=>dist(a,e)<=20);if(has('crescent_slash')&&nearby.length>=2){use('crescent_slash',name=>nearby.forEach(e=>hit(a,h,e,1.15,name)));continue}
   }else if(classId==='mage'){
-   if(has('starfire')){use('starfire',name=>{hit(a,h,target,1.55,name);for(const e of alive)if(e!==target&&dist(target,e)<28)hit(a,h,e,.7,name)});continue}
-   const dangerous=alive.filter(e=>dist(a,e)<=ai.range&&!e.chill&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
-   if(has('frostbind')&&dangerous){use('frostbind',name=>{hit(a,h,dangerous,.95,name);if(dangerous.hp>0)dangerous.chill=3});continue}
+   const dangerous=alive.filter(e=>dist(a,e)<=ai.range&&(!e.chill||j==='ice')&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
+   const frost=()=>use('frostbind',name=>{hit(a,h,dangerous,(.95+(j==='ice'?.10*ar:0))*(j==='ice'&&dangerous.chill?2:1),name);if(dangerous.hp>0)dangerous.chill=Math.max(dangerous.chill,3+(j==='marsh'?ar:0));if(j==='marsh')for(const e of alive)if(dist(dangerous,e)<=20&&e.hp>0)e.chill=Math.max(e.chill,3+ar)});
+   if((j==='ice'||j==='marsh')&&has('frostbind')&&dangerous){frost();continue}
+   if(j==='void'&&has('rift_bolt')&&(target.boss||target.elite)){use('rift_bolt',name=>hit(a,h,target,1.8,name));continue}
+   if(has('starfire')){use('starfire',name=>{hit(a,h,target,1.55,name);for(const e of alive)if(e!==target&&dist(target,e)<28)hit(a,h,e,j==='ash'?.95+.07*ar:.7+(j==='mage'?.08*ar:0),name)});continue}
+   if(has('frostbind')&&dangerous){frost();continue}
    if(has('rift_bolt')){use('rift_bolt',name=>hit(a,h,target,1.8,name));continue}
   }else if(classId==='ranger'){
-   if(has('twin_shot')){use('twin_shot',name=>{hit(a,h,target,.98,name);const second=target.hp>0?target:liveEnemies().filter(e=>dist(a,e)<=ai.range).sort((x,y)=>x.hp-y.hp)[0];if(second)hit(a,h,second,.85,name)});continue}
    const durable=alive.filter(e=>dist(a,e)<=ai.range&&!e.mark&&(e.boss||e.elite||e.hp>=stats(s,h).atk*3)).sort((x,y)=>Number(y.boss)-Number(x.boss)||y.hp-x.hp)[0];
-   if(has('hunters_mark')&&durable){use('hunters_mark',name=>{hit(a,h,durable,1.1,name);if(durable.hp>0)durable.mark=4});continue}
-   const reachable=alive.filter(e=>dist(a,e)<=ai.range);if(has('volley')&&reachable.length>=2){use('volley',name=>reachable.forEach(e=>hit(a,h,e,.85,name)));continue}
+   const mark=()=>use('hunters_mark',name=>{hit(a,h,durable,1.1,name);if(durable.hp>0)durable.mark=j==='moon'?6+ar:4});
+   const reachable=alive.filter(e=>dist(a,e)<=ai.range),volley=()=>use('volley',name=>reachable.forEach(e=>{if(j==='spore')e.mark=Math.max(e.mark,3);hit(a,h,e,.85+(j==='spore'?.08*ar:0),name)}));
+   if(j==='moon'&&has('hunters_mark')&&durable){mark();continue}
+   if(j==='spore'&&has('volley')&&reachable.length>=2){volley();continue}
+   if(has('twin_shot')){use('twin_shot',name=>{hit(a,h,target,.98,name);const second=target.hp>0?target:liveEnemies().filter(e=>dist(a,e)<=ai.range).sort((x,y)=>x.hp-y.hp)[0];if(second)hit(a,h,second,.85+(j==='ranger'?.08*ar:0),name)});continue}
+   if(has('hunters_mark')&&durable){mark();continue}
+   if(has('volley')&&reachable.length>=2){volley();continue}
   }
-  hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen+(h.jobId==="void"?3:0));
+  hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen+(j==="void"?3+hr:0));
  }
  syncEnemy(s);
  if(!liveEnemies().length){recordFight(s,false);victory(s,rand);return {damage:total,defeated:true,used,events}}
@@ -861,6 +967,6 @@ function gearComparison(s,h,g){if(!g||g.hero!==h.id||!EQUIPMENT_SLOTS.some(x=>x.
 function sell(s,id){let i=s.bag.findIndex(g=>g.id===id);if(i<0)return false;let g=s.bag.splice(i,1)[0],v=value(g);s.gold+=v;s.totalGold+=v;return true}
 function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
 function valid(s){return !!(s&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={jobRank,requiredRank,TALENTS,talentInfo,buyTalent,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+const API={biomeName,signatureArt,talentsFor,jobRank,requiredRank,TALENTS,talentInfo,buyTalent,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);

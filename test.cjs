@@ -401,3 +401,48 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
  assert(E.buyAbility(q,h.id,'dawnlight'));assert.equal(E.abilityRoundCooldown(h,'dawnlight'),2);
  h.jobWins=18;h.points=2;assert(E.buyAbility(q,h.id,'dawnlight'));assert.equal(E.abilityRoundCooldown(h,'dawnlight'),1);
 }
+// v0.20. Each job keeps the original art IDs but has a signature and two ranks-based specialization paths.
+{
+ const names=new Set();
+ for(const j of E.JOBS){
+  const q=E.initial(),h=q.heroes[0];
+  q.jobCrystals[j.id]=1;if(j.id!==E.jobOf(h).id)assert(E.changeJob(q,h.id,j.id));
+  const art=E.signatureArt(j),base=E.ABILITIES[j.base];
+  assert.deepEqual(E.activeAbilities(h).map(a=>a.id),base.map(a=>a.id));
+  assert(!names.has(art.name));names.add(art.name);
+  h.points=100;h.jobWins=36;
+  assert(!E.buyTalent(q,h.id,'signature'));assert(E.buyAbility(q,h.id,art.id));assert(!E.buyTalent(q,h.id,'signature'));
+  h.jobWins=42;assert(E.buyTalent(q,h.id,'signature'));assert(!E.buyTalent(q,h.id,'signature'));
+  h.jobWins=66;assert(E.buyTalent(q,h.id,'heritage'));
+  const copy=E.migrate(JSON.parse(JSON.stringify(q)));assert.equal(copy.heroes[0].talents.signature,1);
+  assert.equal(copy.heroes[0].talents.heritage,1);
+  q.phase='fight';q.round=0;h.mp=E.maxMP(h);
+  for(const [i,x] of q.heroes.entries()){
+   x.hp=Math.ceil(E.stats(q,x).maxHP*.35);if(i!==0){x.mp=0;for(const a of E.activeAbilities(x))x.abilityAuto[a.id]=false}
+   Object.assign(q.combat.party[i],{x:40+i,y:30,cd:0});
+  }
+  const e=q.combat.enemies[0];Object.assign(e,{x:47,y:30,hp:2000,maxHP:4000,atk:1,def:30,boss:true,mark:0,chill:j.id==='ice'?3:0});
+  const second={...e,id:'e99',boss:false,x:48,y:45};q.combat.enemies=[e,second];
+  const out=E.tick(q,()=>.5);
+  assert(out.used.includes(art.name),j.name+' did not cast '+art.name);
+  assert.equal(h.abilityUses[art.id],1);assert(h.mp>=0);
+  if(j.id==='moon')assert.equal(e.mark,7);
+  if(j.id==='marsh')assert(second.chill>=4);
+  if(j.id==='spore')assert(e.mark>=3&&second.mark>=3);
+  if(j.id==='sand')assert(q.combat.party[0].guard>=6&&e.taunt>0);
+  if(j.id==='prism')assert(q.combat.party.slice(1).every(a=>a.ward>=4));
+  if(j.id==='star')assert(q.heroes[0].mp>=0);
+ }
+ assert.equal(names.size,17);console.log('All 17 signature arts cast with original IDs; rank gates, passives, persistence, marks, chill, guard and wards verified.');
+}
+// Area generation: names and map identities are deterministic, distinct within worlds, and no world prefixes on dungeon names.
+{
+ const worlds=new Set();
+ for(let w=0;w<100;w++){
+  const d=E.worldDungeons(w);assert.equal(d.length,E.WORLD_SIZE);assert.equal(new Set(d.map(q=>q.name)).size,E.WORLD_SIZE);
+  assert.equal(new Set(d.map(q=>q.land)).size,13);
+  assert(!worlds.has(E.worldName(w)));worlds.add(E.worldName(w));
+  for(const q of d){assert.equal(q.land,E.biomeName(q.terrain,w));assert(q.name.length<85)}
+ }
+ console.log('23,200 named dungeon instances and 1,300 thematic region instances verified.');
+}

@@ -136,3 +136,9 @@ Three formations set opening positions. Six target priorities guide offensive ta
 Each hero trains each job separately. Switching restores that hero’s SP, talents, skills and auto-use choices for the selected job. Older saves keep learned abilities and SP on the equipped job. Victory tracking starts with this update.
 
 Each job begins with 1 SP. Pick any of its three arts first. Six battle victories advance one job rank. The second and third arts require ranks 5 and 16, with 3 and 5 SP granted at those milestones to cover their costs. Eight talents add 66 incremental ranks. The four founding sprites and thirteen biome sprites follow the equipped job.
+
+## v0.20 — Echoes of the Crystal
+
+Each of the 17 jobs has a signature art and two specialization talents. Signature talents require the art to be learned and open at rank 8, with higher ranks every six job ranks. Heritage talents open at rank 12. Both cost SP and remain saved with each hero's job. The 13 biome jobs modify one art from their founding family; the original ability IDs remain stable for saves, cooldowns and auto-use settings.
+
+All 232 destinations in Elyndra have individually named landmarks, retaining the original hand-authored locations. Biomes now have proper geographic names. Later worlds use deterministic world names, biome-specific region names, and diverse site name structures, preserving dungeon IDs, order, terrain, level, layout mechanics and bestiary keys.
