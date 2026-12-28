@@ -36,6 +36,9 @@ for(let z=0;z<E.DUNGEONS.length;z++){const d=E.DUNGEONS[z];for(let seed=0;seed<3
  assert.deepEqual(l,E.generateLayout(z,seed));
 }}
 assert.equal(min,5);assert.equal(max,24);assert(layouts.size>20);assert(branch);for(const t of ['cache','shrine','elite','stairs','boss'])assert(types.has(t));
+// Reproduce procedural floor layouts alongside the seeded combat rolls.
+const defaultLayoutRandom=Math.random;let layoutSeed23=19239;
+Math.random=()=>((layoutSeed23=(Math.imul(layoutSeed23,1664525)+1013904223)>>>0)/4294967296);
 let s=fullyLearned();assert(E.valid(s));assert.equal(s.phase,'travel');assert(!E.selectBiome(s,0));
 let phases=new Set();for(let i=0;i<1000;i++){phases.add(s.phase);E.tick(s,()=>.5)}for(const p of ['travel','explore','fight','loot','exit','rest'])assert(phases.has(p),'Phase missing '+p);
 assert(s.totalKills>0);assert(s.unlocked>=1);assert(s.crystals>=5);assert(s.heroes.every(h=>h.level>1));assert(s.trips>0);
@@ -46,6 +49,7 @@ while(!E.biomeCompleted(s,0)&&s.seconds<18000){if(s.seconds%10===0){for(const h 
 assert(E.biomeCompleted(s,0));const old=s.zone,stage=s.stage,trips=s.trips;assert(E.selectBiome(s,0));assert.equal(s.zone,old);assert.equal(s.stage,stage);assert.equal(s.farmBiome,0);assert(!s.autoRoute);
 for(let i=0;i<10000&&s.trips===trips;i++)E.tick(s,()=>.5);assert.equal(E.DUNGEONS[s.zone].terrain,0);assert.notEqual(s.zone,old);assert.equal(s.expeditionMode,'farm');assert.equal(s.expeditionLevel,E.partyLevel(s));assert(s.enemy.level>=E.partyLevel(s));
 E.setAutoRoute(s,true);assert(s.autoRoute);
+Math.random=defaultLayoutRandom;
 s.running=false;s.speed=4;let beforeSeconds=s.seconds;E.simulate(s,120);assert.equal(s.seconds,beforeSeconds+120);assert.equal(s.running,true);assert.equal(s.speed,1);
 let n=s.totalKills;E.simulate(s,500);assert(s.totalKills>n);
 // v0.2 save migration, preserve character/item/currency and current room
@@ -518,4 +522,43 @@ function artTest21(j,art,setId){
  assert.equal(cast('grove','verdant_circle',0).q.combat.party[0].regenRounds,cast('grove','verdant_circle').q.combat.party[0].regenRounds+2);
  assert.equal(cast('prism','prism_bulwark',9).q.combat.party[0].ward,cast('prism','prism_bulwark').q.combat.party[0].ward+2);
  console.log('Set effects confirmed in combat for blind, root, burn, poison, decay, regrowth and ward.');
+}
+
+{
+ const D=require('./dist/dominion.js'),s=E.initial()
+ delete s.dominion
+ s.bless.might=3
+ assert(E.valid(s))
+ E.migrate(s)
+ assert.equal(s.bless.might,3)
+ const d=s.dominion
+ assert.equal(D.free(d),3)
+ assert(!D.action(s,'up',0))
+ assert(!D.action(s,'move',0,8))
+ assert(D.action(s,'work',0,1))
+ assert.equal(D.output(d,0),6.25)
+ assert(D.action(s,'move',0,3))
+ assert.equal(D.output(d,3),5)
+ s.gold=8000
+ assert(D.action(s,'build',2,0))
+ assert(D.action(s,'up',2))
+ const before=d.stock[0]
+ E.simulate(s,600,()=>.45)
+ assert.equal(d.stock[0],before+200)
+ assert.equal(d.pop,18)
+ assert(D.action(s,'expand',2))
+ assert(D.action(s,'move',3,8))
+ assert(D.action(s,'art',0))
+ const m=D.board(d);m.cells.fill(2)
+ const a=d.stock[4]
+ D.dig(d,20);assert.equal(d.stock[4],a+666)
+ const copy=E.migrate(JSON.parse(JSON.stringify(s)))
+ assert(E.valid(copy));assert.deepEqual(copy.dominion,d)
+ for(let i=0;i<9;i++)D.dig(d,i)
+ assert.equal(d.depth,1);assert(d.best>=1296)
+ s.heroes[0].mp=0
+ assert(D.action(s,'cargo',0));assert(s.heroes[0].mp>0);assert(!D.action(s,'cargo',0))
+ E.simulate(s,120,()=>.41);assert.equal(d.delay,0)
+ copy.dominion.mine.cells[2]=9;assert(!E.valid(copy))
+ console.log('Dominion migration, worker output, moving, building, expansion, offline growth, cargo, mining, persistence and invalid saves passed.')
 }

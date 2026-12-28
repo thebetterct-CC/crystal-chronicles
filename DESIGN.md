@@ -157,3 +157,11 @@ A character can mix sets, with bonuses at two and four pieces. Target conditions
 Set items occupy a separate 500-piece vault shared by the company. The regular bag retains 200 slots. Auto-sale compares only unprotected spare copies of the same set, character and slot, subject to rarity filters. Set swaps between full containers are refused before moving anything. Existing saves create the vault on their first drop.
 
 The Dawn stylesheet pairs Lora headings with DM Sans readouts. Original fonts and their SIL Open Font Licenses are included under dist/fonts.
+
+## v0.23 — Skybound Dominion
+
+The Dominion starts with three districts on a single island. Eight plots are open and a ninth can be purchased. Relocation is free and swaps preserve workers and levels. District bonuses reward local specialization. The plaza cycles among three decorations.
+
+Production ticks every 15 seconds, including offline simulation. Every minute one resident may arrive for ten food if a home is available. No population is lost. Supplies restore a quarter of maximum HP to conscious heroes and a quarter of MP to all heroes with a two-minute cooldown. The Castle tab retains legacy facilities and training.
+
+Mining scores orthogonally connected veins by squared size. A shaft ends after ten picks. Each completed shaft adds two percentage points of yield up to double base yield. All resources, buildings and unfinished boards are stored in each campaign.

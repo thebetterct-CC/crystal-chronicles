@@ -203,7 +203,7 @@ function drawCastle(){
   c.drawImage(im,x+1,y+1,w-2,h-2,0,0,cv.width,cv.height);
  }else{c.fillStyle='#c9decb';c.font='20px Georgia';c.textAlign='center';c.fillText(tier.name,cv.width/2,cv.height/2);}
 }
-function renderCamp(){
+function renderCamp(){if(!renderRealm())return;
  updateMarkup('trainingHallList',state.heroes.map(h=>'<button class="training-hall-row" data-train-hero="'+h.id+'">'+portrait(h,48)+'<div><strong>'+esc(E.def(h).name)+'</strong><small>'+E.def(h).job+' · '+E.TRAININGS.reduce((n,t)=>n+E.trainingRank(h,t.id),0)+' ranks trained</small></div><span>Train ›</span></button>').join(''));
 
  const tier=E.castleStage(state);$('castleTier').textContent='CASTLE TIER '+(tier.index+1);$('castleName').textContent=tier.name;$('castleRanks').textContent=tier.ranks+' upgrades';$('castleNext').textContent=tier.next?'Next: '+tier.next.name:'Citadel fully built';$('castleTotal').textContent=tier.next?(tier.next.min-tier.ranks)+' upgrades to next tier':'Complete';$('castleMeter').style.width=tier.next?pct(tier.ranks-tier.min,tier.next.min-tier.min):'100%';drawCastle();
