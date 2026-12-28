@@ -3,6 +3,22 @@ const LAST=E.DUNGEONS.length-1,FIRST_BIOME=E.biomeZones(0);assert.equal(E.DUNGEO
 const freshInitial=E.initial;function fullyLearned(roster){const state=freshInitial(roster);for(const h of state.heroes)for(const a of E.activeAbilities(h))h.abilityRanks[a.id]=1;return state}
 const unlockAll=s=>{for(const h of s.heroes)for(const a of E.activeAbilities(h))h.abilityRanks[a.id]=1;return s};
 assert.equal(E.BIOMES.length,13);
+const Atlas=require('./dist/atlas');
+let atlasTotal=0;
+for(let biome=0;biome<E.BIOMES.length;biome++){
+ const ids=E.biomeZones(biome),route=Atlas.biomeRoute(biome,ids.length);
+ assert.equal(route.length,ids.length+1);assert.deepEqual(route,Atlas.biomeRoute(biome,ids.length));
+ for(let i=1;i<route.length;i++){
+  const [x,y]=route[i];assert(x>=35&&x<=350&&y>=25&&y<=185);
+  assert.equal(E.DUNGEONS[ids[i-1]].localIndex,i-1);
+  for(let j=1;j<i;j++)assert(Math.hypot(x-route[j][0],y-route[j][1])>=30,'Atlas markers must not overlap');
+ }
+ atlasTotal+=route.length-1;
+}
+assert.equal(atlasTotal,232);
+assert.equal(Atlas.markerState({clears:{4:true},unlocked:2},4),'cleared');
+assert.equal(Atlas.markerState({clears:{},unlocked:2},2),'open');
+assert.equal(Atlas.markerState({clears:{},unlocked:2},3),'locked');
 const layouts=new Set(),types=new Set();let max=0,min=Infinity,branch=false;
 for(let z=0;z<E.DUNGEONS.length;z++){const d=E.DUNGEONS[z];for(let seed=0;seed<300;seed++){
  const l=E.generateLayout(z,seed);assert(E.layoutValid(l));assert(l.floors.length>=d.minFloors&&l.floors.length<=d.maxFloors);

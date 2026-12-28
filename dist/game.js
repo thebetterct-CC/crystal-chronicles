@@ -1,6 +1,6 @@
 'use strict';
-const E=window.EmberEngine,S=window.CrystalSaves,$=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state=null,activeSlot=null,activeTab='adventure',lastTick=Date.now(),lastSave=Date.now(),toastTimer,hiddenAt=0,animAt=0,lastResult=null,followParty=true,floorView=false,selectedHero=null,heroPanel='gear',gearFilter='all',partySignature='',mapRegion=0,mapSector=0,codexBiome=0,titleMode='home',pendingSlot=null;
+const E=window.EmberEngine,S=window.CrystalSaves,A=window.CrystalAtlas,$=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state=null,activeSlot=null,activeTab='adventure',lastTick=Date.now(),lastSave=Date.now(),toastTimer,hiddenAt=0,animAt=0,lastResult=null,followParty=true,floorView=false,selectedHero=null,heroPanel='gear',gearFilter='all',partySignature='',mapRegion=0,mapSelected=0,overviewOpen=false,codexBiome=0,titleMode='home',pendingSlot=null;
 let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error('Storage unavailable')},setItem(){throw Error('Storage unavailable')}}}
 const migration=S.migrateLegacy(storage);
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
@@ -28,7 +28,7 @@ function leaveGame(mode='home'){
  if(mode==='closed'&&window.opener){try{window.close()}catch{}}
 }
 function launchGame(data,slot,continuing){
- state=E.migrate(data);activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';partySignature='';mapRegion=E.DUNGEONS[state.zone].mapRegion;mapSector=E.DUNGEONS[state.zone].sector;codexBiome=mapRegion;
+ state=E.migrate(data);activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';partySignature='';mapRegion=E.DUNGEONS[state.zone].mapRegion;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
  document.body.classList.remove('at-title');$('gameSubtitle').textContent='THE SHATTERED DAWN · SAVE '+slot;
  if(continuing)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
 }
@@ -54,7 +54,7 @@ const pct=(a,b)=>ratio(a,b)+'%';
 function meter(a,b,cls=''){return '<div class="meter '+cls+'"><i style="width:'+pct(a,b)+'"></i></div>'}
 function portrait(h,size=42){return '<canvas class="portrait" width="'+size+'" height="'+size+'" data-portrait="'+h.id+'" aria-label="'+esc(E.def(h).name)+' portrait"></canvas>'}
 const inWorld=()=>['travel','return','rest'].includes(state.phase);
-function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex'].includes(name))return;if(!automatic&&name==='dungeons')followParty=false;if(!automatic&&name==='adventure'){followParty=true;floorView=false;}if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons'){mapRegion=E.DUNGEONS[state.zone].mapRegion;mapSector=E.DUNGEONS[state.zone].sector;}activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name||name==='dungeons'&&x.dataset.tab==='adventure'));render();window.scrollTo({top:0,behavior:'instant'})}
+function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex'].includes(name))return;if(!automatic&&name==='dungeons')followParty=false;if(!automatic&&name==='adventure'){followParty=true;floorView=false;}if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons'){mapRegion=E.DUNGEONS[state.zone].mapRegion;mapSelected=state.zone;overviewOpen=false;}activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name||name==='dungeons'&&x.dataset.tab==='adventure'));render();window.scrollTo({top:0,behavior:'instant'})}
 function header(){ $('gold').textContent=fmt(state.gold);$('crystals').textContent=fmt(state.crystals);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
 const combatVictory=()=>state.phase==='loot'&&state.combat.enemies.length>0&&state.combat.enemies.every(e=>e.hp<=0)&&!['cache','shrine'].includes(E.currentRoom(state).kind);
 const arenaVisible=()=>state.phase==='fight'||combatVictory();
@@ -63,7 +63,7 @@ function renderAdventure(){let d=E.DUNGEONS[state.zone],e=state.enemy;
  const roomType={encounter:'Encounter',elite:'Elite encounter',cache:'Treasure cache',shrine:'Sanctuary',stairs:'Guarded stairs',boss:'Boss chamber'}[r.kind];
  const phaseNames={travel:'Travelling to '+d.name,explore:'Exploring room '+(state.stage+1)+' of '+n,fight:roomType+' · Room '+(state.stage+1)+' of '+n,loot:r.kind==='shrine'?'Restoring vitality':'Collecting rewards',descend:'Descending to floor '+(state.floor+2),exit:state.failed?'Retreating to the entrance':'Returning to the entrance',return:'Returning to Sunheart Castle',rest:'Resting at Sunheart Castle'};
  $('regionName').textContent=d.biome.toUpperCase()+' · '+E.biomeZones(d.terrain).filter(z=>state.clears[z]).length+'/'+E.biomeZones(d.terrain).length+' CLEARED';$('dungeonName').textContent=d.name;$('difficulty').textContent='LV. '+state.expeditionLevel+(state.expeditionMode==='farm'?' · SCALED':'');$('encounterName').textContent=phaseNames[state.phase];
- const enemies=state.combat.enemies,alive=enemies.filter(a=>a.hp>0),victory=combatVictory(),show=arenaVisible();$('enemyName').textContent=(victory?'Room cleared':e.boss?e.name+' · Boss & retinue':e.elite?'Elite warband':'Enemy group')+' · '+alive.length+'/'+enemies.length+' remaining';$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=!show;$('zoneLabel').textContent=world?'SECTOR '+(d.sector+1):'FLOOR '+(state.floor+1)+' / '+fn+' · ROOM '+(state.stage+1);$('turnLabel').textContent=victory?'VICTORY · '+state.round+'s':state.phase==='fight'?'ROUND '+(state.round+1)+' · '+state.round+'s':phaseNames[state.phase].toUpperCase();
+ const enemies=state.combat.enemies,alive=enemies.filter(a=>a.hp>0),victory=combatVictory(),show=arenaVisible();$('enemyName').textContent=(victory?'Room cleared':e.boss?e.name+' · Boss & retinue':e.elite?'Elite warband':'Enemy group')+' · '+alive.length+'/'+enemies.length+' remaining';$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=!show;$('zoneLabel').textContent=world?'DUNGEON '+(d.localIndex+1)+' / '+E.biomeZones(d.terrain).length:'FLOOR '+(state.floor+1)+' / '+fn+' · ROOM '+(state.stage+1);$('turnLabel').textContent=victory?'VICTORY · '+state.round+'s':state.phase==='fight'?'ROUND '+(state.round+1)+' · '+state.round+'s':phaseNames[state.phase].toUpperCase();
  $('followDungeon').textContent='Live view';$('followDungeon').disabled=!floorView;$('floorView').hidden=world||!show;$('floorView').textContent=floorView?'Battle view':'Floor map';$('exploreViewLabel').textContent=world?'OVERWORLD':show&&!floorView?'BATTLEFIELD':'DUNGEON FLOOR';$('combatActions').hidden=!show;$('combatActions').innerHTML=show?enemies.map(a=>'<div class="enemy-unit '+(a.hp<=0?'defeated':a.action==='Preparing strike'?'windup':'')+'"><span class="enemy-label">'+(a.boss?'★ ':a.elite?'◆ ':'')+esc(a.name)+'</span><strong>'+fmt(a.hp)+' / '+fmt(a.maxHP)+'</strong>'+meter(a.hp,a.maxHP,'red')+'<small>'+esc(a.hp<=0?'Defeated':a.chill?'Chilled':a.mark?'Marked':a.action||'Ready')+'</small></div>').join(''):'';
  $('runStatus').textContent=state.running?'● '+(state.phase==='fight'?'Battling':combatVictory()?'Room cleared':state.phase==='rest'?'Resting':'Exploring'):'Ⅱ Paused';$('runStatus').classList.toggle('paused',!state.running);$('pauseBtn').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('speedBtn').textContent='Speed: '+state.speed+'×';$('autoRouteBtn').textContent='Route: '+(state.autoRoute?'AUTO':'FARM');
  const rally=state.phase==='fight'&&state.round>=60;$('rallyPanel').hidden=!rally;$('rallyTitle').textContent=state.combat.rallied?'Crystal Rally active':'Crystal Rally available';$('rallyBtn').disabled=!!state.combat.rallied;$('rallyBtn').textContent=state.combat.rallied?'✦ Active':'✦ Rally party';
@@ -77,19 +77,41 @@ function renderAdventure(){let d=E.DUNGEONS[state.zone],e=state.enemy;
 }
 function range(a,b){return a===b?String(a):a+'–'+b}
 const mapBiomeOptions=()=>E.BIOMES.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('');
+function setMapRegion(region){followParty=false;mapRegion=region;const ids=E.biomeZones(region);mapSelected=ids.includes(state.zone)?state.zone:ids.find(i=>!state.clears[i])??ids[0];overviewOpen=false;render();window.scrollTo({top:0,behavior:"instant"})}
+function markerStatus(i){return state.clears[i]?'Conquered':i>state.unlocked?'Locked':'Unconquered'}
+function updateMarkup(id,markup){const el=$(id);if(el.dataset.markup!==markup){el.innerHTML=markup;el.dataset.markup=markup}}
 function renderDungeons(){
- const d=E.DUNGEONS[state.zone],cleared=Object.values(state.clears).filter(Boolean).length,allLocal=E.biomeZones(mapRegion).map(i=>({d:E.DUNGEONS[i],i})),localClear=allLocal.filter(x=>state.clears[x.i]).length,sectors=allLocal.at(-1).d.sector+1;mapSector=Math.min(mapSector,sectors-1);const local=allLocal.filter(x=>x.d.sector===mapSector);
- $('dungeonCount').textContent=cleared+' / '+E.DUNGEONS.length+' CONQUERED';$('atlasRegion').textContent=E.BIOMES[mapRegion]+' · '+localClear+'/'+allLocal.length;
- $('atlasStatus').textContent=(state.running?'':'Paused · ')+(state.phase==='travel'?'Travelling to '+d.name:state.phase==='return'?'Returning from '+d.name:state.phase==='rest'?'Resting at Sunheart Castle':'Exploring '+d.name)+' · Expedition '+(state.trips+1);$('followWorld').textContent='Return to live expedition';$('worldPause').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('worldSpeed').textContent='Speed: '+state.speed+'×';$('autoRouteMap').textContent=state.autoRoute?'Automatic expeditions enabled':'Enable automatic expeditions';$('autoRouteMap').disabled=state.autoRoute;
- if(!$('mapBiome').options.length)$('mapBiome').innerHTML=mapBiomeOptions();$('mapBiome').value=String(mapRegion);$('biomeBack').disabled=mapRegion===0;$('biomeNext').disabled=mapRegion===E.BIOMES.length-1;const sectorOptions=Array.from({length:sectors},(_,j)=>{const ds=allLocal.filter(x=>x.d.sector===j),done=ds.filter(x=>state.clears[x.i]).length;return '<option value="'+j+'">Sector '+(j+1)+' · '+done+'/'+ds.length+' cleared</option>'}).join('');if($('mapSector').dataset.markup!==sectorOptions){$('mapSector').innerHTML=sectorOptions;$('mapSector').dataset.markup=sectorOptions}$('mapSector').value=String(mapSector);
+ const d=E.DUNGEONS[state.zone],cleared=E.DUNGEONS.filter((_,i)=>state.clears[i]).length,ids=E.biomeZones(mapRegion),localClear=ids.filter(i=>state.clears[i]).length;
+ if(!ids.includes(mapSelected))mapSelected=ids.includes(state.zone)?state.zone:ids.find(i=>!state.clears[i])??ids[0];
+ $('dungeonCount').textContent=cleared+' / '+E.DUNGEONS.length+' CONQUERED';
+ $('worldOverview').hidden=!overviewOpen;$('biomeAtlas').hidden=overviewOpen;$('worldOverviewBtn').textContent=overviewOpen?'Return to biome':'World conquest';$('worldOverviewBtn').setAttribute('aria-pressed',String(overviewOpen));
+ if(overviewOpen){
+  const complete=E.BIOMES.filter((_,i)=>E.biomeCompleted(state,i)).length;
+  $('worldConquestStatus').textContent=complete+' / '+E.BIOMES.length+' biomes liberated · '+cleared+' / '+E.DUNGEONS.length+' dungeons conquered';
+  updateMarkup('worldConquestMeter',meter(cleared,E.DUNGEONS.length));
+  const grid=E.BIOMES.map((name,r)=>{
+   const zones=E.biomeZones(r),done=zones.filter(i=>state.clears[i]).length,finished=done===zones.length;
+   const marks=zones.map(i=>{const [x,y]=mapPoint(i);return '<span class="conquest-dot '+A.markerState(state,i)+' '+(i===state.zone?'current':'')+'" style="left:'+(x/384*100)+'%;top:'+(y/216*100)+'%" title="'+esc(E.DUNGEONS[i].name)+' · '+markerStatus(i)+'" aria-label="'+esc(E.DUNGEONS[i].name)+' · '+markerStatus(i)+'">'+(state.clears[i]?'✓':'')+'</span>'}).join('');
+   return '<button class="conquest-region '+(finished?'liberated':r===d.terrain?'active-biome':'')+'" data-region="'+r+'" aria-label="'+esc(name)+' · '+done+' of '+zones.length+' conquered"><div class="conquest-preview"><canvas width="384" height="216" data-conquest-region="'+r+'" aria-hidden="true"></canvas><div class="conquest-mini-pins" aria-label="Dungeon conquest markers">'+marks+'</div></div><div class="conquest-region-info"><div class="conquest-region-name"><strong>'+esc(name)+'</strong><span>'+ (finished?'✓ ': '')+done+'/'+zones.length+'</span></div>'+meter(done,zones.length)+'</div></button>'
+  }).join('');
+  updateMarkup('worldConquestGrid',grid);return;
+ }
+ $('atlasRegion').textContent=E.BIOMES[mapRegion]+' · '+localClear+'/'+ids.length;
+ $('atlasStatus').textContent=(state.running?'':'Paused · ')+(state.phase==='travel'?'Travelling to '+d.name:state.phase==='return'?'Returning from '+d.name:state.phase==='rest'?'Resting at Sunheart Castle':'Exploring '+d.name)+' · Expedition '+(state.trips+1);
+ $('worldPause').textContent=state.running?'Ⅱ Pause':'▶ Resume';$('worldSpeed').textContent='Speed: '+state.speed+'×';$('autoRouteMap').textContent=state.autoRoute?'Automatic expeditions enabled':'Enable automatic expeditions';$('autoRouteMap').disabled=state.autoRoute;
+ if(!$('mapBiome').options.length)$('mapBiome').innerHTML=mapBiomeOptions();$('mapBiome').value=String(mapRegion);$('biomeBack').disabled=mapRegion===0;$('biomeNext').disabled=mapRegion===E.BIOMES.length-1;
+ $('biomeConquestText').textContent=localClear===ids.length?'✓ Biome liberated':localClear+' of '+ids.length+' dungeons conquered';updateMarkup('biomeConquestMeter',meter(localClear,ids.length));
  const eligible=E.biomeCompleted(state,mapRegion),selected=!state.autoRoute&&state.farmBiome===mapRegion;
  $('farmTitle').textContent=eligible?(selected?'Farming selected · '+E.BIOMES[mapRegion]:'Farm '+E.BIOMES[mapRegion]):'Biome farming locked';
- $('farmDesc').textContent=eligible?'Random dungeon · scales to party Lv. '+E.partyLevel(state)+' at departure. '+(selected?'Selected for future expeditions.':'Route changes after the current trip.'):'Conquer every dungeon in this biome first ('+localClear+'/'+allLocal.length+').';
+ $('farmDesc').textContent=eligible?'Random dungeon · scales to party Lv. '+E.partyLevel(state)+' at departure. '+(selected?'Selected for future expeditions.':'Route changes after the current trip.'):'Conquer every dungeon in this biome first ('+localClear+'/'+ids.length+').';
  $('farmBiomeBtn').disabled=!eligible||selected;$('farmBiomeBtn').textContent=selected?'✓ Selected':'Farm biome';
- const markup=local.map(({d,i})=>{const locked=i>state.unlocked;return '<article id="destination-'+i+'" class="panel card dungeon-check '+(locked?'locked':i===state.zone?'selected':'')+'"><div class="card-heading"><canvas class="portrait biome-thumb" width="50" height="50" data-terrain="'+d.terrain+'"></canvas><div><span class="tag">LV. '+d.lvl+'</span><h3>'+esc(d.name)+'</h3><div class="subtle">'+(state.clears[i]?'✓ Conquered':locked?'▧ Locked':'◈ Not yet conquered')+(i===state.zone?' · Current expedition':'')+'</div></div></div><div class="dungeon-size"><span>'+range(d.minFloors,d.maxFloors)+' floors</span><span>'+range(d.minRooms,d.maxRooms)+' rooms / floor</span></div><div class="subtle">Boss: '+esc(d.boss)+'</div></article>'}).join('');
- if($('dungeonList').dataset.markup!==markup){$('dungeonList').innerHTML=markup;$('dungeonList').dataset.markup=markup}
- const pins=local.map(({d,i})=>{let [x,y]=mapPoint(i),flag=state.clears[i]?'cleared':i>state.unlocked?'locked':'open';return '<button class="world-pin '+flag+' '+(i===state.zone?'current':'')+'" data-map-pin="'+i+'" style="left:'+(x/384*100)+'%;top:'+(y/216*100)+'%" aria-label="'+esc(d.name)+' · '+flag+'" title="'+esc(d.name)+'"><span class="pin-icon">'+(flag==='locked'?'▣':'◆')+'</span>'+(flag==='cleared'?'<span class="pin-check">✓</span>':'')+'<span class="pin-label">'+esc(d.name)+'</span></button>'}).join('');
- if($('mapPins').dataset.markup!==pins){$('mapPins').innerHTML=pins;$('mapPins').dataset.markup=pins}
+ $('worldMapCanvas').setAttribute('aria-label',E.BIOMES[mapRegion]+' map, all '+ids.length+' dungeons, '+localClear+' conquered');
+ const pins=ids.map(i=>{const d=E.DUNGEONS[i],[x,y]=mapPoint(i),flag=A.markerState(state,i);return '<button class="conquest-pin '+flag+' '+(i===state.zone?'current ':'')+(i===mapSelected?'chosen':'')+'" data-map-pin="'+i+'" style="left:'+(x/384*100)+'%;top:'+(y/216*100)+'%" aria-pressed="'+(i===mapSelected)+'" aria-label="'+esc(d.name)+' · '+markerStatus(i)+'" title="'+esc(d.name)+' · '+markerStatus(i)+'">'+(flag==='cleared'?'✓':d.localIndex+1)+'</button>'}).join('');
+ updateMarkup('mapPins',pins);
+ const q=E.DUNGEONS[mapSelected],status=markerStatus(mapSelected);
+ updateMarkup('destinationDetail','<div class="conquest-detail-head"><div><span class="tag">DUNGEON '+(q.localIndex+1)+' / '+ids.length+' · LV. '+q.lvl+'</span><h3>'+esc(q.name)+'</h3></div><span class="conquest-status '+A.markerState(state,mapSelected)+'">'+(state.clears[mapSelected]?'✓ ':'')+status+(mapSelected===state.zone?' · Party':'')+'</span></div><div class="dungeon-size"><span>'+range(q.minFloors,q.maxFloors)+' floors</span><span>'+range(q.minRooms,q.maxRooms)+' rooms / floor</span></div><div class="subtle">Boss: '+esc(q.boss)+'</div>');
+ $('destinationCount').textContent=localClear+' / '+ids.length;
+ updateMarkup('dungeonList',ids.map(i=>'<button class="destination-list-item '+A.markerState(state,i)+' '+(i===mapSelected?'chosen':'')+'" data-map-pin="'+i+'"><span class="conquest-dot '+A.markerState(state,i)+'">'+(state.clears[i]?'✓':E.DUNGEONS[i].localIndex+1)+'</span><span>'+esc(E.DUNGEONS[i].name)+'</span><small>'+markerStatus(i)+(i===state.zone?' · Party':'')+'</small></button>').join(''));
 }
 function gearDesc(g){return [['ATK',g.atk],['DEF',g.def],['HP',g.hp]].filter(([,n])=>n>0).map(([label,n])=>'+'+fmt(n)+' '+label).join(' · ')||'No bonus stats'}
 function gearRarity(g){return g?['common','uncommon','rare'].includes(g.rarity)?g.rarity:'common':'empty'}
@@ -159,8 +181,8 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(d.unequip){if(E.unequip(state,selectedHero,d.unequip))refresh('Item stored and protected from automatic sale.');else notify('Make room in storage before unequipping.');return}
  if(d.personalAuto){const h=state.heroes.find(x=>x.id===d.personalAuto);if(h&&E.setHeroAutoEquip(state,h.id,!E.autoEquipEnabled(state,h)))refresh('Auto-equip updated for '+esc(E.def(h).name)+'.');return}
  if(d.defaultAuto){if(E.setHeroAutoEquip(state,d.defaultAuto,null))refresh('Using the party auto-equip default.');return}
- if(d.mapPin!==undefined){document.getElementById('destination-'+d.mapPin)?.scrollIntoView({behavior:'smooth',block:'center'});return}
- if(d.region!==undefined){followParty=false;mapRegion=+d.region;mapSector=0;render();return}
+ if(d.mapPin!==undefined){const chosen=Number(d.mapPin);if(E.biomeZones(mapRegion).includes(chosen)){const fromList=b.classList.contains('destination-list-item');mapSelected=chosen;render();document.querySelector((fromList?'#dungeonList':'#mapPins')+' [data-map-pin="'+chosen+'"]')?.focus({preventScroll:true});if(fromList)$('destinationDetail').scrollIntoView({block:'nearest',behavior:'smooth'});}return}
+ if(d.region!==undefined){setMapRegion(+d.region);return}
  if(d.skill){let [id,k]=d.skill.split(':');if(E.buySkill(state,id,+k))refresh('Passive rank increased.');return}
 
  if(d.sell){if(E.sell(state,+d.sell))refresh('Equipment sold.');return}
@@ -168,10 +190,10 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
 });
 $('pauseBtn').onclick=()=>{state.running=!state.running;lastTick=Date.now();refresh(state.running?'Expedition resumed.':'Expedition paused.')};
 $('speedBtn').onclick=()=>{state.speed=state.speed===1?2:state.speed===2?4:1;lastTick=Date.now();animAt=0;refresh('Battle speed: '+state.speed+'×')};
-$('mapBiome').onchange=()=>{followParty=false;mapRegion=Number($('mapBiome').value);mapSector=0;render()};$('biomeBack').onclick=()=>{followParty=false;mapRegion=Math.max(0,mapRegion-1);mapSector=0;render()};$('biomeNext').onclick=()=>{followParty=false;mapRegion=Math.min(E.BIOMES.length-1,mapRegion+1);mapSector=0;render()};$('codexBiome').onchange=()=>{codexBiome=Number($('codexBiome').value);render()};
+$('mapBiome').onchange=()=>setMapRegion(Number($('mapBiome').value));$('biomeBack').onclick=()=>setMapRegion(Math.max(0,mapRegion-1));$('biomeNext').onclick=()=>setMapRegion(Math.min(E.BIOMES.length-1,mapRegion+1));$('worldOverviewBtn').onclick=()=>{overviewOpen=!overviewOpen;render();window.scrollTo({top:0,behavior:'instant'})};$('overviewLive').onclick=()=>showTab('adventure');$('codexBiome').onchange=()=>{codexBiome=Number($('codexBiome').value);render()};
 function toggleFollow(){floorView=false;showTab('adventure')}
 $('followDungeon').onclick=toggleFollow;$('followWorld').onclick=toggleFollow;
-$('floorView').onclick=()=>{floorView=!floorView;render()};$('mapSector').onchange=()=>{mapSector=Number($('mapSector').value);render()};
+$('floorView').onclick=()=>{floorView=!floorView;render()};
 $('worldPause').onclick=()=>$('pauseBtn').click();$('worldSpeed').onclick=()=>$('speedBtn').click();
 $('routeBtn').onclick=()=>showTab('dungeons');$('autoRouteBtn').onclick=()=>{if(state.autoRoute)showTab('dungeons');else{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled for the next trip.')}};$('autoRouteMap').onclick=()=>{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled.')};
 $('farmBiomeBtn').onclick=()=>{if(E.selectBiome(state,mapRegion)){followParty=false;refresh('Biome farming selected for the next trip.')}};
@@ -254,7 +276,7 @@ function drawGearIcon(cv){const c=cv.getContext('2d'),slot=cv.dataset.gearIcon,c
  else if(slot==='accessory'){path(c,[[6,4],[4,7],[5,13],[12,19],[19,13],[20,7],[18,4]],col,1.5);poly(c,[[12,9],[16,14],[12,21],[8,14]],'#e8d7a1');poly(c,[[12,10],[15,14],[12,19],[9,14]],col);rect(c,11,12,2,3,'#f2f6ed')}
  else if(slot==='offhand'){poly(c,[[4,4],[20,4],[20,14],[17,19],[12,23],[7,19],[4,14]],dark);poly(c,[[5,5],[19,5],[19,14],[16,18],[12,21],[8,18],[5,14]],col);rect(c,11,7,2,10,shade);rect(c,8,10,8,2,shade)}
 }
-function paintIcons(){document.querySelectorAll('.screen.active canvas[data-gear-icon]').forEach(drawGearIcon);document.querySelectorAll('.screen.active canvas[data-doll]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;const h=state.heroes.find(h=>h.id===cv.dataset.doll),d=E.def(h);c.fillStyle='#0a1c3e';c.fillRect(0,0,160,176);c.fillStyle='#182e58';c.fillRect(12,12,136,152);c.fillStyle='#274168';for(let y=24;y<151;y+=16){c.fillRect(12,y,136,1)}for(let x=16;x<153;x+=16)c.fillRect(x,12,1,152);c.fillStyle='#385880';c.fillRect(26,147,108,5);c.fillStyle='#0e1839';c.fillRect(39,152,82,6);heroSprite(c,E.def(h).id,80,139,3.05,h.hp<=0);if(h.gear.armor){c.strokeStyle=d.color;c.lineWidth=2;c.strokeRect(18,18,124,140)}});document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,E.def(state.heroes.find(h=>h.id===cv.dataset.portrait)).id,cv.width/2,cv.height-6,cv.width/54)});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;if(!paintWorldArt(c,+cv.dataset.terrain,cv.width,cv.height))terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d'),[t,b,kind=0]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);if(!frame(c,ART.enemies?.[enemyFrame(t,{boss:!!b,kind})],cv.width/2,cv.height-5,cv.height-10,cv.width-7))enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
+function paintIcons(){if(activeTab==='dungeons'&&overviewOpen)document.querySelectorAll('canvas[data-conquest-region]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;worldBase(c,+cv.dataset.conquestRegion,true)});document.querySelectorAll('.screen.active canvas[data-gear-icon]').forEach(drawGearIcon);document.querySelectorAll('.screen.active canvas[data-doll]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;const h=state.heroes.find(h=>h.id===cv.dataset.doll),d=E.def(h);c.fillStyle='#0a1c3e';c.fillRect(0,0,160,176);c.fillStyle='#182e58';c.fillRect(12,12,136,152);c.fillStyle='#274168';for(let y=24;y<151;y+=16){c.fillRect(12,y,136,1)}for(let x=16;x<153;x+=16)c.fillRect(x,12,1,152);c.fillStyle='#385880';c.fillRect(26,147,108,5);c.fillStyle='#0e1839';c.fillRect(39,152,82,6);heroSprite(c,E.def(h).id,80,139,3.05,h.hp<=0);if(h.gear.armor){c.strokeStyle=d.color;c.lineWidth=2;c.strokeRect(18,18,124,140)}});document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,E.def(state.heroes.find(h=>h.id===cv.dataset.portrait)).id,cv.width/2,cv.height-6,cv.width/54)});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;if(!paintWorldArt(c,+cv.dataset.terrain,cv.width,cv.height))terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d'),[t,b,kind=0]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);if(!frame(c,ART.enemies?.[enemyFrame(t,{boss:!!b,kind})],cv.width/2,cv.height-5,cv.height-10,cv.width-7))enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
 /* Overworld and room exploration are original map layouts, driven by engine phases. */
 const scene=$('battleCanvas'),ctx=scene.getContext('2d'),worldCv=$('worldMapCanvas'),worldCtx=worldCv.getContext('2d');
 
@@ -266,21 +288,7 @@ function tree(c,x,y,col='#416d51'){rect(c,x-1,y,2,4,'#5c4834');poly(c,[[x-5,y+1]
 function mountain(c,x,y){poly(c,[[x-10,y+6],[x-2,y-13],[x+11,y+6]],'#55646d');poly(c,[[x-6,y-3],[x-2,y-13],[x+4,y-3],[x,y-5]],'#d2d3bc');poly(c,[[x-2,y-13],[x+11,y+6],[x+1,y+4]],'#384d55')}
 function landmark(c,x,y,i,locked){const col=locked?'#777d79':PALETTES[i][5],base=locked?'#37413f':'#b3baa0';rect(c,x-8,y-8,16,13,'#1c312d');rect(c,x-7,y-7,14,11,base);rect(c,x-9,y-11,4,10,col);rect(c,x+5,y-11,4,10,col);poly(c,[[x-10,y-11],[x-7,y-15],[x-4,y-11]],'#b4775b');poly(c,[[x+4,y-11],[x+7,y-15],[x+10,y-11]],'#b4775b');rect(c,x-3,y-2,6,6,'#263631');rect(c,x-2,y-1,4,5,locked?'#454e48':'#e7c37c');if(locked)rect(c,x-1,y,2,2,'#282d31')}
 /* Biome routes traced across the original painted world atlas. Logical 384×216. */
-const MAP_PATHS=[
- [[35,178],[90,124],[208,108],[274,52]],
- [[40,185],[90,130],[184,84],[302,58]],
- [[30,184],[72,68],[260,73],[321,160]],
- [[34,178],[105,119],[228,72],[324,148]],
- [[34,160],[78,52],[222,100],[324,158]],
- [[35,184],[110,147],[225,110],[319,51]],
- [[320,190],[278,148],[226,105],[172,63],[85,75],[50,128],[112,165]],
- [[50,190],[82,135],[152,84],[232,53],[315,57],[282,132],[186,172]],
- [[302,193],[262,150],[205,108],[115,65],[56,54],[318,45],[88,165]],
- [[45,188],[65,124],[77,51],[175,66],[295,56],[315,126],[218,161]],
- [[136,195],[67,152],[44,80],[135,56],[246,62],[333,113],[259,164]],
- [[40,177],[82,122],[204,73],[325,62]],
- [[45,182],[82,70],[187,123],[315,53]]
-];
+const MAP_PATHS=E.BIOMES.map((_,i)=>A.biomeRoute(i,E.biomeZones(i).length));
 const worldArtImages=[];
 function worldArt(region){
  const sheet=region<4?0:region<8?1:2;
@@ -297,14 +305,15 @@ function paintWorldArt(c,region,w,h){
  if(w===h){const m=Math.min(sw,sh);x+=(sw-m)/2;y+=(sh-m)/2;sw=sh=m}
  c.drawImage(im,x,y,sw,sh,0,0,w,h);return true;
 }
-function mapPoint(z){const d=E.DUNGEONS[z];return MAP_PATHS[d.terrain][d.sectorIndex+1]}
-function routeTo(z){const d=E.DUNGEONS[z],points=MAP_PATHS[d.terrain];return points.slice(0,d.sectorIndex+2)}
-function worldBase(c,region,sector){
+function mapPoint(z){const d=E.DUNGEONS[z];return MAP_PATHS[d.terrain][d.localIndex+1]}
+function routeTo(z){const d=E.DUNGEONS[z],points=MAP_PATHS[d.terrain];return points.slice(0,d.localIndex+2)}
+function worldBase(c,region,mini=false){
  if(!paintWorldArt(c,region,384,216)){const p=PALETTES[region];rect(c,0,0,384,216,p[0]);for(let i=0;i<120;i++)rect(c,(i*41)%384,(i*73)%216,2,2,p[4])}
- const dark=c.createLinearGradient(0,0,0,216);dark.addColorStop(0,'#060b1b35');dark.addColorStop(.5,'#0000');dark.addColorStop(1,'#0c142c50');c.fillStyle=dark;c.fillRect(0,0,384,216);
- const locations=E.biomeZones(region).map(z=>E.DUNGEONS[z]).filter(d=>d.sector===sector),route=MAP_PATHS[region].slice(0,locations.length+1);c.save();c.setLineDash([2,4]);path(c,route,'#131523b5',3);path(c,route,'#e9d398bf',1.5);c.restore();
- if(region===E.DUNGEONS[state.zone].terrain&&sector===E.DUNGEONS[state.zone].sector){c.save();c.setLineDash([3,3]);path(c,routeTo(state.zone),'#fff2a5',2);c.restore()}
- const [tx,ty]=route[0];c.fillStyle='#162238da';c.strokeStyle='#d8cba4';c.lineWidth=1;c.beginPath();c.arc(tx,ty,7,0,Math.PI*2);c.fill();c.stroke();label(c,region===0&&sector===0?'Sunheart Castle':'Trailhead',tx,Math.min(211,ty+14),'#f3e2b7',6.5)
+ const dark=c.createLinearGradient(0,0,0,216);dark.addColorStop(0,'#060b1b25');dark.addColorStop(.5,'#0000');dark.addColorStop(1,'#0c142c50');c.fillStyle=dark;c.fillRect(0,0,384,216);
+ const ids=E.biomeZones(region),route=MAP_PATHS[region];c.save();c.setLineDash([2,3]);path(c,route,'#101522ca',3);path(c,route,'#e9d398be',1.15);c.setLineDash([]);
+ for(let i=0;i<ids.length;i++){if(state.clears[ids[i]]&&(i===0||state.clears[ids[i-1]])){path(c,[route[i],route[i+1]],'#172d30e8',3.4);path(c,[route[i],route[i+1]],'#82d5a0e8',1.8)}}
+ if(region===E.DUNGEONS[state.zone].terrain){const n=E.DUNGEONS[state.zone].localIndex;if(!state.clears[state.zone]){c.setLineDash([2,2]);path(c,[route[n],route[n+1]],'#fff2a5',2.3)}}c.restore();
+ const [tx,ty]=route[0];c.fillStyle='#162238da';c.strokeStyle='#d8cba4';c.lineWidth=1;c.beginPath();c.arc(tx,ty,5,0,Math.PI*2);c.fill();c.stroke();if(!mini)label(c,region===0?'Sunheart':'Trailhead',Math.max(22,Math.min(362,tx)),Math.min(213,ty+11),'#f3e2b7',6)
 }
 function center(r){const cells=E.floorPlan(state).cells,loX=Math.min(...cells.map(a=>a.x)),hiX=Math.max(...cells.map(a=>a.x)),loY=Math.min(...cells.map(a=>a.y)),hiY=Math.max(...cells.map(a=>a.y));return [Math.round(120+(r.x-(loX+hiX)/2)*57),Math.round(74+(r.y-(loY+hiY)/2)*47)]}
 function entrance(f){const root=center(f.cells[0]);return [Math.max(8,root[0]-28),root[1]]}
@@ -338,10 +347,10 @@ let en=entrance(f);rect(c,en[0]-4,en[1]-5,8,10,'#576c65');rect(c,en[0]-2,en[1]-3
 }
 function phaseFraction(){if(!state.phaseTotal)return 1;let frac=state.running?Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000*state.speed)):0;return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
 function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&state.running&&elapsed<250?2:0;let bob=state.running?Math.sin(Date.now()/140)*.8:0;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.def(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale))heroSprite(c,E.def(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
-function drawWorld(c,party=true,region=E.DUNGEONS[state.zone].mapRegion,sector=E.DUNGEONS[state.zone].sector,live=false){
- worldBase(c,region,sector);
- if(live){for(const z of E.biomeZones(region)){const d=E.DUNGEONS[z];if(d.sector!==sector)continue;const [x,y]=mapPoint(z);c.fillStyle=state.clears[z]?'#2e765c':'#14253b';c.strokeStyle=z===state.zone?'#ffe39d':'#e8d6a4';c.lineWidth=1;c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();c.stroke();label(c,state.clears[z]?'✓':'◆',x,y+2,'#fff2c7',7);label(c,d.name,x,y+17,'#fff2c7',5.5)}}
- if(region!==E.DUNGEONS[state.zone].mapRegion||sector!==E.DUNGEONS[state.zone].sector||!party)return;
+function drawWorld(c,party=true,region=E.DUNGEONS[state.zone].terrain,live=false){
+ worldBase(c,region);
+ if(live){for(const z of E.biomeZones(region)){const d=E.DUNGEONS[z],[x,y]=mapPoint(z),flag=A.markerState(state,z);c.fillStyle=flag==='cleared'?'#1d614b':flag==='open'?'#674d2e':'#27324a';c.strokeStyle=flag==='cleared'?'#c0f6bc':flag==='open'?'#eed295':'#b2b9c8';c.lineWidth=.9;c.beginPath();c.arc(x,y,6.2,0,Math.PI*2);c.fill();c.stroke();label(c,flag==='cleared'?'✓':String(d.localIndex+1),x,y+2.2,flag==='cleared'?'#d5ffca':'#fff2c7',7);if(z===state.zone){c.strokeStyle='#ffe4a4';c.lineWidth=1.5;c.beginPath();c.arc(x,y,9,0,Math.PI*2);c.stroke();label(c,d.name,Math.max(50,Math.min(334,x)),y-12,'#fff1bf',6.5)}}}
+ if(region!==E.DUNGEONS[state.zone].terrain||!party)return;
  const route=routeTo(state.zone),fraction=phaseFraction(),pt=state.phase==='travel'?onPath(route,fraction):state.phase==='return'?onPath(route,1-fraction):state.phase==='rest'?route[0]:onPath(route,.94);
  const [x,y]=pt,cx=Math.max(22,Math.min(362,x)),cy=Math.max(25,Math.min(202,y));
  c.save();c.fillStyle='#0b1424bb';c.beginPath();c.ellipse(cx,cy+2,17,5,0,0,Math.PI*2);c.fill();c.strokeStyle='#ffdda2';c.lineWidth=1;c.stroke();c.restore();
@@ -473,7 +482,7 @@ function drawArena(c){
  if(combatVictory()){c.save();c.textAlign='center';c.font='bold 17px Georgia';c.fillStyle='#f9dda3';c.strokeStyle='#111725';c.lineWidth=3;c.strokeText('VICTORY',192,27);c.fillText('VICTORY',192,27);c.restore()}
 }
 let lastDraw=0;
-function draw(now=0){if(state&&!document.hidden&&now-lastDraw>32){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.DUNGEONS[state.zone].terrain,E.DUNGEONS[state.zone].sector,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='dungeons'){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion,mapSector);worldCtx.restore()}}requestAnimationFrame(draw)}
+function draw(now=0){if(state&&!document.hidden&&now-lastDraw>32){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.DUNGEONS[state.zone].terrain,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
 /* Hand-drawn original title illustration: starfield, broken mountain sanctuary, Sunheart crystal. */
 function drawTitleArt(){const cv=$('titleCanvas'),c=cv.getContext('2d');c.save();c.scale(2,2);c.imageSmoothingEnabled=false;let seed=61881;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const sky=c.createLinearGradient(0,0,0,240);sky.addColorStop(0,'#07112c');sky.addColorStop(.55,'#1d3464');sky.addColorStop(1,'#5e7790');c.fillStyle=sky;c.fillRect(0,0,320,240);

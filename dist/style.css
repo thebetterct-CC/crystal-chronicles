@@ -161,3 +161,62 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
  #adventure .battle-panel:has(#rallyPanel:not([hidden])) .battle-scene{width:min(100%,max(420px,calc((100dvh - 525px) * 1.7778)))}
  #adventure .battle-panel:has(.enemy-hud[hidden]) .battle-scene{width:min(100%,max(420px,calc((100dvh - 420px) * 1.7778)))}
 }
+
+/* Full-biome conquest atlas — every destination shares a single map. */
+.conquest-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.conquest-heading h2{margin:0}
+.conquest-heading button{flex:none;white-space:nowrap}
+.biome-progress{display:grid;gap:5px;width:min(100%,900px);color:#c7d4e7;font-size:.77rem}
+.biome-progress .meter,.conquest-summary .meter,.conquest-region .meter{height:7px;background:#071222;border:1px solid #60718a}
+.biome-progress .meter i,.conquest-summary .meter i,.conquest-region .meter i{background:linear-gradient(90deg,#317b65,#9de3a7)}
+.map-overview .conquest-pin{position:absolute;transform:translate(-50%,-50%);width:clamp(22px,3.2vw,31px);height:clamp(22px,3.2vw,31px);min-width:0;min-height:0;padding:0;display:grid;place-items:center;pointer-events:auto;z-index:2;border-radius:50%;font-size:clamp(10px,1.35vw,13px);font-weight:800;line-height:1;box-shadow:0 1px 5px #020611d9;background:linear-gradient(#604e37,#30271f);border:1.5px solid #f0d18d;color:#ffebba;text-shadow:0 1px 2px #000}
+.map-overview .conquest-pin.locked{background:#26344c;border-color:#a1acc5;color:#e1e8f5}
+.map-overview .conquest-pin.cleared{background:linear-gradient(#397e5d,#175342);border-color:#b9f3b8;color:#dcffd5;font-size:clamp(13px,1.8vw,19px)}
+.map-overview .conquest-pin.current,.conquest-dot.current{outline:2px solid #ffdf8b;outline-offset:2px;box-shadow:0 0 10px #ffe2a5bb;z-index:3}
+.map-overview .conquest-pin.chosen,.map-overview .conquest-pin:focus-visible{outline:2px solid white;outline-offset:3px;z-index:4}
+.map-overview .conquest-pin:hover{filter:brightness(1.25);z-index:5}
+.conquest-detail{width:min(100%,900px);padding:12px 14px;border:1px solid #6a7fa1;background:linear-gradient(135deg,#18335d,#111e38);border-radius:6px;display:grid;gap:6px;text-align:left}
+.conquest-detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.conquest-detail h3{margin:3px 0 0;color:#f7e0ad}
+.conquest-status{font-size:.75rem;color:#ead6a4;text-align:right}
+.conquest-status.cleared{color:#a9f1bb}.conquest-status.locked{color:#bcc6dc}
+.destination-index{padding:12px;margin-top:12px}
+.destination-index summary{cursor:pointer;color:#e5d8b9;font-weight:700;list-style-position:inside}
+.destination-index summary span{float:right}
+.destination-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+.destination-list-item{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;text-align:left;min-height:43px;padding:8px;background:#152541;border:1px solid #64789c;font-size:.8rem;color:#e4e8f1}
+.destination-list-item small{margin-left:auto;text-align:right;color:#bac7d8;font-size:.66rem}
+.destination-list-item.chosen{border-color:#e6ce91;background:#263d60}.destination-list-item.cleared small{color:#a3e4bc}
+.conquest-summary{display:grid;gap:12px;margin-bottom:12px;padding:14px}
+.conquest-summary h3{margin:0 0 5px}
+.conquest-regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.conquest-region{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;overflow:hidden;min-height:0;min-width:0;text-align:left;background:linear-gradient(145deg,#263e60,#0f1d38);border:1px solid #7488a9;isolation:isolate;color:#f4e6c9}
+.conquest-region canvas{width:100%;height:auto;aspect-ratio:3.15;object-fit:cover;image-rendering:pixelated;display:block;border-bottom:1px solid #637797}
+.conquest-region-info{display:grid;gap:7px;padding:10px;min-width:0}
+.conquest-region-name{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.81rem;min-width:0}
+.conquest-region-name span{white-space:nowrap;color:#d0d9e9;font-size:.73rem}
+.conquest-region.liberated{border-color:#8cdea7}.conquest-region.liberated .conquest-region-name span{color:#b4ecc1}
+.conquest-region.active-biome{border-color:#f6d99a;box-shadow:0 0 9px #e8bd6350}
+.conquest-dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.conquest-dot{display:grid;place-items:center;aspect-ratio:1;min-width:0;font-size:.59rem;border-radius:50%;background:#604b30;border:1px solid #e7c57c;color:#ffe7ac;font-weight:750;line-height:1}
+.conquest-dot.cleared{background:#235a43;border-color:#91d4a5;color:#c5f6c6;font-size:.8rem}.conquest-dot.locked{background:#23344d;border-color:#8595b0;color:#d1dbea}
+.destination-list-item .conquest-dot{width:23px;flex-shrink:0}
+#overviewLive{margin-top:12px}
+@media(min-width:900px){.conquest-regions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:530px){.conquest-heading{align-items:flex-start}.conquest-heading h2{font-size:1.15rem}.conquest-heading button{font-size:.69rem;padding:5px 8px}.conquest-detail{padding:9px 10px}.conquest-detail h3{font-size:.95rem}.destination-list{grid-template-columns:1fr}.conquest-region-info{padding:7px;gap:5px}.conquest-region-name{font-size:.7rem;align-items:flex-start}.conquest-region-name span{font-size:.65rem}.conquest-dots{gap:3px;grid-template-columns:repeat(7,minmax(0,1fr))}.conquest-dot{font-size:.58rem}.conquest-dot.cleared{font-size:.67rem}}
+@media(max-width:360px){.map-overview .conquest-pin{width:19px;height:19px;font-size:9px}.map-overview .conquest-pin.cleared{font-size:12px}}
+/* World-wide miniature maps retain every conquest marker in its geographic spot. */
+.conquest-preview{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-bottom:1px solid #637797}
+.conquest-preview canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:16/9;object-fit:fill;border:0}
+.conquest-mini-pins{position:absolute;inset:0;pointer-events:none}
+.conquest-mini-pins .conquest-dot{position:absolute;transform:translate(-50%,-50%);width:clamp(8px,1.1vw,13px);height:clamp(8px,1.1vw,13px);box-shadow:0 1px 3px #000b;border-width:1px;font-size:9px}
+.conquest-mini-pins .conquest-dot.current{outline-width:1px;outline-offset:1px}
+#dungeons .biome-farm{width:min(100%,900px);display:flex;align-items:center;gap:12px;text-align:left}
+#dungeons .biome-farm>div{flex:1;min-width:0}
+#dungeons .biome-farm button{width:auto;min-width:110px;flex:0 0 auto}
+#dungeons .atlas-route{width:min(100%,900px);display:flex;gap:8px;flex-wrap:wrap}
+#dungeons .atlas-route button{width:auto;flex:0 1 auto}
+#dungeons .atlas-route #autoRouteMap{flex:1 1 220px}
+@media(min-width:1100px){.conquest-regions{grid-template-columns:repeat(5,minmax(0,1fr))}.conquest-region-info{padding:7px;gap:5px}.conquest-region-name{font-size:.73rem}.conquest-region-name span{font-size:.68rem}}
+@media(min-width:800px){#dungeons .map-stage{width:min(100%,900px,max(420px,calc((100dvh - 465px) * 1.7778)))}}
+@media(max-width:530px){#dungeons .biome-farm{flex-wrap:wrap}#dungeons .biome-farm button{width:100%}.conquest-mini-pins .conquest-dot{width:9px;height:9px;font-size:7px}}
