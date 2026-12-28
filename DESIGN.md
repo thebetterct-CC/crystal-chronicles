@@ -148,3 +148,12 @@ All 232 destinations in Elyndra have individually named landmarks, retaining the
 All 17 jobs now have independent kits of three active arts and three connected passives (51 unique arts and 51 named art-specific passives). The four founding jobs retain their first-world abilities. The 13 biome jobs have independent art IDs, costs, triggers, effects, themed mastery and status behavior. Burn, poison and decay are non-stacking damage-over-time types, root prevents movement, silence suppresses normal enemy role support, blind reduces enemy attack damage, exposure increases armor penetration, Regrowth heals over time and inspiration increases damage and healing. New statuses persist within saved battles and appear in combat readouts. Job victory rank gates for learning arts are unchanged.
 
 The generic job talent and shared specialization sections are removed. Every connected passive improves a specific art through its first ten ranks and continues granting the corresponding core stat indefinitely. Existing passive ranks transfer without changing their core-stat investment. Migration maps the three old art slots to the new job kit, preserving learned rank, auto-use and live cooldown; advanced art use counters begin anew. Retired talent expenditures are refunded at the exact original SP cost to the original equipped or inactive job. Job rank, gear, global training, and all world progress are preserved.
+
+## v0.22 — Heirlooms
+Every dungeon boss victory grants a separate roll from that terrain's set pool. Each set covers seven slots. Rolls prefer missing slots for the recipient and use a dedicated random stream. The Codex lists both bonuses and lets the player direct future pieces globally or rotate recipients per biome.
+
+A character can mix sets, with bonuses at two and four pieces. Target conditions such as Mark can come from any party member. Spell modifiers such as longer Blind check the caster. Neither jobs nor gear swap automatically in response to a set drop.
+
+Set items occupy a separate 500-piece vault shared by the company. The regular bag retains 200 slots. Auto-sale compares only unprotected spare copies of the same set, character and slot, subject to rarity filters. Set swaps between full containers are refused before moving anything. Existing saves create the vault on their first drop.
+
+The Dawn stylesheet pairs Lora headings with DM Sans readouts. Original fonts and their SIL Open Font Licenses are included under dist/fonts.

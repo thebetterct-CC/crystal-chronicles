@@ -1,0 +1,92 @@
+/* Heirlooms — illuminated blue windows, with separate display and reading faces. */
+@font-face{font-family:Dawn;src:url(fonts/Lora_400Regular.ttf);font-display:swap}
+@font-face{font-family:Dawn;src:url(fonts/Lora_700Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Field;src:url(fonts/DMSans_400Regular.ttf);font-display:swap}
+@font-face{font-family:Field;src:url(fonts/DMSans_700Bold.ttf);font-weight:700;font-display:swap}
+:root{
+ --ink:#070f25;--panel:#102858;--panel2:#0b1c40;--line:#5777a7;--gold:#ffdf9d;
+ --muted:#c1cee9;--teal:#8fefd8;--text:#f6f7ff;
+ --glass:linear-gradient(132deg,#204986 0%,#142e64 42%,#0b1a40 100%);
+ --rim:inset 0 0 0 1px #09142e,inset 0 2px 1px #d5edff55,0 5px 16px #0004;
+ --serif:Dawn,Georgia,serif;font-family:Field,system-ui,sans-serif
+}
+body,.title-screen{background:radial-gradient(ellipse at 26% 0,#1b3763,transparent 68%),linear-gradient(156deg,#0e2041,#060b1c 80%) fixed}
+body,input,button,select,option{font-family:Field,system-ui,sans-serif}
+h1,h2,h3,.title-logo,.brand h1,.title-option,.crewRow strong,.hero-line strong,.nav .tab{font-family:var(--serif);letter-spacing:0}
+h2,h3,.hero-line strong{color:#fff4d8;text-shadow:0 2px 2px #061433}
+h2{font-size:clamp(1.42rem,2.7vw,2rem);font-weight:400}
+h3{font-size:1.1rem}
+body .title-shell{background:linear-gradient(120deg,#132f5d,#060e24 53%);border:1px solid #adbed8;border-radius:5px;box-shadow:var(--rim),0 18px 80px #03081b}
+.title-logo{font-weight:400;line-height:1.09;font-size:clamp(2rem,4.55vw,4rem);letter-spacing:-.035em;color:#fff2cf}
+.title-mark,.eyebrow,.section-label,.slot-label,.tag{color:var(--gold);letter-spacing:.13em;font-weight:700}
+.title-home .title-options{gap:0;border-block:1px solid #84adce70}
+.title-options .title-option{font-size:1.23rem;font-weight:400;background:none;border:0;border-bottom:1px solid #84adce38;box-shadow:none;border-radius:0}
+.title-option:is(:hover,:focus-visible){background:linear-gradient(90deg,#518cd773,transparent);color:var(--gold)}
+.title-option-icon,.crest{color:#a4f1ff;text-shadow:0 0 12px #5ee3ff}
+.top{background:linear-gradient(100deg,#102d5e,#081731);border-bottom:1px solid #879ec4;box-shadow:0 3px 12px #01061766}
+.brand h1{font-weight:400;letter-spacing:.06em}
+.shell{padding-top:16px;max-width:1280px}
+.panel,dialog,.crewRow,.save-slot,.creation-card{background:var(--glass);border:1px solid #8ba5cb;border-radius:6px;box-shadow:var(--rim)}
+.panel-title,.castle-heading{padding-bottom:9px;border-bottom:1px solid #9ec7ff45}
+.panel-title h3:before,.destination-title:before{content:"◆";font: .7rem Field;color:var(--gold);margin-inline-end:8px;vertical-align:middle}
+.primary,.secondary,select,.doll-slot,.character-switch button,.icon-btn{border-radius:4px}
+button.primary{background:linear-gradient(#ffedb4,#dfb66d);border:1px solid #fff1c9;color:#20213b;box-shadow:inset 0 0 0 1px #96642966,0 2px 4px #071229}
+button.secondary,.icon-btn{background:linear-gradient(#20457c,#112655);border:1px solid #7496c8;color:#f4f7ff;box-shadow:inset 0 1px #b1dfff33}
+button.secondary[aria-pressed=true],button.active-filter,.doll-slot.selected-slot{border-color:var(--gold);background:#304973;color:var(--gold)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(1.17);border-color:var(--gold)}}
+.nav{gap:0;padding:0 4px env(safe-area-inset-bottom);background:linear-gradient(#132f61,#08152f);border-top:1px solid #afc7ea}
+.nav .tab{font-size:.96rem;flex-direction:row;justify-content:center;align-items:center;min-height:61px;gap:9px;border-radius:0;border-top:3px solid transparent;font-weight:400}
+.nav .tab.active{background:linear-gradient(#365d99,#112b56);box-shadow:inset 0 0 18px #83caff22;color:var(--gold);border-top:3px solid var(--gold)}
+.nav .tab span{font-family:system-ui,sans-serif;font-size:1.22rem}
+#adventure .scene-toolbar{margin:0;align-items:center;justify-content:end}
+#adventure .dungeon-header{margin:0 0 12px;gap:10px}
+#adventure .dungeon-header h2{margin:2px 0 0;font-size:clamp(1.25rem,2.3vw,1.8rem)}
+#adventure .battle-scene{width:100%;margin:0;border-radius:3px;border:1px solid #93add5}
+#adventure .enemy-hud{font-size:.81rem;background:#081730a8;border-color:#4c6596}
+#hostiles,#report18{margin:9px 0 0;padding:9px 11px;background:#05143466;border:1px solid #7299bf66;border-radius:3px}
+summary{cursor:pointer;color:#dce8ff;font-size:.86rem}
+#hostiles .combat-actions{margin-top:8px}
+.log-line{font-size:.82rem;line-height:1.45}
+.meter{border-radius:2px;background:#050f26}
+#partyRoster,.crew18,.tactics18{max-width:930px;margin-inline:auto}
+.armory-item,.hero-mini,.training-hall-row,.doll-slot,.enemy-unit,.equipped-affixes{border-color:#799cc65e;background-color:#091d4199}
+.heirloom{padding:18px;margin:14px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.heirloom h3{font-size:1.35rem;color:var(--gold);margin:4px 0 8px}
+.heirloom p{font-size:.83rem;margin:9px 0 0;color:var(--muted)}
+.heirloom label{display:grid;gap:6px;color:var(--gold);font-size:.9rem}
+.heirloom select{padding:9px;background:#0c1f40;color:white;border:1px solid #86a7d6;font-size:1rem}
+.setPreview{border-left:2px solid #98e6d3;background:#06163085;padding:9px 11px;margin:8px 0;line-height:1.4}
+.setPreview strong{color:var(--gold);font-size:.88rem}
+.setLine{color:#c7d6f2;font-size:.84rem;margin-top:4px}
+.setLine b{display:inline-block;margin-right:4px;color:#f7dca9}
+.setLine.lit,.setLine.lit b{color:#98ffda}
+.setLine.lit:after{content:" ✓"}
+.setLoss{color:#ffb6ad;font-weight:bold;font-size:.85rem}
+@media(min-width:960px){
+ #adventure .adventure-grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(290px,1fr);align-items:start;gap:14px}
+ #adventure .right-column,#adventure #partyMini{grid-template-columns:minmax(0,1fr)}
+ #adventure .hero-mini{padding:7px;border:0;border-radius:3px}
+ #adventure #combatLog{max-height:155px;overflow:auto}
+ #adventure .log-panel{min-height:0}
+}
+@media(max-width:760px){
+ .shell{padding:10px 8px calc(92px + env(safe-area-inset-bottom))}
+ .nav .tab{font:700 clamp(.63rem,2.7vw,.8rem) Field;flex-direction:column;gap:3px;min-height:60px;padding:5px 0}
+ .nav .tab[data-tab=customize]{flex:1.32}
+ .brand h1{font-size:clamp(.78rem,3.5vw,1rem)}
+ .title-logo{font-size:clamp(1.9rem,9.7vw,3.3rem)}
+ #adventure .dungeon-header{display:block;margin:3px 2px 8px}
+ #adventure .scene-toolbar{margin-top:8px;justify-content:start}
+ #adventure .difficulty{margin-right:auto}
+ #adventure .eyebrow{font-size:.63rem}
+ #adventure .enemy-hud{font-size:.71rem}
+ .heirloom{padding:12px}.heirloom label{width:100%}
+}
+#vaultChoice{width:100%;padding:9px 10px;margin-bottom:9px;color:var(--gold);background:#0b2049;border:1px solid #7091bd;font-size:.93rem}
+#adventure .battle-panel:has(.enemy-hud[hidden]) .battle-scene,#adventure .battle-panel:has(#rallyPanel:not([hidden])) .battle-scene{width:100%;margin:0}
+@media(min-width:960px) and (max-height:815px){
+ .top{padding-block:8px}
+ #adventure .battle-panel .battle-scene{width:min(100%,max(470px,calc((100dvh - 276px) * 1.7778)));margin-inline:auto}
+ #adventure .battle-panel:has(#stallPanel:not([hidden])) .battle-scene,#adventure .battle-panel:has(#rallyPanel:not([hidden])) .battle-scene{width:min(100%,max(470px,calc((100dvh - 362px) * 1.7778)));margin-inline:auto}
+}

@@ -415,8 +415,9 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
  console.log('Retired talents refund active and inactive jobs once; learned arts, rank, SP, auto-use, cooldowns and invested passives survive.');
 }
 // Exercise every crystal art independently with scoped conditions allowing its AI to cast.
-function artTest21(j,art){
+function artTest21(j,art,setId){
  const q=E.initial(),h=q.heroes[0];q.jobCrystals[j.id]=1;
+ if(setId!=null)for(const {id} of E.EQUIPMENT_SLOTS.slice(0,4))h.gear[id]={slot:id,setId,atk:0,def:0,hp:0,affixes:[]};
  if(j.id!==E.jobOf(h).id)assert(E.changeJob(q,h.id,j.id));assert(E.buyAbility(q,h.id,art.id));
  q.phase='fight';q.round=0;h.mp=E.maxMP(h);
  for(const [i,x] of q.heroes.entries()){
@@ -474,4 +475,47 @@ function artTest21(j,art){
   assert(s.totalKills>0&&s.totalClears>0);
  }
  console.log('Independent toggles, mana depletion, passive upgrades, decay and four mixed-job expeditions verified.');
+}
+
+{
+ const s=E.initial(),h=s.heroes[0];s.setHunter=h.id;
+ assert.equal(E.SETS.length,E.BIOMES.length);
+ for(const set of E.SETS){
+  s.zone=s.unlocked=E.biomeZones(set.id,1)[0];
+  const pieces=Array.from({length:7},()=>E.awardSet(s,22));
+  assert.equal(new Set(pieces.map(g=>g.slot)).size,7);
+  for(const g of pieces){assert.equal(g.hero,h.id);assert.equal(g.setId,set.id);assert(g.affixes.length)}
+ }
+ assert.equal(s.vault.length,91);assert.equal(s.bag.length,0);
+ const blind=s.vault.filter(g=>g.setId===5);
+ for(const g of blind.slice(0,4))assert(E.equip(s,g.id,h.id));
+ assert.equal(E.setCount(h,5),4);assert.equal(E.setCount(s.heroes[1],5),0);
+ assert.equal(E.setHit(h,{},{blind:1},true),1.2);assert.equal(E.setHit(h,{},{},true),1);
+ for(const g of s.vault.filter(g=>g.setId===1&&!h.gear[g.slot]).slice(0,2))assert(E.equip(s,g.id,h.id));
+ assert.equal(E.setHit(h,{},{mark:3,blind:1},false),1.15*1.2);
+ const copy=E.migrate(JSON.parse(JSON.stringify(s)));assert(E.valid(copy));assert.equal(E.setCount(copy.heroes[0],5),4);assert.equal(copy.vault.length,85);
+ assert(E.unequip(s,h.id,blind[0].slot));assert.equal(E.setCount(h,5),3);assert(E.sell(s,blind[0].id));
+ const v=E.initial(),who=v.heroes[0];v.setHunter=who.id;
+ v.bag=Array.from({length:200},()=>({...E.generateGear(v.nextId++,who.id,'armor',2,'rare'),kept:true}));
+ const piece=E.awardSet(v,3);assert(v.vault.includes(piece));assert.equal(v.bag.length,200);
+ const old=who.gear[piece.slot]=E.generateGear(v.nextId++,who.id,piece.slot,4,'rare');
+ assert(!E.equip(v,piece.id));assert.equal(who.gear[piece.slot],old);assert(v.vault.includes(piece));
+ assert(E.sell(v,v.bag[0].id));assert(E.equip(v,piece.id));assert.equal(who.gear[piece.slot],piece);
+ E.receiveGear(v,E.generateGear(v.nextId++,who.id,piece.slot,50,'legendary'));assert.equal(who.gear[piece.slot],piece);
+ const q=E.initial();E.simulate(q,1500,()=>.45);assert(q.vault.length&&q.vault.every(g=>Number.isFinite(g.level)&&Number.isFinite(g.atk)));
+ console.log('13 biome sets, 91 pieces, mixed bonuses, full bags, auto-equip, boss rewards and persistence verified.');
+}
+{
+ const cast=(job,id,setId)=>{const j=E.JOBS.find(x=>x.id===job);return artTest21(j,E.activeAbilities({jobId:job,classId:j.base}).find(a=>a.id===id),setId)};
+ const fire=cast('ash','inferno',3),base=cast('ash','inferno');
+ assert.equal(fire.e.burn,base.e.burn+2);assert(fire.e.burnDamage>base.e.burnDamage);
+ for(const [job,id,set,status] of [['moon','lunar_brand',5,'blind'],['marsh','bog_hex',6,'root']]){
+  const duration=x=>Math.max(x.e[status]||0,x.second[status]||0);
+  assert.equal(duration(cast(job,id,set)),duration(cast(job,id))+2)
+ }
+ const poison=cast('spore','needleburst',10);assert([poison.e,poison.second].some(e=>e.poison&&e.mark));
+ const decay=cast('void','entropy_brand',12);assert([decay.e,decay.second].some(e=>e.decay&&e.silence));
+ assert.equal(cast('grove','verdant_circle',0).q.combat.party[0].regenRounds,cast('grove','verdant_circle').q.combat.party[0].regenRounds+2);
+ assert.equal(cast('prism','prism_bulwark',9).q.combat.party[0].ward,cast('prism','prism_bulwark').q.combat.party[0].ward+2);
+ console.log('Set effects confirmed in combat for blind, root, burn, poison, decay, regrowth and ward.');
 }
