@@ -39,9 +39,10 @@ assert.equal(min,5);assert.equal(max,24);assert(layouts.size>20);assert(branch);
 let s=fullyLearned();assert(E.valid(s));assert.equal(s.phase,'travel');assert(!E.selectBiome(s,0));
 let phases=new Set();for(let i=0;i<1000;i++){phases.add(s.phase);E.tick(s,()=>.5)}for(const p of ['travel','explore','fight','loot','exit','return','rest'])assert(phases.has(p),'Phase missing '+p);
 assert(s.totalKills>0);assert(s.unlocked>=1);assert(s.crystals>=5);assert(s.heroes.every(h=>h.level>1));assert(s.trips>0);
-assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));assert(!E.train(s,'mage'));
+assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));{const h=s.heroes[1],cost=E.trainCost(h,'power'),gold=s.gold,atk=E.stats(s,h).atk;assert(E.train(s,h.id,'power'));assert.equal(s.gold,gold-cost);assert(E.stats(s,h).atk>atk);}
 // Complete the first biome before requesting scaled biome farming.
-while(!E.biomeCompleted(s,0)&&s.seconds<10000)E.tick(s,()=>.5);
+let rs=19239;const earlyRand=()=>((rs=(Math.imul(rs,1664525)+1013904223)>>>0)/4294967296);
+while(!E.biomeCompleted(s,0)&&s.seconds<18000){if(s.seconds%10===0){for(const h of s.heroes)for(const id of ['power','guard','vitality'])if(E.trainingRank(h,id)<3&&s.gold>=E.trainCost(h,id))E.train(s,h.id,id);if(s.stall&&s.expeditionMode==='recovery'&&s.phase==='rest')E.resumeProgression(s)}E.tick(s,earlyRand)}
 assert(E.biomeCompleted(s,0));const old=s.zone,stage=s.stage,trips=s.trips;assert(E.selectBiome(s,0));assert.equal(s.zone,old);assert.equal(s.stage,stage);assert.equal(s.farmBiome,0);assert(!s.autoRoute);
 for(let i=0;i<10000&&s.trips===trips;i++)E.tick(s,()=>.5);assert.equal(E.DUNGEONS[s.zone].terrain,0);assert.notEqual(s.zone,old);assert.equal(s.expeditionMode,'farm');assert.equal(s.expeditionLevel,E.partyLevel(s));assert(s.enemy.level>=E.partyLevel(s));
 E.setAutoRoute(s,true);assert(s.autoRoute);
@@ -50,7 +51,7 @@ s.running=true;E.simulate(s,500);assert(s.totalKills>n);
 // v0.2 save migration, preserve character/item/currency and current room
 const copy=JSON.parse(JSON.stringify(s));assert(E.valid(copy));delete copy.layout;delete copy.layoutVersion;delete copy.floor;delete copy.roomsDone;delete copy.floorsDone;copy.stage=3;copy.phase='fight';let oldGold=copy.gold,oldLevel=copy.heroes[0].level,oldKills=copy.totalKills;assert(E.valid(copy));E.migrate(copy);assert.equal(copy.phase,'fight');assert.equal(copy.stage,3);assert.equal(copy.gold,oldGold);assert.equal(copy.heroes[0].level,oldLevel);assert.equal(copy.totalKills,oldKills);assert(E.valid(copy));assert.equal(E.totalRooms(copy),5);assert(!E.valid({version:1}));
 // High-strength expedition through the final three-floor location, including ascent.
-let big=fullyLearned();big.unlocked=LAST;big.heroes.forEach(h=>{h.level=250;h.skills=[100,100,100];h.hp=E.stats(big,h).maxHP});big.phase='rest';big.phaseTotal=1;big.phaseLeft=1;E.DUNGEONS.slice(0,LAST).forEach(d=>big.clears[d.id]=1);E.tick(big,()=>.5);assert.equal(big.zone,LAST);assert.equal(big.layout.floors.length,3);const seedBefore=big.layout.seed,floorCounts=big.layout.floors.map(f=>f.order.length),planned=E.totalRooms(big);
+let big=fullyLearned();big.unlocked=LAST;big.heroes.forEach(h=>{h.level=250;h.skills=[100,100,100];h.trainingRanks={power:30,vitality:30,guard:30,focus:20};h.hp=E.stats(big,h).maxHP});big.phase='rest';big.phaseTotal=1;big.phaseLeft=1;E.DUNGEONS.slice(0,LAST).forEach(d=>big.clears[d.id]=1);E.tick(big,()=>.5);assert.equal(big.zone,LAST);assert.equal(big.layout.floors.length,3);const seedBefore=big.layout.seed,floorCounts=big.layout.floors.map(f=>f.order.length),planned=E.totalRooms(big);
 const down=new Set(),up=new Set();let saveVerified=false;
 for(let i=0;i<10000&&big.phase!=='rest';i++){if(big.phase==='exit')up.add(big.floor);else down.add(big.floor);E.tick(big,()=>.5);if(!saveVerified&&big.floor===1){big=JSON.parse(JSON.stringify(big));assert(E.valid(big));assert.equal(big.layout.seed,seedBefore);E.migrate(big);saveVerified=true}}
 assert.equal(big.phase,'rest');assert.equal(big.roomsDone,planned);assert.equal(big.floorsDone,3);assert.equal(big.clears[LAST],1);assert.equal(big.kills[E.DUNGEONS[LAST].boss],1);assert.equal(down.size,3);assert.equal(up.size,3);
@@ -144,8 +145,8 @@ const oldCopy=JSON.parse(JSON.stringify(older));E.migrate(oldCopy);assert.equal(
 const autoCopy=JSON.parse(JSON.stringify(older));autoCopy.autoEquip=true;E.migrate(autoCopy);assert.equal(autoCopy.heroes[0].gear.weapon.id,6103);assert.equal(autoCopy.heroes[1].gear.weapon.id,6105);assert.equal(autoCopy.bag.length,0);
 const persisted=JSON.parse(JSON.stringify(merchant));E.migrate(persisted);assert.deepEqual(persisted,merchant);
 // Offline and live use the same drop path; with auto-equip on, no ordinary trash remains.
-const idle=fullyLearned();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert.equal(idle.bag.length,0);
-const manual=fullyLearned();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=28);assert(manual.autoSellCount>0);assert.equal(new Set(manual.bag.map(g=>g.hero+':'+g.slot)).size,manual.bag.length);
+const idle=fullyLearned();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert(idle.bag.every(g=>!E.autoSellRarity(idle,g.rarity)||g.kept));
+const manual=fullyLearned();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=200);assert(manual.autoSellCount>0);const sellable=manual.bag.filter(g=>E.autoSellRarity(manual,g.rarity));assert.equal(new Set(sellable.map(g=>g.hero+':'+g.slot)).size,sellable.length);
 console.log('Auto-sale, equal gear, per-owner/slot isolation, upgrades, manual overrides, protected unequip, old-save migration, gold accounting and offline loot verified.');
 
 // Class ability system: independent toggles, cooldowns, actual effects, save compatibility.
@@ -243,13 +244,30 @@ const counts=E.BIOMES.map((_,i)=>E.DUNGEONS.filter(d=>d.terrain===i).length);
 assert.deepEqual(counts,[14,15,16,17,18,18,18,18,19,19,20,20,20]);assert.equal(new Set(E.DUNGEONS.map(d=>d.name)).size,232);assert.equal(new Set(E.DUNGEONS.map(d=>d.boss)).size,232);assert.equal(new Set(E.DUNGEONS.flatMap(d=>[...d.enemies,d.boss])).size,394);
 const v09=freshInitial();delete v09.worldVersion;delete v09.progressionVersion;delete v09.routeVersion;delete v09.expeditionLevel;delete v09.expeditionMode;v09.ember=100;delete v09.crystals;v09.autoRoute=false;v09.zone=6;v09.unlocked=7;v09.pinnedZone=6;v09.queuedZone=7;v09.clears={0:2,1:1,5:1,6:1};v09.heroes.forEach(h=>{delete h.abilityRanks;h.level=20;h.points=8;h.xp=Math.floor(36*Math.pow(h.level,1.34)/2);h.skills=[3,4,5]});v09.heroes[0].abilityAuto.guard_break=false;
 const oldLayout=JSON.stringify(v09.layout),oldGold10=v09.gold;assert(E.valid(v09));E.migrate(v09);assert.equal(v09.zone,E.LEGACY_ZONE_MAP[6]);assert.equal(v09.unlocked,E.LEGACY_ZONE_MAP[7]);assert.equal(v09.farmBiome,null);assert(v09.autoRoute);assert.equal(v09.crystals,100);assert(!Object.hasOwn(v09,"ember"));assert.deepEqual(v09.clears,{[E.LEGACY_ZONE_MAP[0]]:2,[E.LEGACY_ZONE_MAP[1]]:1,[E.LEGACY_ZONE_MAP[5]]:1,[E.LEGACY_ZONE_MAP[6]]:1});assert.equal(JSON.stringify(v09.layout),oldLayout);assert.equal(v09.gold,oldGold10);assert.equal(v09.heroes[0].level,20);assert.equal(v09.heroes[0].points,8);assert.deepEqual(v09.heroes[0].skills,[3,4,5]);assert(E.abilityUnlocked(v09.heroes[0],'guard_break'));assert(!E.abilityEnabled(v09.heroes[0],'guard_break'));assert(Math.abs(v09.heroes[0].xp/E.xpNeed(v09.heroes[0])-.5)<.01);const stable=JSON.stringify(v09);E.migrate(v09);assert.equal(JSON.stringify(v09),stable);
-// Complete campaign using default starter choices and no passive purchases or wisdom blessings.
-const originalRandom10=Math.random;let seed10=1234;const rand10=()=>((seed10=(Math.imul(seed10,1664525)+1013904223)>>>0)/4294967296);
-Math.random=rand10;try{const full=freshInitial(roster10);let levels=[],before=0;
- for(let i=0;i<160000&&!full.clears[LAST];i++){E.tick(full,rand10);if(full.totalClears!==before){assert.equal(full.expeditionBaseXP,E.expeditionBudget(full.zone));levels.push(full.heroes[0].level);before=full.totalClears}}
- assert.equal(Object.keys(full.clears).length,232);assert.equal(full.totalClears,232);assert.equal(full.retreats,0);assert.deepEqual(levels.slice(0,6),[2,3,4,5,6,7]);assert.equal(levels.at(-1),69);assert.equal(levels.at(-1)-levels.at(-13),3);assert.equal(full.heroes[0].points,68);assert.equal(full.totalXP,E.DUNGEONS.reduce((n,_,z)=>n+E.expeditionBudget(z),0));assert(E.valid(full));
+// The difficulty curve must stop an uninvested company, but a managed company
+// must be able to finish the *entire* campaign without arbitrary progression gates.
+const originalRandom10=Math.random;let seed10=2077;const rand10=()=>((seed10=(Math.imul(seed10,1664525)+1013904223)>>>0)/4294967296);
+Math.random=rand10;try{
+ const idleCampaign=freshInitial(roster10);
+ for(let i=0;i<60000&&!idleCampaign.stall;i++)E.tick(idleCampaign,rand10);
+ assert(idleCampaign.stall,'uninvested company should stall');assert.equal(idleCampaign.stall.zone,3);assert.equal(E.currentRoom(idleCampaign).kind,'boss');assert.equal(Object.keys(idleCampaign.clears).length,3);assert(idleCampaign.gold>0);assert(idleCampaign.retreats>0);const stalledZone=idleCampaign.stall.zone,cleared=Object.keys(idleCampaign.clears).length;
+ for(let i=0;i<5000;i++)E.tick(idleCampaign,rand10);
+ assert(idleCampaign.expeditionMode==='recovery');assert.equal(idleCampaign.stall.zone,stalledZone);assert.equal(Object.keys(idleCampaign.clears).length,cleared);assert(E.resumeProgression(idleCampaign));assert(!idleCampaign.stall);
+ seed10=2077;const full=freshInitial(roster10);let levels=[],before=0;
+ for(let i=0;i<220000&&!full.clears[LAST];i++){
+  if(i%10===0){
+   for(const h of full.heroes){for(const a of E.activeAbilities(h))if(!E.abilityUnlocked(h,a.id)&&E.canBuyAbility(h,a.id))E.buyAbility(full,h.id,a.id);for(const k of [0,1,2])if(h.points&&E.canBuyPassive(h,k))E.buySkill(full,h.id,k);}
+   for(const id of ['might','life','wealth'])if(full.bless[id]<10&&full.crystals>=E.blessingCost(full,id))E.buyBless(full,id);
+   for(const h of full.heroes)for(const id of ['power','guard','vitality','focus'])if(E.trainingRank(h,id)<(id==='focus'?3:Math.min(26,Math.ceil(h.level/2)))&&full.gold>=E.trainCost(h,id))E.train(full,h.id,id);
+   if(!E.autoSellRarity(full,'rare'))E.setAutoSellRarity(full,'rare',true);
+   if(full.stall&&full.expeditionMode==='recovery'&&full.phase==='rest')E.resumeProgression(full);
+  }
+  E.tick(full,rand10);
+  if(full.totalClears!==before){if(full.expeditionMode==='progression'){assert.equal(full.expeditionBaseXP,E.expeditionBudget(full.zone));levels.push(full.heroes[0].level)}before=full.totalClears}
+ }
+ assert.equal(Object.keys(full.clears).length,232);assert.equal(E.liberatedCount(full),13);assert.equal(Object.keys(full.liberated).length,13);assert(full.trainingGold>0);assert(full.heroes.every(h=>E.trainingRank(h,'power')>5));assert.deepEqual(levels.slice(0,6),[2,3,4,5,6,7]);assert(E.valid(full));console.log('Invested campaign completed in '+full.seconds+' game seconds; uninvested party stalled at dungeon '+(stalledZone+1)+'.')
 }finally{Math.random=originalRandom10}
-console.log('Skill points, prerequisites, active unlocks, passive stats, real cooldown reductions, independent saves, 178 new unique bosses, all 232 clears, one level per first dungeon and 3–4 clears per late level verified.');
+console.log('Skill trees, all 232 conquests, gold training, real progression stalls and safe recovery farming verified.');
 
 // v0.11: crystal migration, six castle build tiers, biome-only farming,
 // recovery from party-wide stuns and a persistent manual rally.
@@ -279,3 +297,27 @@ for(let i=0;i<25;i++){E.tick(mana.s,()=>.5);assert(mana.h.mp>=0&&mana.h.mp<=E.ma
 const manaSaved=JSON.parse(JSON.stringify(mana.s));E.migrate(manaSaved);assert.equal(manaSaved.heroes[1].mp,mana.h.mp);manaSaved.phase='rest';manaSaved.phaseLeft=1;E.tick(manaSaved,()=>.5);assert(manaSaved.heroes.every(h=>h.mp===E.maxMP(h)));
 const deplete=scenario('healer','dawnlight');deplete.h.mp=0;deplete.s.heroes[0].hp=0;deplete.s.combat.party[0].stun=4;assert(!E.tick(deplete.s,()=>.5).used.includes('Dawnlight'));assert(deplete.h.mp>=0);assert.equal(deplete.s.phase,'fight');
 console.log('All ability MP costs, depletion, basic attack regeneration, no negative MP, save persistence, castle refill, old dungeon IDs, legacy XP budget, sector sizes and 232 unique destinations verified.');
+
+// v0.14: persistent economy, rarity whitelists, actual affix effects, and one-time liberation.
+const aState=fullyLearned(),aHero=aState.heroes[0];let rollout=0,seed14=199;const rng14=()=>((seed14=(Math.imul(seed14,1664525)+1013904223)>>>0)/4294967296);
+for(const rarity of E.RARITIES)for(let n=0;n<100;n++){
+ const g=E.generateGear(7000+rollout++,aHero.id,'weapon',20,rarity.id,'sword',rng14);
+ assert(g.affixes.length>=rarity.min&&g.affixes.length<=rarity.max);
+ assert.equal(new Set(g.affixes.map(a=>a.id)).size,g.affixes.length);
+ assert(g.affixes.every(a=>a.value>0&&a.tier>=1&&a.tier<=3));
+ for(const d of E.AFFIXES){assert.equal(g[d.id]||0,(g.base[d.id]||0)+g.affixes.filter(a=>a.id===d.id).reduce((n,a)=>n+a.value,0))}
+}
+assert.equal(E.lootRarity(()=>0,false,30),'legendary');assert.equal(E.lootRarity(()=>0,false,1),'rare');
+const originalA=E.generateGear(9000,aHero.id,'weapon',5,'rare','sword',rng14),betterA={...originalA,id:9001,atk:originalA.atk+100};
+E.receiveGear(aState,originalA);E.receiveGear(aState,betterA);assert(aState.bag.some(g=>g.id===9000));assert(!E.autoSellRarity(aState,'rare'));let goldA=aState.gold;
+assert(E.setAutoSellRarity(aState,'rare',true));assert(!aState.bag.some(g=>g.id===9000));assert.equal(aState.gold,goldA+E.value(originalA));assert.equal(aHero.gear.weapon.id,9001);
+assert(E.setAutoSellRarity(aState,'rare',false));E.receiveGear(aState,{...originalA,id:9002});assert(E.setGearKept(aState,9002,true));E.setAutoSellRarity(aState,'rare',true);assert(aState.bag.some(g=>g.id===9002));E.setGearKept(aState,9002,false);assert(!aState.bag.some(g=>g.id===9002));
+const training=fullyLearned();training.gold=10000;const th=training.heroes[0],sp=th.points;for(const t of E.TRAININGS){const before=training.gold,cost=E.trainCost(th,t.id),rank=E.trainingRank(th,t.id);assert(E.train(training,th.id,t.id));assert.equal(training.gold,before-cost);assert.equal(E.trainingRank(th,t.id),rank+1);assert(E.trainCost(th,t.id)>cost)}assert.equal(th.points,sp);assert(training.trainingGold>0);assert(!E.train(training,th.id,'invalid'));training.gold=0;assert(!E.train(training,th.id,'power'));
+const lib=fullyLearned(),reward=E.liberationReward(0);assert(!E.liberate(lib,0));for(const z of FIRST_BIOME)lib.clears[z]=1;assert(E.liberate(lib,0));assert.equal(lib.gold,reward.gold);assert.equal(lib.crystals,reward.crystals);assert(!E.liberate(lib,0));assert.equal(lib.gold,reward.gold);assert.equal(E.liberatedCount(lib),1);
+const old14=fullyLearned();delete old14.economyVersion;old14.heroes[0].gear.weapon={...blade(9003,10),rarity:'rare'};old14.clears=Object.fromEntries(FIRST_BIOME.map(z=>[z,1]));const old14Gold=old14.gold;E.migrate(old14);assert.equal(old14.heroes[0].gear.weapon.base.atk,10);assert(old14.heroes[0].gear.weapon.affixes.length>=3);assert.equal(old14.gold,old14Gold);assert(old14.liberated[0]);const stable14=JSON.stringify(old14);E.migrate(old14);assert.equal(JSON.stringify(old14),stable14);
+const blocked=fullyLearned();blocked.phase='fight';blocked.round=E.retreatLimit(blocked)-1;blocked.combat.enemies=[{...blocked.combat.enemies[0],hp:100000000,maxHP:100000000,atk:1,def:0,x:55,y:34,range:9}];let res=E.tick(blocked,()=>.5);assert(res.retreated);assert.equal(blocked.phase,'exit');assert(blocked.stall);assert.equal(blocked.totalClears,0);assert.equal(blocked.retreats,1);const blockedSaved=JSON.parse(JSON.stringify(blocked));E.migrate(blockedSaved);assert.deepEqual(blockedSaved.stall,blocked.stall);assert(E.resumeProgression(blockedSaved));assert(!blockedSaved.stall);
+console.log('500 randomized affix items, unique rolls and stat totals, per-rarity autosell, protection, four training paths, restored biome rewards, migration and safe retreat verified.');
+
+assert.equal(E.SHARDS.length,13);assert.equal(new Set(E.SHARDS.map(s=>s.name)).size,13);assert.equal(new Set(E.SHARDS.map(s=>s.color)).size,13);
+const oldRandom14=Math.random;try{for(const start of [3,11,44,126,2077,4519,7001,278912]){let seed=start;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);Math.random=rand;const u=E.initial(roster10);for(let i=0;i<10000&&!u.stall;i++)E.tick(u,rand);assert.equal(u.stall?.zone,3,'seed '+start);assert.equal(E.currentRoom(u).kind,'boss');assert.equal(Object.keys(u.clears).length,3)}}finally{Math.random=oldRandom14}
+console.log('Eight uninvested starting parties stall at the fourth dungeon boss; 13 distinct Sunheart shard themes verified.');
