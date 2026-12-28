@@ -271,3 +271,9 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 @media(max-width:530px){#sunheartCanvas{width:78px;height:78px}.sunheart-reconstruction{gap:10px}.shard-status{font-size:.82rem}.region-shard{font-size:.65rem}}
 .conquest-region.liberated{border-color:var(--shard-color,#9af7cb);box-shadow:0 0 12px color-mix(in srgb,var(--shard-color,#9af7cb) 35%,transparent)}
 .effective-affixes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.effective-affixes span{font-size:.76rem;padding:5px 7px;background:#122641;border:1px solid #587092;border-radius:4px;color:#c5d8eb}
+.cosmic-navigation{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px;padding:16px 18px;background:linear-gradient(115deg,#202f57,#121f39);border-color:#536e98}
+.cosmic-navigation h3{margin:5px 0;font-size:1.2rem;color:#e8dbb5}
+.cosmic-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;justify-content:flex-end}
+.cosmic-controls label{display:flex;flex-direction:column;gap:3px;color:#b5c5e0;font-size:.8rem}
+.cosmic-controls input{width:87px;background:#142440;border:1px solid #6680a9;color:#f2e8ce;border-radius:5px;padding:7px;font:inherit}
+@media(max-width:640px){.cosmic-navigation{align-items:stretch;flex-direction:column}.cosmic-controls{justify-content:flex-start}.cosmic-controls button{flex:1 1 auto}}

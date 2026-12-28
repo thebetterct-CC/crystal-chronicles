@@ -32,7 +32,7 @@
   <form id="creationForm"><div id="creationCards" class="creation-cards"></div><div id="compositionNote" class="title-notice"></div><button class="primary wide create-start" type="submit" id="beginAdventure">Begin Adventure</button></form>
  </div>
  <div id="titleClosed" class="title-closed" hidden><h2>Game closed</h2><p>Your saved adventures remain on this device. You can safely close this tab.</p><button class="secondary" data-title-choice="home">Return to title</button></div>
- <div class="title-version"><span>CRYSTAL CHRONICLES</span><span>v0.14 · WANDERERS OF THE VEIL</span></div>
+ <div class="title-version"><span>CRYSTAL CHRONICLES</span><span>v0.15 · WORLDS OF THE CRYSTAL</span></div>
  </div>
 </div>
 </section>
@@ -54,13 +54,14 @@
 <div class="panel log-panel"><div class="panel-title"><h3>Adventure journal</h3><span class="subtle">LIVE</span></div><div id="combatLog" role="log" aria-live="off"></div></div>
 </div>
 </div>
-<div class="panel chapter-panel"><div class="chapter-icon">✦</div><div><div class="eyebrow">THE SHATTERED DAWN</div><h3 id="chapterTitle">A light beneath the roots</h3><p id="chapterText">The Sunheart has fractured, and the wilds are stirring. Four strangers follow its fading sparks into the Mosswood.</p></div><button class="secondary" data-tab="dungeons">World map</button></div>
+<div class="panel chapter-panel"><div class="chapter-icon">✦</div><div><div class="eyebrow">THE SHATTERED DAWN</div><h3 id="chapterTitle">A light beneath the roots</h3><p id="chapterText">The Crystal is reality itself. Its worlds are shards, corrupted and fading. Four strangers begin the long restoration in the Mosswood.</p></div><button class="secondary" data-tab="dungeons">World map</button></div>
 </section>
 <section id="dungeons" class="screen">
  <div class="section-label"><span>WORLD MAP</span><span id="dungeonCount" class="subtle"></span></div>
- <div class="conquest-heading"><h2>Atlas of the Shattered Dawn</h2><button id="worldOverviewBtn" class="secondary compact" aria-pressed="false">World conquest</button></div>
+ <div class="conquest-heading"><h2>Atlas of the Crystal</h2><button id="worldOverviewBtn" class="secondary compact" aria-pressed="false">World conquest</button></div>
+ <div class="panel cosmic-navigation"><div><span class="eyebrow">THE CRYSTAL · INFINITE WORLDS</span><h3 id="atlasWorldName"></h3><div class="subtle" id="atlasWorldStatus"></div></div><div class="cosmic-controls"><button class="secondary compact" id="worldBack">Previous world</button><label>World <input id="worldJump" type="number" min="1" max="1" value="1" aria-label="Go to discovered world"></label><button class="secondary compact" id="worldNext">Next world</button><button class="secondary compact" id="worldLive">Current world</button></div></div>
  <div id="worldOverview" hidden>
-  <div class="panel conquest-summary"><div class="sunheart-reconstruction"><canvas id="sunheartCanvas" width="144" height="144" aria-label="Sunheart crystal reconstruction"></canvas><div class="sunheart-progress"><h3>Sunheart reconstruction</h3><div id="shardStatus" class="shard-status"></div><div class="subtle" id="worldConquestStatus"></div><div id="worldConquestMeter"></div></div></div></div>
+  <div class="panel conquest-summary"><div class="sunheart-reconstruction"><canvas id="sunheartCanvas" width="144" height="144" aria-label="World-shard restoration"></canvas><div class="sunheart-progress"><h3>World-shard restoration</h3><div id="shardStatus" class="shard-status"></div><div class="subtle" id="worldConquestStatus"></div><div id="worldConquestMeter"></div></div></div></div>
   <div id="worldConquestGrid" class="conquest-regions"></div>
   <div class="atlas-legend"><span><b class="check-icon">✓</b> Cleared</span><span><i class="legend-current"></i> Current expedition</span><span>◈ Unconquered</span><span>▧ Locked</span></div>
   <button class="secondary" id="overviewLive">Return to live expedition</button>
@@ -85,7 +86,7 @@
 </main>
 <nav class="nav" aria-label="Game navigation"><button class="tab active" data-tab="adventure"><span>⚔</span>Explore</button><button class="tab" data-tab="party"><span>♟</span>Party<b id="skillPointBadge"></b></button><button class="tab" data-tab="camp"><span>♜</span>Castle</button><button class="tab" data-tab="codex"><span>▤</span>Codex</button></nav>
 <div id="toast" class="toast" role="status"></div>
-<dialog id="settingsDialog"><div class="panel-title"><h2>Settings</h2><button class="icon-btn" id="closeSettings" aria-label="Close">×</button></div><p class="intro">Crystal Chronicles v0.14 · Wanderers of the Veil</p><div class="settings-actions"><button id="returnTitleBtn" class="primary">Save &amp; return to title</button><button id="exportBtn" class="secondary">Export save</button><button id="importBtn" class="secondary">Import save</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="resetBtn" class="danger">Reset this save</button></div><p class="minor">Three independent local save slots. Each adventure can progress offline for up to eight hours. Export a backup for another device.</p><p class="minor">No accounts, paid currency, ads or mandatory prestige.</p></dialog>
+<dialog id="settingsDialog"><div class="panel-title"><h2>Settings</h2><button class="icon-btn" id="closeSettings" aria-label="Close">×</button></div><p class="intro">Crystal Chronicles v0.15 · Worlds of the Crystal</p><div class="settings-actions"><button id="returnTitleBtn" class="primary">Save &amp; return to title</button><button id="exportBtn" class="secondary">Export save</button><button id="importBtn" class="secondary">Import save</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="resetBtn" class="danger">Reset this save</button></div><p class="minor">Three independent local save slots. Each adventure can progress offline for up to eight hours. Export a backup for another device.</p><p class="minor">No accounts, paid currency, ads or mandatory prestige.</p></dialog>
 <dialog id="offlineDialog"><h2>Welcome back, adventurer</h2><p class="intro" id="offlineText"></p><button class="primary wide" id="offlineClose">Continue expedition</button></dialog>
 <script src="engine.js"></script><script src="saves.js"></script><script src="atlas.js"></script><script src="game.js"></script>
 </body></html>
