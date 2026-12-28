@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const Atlas=typeof module!=='undefined'?require('./atlas.js'):root.CrystalAtlas;
 const HEROES=[
  {id:'sword',name:'Kael',job:'Vanguard',hp:110,atk:15,def:7,color:'#d9a366',ability:'Guard Break',skills:[['Might','+3 attack per rank','atk',3],['Iron Resolve','+12 maximum HP','hp',12],['Bulwark','+2 defense','def',2]]},
  {id:'mage',name:'Lyra',job:'Arcanist',hp:70,atk:22,def:2,color:'#b99cea',ability:'Starfire',skills:[['Astral Force','+4 attack per rank','atk',4],['Ward','+10 maximum HP','hp',10],['Arcane Aegis','+2 defense','def',2]]},
@@ -283,7 +284,7 @@ function emptyGear(){return Object.fromEntries(EQUIPMENT_SLOTS.map(slot=>[slot.i
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 function validRoster(roster){return Array.isArray(roster)&&roster.length===4&&roster.every(r=>r&&typeof r.name==='string'&&r.name.trim().length>=1&&r.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(r.name)&&HEROES.some(c=>c.id===r.classId)&&(r.abilityId===undefined||r.abilityId===''||ABILITIES[r.classId].some(a=>a.id===r.abilityId)))}
 function makeHeroes(roster){const chosen=roster===undefined?HEROES.map(c=>({name:c.name,classId:c.id})):roster;if(!validRoster(chosen))throw new Error('Invalid party');return chosen.map((r,i)=>{const c=HEROES.find(d=>d.id===r.classId);return {id:HEROES[i].id,classId:c.id,name:r.name.trim(),level:1,xp:0,points:r.abilityId?0:1,skills:[0,0,0],abilityRanks:Object.fromEntries(ABILITIES[c.id].map(a=>[a.id,a.id===r.abilityId?1:0])),hp:c.hp,mp:MANA[c.id],gear:emptyGear(),abilityAuto:abilityMap({classId:c.id},true),abilityUses:abilityMap({classId:c.id},0)}})}
-function initial(roster){let s={version:1,worldVersion:3,cosmosVersion:1,restoredWorlds:{},farmWorld:0,progressionVersion:2,economyVersion:1,liberated:{},autoSellRarities:[...AUTO_SELL_DEFAULT],trainingGold:0,storageMissed:0,stall:null,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);s.phase='travel';s.phaseLeft=travelTime(0);s.phaseTotal=s.phaseLeft;s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;return s}
+function initial(roster){let s={version:1,roamVersion:1,worldVersion:3,cosmosVersion:1,restoredWorlds:{},farmWorld:0,progressionVersion:2,economyVersion:1,liberated:{},autoSellRarities:[...AUTO_SELL_DEFAULT],trainingGold:0,storageMissed:0,stall:null,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);startTravel(s,null);s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;return s}
 function def(h){const d=HEROES.find(x=>x.id===(h.classId||h.id));return h.name&&h.name!==d.name?{...d,name:h.name}:d}
 const RARITIES=[
  {id:'common',name:'Common',min:0,max:0},{id:'uncommon',name:'Uncommon',min:1,max:2},{id:'rare',name:'Rare',min:3,max:4},{id:'epic',name:'Epic',min:5,max:5},{id:'legendary',name:'Legendary',min:6,max:6}
@@ -355,7 +356,26 @@ function log(s,text,type=''){s.log.unshift({text,type});if(s.log.length>24)s.log
 const WORLD_POINTS=[[53,53],[104,42],[157,55],[201,40],[192,110],[113,121]];
 const TOWN=[39,116];
 const PHASES=['travel','explore','fight','loot','descend','exit','return','rest'];
-function travelTime(z){const d=dungeonAt(z);return 7+d.sectorIndex*2+Math.floor(d.terrain/3)*3}
+// Shared with the renderer: direct straight-line movement in each freely traversable
+// regional map, with edge crossings when the destination belongs to another map.
+const pointCache=new Map();
+function regionPoints(w,r){const key=w+':'+r;if(!pointCache.has(key)){pointCache.set(key,Atlas.biomePoints(r,BIOME_COUNTS[r],w));if(pointCache.size>130)pointCache.delete(pointCache.keys().next().value)}return pointCache.get(key)}
+function mapLocation(z){const d=dungeonAt(z),world=worldIndex(z);return {world,region:d.terrain,point:regionPoints(world,d.terrain)[d.localIndex+1]}}
+function planJourney(from,to){
+ const end=mapLocation(to),start=from===null?{...end,point:regionPoints(end.world,end.region)[0]}:mapLocation(from),legs=[];
+ const add=(loc,a,b)=>legs.push({world:loc.world,region:loc.region,from:[...a],to:[...b],duration:Math.max(3,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/20))});
+ if(start.world===end.world&&start.region===end.region)add(end,start.point,end.point);
+ else {const forward=to>from,right=forward?375:9,left=forward?9:375;add(start,start.point,[right,start.point[1]]);add(end,[left,end.point[1]],end.point)}
+ return {from,to,legs,total:legs.reduce((n,l)=>n+l.duration,0)}
+}
+function startTravel(s,from){s.journey=planJourney(from,s.zone);phase(s,'travel',s.journey.total)}
+function travelPosition(s,sub=0){
+ const location=mapLocation(s.zone);
+ if(s.phase!=='travel'||!s.journey||s.journey.to!==s.zone)return {...location,leg:null};
+ const legs=s.journey.legs;let elapsed=clamp(s.phaseTotal-s.phaseLeft+sub,0,s.journey.total);
+ for(let i=0;i<legs.length;i++){const l=legs[i];if(elapsed<l.duration||i===legs.length-1){const t=clamp(elapsed/l.duration,0,1);return {world:l.world,region:l.region,point:[l.from[0]+(l.to[0]-l.from[0])*t,l.from[1]+(l.to[1]-l.from[1])*t],leg:l}}elapsed-=l.duration}
+ return {...location,leg:null};
+}
 function phase(s,name,duration){s.phase=name;s.phaseLeft=duration;s.phaseTotal=duration}
 function seeded(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296}}
 function randomInt(rand,a,b){return a+Math.floor(rand()*(b-a+1))}
@@ -373,6 +393,7 @@ function generateLayout(z,seed){const d=dungeonAt(z),rand=seeded(seed),n=randomI
 function newExpedition(s){s.layout=generateLayout(s.zone,(Math.random()*4294967296)>>>0);s.floor=0;s.stage=0;s.roomsDone=0;s.floorsDone=0;s.layoutVersion=1;s.expeditionBaseXP=0;}
 function floorPlan(s){return s.layout.floors[s.floor]}
 function currentRoom(s){const f=floorPlan(s);return f.cells[f.order[s.stage]]}
+function revealedRoomIds(s){const f=floorPlan(s);return f.order.slice(0,s.stage+1)}
 function totalRooms(s){return s.layout.floors.reduce((n,f)=>n+f.cells.length,0)}
 // Orthogonal connected tree: route through actual corridors, including backtracking.
 function roomPath(f,from,to){if(from===to)return [from];const queue=[[from]],seen=new Set([from]);while(queue.length){const p=queue.shift(),id=p.at(-1);const adjacent=f.cells.filter(r=>r.parent===id||f.cells[id].parent===r.id);for(const r of adjacent){if(seen.has(r.id))continue;const next=[...p,r.id];if(r.id===to)return next;seen.add(r.id);queue.push(next)}}return [from]}
@@ -423,6 +444,13 @@ function migrate(s){
  if(!s.liberated)s.liberated={};
  if(s.cosmosVersion!==1){s.cosmosVersion=1;s.farmWorld=0;s.restoredWorlds={};if(worldCompleted(s,0)){s.restoredWorlds[0]=true;s.unlocked=Math.max(s.unlocked,WORLD_SIZE)}}
  if(!s.restoredWorlds)s.restoredWorlds={};if(!Number.isSafeInteger(s.farmWorld)||s.farmWorld<0)s.farmWorld=0;if(!Number.isFinite(s.trainingGold))s.trainingGold=0;if(!Number.isFinite(s.storageMissed))s.storageMissed=0;
+ if(s.roamVersion!==1){
+  s.roamVersion=1;
+  if(s.phase==='travel'){const fraction=s.phaseTotal?clamp(1-s.phaseLeft/s.phaseTotal,0,1):0;startTravel(s,null);s.phaseLeft=Math.max(1,Math.ceil(s.phaseTotal*(1-fraction)))}
+  if(s.phase==='return'){phase(s,'rest',4)}
+  for(const entry of s.log||[]){entry.text=entry.text.replace(/ · \d+ floor\(s\), \d+ rooms\.?/g,'').replace(/(Floor \d+|floor \d+) of \d+/g,'$1').replace(/Company leaves Sunheart Castle for/g,'Company sets out for').replace(/Returning to Sunheart Castle\./g,'Making camp outside the dungeon.').replace(/Arrived at Sunheart Castle\. Resting and resupplying\./g,'Resting and resupplying at camp.')}
+ }
+ if(s.phase==='travel'&&(!s.journey||s.journey.to!==s.zone||!Array.isArray(s.journey.legs)||!s.journey.legs.length))startTravel(s,null);
  if(!combatValid(s.combat))makeCombat(s,true);
  migrateAbilities(s);
  if(!Number.isFinite(s.autoSellCount))s.autoSellCount=0;
@@ -431,7 +459,7 @@ function migrate(s){
  if(typeof s.autoSell!=='boolean'){s.autoSell=true;pruneAllGear(s);for(const h of s.heroes)if(autoEquipEnabled(s,h))applyStoredUpgrades(s,h);}
  return s}
 function depart(s,rand=Math.random){
- const lv=partyLevel(s),fw=s.farmWorld??0;let chosen,biome=!s.autoRoute&&biomeCompleted(s,s.farmBiome,fw)?s.farmBiome:null,mode='progression';
+ const lv=partyLevel(s),fw=s.farmWorld??0,origin=s.zone;let chosen,biome=!s.autoRoute&&biomeCompleted(s,s.farmBiome,fw)?s.farmBiome:null,mode='progression';
  if(s.stall&&s.autoRoute){
   const sw=worldIndex(s.stall.zone),safe=[...worldDungeons(Math.max(0,sw-1)),...(sw?worldDungeons(sw):[])].filter(d=>s.clears[d.id]&&d.lvl<=s.stall.recoveryLevel+2&&d.id<s.stall.zone);
   const candidates=safe.slice(-6),pool=candidates.filter(d=>d.id!==s.zone);
@@ -443,18 +471,18 @@ function depart(s,rand=Math.random){
  }
  if(chosen===undefined||chosen<0)chosen=s.unlocked;
  delete s.expeditionBudgetOverride;s.zone=chosen;s.expeditionMode=mode;s.expeditionLevel=mode==='progression'?dungeonAt(chosen).lvl:mode==='farm'?Math.max(lv,dungeonAt(chosen).lvl):Math.max(1,Math.min(lv,s.stall?.recoveryLevel??lv,dungeonAt(chosen).lvl));
- s.failed=false;s.recovery=0;s.trips++;newExpedition(s);spawn(s);phase(s,'travel',travelTime(s.zone));
- log(s,'Company leaves Sunheart Castle for '+dungeonAt(s.zone).name+' · '+(mode==='progression'?'Expedition':mode==='farm'?'Scaled farm Lv. '+s.expeditionLevel:'Recovery farm Lv. '+s.expeditionLevel)+' · '+s.layout.floors.length+' floor(s), '+totalRooms(s)+' rooms.','good')
+ s.failed=false;s.recovery=0;s.trips++;newExpedition(s);spawn(s);startTravel(s,origin);
+ log(s,(worldIndex(origin)!==worldIndex(chosen)?'The party crosses into '+worldName(worldIndex(chosen))+'. ':'')+'The company sets out for '+dungeonAt(s.zone).name+'.','good')
 }
 function clearRoom(s,rand){const r=currentRoom(s);if(r.kind==='cache'){const coins=Math.round((12+ELevel(s)*7)*goldBoost(s)*economyGrowth(ELevel(s)));s.gold+=coins;s.totalGold+=coins;giveLoot(s,rand,false);log(s,'Treasure cache! +'+coins+' gold and an item.','rare')}else{for(const h of s.heroes){const m=stats(s,h).maxHP;h.hp=clamp(h.hp+Math.ceil(m*.6),0,m);restoreMP(h,Math.ceil(maxMP(h)*.35))}log(s,'Restored HP and MP at a sanctuary.','good')}s.roomsDone++;phase(s,'loot',2)}
 function ELevel(s){return (s.expeditionLevel||dungeonAt(s.zone).lvl)+Math.min(3,s.floor+Math.floor(s.stage/3))}
 function advancePhase(s,rand){switch(s.phase){
-case 'travel':phase(s,'explore',moveTime(s));log(s,'Entered '+dungeonAt(s.zone).name+' · Floor 1 of '+s.layout.floors.length+'.','good');break;
+case 'travel':phase(s,'explore',moveTime(s));log(s,'The party enters '+dungeonAt(s.zone).name+'.','good');break;
 case 'explore':{const r=currentRoom(s);if(r.kind==='cache'||r.kind==='shrine'){clearRoom(s,rand);break}phase(s,'fight',0);log(s,'Floor '+(s.floor+1)+' · Room '+(s.stage+1)+': '+(s.enemy.elite?'Elite ':'')+s.enemy.name+'.');break;}
 case 'loot': if(s.stage===floorPlan(s).order.length-1){if(s.floor===s.layout.floors.length-1){phase(s,'exit',exitTime(s));log(s,'Dungeon cleared. Retracing the route to the entrance.','good')}else{phase(s,'descend',3);log(s,'Floor cleared. Taking the stairs down.','good')}}else{s.stage++;spawn(s);phase(s,'explore',moveTime(s));}break;
-case 'descend':s.floor++;s.stage=0;spawn(s);phase(s,'explore',moveTime(s));log(s,'Entered floor '+(s.floor+1)+' of '+s.layout.floors.length+'.','good');break;
-case 'exit':if(s.floor>0){s.floor--;s.stage=floorPlan(s).order.length-1;phase(s,'exit',exitTime(s));log(s,'Ascending to floor '+(s.floor+1)+'.')}else{phase(s,'return',travelTime(s.zone));log(s,'Returning to Sunheart Castle.')}break;
-case 'return':phase(s,'rest',4);log(s,'Arrived at Sunheart Castle. Resting and resupplying.','good');break;
+case 'descend':s.floor++;s.stage=0;spawn(s);phase(s,'explore',moveTime(s));log(s,'Discovered a deeper level. Floor '+(s.floor+1)+'.','good');break;
+case 'exit':if(s.floor>0){s.floor--;s.stage=floorPlan(s).order.length-1;phase(s,'exit',exitTime(s));log(s,'Ascending to floor '+(s.floor+1)+'.')}else{phase(s,'rest',4);log(s,'The party makes camp outside '+dungeonAt(s.zone).name+'.','good')}break;
+case 'return':phase(s,'rest',4);log(s,'The party makes camp.','good');break;
 case 'rest':for(const h of s.heroes){h.hp=stats(s,h).maxHP;h.mp=maxMP(h)}depart(s,rand);break;
 }}
 function setAutoRoute(s,enabled){migrate(s);if(enabled){s.stall=null;s.autoRoute=true;s.farmBiome=null;log(s,'Automatic expeditions enabled for the next trip.','good');return true}return false}
@@ -697,6 +725,6 @@ function gearComparison(s,h,g){if(!g||g.hero!==h.id||!EQUIPMENT_SLOTS.some(x=>x.
 function sell(s,id){let i=s.bag.findIndex(g=>g.id===id);if(i<0)return false;let g=s.bag.splice(i,1)[0],v=value(g);s.gold+=v;s.totalGold+=v;return true}
 function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));if(s.running)for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
 function valid(s){return !!(s&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
-const API={WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+const API={regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
 if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
 })(globalThis);

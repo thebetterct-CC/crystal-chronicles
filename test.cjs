@@ -37,7 +37,7 @@ for(let z=0;z<E.DUNGEONS.length;z++){const d=E.DUNGEONS[z];for(let seed=0;seed<3
 }}
 assert.equal(min,5);assert.equal(max,24);assert(layouts.size>20);assert(branch);for(const t of ['cache','shrine','elite','stairs','boss'])assert(types.has(t));
 let s=fullyLearned();assert(E.valid(s));assert.equal(s.phase,'travel');assert(!E.selectBiome(s,0));
-let phases=new Set();for(let i=0;i<1000;i++){phases.add(s.phase);E.tick(s,()=>.5)}for(const p of ['travel','explore','fight','loot','exit','return','rest'])assert(phases.has(p),'Phase missing '+p);
+let phases=new Set();for(let i=0;i<1000;i++){phases.add(s.phase);E.tick(s,()=>.5)}for(const p of ['travel','explore','fight','loot','exit','rest'])assert(phases.has(p),'Phase missing '+p);
 assert(s.totalKills>0);assert(s.unlocked>=1);assert(s.crystals>=5);assert(s.heroes.every(h=>h.level>1));assert(s.trips>0);
 assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));{const h=s.heroes[1],cost=E.trainCost(h,'power'),gold=s.gold,atk=E.stats(s,h).atk;assert(E.train(s,h.id,'power'));assert.equal(s.gold,gold-cost);assert(E.stats(s,h).atk>atk);}
 // Complete the first biome before requesting scaled biome farming.
@@ -265,7 +265,7 @@ Math.random=rand10;try{
   E.tick(full,rand10);
   if(full.totalClears!==before){if(full.expeditionMode==='progression'){assert.equal(full.expeditionBaseXP,E.expeditionBudget(full.zone));levels.push(full.heroes[0].level)}before=full.totalClears}
  }
- assert.equal(Object.keys(full.clears).length,232);assert.equal(E.liberatedCount(full),13);assert.equal(Object.keys(full.liberated).length,13);assert(full.trainingGold>0);assert(full.heroes.every(h=>E.trainingRank(h,'power')>5));assert.deepEqual(levels.slice(0,6),[2,3,4,5,6,7]);assert(E.valid(full));console.log('Invested campaign completed in '+full.seconds+' game seconds; uninvested party stalled at dungeon '+(stalledZone+1)+'.')
+ assert.equal(Object.keys(full.clears).length,232);assert.equal(E.liberatedCount(full),13);assert.equal(Object.keys(full.liberated).length,13);assert(full.trainingGold>0);assert(full.heroes.every(h=>E.trainingRank(h,'power')>5));assert.deepEqual(levels.slice(0,3),[2,3,4]);assert(levels.slice(3,6).every((v,i)=>v>=5+i&&v<=7+i),'Early dungeon XP is consistent; recovery farming may add levels');assert(E.valid(full));console.log('Invested campaign completed in '+full.seconds+' game seconds; uninvested party stalled at dungeon '+(stalledZone+1)+'.')
 }finally{Math.random=originalRandom10}
 console.log('Skill trees, all 232 conquests, gold training, real progression stalls and safe recovery farming verified.');
 
@@ -335,3 +335,21 @@ const cosmos=fullyLearned();for(let z=0;z<E.WORLD_SIZE-1;z++)cosmos.clears[z]=1;
 cosmos.unlocked=E.WORLD_SIZE;cosmos.phase='rest';cosmos.phaseLeft=1;E.tick(cosmos,()=>.5);assert.equal(cosmos.zone,E.WORLD_SIZE);assert.equal(cosmos.expeditionLevel,E.dungeonAt(cosmos.zone).lvl);assert.equal(cosmos.expeditionMode,'progression');assert(E.valid(cosmos));assert(!E.selectBiome(cosmos,E.dungeonAt(cosmos.zone).terrain,1));assert(E.selectBiome(cosmos,0,0));cosmos.phase='rest';cosmos.phaseLeft=1;E.tick(cosmos,()=>.5);assert.equal(E.worldIndex(cosmos.zone),0);assert.equal(cosmos.expeditionMode,'farm');assert.equal(E.worldsRestored(cosmos),1);assert(E.setAutoRoute(cosmos,true));cosmos.phase='rest';cosmos.phaseLeft=1;E.tick(cosmos,()=>.5);assert.equal(cosmos.zone,E.WORLD_SIZE);
 const high=fullyLearned();high.heroes[0].level=1000;assert(E.stats(high,high.heroes[0]).atk>1e5);assert(E.trainingCap(high.heroes[0],'power')>30);assert(E.valid(JSON.parse(JSON.stringify(high))));
 console.log('Infinite world definitions, 4,640 distinct generated destinations, stable generation, shard reward idempotence, legacy save expansion, next-world travel, cross-world farming and high-number scaling verified.');
+
+// v0.16: point-to-point expeditions, field resting, and discovery-based dungeon maps.
+const direct=E.planJourney(0,5),p0=E.mapLocation(0),p5=E.mapLocation(5);
+assert.equal(direct.legs.length,1);assert.deepEqual(direct.legs[0].from,p0.point);assert.deepEqual(direct.legs[0].to,p5.point);
+assert.equal(direct.total,Math.max(3,Math.ceil(Math.hypot(p5.point[0]-p0.point[0],p5.point[1]-p0.point[1])/20)));
+assert.notDeepEqual(direct.legs[0].from,E.regionPoints(0,0)[0]);
+const across=E.planJourney(FIRST_BIOME.at(-1),FIRST_BIOME.length);assert.equal(across.legs.length,2);assert.equal(across.legs[0].region,0);assert.equal(across.legs[1].region,1);assert.deepEqual(across.legs[1].to,E.mapLocation(FIRST_BIOME.length).point);
+const crossing=E.planJourney(LAST,E.WORLD_SIZE);assert.equal(crossing.legs[0].world,0);assert.equal(crossing.legs.at(-1).world,1);
+const traveller=fullyLearned();traveller.zone=5;traveller.unlocked=5;traveller.journey=direct;traveller.phase='travel';traveller.phaseTotal=direct.total;traveller.phaseLeft=direct.total/2;
+const midway=E.travelPosition(traveller);assert.deepEqual(midway.point,p0.point.map((n,i)=>(n+p5.point[i])/2));
+const loadTravel=JSON.parse(JSON.stringify(traveller));assert(E.valid(loadTravel));E.migrate(loadTravel);assert.deepEqual(E.travelPosition(loadTravel),midway);
+const crossSave={...traveller,zone:FIRST_BIOME.length,unlocked:FIRST_BIOME.length,journey:across,phaseTotal:across.total,phaseLeft:across.total-across.legs[0].duration};assert.equal(E.travelPosition(crossSave).region,1);
+const legacyTrip=fullyLearned();delete legacyTrip.roamVersion;delete legacyTrip.journey;legacyTrip.phase='travel';legacyTrip.phaseTotal=20;legacyTrip.phaseLeft=10;legacyTrip.log.unshift({text:'Company leaves Sunheart Castle for Mosslight Hollow · 1 floor(s), 5 rooms.'},{text:'Entered Mosslight Hollow · Floor 1 of 1.'});
+E.migrate(legacyTrip);assert.equal(legacyTrip.roamVersion,1);assert.equal(legacyTrip.phase,'travel');assert(legacyTrip.journey&&legacyTrip.phaseLeft<=legacyTrip.phaseTotal);assert(!legacyTrip.log.some(l=>/floor\(s\)|Floor 1 of/i.test(l.text)));
+const legacyReturn=fullyLearned();delete legacyReturn.roamVersion;legacyReturn.phase='return';legacyReturn.phaseLeft=10;E.migrate(legacyReturn);assert.equal(legacyReturn.phase,'rest');
+const walker=fullyLearned();walker.heroes.forEach(h=>{h.level=25;h.skills=[70,70,70];h.hp=E.stats(walker,h).maxHP});let from=walker.zone,fieldCamp=false,returns=0;for(let i=0;i<2000&&walker.zone===from;i++){if(walker.phase==='rest')fieldCamp=true;if(walker.phase==='return')returns++;E.tick(walker,()=>.5)}assert(fieldCamp);assert.equal(returns,0);assert.equal(walker.zone,1);assert.equal(walker.journey.from,0);assert.equal(walker.journey.to,1);assert.deepEqual(walker.journey.legs[0].from,E.mapLocation(0).point);assert(E.valid(walker));
+const fog=fullyLearned();assert.equal(E.revealedRoomIds(fog).length,1);assert.equal(E.revealedRoomIds(fog)[0],0);fog.stage=2;assert.deepEqual(E.revealedRoomIds(fog),E.floorPlan(fog).order.slice(0,3));assert(!E.revealedRoomIds(fog).includes(E.floorPlan(fog).order.at(-1)));
+console.log('Direct journeys, region/world crossings, field camps, saved mid-path interpolation, legacy travel migration and hidden room discovery verified.');

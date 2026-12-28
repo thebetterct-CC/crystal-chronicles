@@ -21,6 +21,12 @@
   }
   return route;
  }
+ // Region paintings have map locations, not prescribed travel routes.
+ function biomePoints(terrain,count,world=0){
+  const points=biomeRoute(terrain,count);if(world===0)return points;
+  const mirror=(world+terrain)%2===1;
+  return points.map(([x,y],i)=>[Math.max(15,Math.min(369,(mirror?384-x:x)+((world*13+i*17)%13)-6)),Math.max(15,Math.min(208,y+((world*17+i*19)%11)-5))]);
+ }
  function markerState(state,id){return state.clears[id]?'cleared':id>state.unlocked?'locked':'open'}
- return {biomeRoute,markerState};
+ return {biomeRoute,biomePoints,markerState};
 });

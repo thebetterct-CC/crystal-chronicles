@@ -277,3 +277,10 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 .cosmic-controls label{display:flex;flex-direction:column;gap:3px;color:#b5c5e0;font-size:.8rem}
 .cosmic-controls input{width:87px;background:#142440;border:1px solid #6680a9;color:#f2e8ce;border-radius:5px;padding:7px;font:inherit}
 @media(max-width:640px){.cosmic-navigation{align-items:stretch;flex-direction:column}.cosmic-controls{justify-content:flex-start}.cosmic-controls button{flex:1 1 auto}}
+/* v0.16 — exploration first, only the bestiary uses conquest completion bars. */
+.codex-completion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px;margin:0 0 18px}
+.codex-completion-row{display:grid;gap:8px}.codex-completion-row>div:first-child{display:flex;justify-content:space-between;gap:10px;align-items:center}.codex-completion-row span{font-size:.82rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.codex-completion-row .meter{height:9px}.codex-completion-row .meter i{background:linear-gradient(90deg,#337b82,#a1e3d2)}
+.battle-panel .minor:not([hidden]){margin-top:10px}.conquest-region-info{gap:4px}.conquest-region-name strong{font-size:.81rem}.map-overview .conquest-pin.locked{opacity:.75}
+@media(max-width:560px){.codex-completion{grid-template-columns:1fr;gap:12px}.conquest-region-name strong{font-size:.75rem}}
+@media(min-width:800px){#dungeons .map-stage{width:min(100%,900px,max(480px,calc((100dvh - 375px) * 1.7778)))}}
