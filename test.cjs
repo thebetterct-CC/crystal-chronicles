@@ -761,3 +761,24 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(E.jobRank(legacy.heroes[0]),75);assert.equal(E.jobRank(legacy.heroes[1]),99)
  console.log('World gate, stored job promotion, legacy ranks and Rainbow Crystal Knight passed')
 }
+
+{
+ const M=require('./dist/motion')
+ const keys=[...E.JOBS.map(j=>j.id),'knight',...Array.from({length:9},(_,n)=>'e'+n)]
+ assert.deepEqual(Object.keys(M.rigs),keys)
+ for(const id of keys){
+  const [style,x,y,mask]=M.rigs[id]
+  assert(style&&x&&y&&mask.length%2===0&&mask.length>=6)
+  assert(mask.every(v=>v>=0&&v<=100))
+ }
+ const at=t=>M.pose(t,0,t*1000,0,true,true,true)
+ assert.equal(at(.24).pull,1);assert.equal(at(.40).push,1)
+ assert.equal(at(.2).recoil,0);assert(at(.56).recoil>.95)
+ assert.equal(at(.94).push,0);assert.equal(at(.85).focus,0)
+ for(let i=0;i<=120;i++){
+  const p=at(i/120)
+  for(const v of Object.values(p))if(typeof v==='number')assert(Number.isFinite(v))
+ }
+ assert.equal(M.pose(1,1,140,0,false,false,false,true).step,0)
+ console.log('27 battle rigs, stride, windup, casting, contact, recoil and recovery passed')
+}

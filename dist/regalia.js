@@ -44,8 +44,9 @@ function paintFitting(c,h,j,b){
  const p=E.SHARDS[b],demo=castingDemo,t=demo?(Date.now()-demo.time)/1650:2
  if(t<1){
   radiantCluster(c,275,166,75,b+1,true,p)
-  detailedHero(c,j.id,98,175,95,t<.6,1,105,h,showFuture)
-  Arts26.draw(c,demo.id,t,[109,125],[275,124])
+  const pose=Motion29.pose(t,0,Date.now(),0,true,true,false);pose.glow=true
+  detailedHero(c,j.id,98+pose.push*8-pose.pull*3,175-pose.focus*4,95,false,1,105,h,showFuture,pose)
+  Arts26.draw(c,demo.id,(t-.25)/.74,[109,125],[275,124])
  }else{
   for(const x of [52,332])radiantCluster(c,x,181,42,b+1,true,p)
   if(!detailedHero(c,j.id,192,184,135,false,1,150,h,showFuture))heroSprite(c,j.id,192,186,3.4)
@@ -77,7 +78,7 @@ function gilt(f){
  }
  return gilding.get(f)
 }
-function paintRegalia(c,h,j,f,H,preview){
+function paintRegalia(c,h,j,f,H,preview,pose,key){
  const R=preview?99:rankFor(h,j),t=Date.now()/1000%6283,color=j.color
  const [trim,aura,motes,crest,halo,mantle]=finery.map(([key,r])=>R>=r&&worn(h,j,key))
  const tau=Math.PI*2,W=H*f.w/f.h
@@ -95,11 +96,12 @@ function paintRegalia(c,h,j,f,H,preview){
  }
  if(mantle)frame(c,ART.mantles?.[E.JOBS.indexOf(j)],0,-14+2*Math.sin(t*2),107,H<50?142:194)
  c.restore()
- if(trim){
+ if(pose)Motion29.render(c,f,key,H,pose,color,trim);
+ else if(trim){
   const edge=gilt(f),p=Math.max(.65,Math.round(H*.016))
   for(const [x,y] of [[p,0],[-p,0],[0,p],[0,-p]])frame(c,edge,x,y,H,W)
  }
- frame(c,f,0,0,H,W)
+ if(!pose)frame(c,f,0,0,H,W)
  c.save();c.scale(H/100,H/100)
  if(crest){
   c.translate(0,-102+1.3*Math.sin(2*t))

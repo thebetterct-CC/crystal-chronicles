@@ -59,8 +59,10 @@ const inWorld=()=>['travel','return','rest'].includes(state.phase);
 function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex','customize'].includes(name))return;if(!automatic&&name==='dungeons')followParty=false;if(!automatic&&name==='adventure'){followParty=true;floorView=false;}if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons'){const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;}if(name==="customize"&&activeTab!==name){customizeId=null;previewId=null}activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));render();window.scrollTo({top:0,behavior:'instant'})}
 function header(){ $('gold').textContent=fmt(state.gold);$('crystals').textContent=fmt(state.crystals);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
 const combatVictory=()=>state.phase==='loot'&&state.combat.enemies.length>0&&state.combat.enemies.every(e=>e.hp<=0)&&!['cache','shrine'].includes(E.currentRoom(state).kind);
+const arenaHP=new WeakMap();
 const arenaVisible=()=>state.phase==='fight'||combatVictory();
 function renderAdventure(){let d=E.dungeonAt(state.zone),e=state.enemy;
+ for(const h of state.heroes)arenaHP.set(h,E.stats(state,h).maxHP);
  const world=inWorld(),r=E.currentRoom(state),loc=E.travelPosition(state);
  const roomType={encounter:'Encounter',elite:'Elite encounter',cache:'Treasure cache',shrine:'Sanctuary',stairs:'Guarded stairs',boss:'Boss chamber'}[r.kind];
  const phaseNames={travel:'Travelling',explore:'Exploring the passages',fight:roomType,loot:r.kind==='shrine'?'Restoring vitality':'Collecting rewards',descend:'Descending into the depths',exit:state.failed?'Retreating to the entrance':'Returning to the entrance',return:'Making camp',rest:'Resting outside the dungeon'};
@@ -500,7 +502,8 @@ if(discovered&&r.kind==='stairs'){for(let j=0;j<4;j++)rect(c,x+7,y-2+j*3,8-j,1,p
 let en=entrance(f);rect(c,en[0]-4,en[1]-5,8,10,'#576c65');rect(c,en[0]-2,en[1]-3,4,6,'#e8c77b');label(c,state.floor?'UP':'EXIT',en[0],en[1]-7,'#e8d093',5);
 }
 function phaseFraction(){if(!state.phaseTotal)return 1;let frac=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000));return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
-function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&elapsed<250?2:0;let bob=Math.sin(Date.now()/140)*.8;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale,h))heroSprite(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
+function travelPose(i,moving){return moving?Motion29.pose(1,1,Date.now(),i*1.7,false,false,false):null}
+function partyAt(c,point,scale=.4,combat=false){let elapsed=Date.now()-animAt,shift=combat&&elapsed<250?2:0;let bob=Math.sin(Date.now()/140)*.8;let formation=combat?[[-5,3],[-13,-4],[-12,8],[-20,3]]:[[0,0],[-7,4],[-14,0],[-21,4]];for(let i=3;i>=0;i--){let h=state.heroes[i],o=formation[i];if(!detailedHero(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,36*scale,false,h.hp<=0?.45:1,36*scale,h,false,travelPose(i,state.phase==='explore'||state.phase==='exit')))heroSprite(c,E.jobOf(h).id,point[0]+o[0]+shift,point[1]+o[1]+bob,scale,h.hp<=0)}}
 function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false){
  const sub=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000)),loc=E.travelPosition(state,sub),w=live?loc.world:mapWorld;
  if(live)region=loc.region;
@@ -512,7 +515,7 @@ function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false
  if(loc.leg){c.save();c.setLineDash([2,4]);path(c,[pt,loc.leg.to],'#f8dfa8be',1.4);c.restore()}
  const [x,y]=pt,cx=Math.max(22,Math.min(362,x)),cy=Math.max(25,Math.min(202,y));
  c.save();c.fillStyle='#0b1424bb';c.beginPath();c.ellipse(cx,cy+2,17,5,0,0,Math.PI*2);c.fill();c.strokeStyle='#ffdda2';c.lineWidth=1;c.stroke();c.restore();
- const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=Math.sin(Date.now()/180+i)*.7;if(!detailedHero(c,E.jobOf(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18,h))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
+ const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=Math.sin(Date.now()/180+i)*.7;if(!detailedHero(c,E.jobOf(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18,h,false,travelPose(i,state.phase==='travel'||state.phase==='return')))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
  if(state.phase==='rest'){rect(c,cx+8,cy-6,3,5,'#f6a444');rect(c,cx+9,cy-8,1,4,'#fff0aa')}label(c,state.phase==='rest'?'CAMP':'PARTY',cx,Math.min(211,cy+15),'#ffeab7',6.5)
 }
 function drawDungeon(c){let t=E.dungeonAt(state.zone).terrain,f=E.floorPlan(state),r=E.currentRoom(state),p=center(r),fraction=phaseFraction(),pt=[p[0]+3,p[1]+6];roomMap(c,t);
@@ -543,14 +546,14 @@ function frame(c,f,x,y,height,maxWidth,alpha=1){
 }
 const heroIndex={sword:0,mage:1,ranger:2,healer:3};
 function heroSprite(c,id,x,y,size=1,dead=false,h){if(size>=.7&&detailedHero(c,id,x,y,36*size,false,dead?.4:1,36*size,h))return;legacyHeroSprite(c,E.JOBS.find(j=>j.id===id)?.base||id,x,y,size,dead)}
-function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2,h,preview=false){
+function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2,h,preview=false,pose=null){
  const j=E.JOBS.find(j=>j.id===id),advanced=j?.biome>=0;
  const knight=h&&ART.knight&&E.knightUnlocked(h)&&h.rainbowKnight!==false;
  const f=knight?ART.knight:advanced?ART.jobs?.[j.biome]:ART.heroes?.[heroIndex[id]+(action?4:0)];
  if(!f)return false;
  c.save();c.translate(x,y);c.globalAlpha*=alpha;
  if(action&&(advanced||knight))c.rotate(.09);
- if(h)paintRegalia(c,h,j,f,Math.min(height,width*f.h/f.w),preview);
+ if(h)paintRegalia(c,h,j,f,Math.min(height,width*f.h/f.w),preview,pose,knight?'knight':id);
  else frame(c,f,0,0,height,width);
  c.restore();return true
 }
@@ -606,54 +609,88 @@ function strokeArc(c,x,y,r,color,progress){
 function floatingText(c,str,x,y,color,alpha,size=9){
  c.save();c.globalAlpha=alpha;c.font='bold '+size+'px system-ui';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#10121e';c.lineWidth=2.4;c.strokeText(str,x,y);c.fillStyle=color;c.fillText(str,x,y);c.restore()
 }
-function drawArena(c){
- const t=E.dungeonAt(state.zone).terrain,combat=state.combat,now=Date.now(),time=now;
+// Reuse the static painting and lighting while the combatants move.
+let arenaPlate=null
+function paintPlate(t){
+ const im=ART.bg[t===12?2:t<6?0:1]
+ if(arenaPlate?.terrain===t&&arenaPlate.loaded===im.complete)return arenaPlate.canvas
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=432
+ const c=canvas.getContext('2d');c.scale(2,2);c.imageSmoothingEnabled=false
  backdrop(c,t);
  // Gentle atmospheric glow, ground haze and a darkened frame for readable combat.
  const ground=c.createLinearGradient(0,100,0,216);ground.addColorStop(0,'#10152100');ground.addColorStop(.65,'#10152135');ground.addColorStop(1,'#101521a0');c.fillStyle=ground;c.fillRect(0,100,384,116);
  const vignette=c.createRadialGradient(192,108,75,192,108,235);vignette.addColorStop(0,'#060d1800');vignette.addColorStop(1,'#060d18b0');c.fillStyle=vignette;c.fillRect(0,0,384,216);
+ arenaPlate={terrain:t,loaded:im.complete,canvas}
+ return canvas
+}
+function drawArena(c){
+ const t=E.dungeonAt(state.zone).terrain,combat=state.combat,now=Date.now(),time=now;
+ c.drawImage(paintPlate(t),0,0,384,216)
  for(let i=0;i<24;i++){const x=(i*79+time*.004*(i%3+1))%384,y=12+(i*31+Math.sin(time/1700+i)*7)%165;rect(c,x,y,i%5===0?2:1,1,i%3?'#f8d99a78':'#d7f9e78e')}
  const roundMs=1000,age=now-animAt,eventT=age/roundMs,show=eventT>=0&&eventT<.96;
- const moveT=Math.min(1,Math.max(0,(now-lastTick)/(roundMs*.46)));
- const pos=a=>[25+(a.px+(a.x-a.px)*moveT)*3.36,101+(a.py+(a.y-a.py)*moveT)*1.39];
+ // Never replay the last step during the victory hold. Attacking units
+ // plant their feet sooner, while advancing units keep moving all round.
+ const clock=combatVictory()?age/roundMs:(now-lastTick)/roundMs;
+ const casts=show?combat.casts||[]:[];
+ const moves=new Map(),events=show?combat.events:[];
+ const direct=ev=>!['Burning','Poison','Decay','Regrowth','Recovery'].includes(ev.skill);
+ const busy=new Set([...events.filter(direct).map(ev=>ev.from),...casts.map(a=>a.from)]);
+ for(const a of [...combat.party,...combat.enemies]){
+  const dx=(a.x-a.px)*3.36,dy=(a.y-a.py)*1.39,d=Math.hypot(dx,dy);
+  const u=Math.max(0,Math.min(1,clock/(busy.has(a.id)?.38:1)));
+  const travel=busy.has(a.id)?1-(1-u)**2:u;
+  const stride=clock>=1?0:Math.min(1,d/12)*Math.min(1,u*10,(1-u)*10);
+  moves.set(a,{point:[25+a.px*3.36+dx*travel,101+a.py*1.39+dy*travel],stride})
+ }
+ const pos=a=>moves.get(a).point;
  const units=[...combat.party.map(a=>({a,h:state.heroes.find(h=>h.id===a.id)})),...combat.enemies.map(a=>({a,e:a}))].sort((a,b)=>pos(a.a)[1]-pos(b.a)[1]);
- const byId=new Map(units.map(u=>[u.a.id,u])),events=show?combat.events:[];
+ const byId=new Map(units.map(u=>[u.a.id,u]));
  const incoming=id=>events.filter(ev=>ev.to===id);
  // Render depth-sorted actors; a short death fade preserves each actual finishing blow.
  for(const {a,h,e} of units){
-  let [x,y]=pos(a),hp=h?h.hp:e.hp,max=h?E.stats(state,h).maxHP:e.maxHP;
-  const hits=incoming(a.id),out=events.filter(ev=>ev.from===a.id),isHit=hits.some(ev=>ev.type==='attack'||ev.type==='hurt');
+  let [x,y]=pos(a),hp=h?h.hp:e.hp,max=h?(arenaHP.get(h)??E.stats(state,h).maxHP):e.maxHP;
+  const hits=incoming(a.id),out=events.filter(ev=>ev.from===a.id&&direct(ev)),isHit=hits.some(ev=>ev.type==='attack'||ev.type==='hurt');
   if(e&&hp<=0&&!(isHit&&eventT<.88))continue;
-  const stunned=h&&a.stun>0,alpha=stunned?.55:hp>0?1:h?.36:Math.max(0,1-eventT/.88);
-  const attacking=out.length&&eventT<.62,depth=.91+(a.y/68)*.15;
-  const height=(h?42:e.boss?70:e.elite?44:34)*depth;
+  const stunned=h&&a.stun>0,alpha=stunned?.55:hp>0?1:h?.36:1-Motion29.ease((eventT-.46)/.42);
+  const cast=casts.find(v=>v.from===a.id),acting=!stunned&&busy.has(a.id);
+  const depth=.91+(y-101)/630,height=(h?42:e.boss?70:e.elite?44:34)*depth;
   const target=out.length&&byId.get(out[0].to);
-  if(attacking&&target&&(e?.range<12||h&&E.def(h).id==='sword')){const tx=pos(target.a)[0];x+=Math.sign(tx-x)*Math.sin(Math.PI*Math.min(1,eventT/.65))*7}
-  if(isHit&&eventT>.22&&eventT<.55)x+=(h?-1:1)*Math.sin(eventT*35)*2;
-  const bob=hp>0&&!attacking?Math.sin(now/260+a.y)*.75:0;
+  const channel=!!cast||!!(e&&out.some(ev=>ev.type==='heal'||ev.type==='buff'));
+  const phase=(h?combat.party:combat.enemies).indexOf(a)*1.87+(e?2:0);
+  const pose=Motion29.pose(show?eventT:1,stunned||hp<=0?0:moves.get(a).stride,now,phase,acting,channel&&acting,isHit,!!stunned);
+  pose.glow=!cast||worn(h,E.jobOf(h),cast.id);
+  const facing=h?1:-1;
+  const melee=e?e.range<12:E.jobOf(h).base==='sword';
+  if(acting&&target&&target.a!==a)x+=Math.sign(pos(target.a)[0]-x)*(pose.push*(melee?7:2)-pose.pull*1.7);
+  x-=facing*pose.recoil*2.8;
+  const bob=(pose.breath*.72-pose.lift*.39+pose.pull*.85-pose.focus*1.6)*height/42;
   c.save();c.globalAlpha=alpha;c.fillStyle='#07101bb0';c.beginPath();c.ellipse(x,y+1,e?.boss?23:h?13:15,4.5,0,0,Math.PI*2);c.fill();c.restore();
   if(hp>0&&(a.guard||a.ward||a.chill||a.mark||a.root||a.burn||a.poison||a.decay||a.blind||a.expose||a.silence||a.regenRounds||a.inspired||h&&combat.rallied||e?.action==='Preparing strike')){
    c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':a.burn?'#ff6738':a.decay?'#a57ce7':a.poison||a.root||a.regenRounds?'#8ee177':a.silence||a.blind?'#b69ee9':a.expose?'#e2b998':a.inspired?'#ffe79d':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
   }
-  if(h){if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,attacking,alpha,attacking?53:38,h))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
-  else if(!frame(c,ART.enemies?.[enemyFrame(t,e)],x,y+bob,height,e.boss?95:50,alpha)){c.save();c.globalAlpha=alpha;enemySprite(c,t,e.boss,x,y,e.boss?1.3:.8);c.restore()}
+  if(h){if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,false,alpha,47,h,false,pose))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
+  else if(ART.enemies?.[enemyFrame(t,e)]){
+   const n=enemyFrame(t,e),f=ART.enemies[n];
+   c.save();c.translate(x,y+bob);c.globalAlpha*=alpha;
+   Motion29.render(c,f,'e'+n,Math.min(height,(e.boss?95:50)*f.h/f.w),pose,'#ffbe84');c.restore()
+  }else{c.save();c.globalAlpha=alpha;enemySprite(c,t,e.boss,x,y,e.boss?1.3:.8);c.restore()}
   if(hp>0){const w=e?.boss?44:h?26:22;rect(c,x-w/2-1,y+3,w+2,4,'#0b1421');rect(c,x-w/2,y+4,w*ratio(hp,max)/100,2,h?'#a7efbd':e.boss?'#ffb05b':'#ed8f82');
    if(h){rect(c,x-w/2-1,y+7,w+2,3,'#0b1421');rect(c,x-w/2,y+8,w*ratio(h.mp,E.maxMP(h))/100,1.5,'#71b4ff')}if(h)floatingText(c,stunned?'STUNNED '+a.stun+'s':E.def(h).name,x,y+15,stunned?'#f0cb91':'#f1e9c8',1,7);
    else if(e.boss)floatingText(c,e.name,x,y-height-4,'#ffe0a1',1);
   }else if(h)floatingText(c,'STUNNED '+a.stun+'s',x,y+12,'#f0cb91',.95,7);
  }
  // Attacks have distinct motion, color and timing instead of undifferentiated lines.
- const skip=paintCasts(c,show?combat.casts:[],byId,pos,eventT);
+ const skip=paintCasts(c,casts,byId,pos,(eventT-.25)/.74);
  for(const [i,ev] of events.entries()){
   if(skip.has(i))continue;
   const from=byId.get(ev.from),to=byId.get(ev.to);if(!from||!to)continue;
   const [ax,ay]=pos(from.a),[bx,by]=pos(to.a),role=from.h?E.def(from.h).id:'enemy',skill=ev.skill||'';
   const support=ev.type==='heal'||ev.type==='buff',magic=role==='mage'||role==='healer',ranged=magic||role==='ranger'||from.e?.range>12;
   const col=ev.type==='heal'?'#b6ffbb':ev.type==='buff'?'#a8d8ff':skill==='Burning'?'#ff9660':skill==='Poison'?'#97df76':skill==='Decay'?'#a57ce7':from.h&&E.jobOf(from.h).biome>=0?E.jobOf(from.h).color:skill==='Frostbind'?'#a9eeff':role==='mage'?'#d9acff':role==='enemy'?'#ff937c':'#ffe5a0';
-  const prog=Math.min(1,eventT/.48),fx=ax+(bx-ax)*prog,fy=ay-22+(by-ay)*prog;
+  const prog=Math.min(1,Math.max(0,(eventT-.31)/.22)),fx=ax+(bx-ax)*prog,fy=ay-22+(by-ay)*prog;
   c.save();c.globalAlpha=Math.max(0,1-eventT);c.shadowBlur=5;c.shadowColor=col;c.fillStyle=col;c.strokeStyle=col;
-  if(ranged&&eventT<.53&&ax!==bx){c.lineWidth=role==='ranger'?1.4:2;c.beginPath();c.moveTo(fx-(bx-ax)*.1,fy-(by-ay)*.1);c.lineTo(fx,fy);c.stroke();c.fillRect(fx-2,fy-2,4,4)}
-  if(eventT>.18&&eventT<.75){
+  if(ranged&&eventT>.31&&eventT<.54&&ax!==bx){c.lineWidth=role==='ranger'?1.4:2;c.beginPath();c.moveTo(fx-(bx-ax)*.1,fy-(by-ay)*.1);c.lineTo(fx,fy);c.stroke();c.fillRect(fx-2,fy-2,4,4)}
+  if(eventT>.43&&eventT<.83){
    const r=5+eventT*18;
    if(magic||support||skill==='Boss sweep'){c.beginPath();c.ellipse(bx,by-12,r,r*.75,0,0,Math.PI*2);c.stroke();for(let i=0;i<6;i++){let a=i*Math.PI/3+eventT*4;rect(c,bx+Math.cos(a)*r,by-12+Math.sin(a)*r,2,2,col)}}
    else strokeArc(c,bx,by,Math.max(5,r),col,eventT)
@@ -662,12 +699,12 @@ function drawArena(c){
  }
  for(const {a,h,e} of units){
   const hits=incoming(a.id),[x,y]=pos(a),dmg=hits.filter(ev=>ev.type==='attack'||ev.type==='hurt').reduce((n,ev)=>n+ev.amount,0),heal=hits.filter(ev=>ev.type==='heal').reduce((n,ev)=>n+ev.amount,0);
-  if(eventT>.28&&eventT<.96){let yy=y-(e?.boss?70:45)-eventT*12,alpha=Math.min(1,(1-eventT)*3);if(dmg)floatingText(c,'−'+dmg,x,yy,'#ffde97',alpha);if(heal)floatingText(c,'+'+heal,x,yy-(dmg?10:0),'#b2ffbe',alpha)}
+  if(eventT>.46&&eventT<.96){let yy=y-(e?.boss?70:45)-eventT*12,alpha=Math.min(1,(.96-eventT)*5);if(dmg)floatingText(c,'−'+dmg,x,yy,'#ffde97',alpha);if(heal)floatingText(c,'+'+heal,x,yy-(dmg?10:0),'#b2ffbe',alpha)}
  }
- if(combatVictory()){c.save();c.textAlign='center';c.font='bold 17px Georgia';c.fillStyle='#f9dda3';c.strokeStyle='#111725';c.lineWidth=3;c.strokeText('VICTORY',192,27);c.fillText('VICTORY',192,27);c.restore()}
+ if(combatVictory()&&eventT>.65){c.save();c.textAlign='center';c.font='bold 17px Georgia';c.fillStyle='#f9dda3';c.strokeStyle='#111725';c.lineWidth=3;c.strokeText('VICTORY',192,27);c.fillText('VICTORY',192,27);c.restore()}
 }
 let lastDraw=0;
-function draw(now=0){if(state&&!document.hidden&&now-lastDraw>32){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
+function draw(now=0){if(state&&!document.hidden&&((activeTab==='adventure'&&arenaVisible()&&!floorView)||activeTab==='customize'&&customizeId||now-lastDraw>32)){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
 /* Hand-drawn original title illustration: starfield, broken mountain sanctuary, Sunheart crystal. */
 function drawTitleArt(){const cv=$('titleCanvas'),c=cv.getContext('2d');c.save();c.scale(2,2);c.imageSmoothingEnabled=false;let seed=61881;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const sky=c.createLinearGradient(0,0,0,240);sky.addColorStop(0,'#07112c');sky.addColorStop(.55,'#1d3464');sky.addColorStop(1,'#5e7790');c.fillStyle=sky;c.fillRect(0,0,320,240);

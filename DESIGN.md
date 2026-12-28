@@ -195,3 +195,7 @@ Each job caps at 588 victories. Active and stored jobs contribute once per hero.
 Training uses six battle victories per rank through 32. After that each successful dungeon, including farming, gives one point to each equipped job. Reaching rank 32 + n requires 2n + round(538 × (n/67)²) dungeon points. The final 672-point threshold and three restored worlds are both required. A job awaiting the world milestone banks its progress even when unequipped. Worlds count across the adventure. Prior ranks carry over once, including mastery.
 
 All-job mastery automatically equips the Rainbow Crystal Knight appearance for that hero. The Customize switch restores the usual sprites without changing abilities. The theme setting is local to the browser and shared by the three save slots.
+
+## Battle Dance · v0.29
+
+The simulation still ticks once per second. The arena interpolates travel and poses on each animation frame. The renderer prepares reusable layers from the trimmed atlas frames, including separate feet, hands, weapons, jaws and wings. Attackers plant early, release at mid-round and recover before the next tick. Periodic damage and regeneration do not trigger fresh swings. Art previews share the combat poses. The renderer caches the lit battlefield, and gold trim follows the animated silhouette.

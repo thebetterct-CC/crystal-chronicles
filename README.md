@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.29 — Battle Dance
+
+Combat follows the display refresh cycle. Walking, strikes and casting use articulated parts for heroes and monsters. Replay an art in Customize to see the new motions.
+
 ## v0.28 — Prismatic Dawn
 
 Choose Classic or a job theme in Settings. Master all 17 jobs on one hero to wear Rainbow Crystal Knight armor on any job. Toggle the appearance in Customize.
