@@ -1,5 +1,5 @@
 # Crystal Chronicles — The Shattered Dawn
-## v0.18 — A Worthy Adversary (2026-12-28)
+## v0.19 — Crystal Mastery (2026-12-28)
 
 This is the complete, buildless browser-game source for the milestone release. The game uses original artwork and JavaScript, with no external dependencies.
 

@@ -312,3 +312,9 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 #report18,#guardianNote{padding:10px 12px;background:#091931ad;border-radius:5px;margin:8px 0;font-size:.9rem}
 #report18 summary{cursor:pointer}#reportBody{margin-top:10px;line-height:1.5}
 @media(max-width:759px){.work18{grid-template-columns:1fr}.stage18{position:static}.stage18,.collection18{padding:10px}.crewRow{gap:7px;padding:4px 8px}.crewRow span{font-size:.75rem}.customTop h2{font-size:1.1rem}.nav{gap:1px}.nav .tab{font-size:clamp(.61rem,2.7vw,.8rem);padding-inline:0}}
+.master19{padding:14px;border:1px solid #627ca6;border-radius:6px;background:#0c2040;margin:12px 0}
+.master19>div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#ffe2a3}
+.master19 .meter{margin:10px 0;height:7px}.master19 small,.talents19 small{color:#c6d9f2;font-size:.86rem}
+.talentTitle{margin:24px 0 12px}.talents19{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px}
+.talents19>div{display:grid;gap:8px;grid-template-rows:auto 1fr auto;background:#102448;border:1px solid #5777a5;border-radius:6px;padding:12px}
+.talents19 strong{color:#ffe2a3}.talents19 button{min-height:40px}

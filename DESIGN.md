@@ -130,3 +130,9 @@ The game now uses a simulation-driven expedition loop: Lantern Refuge → road t
 ## v0.18 — A Worthy Adversary
 Customize lets a player preview and equip a shared job crystal on any hero. The four founding jobs are available immediately. Each of 13 biomes grants its themed job once per world on liberation. Repeat worlds yield additional copies of the same job with no stacking bonus. Older saves receive crystals for existing liberation records. Biome jobs inherit the sprite and active tree of a founding job, adding a special trait. Changing jobs remaps ability ranks and cooldowns by slot, keeps personal equipment, level, training and passive ranks, and scales current HP and MP to the new maximums with integer rounding.
 Three formations set opening positions. Six target priorities guide offensive targeting. Eight enemy roles appear after dungeon four outside recovery. Biome guardians have stronger stats, with root renewal, moonveil and grave toll for the first three biome types. Retreat reports retain metrics while recovery continues. All encounters use the same fixed-speed and offline simulation.
+
+## v0.19 — Crystal Mastery
+
+Each hero trains each job separately. Switching restores that hero’s SP, talents, skills and auto-use choices for the selected job. Older saves keep learned abilities and SP on the equipped job. Victory tracking starts with this update.
+
+Each job begins with 1 SP. Pick any of its three arts first. Six battle victories advance one job rank. The second and third arts require ranks 5 and 16, with 3 and 5 SP granted at those milestones to cover their costs. Eight talents add 66 incremental ranks. The four founding sprites and thirteen biome sprites follow the equipped job.

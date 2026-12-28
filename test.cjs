@@ -231,9 +231,9 @@ const tree=freshInitial(),tank=tree.heroes[0];
 assert.equal(tank.points,1);assert.equal(E.activeAbilities(tank).filter(a=>E.abilityUnlocked(tank,a.id)).length,0);
 assert(!E.setAbilityAuto(tree,tank.id,'crescent_slash',true));assert(!E.buySkill(tree,tank.id,0));
 assert(E.buyAbility(tree,tank.id,'crescent_slash'));assert.equal(tank.points,0);assert(E.abilityEnabled(tank,'crescent_slash'));assert(!E.buyAbility(tree,tank.id,'guard_break'));
-tank.points=3;assert(!E.buyAbility(tree,tank.id,'crescent_slash'),'Technique requires level 4');
+tank.points=3;assert(!E.buyAbility(tree,tank.id,'crescent_slash'),'Technique requires job rank 4');
 assert(!E.buySkill(tree,tank.id,1));const atkBefore=E.stats(tree,tank).atk;assert(E.buySkill(tree,tank.id,0));assert.equal(E.stats(tree,tank).atk,atkBefore+3);
-tank.level=4;assert(E.buyAbility(tree,tank.id,'crescent_slash'));assert.equal(tank.points,0);assert.equal(E.abilityRoundCooldown(tank,'crescent_slash'),3);assert(!E.buyAbility(tree,tank.id,'crescent_slash'));
+tank.level=4;tank.jobWins=18;assert(E.buyAbility(tree,tank.id,'crescent_slash'));assert.equal(tank.points,0);assert.equal(E.abilityRoundCooldown(tank,'crescent_slash'),3);assert(!E.buyAbility(tree,tank.id,'crescent_slash'));
 tree.phase='fight';tree.combat.enemies.forEach((e,i)=>Object.assign(e,{x:39+i%2,y:30+i%3*3,atk:1,hp:10000,maxHP:10000}));Object.assign(tree.combat.party[0],{x:35,y:34});
 const skillRound=E.tick(tree,()=>.5);assert(skillRound.used.includes('Crescent Slash'));assert.equal(E.abilityCooldown(tree,tank,'crescent_slash'),3);assert(!skillRound.used.some(a=>a!=='Crescent Slash'),'Locked abilities never cast');
 assert(E.setAbilityAuto(tree,tank.id,'crescent_slash',false));const savedTree=E.migrate(JSON.parse(JSON.stringify(tree)));assert.deepEqual(savedTree.heroes[0].abilityRanks,tank.abilityRanks);assert.equal(E.abilityEnabled(savedTree.heroes[0],'crescent_slash'),false);
@@ -379,4 +379,25 @@ console.log('Fixed 1× realtime simulation, former paused/speed save migration, 
  assert.equal(E.priority({x:1,y:1},h,enemies),enemies[1]);h.target='Boss';assert.equal(E.priority({x:1,y:1},h,enemies),enemies[0]);
  for(const formation of E.FORMATIONS){const t=E.initial(roster10);t.formation=formation;E.simulate(t,500,()=>.5);assert(t.lastBattle);assert(E.valid(t))}
  console.log('17 job crystals, shared unlocks, skill transfer, old saves, equipment, targeting, formations and reports passed.');
+}
+// v0.19. Test gates even with banked SP, plus job-specific progression on all jobs.
+{
+ const q=E.initial();const h=q.heroes[0];for(const j of E.JOBS.slice(4))q.jobCrystals[j.id]=1;
+ for(const j of E.JOBS){
+  if(E.jobOf(h)!==j)assert(E.changeJob(q,h.id,j.id));
+  const [a,b,c]=E.activeAbilities(h).map(x=>x.id);
+  assert.equal(E.knownArts(h),0);assert.equal(h.points,1);assert(E.buyAbility(q,h.id,a));h.points=100;
+  h.jobWins=23;assert(!E.buyAbility(q,h.id,b));h.jobWins=24;assert(E.buyAbility(q,h.id,b));assert.equal(h.points,97);
+  h.jobWins=89;assert(!E.buyAbility(q,h.id,c));h.jobWins=90;assert(E.buyAbility(q,h.id,c));assert.equal(h.points,92);
+  for(const t of E.TALENTS)assert(E.buyTalent(q,h.id,t[0]));
+  assert.equal(E.mpCost(h,a),E.MP_COST[a]-1);assert.equal(E.knownArts(h),3);assert.equal(E.jobRank(q.heroes[1]),1);
+ }
+ const saved=E.migrate(JSON.parse(JSON.stringify(q)));
+ for(const j of E.JOBS){assert(E.changeJob(saved,h.id,j.id));const x=saved.heroes[0];assert.equal(E.jobRank(x),16);assert.equal(x.points,84);assert.equal(E.knownArts(x),3);assert.equal(x.talents.flow,1)}
+ console.log('17 independent jobs, 24/90 victory gates, eight talents, save round-trip and SP accounting verified.');
+}
+{
+ const q=E.initial(),h=q.heroes.find(hero=>E.activeAbilities(hero).some(a=>a.id==='dawnlight'));
+ assert(E.buyAbility(q,h.id,'dawnlight'));assert.equal(E.abilityRoundCooldown(h,'dawnlight'),2);
+ h.jobWins=18;h.points=2;assert(E.buyAbility(q,h.id,'dawnlight'));assert.equal(E.abilityRoundCooldown(h,'dawnlight'),1);
 }
