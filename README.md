@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.30 — Treasures of the Realms
+
+All heroes share equipment. Select a slot in Party to swap with a teammate, or use the T0 filter to see protected dungeon finds. Rank 99 comes from training alone.
+
 ## v0.29 — Battle Dance
 
 Combat follows the display refresh cycle. Walking, strikes and casting use articulated parts for heroes and monsters. Replay an art in Customize to see the new motions.

@@ -55,15 +55,15 @@ function make(s,id,slot,tier){
  const E=game(),h=s.heroes.find(x=>x.id===id)
  if(!h||!E.EQUIPMENT_SLOTS.some(x=>x.id===slot)||!Number.isInteger(tier))return false
  const p=plan(s,h,tier);if(!p?.ok)return false
- const g=E.generateGear(s.nextId++,id,slot,p.lv,E.RARITIES[tier].id,E.def(h).id)
+ const g=E.generateGear(s.nextId++,id,slot,p.lv,E.RARITIES[tier].id,E.def(h).id,Math.random,E.dungeonAt(s.zone).terrain)
  s.gold-=p.gold;s.forge.bars-=p.n;s.dominion.trades[2].goods-=p.rare
- g.kept=true;g.forged=true;g.name='Royal '+g.name;s.bag.push(g);s.lootCount++
+ g.kept=true;g.forged=true;s.bag.push(g);s.lootCount++
  E.log(s,E.def(h).name+' forged '+g.name+'.','rare')
  return g
 }
 function quote(g,index,key){
  const E=game(),old=g?.affixes?.[index],a=E.AFFIXES.find(x=>x.id===key)
- if(!a||!old||!Number.isInteger(index)||g.affixes.some((v,j)=>j!==index&&v.id===key))return
+ if(!a||!old||old.tier===0||!Number.isInteger(index)||g.affixes.some((v,j)=>j!==index&&v.id===key))return
  const upgrade=key===old.id,tier=upgrade?old.tier+1:old.tier
  if(tier>3)return
  const value=key==='regen'?1:Math.max(1,Math.round((a.base+g.level*a.scale)*(.65+tier*.23)))
@@ -73,7 +73,7 @@ function quote(g,index,key){
 function rework(s,hero,item,index,key){
  const E=game(),h=s.heroes.find(x=>x.id===hero)
  if(!h)return false
- const g=[...Object.values(h.gear),...E.inventory(s)].find(x=>x&&x.id===item&&x.hero===hero)
+ const g=[...Object.values(h.gear),...E.inventory(s)].find(x=>x&&x.id===item)
  const q=quote(g,index,key),f=init(s)
  if(!q||s.gold<q.gold||f.bars<q.cost||s.dominion.trades[4].goods<q.glass)return false
  f.bars-=q.cost;s.gold-=q.gold;s.dominion.trades[4].goods-=q.glass

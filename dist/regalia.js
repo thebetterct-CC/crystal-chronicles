@@ -14,7 +14,7 @@ function regaliaMenu(h,j,arts){
   return `<button data-piece="${k}" aria-pressed="${on}" ${locked?'disabled':''}>${label}<small>${locked?'Rank '+r:on?'◆ On':'Off'}</small></button>`
  }).join('')
  return `<section class="radiance"><header>Regalia · Rank ${rank}${rank<99?`<button data-future aria-pressed="${showFuture}">${showFuture?'End preview':'Preview rank 99'}</button>`:''}</header>
- <div class="gift27">${rank===99?'✦ Mastered':'Rank 99 · Mastery'} · ${E.reward(j).label} on all jobs<br><small>${j.name} companion crystal${rank===99?' unlocked':showFuture?' · Preview only':''}</small>${rank===99?'':'<small>After rank 32, clear dungeons to advance. Mastery requires three restored worlds.</small>'}</div>
+ <div class="gift27">${rank===99?'✦ Mastered':'Rank 99 · Mastery'} · ${E.reward(j).label} on all jobs<br><small>${j.name} companion crystal${rank===99?' unlocked':showFuture?' · Preview only':''}</small>${rank===99?'':'<small>After rank 32, clear dungeons to advance. Farming counts toward mastery.</small>'}</div>
  <div class="facets">${pieces}</div>
  <header>Art animations <small>Battle effects</small></header>
  ${arts.map(a=>`<div class="reel"><button data-reel="${a.id}" aria-label="Preview ${esc(a.name)}">▶　${esc(a.name)}</button><button aria-label="${esc(a.name)} battle effect" data-piece="${a.id}" aria-pressed="${worn(h,j,a.id)}">${worn(h,j,a.id)?'◆ On':'Off'}</button></div>`).join('')}</section>`

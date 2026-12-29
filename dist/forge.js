@@ -26,15 +26,15 @@ function renderForge(){
  }
  updateMarkup('alloy25',alloy25(f))
  const p=F25.plan(state,h,u.tier),rar=E.RARITIES[u.tier]
- updateMarkup('create25','<div class="eyebrow">'+fmt(f.bars)+' INGOTS · '+fmt(t[2].goods)+' STARSTEEL · '+fmt(t[4].goods)+' AETHERGLASS</div><h3>Forge equipment</h3><div class="pick25">'+pick25('Adventurer','hero',state.heroes.map(x=>[x.id,E.def(x).name]))+pick25('Slot','slot',E.EQUIPMENT_SLOTS.map(x=>[x.id,x.name]))+pick25('Rarity','tier',E.RARITIES.slice(1).map((x,i)=>[i+1,x.name+' · Smith '+F25.requirements[i+1]]))+'</div><p>Lv. '+p.lv+' · '+(rar.min===rar.max?rar.min:rar.min+'–'+rar.max)+' random affixes · Protected in bag</p>'+action25('make',state.bag.length>=E.BAG_CAPACITY?'Bag full':F25.level(f)<p.rank?'Smith level '+p.rank:'Forge · '+p.n+' ingots · '+fmt(p.gold)+' gold'+(p.rare?' · '+p.rare+' Starsteel':''),p.ok,true))
- const items=[h.gear[u.slot],...E.inventory(state)].filter(x=>x&&x.hero===h.id&&x.slot===u.slot&&x.affixes?.length)
+ updateMarkup('create25','<div class="eyebrow">'+fmt(f.bars)+' INGOTS · '+fmt(t[2].goods)+' STARSTEEL · '+fmt(t[4].goods)+' AETHERGLASS</div><h3>Forge equipment</h3><div class="pick25">'+pick25('Adventurer','hero',state.heroes.map(x=>[x.id,E.def(x).name]))+pick25('Slot','slot',E.EQUIPMENT_SLOTS.map(x=>[x.id,x.name]))+pick25('Rarity','tier',E.RARITIES.slice(1).map((x,i)=>[i+1,x.name+' · Smith '+F25.requirements[i+1]]))+'</div><p>Lv. '+p.lv+' · '+(rar.min===rar.max?rar.min:rar.min+'–'+rar.max)+' random affixes · Protected · '+E.SETS[E.dungeonAt(state.zone).terrain].name+' set · T1–T3 only</p>'+action25('make',state.bag.length>=E.BAG_CAPACITY?'Bag full':F25.level(f)<p.rank?'Smith level '+p.rank:'Forge · '+p.n+' ingots · '+fmt(p.gold)+' gold'+(p.rare?' · '+p.rare+' Starsteel':''),p.ok,true))
+ const items=[h.gear[u.slot],...E.inventory(state)].filter(x=>x&&x.slot===u.slot&&x.affixes?.length)
  const item=items.find(x=>x.id===u.item)
- let body='<h3>Temper or replace an affix</h3>'+pick25('Select '+slotTitle(u.slot).toLowerCase()+' for '+esc(E.def(h).name),'item',[[0,'Choose gear with affixes'],...items.map(x=>[x.id,(x===h.gear[u.slot]?'Worn':'Stored')+' · '+x.name+' · Lv. '+x.level+' #'+x.id])])
+ let body='<h3>Temper or replace an affix</h3>'+pick25('Select '+slotTitle(u.slot).toLowerCase()+' for '+esc(E.def(h).name),'item',[[0,'Choose gear with affixes'],...items.map(x=>[x.id,(x===h.gear[u.slot]?'Worn':'Stored')+' · '+x.name+(E.t0Count(x)?' · '+E.t0Count(x)+' × T0':'')+' · Lv. '+x.level+' #'+x.id])])
  if(item){
   const old=item.affixes[u.index],q=F25.quote(item,u.index,u.key)
   body+='<div class="pick25">'+pick25('Current affix','index',item.affixes.map((a,i)=>[i,aff25(a)]))+pick25('New affix','key',[['','Select an upgrade'],...E.AFFIXES.filter(a=>F25.quote(item,u.index,a.id)).map(a=>[a.id,(old.id===a.id?'Temper · ':'Replace · ')+aff25(F25.quote(item,u.index,a.id).affix)])])+'</div>'
-  body+=q?'<p>'+aff25(old)+' → '+aff25(q.affix)+'. Permanent change. Other rolls and set bonuses stay intact.</p>'+action25('change','Apply · '+q.cost+' ingots · '+fmt(q.gold)+' gold'+(q.glass?' · 1 Aetherglass':''),f.bars>=q.cost&&state.gold>=q.gold&&t[4].goods>=q.glass,true):'<p>Temper to raise a tier when it improves the roll. Replace to choose a different stat at the same tier.</p>'
- }else body+='<p>Choose a hero and slot above. Worn and stored equipment, including set pieces, can be reworked.</p>'
+  body+=old?.tier===0?'<p class="t0mark">T0 · Drop only. This affix is permanently locked.</p>':q?'<p>'+aff25(old)+' → '+aff25(q.affix)+'. Permanent change. Other rolls and set bonuses stay intact.</p>'+action25('change','Apply · '+q.cost+' ingots · '+fmt(q.gold)+' gold'+(q.glass?' · 1 Aetherglass':''),f.bars>=q.cost&&state.gold>=q.gold&&t[4].goods>=q.glass,true):'<p>Temper to raise a tier when it improves the roll. Replace to choose a different stat at the same tier.</p>'
+ }else body+='<p>Choose a hero and slot above. Choose a worn item or any shared item. T0 affixes cannot be changed.</p>'
  updateMarkup('change25',body)
 }
 $('realm').addEventListener('change',e=>{

@@ -109,3 +109,25 @@ summary{cursor:pointer;color:#dce8ff;font-size:.86rem}
 .legacy27 label{display:grid;gap:6px;margin:12px 0 6px}
 .legacy27 select{width:100%;min-width:0}
 .legacy27 p,.legacy27 small{color:#c6d9f2}
+
+/* Exploration drops and the shared armory */
+.t0mark,.zero30 .affix-tier{display:inline-block;color:#9cfff4;font-size:.8rem;font-weight:700;letter-spacing:.025em;border:1px solid #6de7daab;border-radius:4px;background:#06313e;padding:2px 5px;line-height:1.3}
+strong .t0mark{margin-inline-start:4px}
+.t0mark.perfect30{color:#ffefa4;background:linear-gradient(115deg,#57345d,#124772);border-color:#ffe384;box-shadow:0 0 9px #e49eff45}
+.armory-list .relic30{border-color:#61cbbf;background:linear-gradient(115deg,#10475380,#152449a6)}
+.affix-list .zero30,.affix-list .zero30 strong{color:#adfff4}
+.origin30{color:#bad4e8;font-size:.81rem;line-height:1.5;display:block}
+.swap30{padding:9px 11px;border:1px solid var(--line);border-radius:5px;background:#07183366;margin-bottom:8px}
+.swap30 summary{cursor:pointer;color:var(--gold);font-weight:bold}
+.swap30 p{line-height:1.5;margin:7px 0}
+.pager30{display:flex;align-items:center;justify-content:space-between;margin:0 0 9px;gap:5px}
+.affix-row.zero30 .affix-tier{padding:2px 0;white-space:nowrap}
+.armory-panel,.armory-list,.armory-item{min-width:0}
+.armory-list{grid-template-columns:minmax(0,1fr)}
+.armory-item-actions{flex-wrap:wrap}
+.armory-item-actions .t0mark{text-align:center}
+@media(max-width:510px){
+ .armory-list .armory-item{grid-template-columns:30px minmax(0,1fr)}
+ .armory-list .armory-item-actions{grid-column:1/-1;display:flex;justify-content:flex-end;align-items:center}
+ .armory-list .affix-row strong{font-size:.75rem}
+}

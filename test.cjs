@@ -94,8 +94,8 @@ const oldWeapon={id:1001,hero:'sword',slot:'weapon',name:'Old Blade',rarity:'com
 const newWeapon={...oldWeapon,id:1002,name:'New Blade',atk:11};
 const other={...newWeapon,id:1003,hero:'mage'};
 hero.gear.weapon=oldWeapon;armory.bag=[newWeapon,other];
-const difference=E.gearComparison(armory,hero,newWeapon);assert.deepEqual(difference,{atk:8,def:0,maxHP:0});assert.equal(E.gearComparison(armory,hero,other),null);
-assert(!E.equip(armory,1003,'sword'));assert(E.equip(armory,1002,'sword'));assert.equal(hero.gear.weapon.id,1002);assert(armory.bag.some(g=>g.id===1001));
+const difference=E.gearComparison(armory,hero,newWeapon);assert.deepEqual(difference,{atk:8,def:0,maxHP:0});assert.deepEqual(E.gearComparison(armory,hero,other),difference);
+assert(E.equip(armory,1003,'sword'));assert(E.equip(armory,1002,'sword'));assert.equal(hero.gear.weapon.id,1002);assert(armory.bag.some(g=>g.id===1001));
 assert(E.unequip(armory,'sword','weapon'));assert.equal(hero.gear.weapon,null);assert(armory.bag.some(g=>g.id===1002));assert(!E.unequip(armory,'sword','weapon'));
 assert(E.equip(armory,1002,'sword'));while(armory.bag.length<E.BAG_CAPACITY)armory.bag.push({...other,id:2000+armory.bag.length});
 assert(!E.unequip(armory,'sword','weapon'));assert.equal(hero.gear.weapon.id,1002);
@@ -103,14 +103,14 @@ assert(!E.autoEquipEnabled(armory,hero));assert(E.setHeroAutoEquip(armory,hero.i
 const copyArmory=JSON.parse(JSON.stringify(armory));assert(E.valid(copyArmory));assert(E.autoEquipEnabled(copyArmory,copyArmory.heroes[0]));
 assert(E.setHeroAutoEquip(armory,hero.id,null));assert(!E.autoEquipEnabled(armory,hero));armory.autoEquip=true;assert(E.autoEquipEnabled(armory,hero));
 console.log('Paper doll ownership, precise stat deltas, gear swapping, unequip, bag capacity protection, and per-hero auto-equip persistence verified.');
-const forage=fullyLearned();forage.autoEquip=false;E.setHeroAutoEquip(forage,'sword',true);E.simulate(forage,500,()=>.01);assert(forage.heroes[0].gear.weapon);assert(forage.heroes.slice(1).every(h=>!h.gear.weapon&&!h.gear.armor));console.log('Loot generation respects individual auto-equip overrides.');
-// Seven functional gear types, capacity 200, legacy-save migration, independent slot persistence.
-assert.equal(E.BAG_CAPACITY,200);assert.equal(E.EQUIPMENT_SLOTS.length,7);
+const forage=fullyLearned();forage.autoEquip=false;E.setHeroAutoEquip(forage,'sword',true);E.simulate(forage,500,()=>.04);assert(forage.heroes[0].gear.weapon);assert(forage.heroes.slice(1).every(h=>!h.gear.weapon&&!h.gear.armor));console.log('Loot generation respects individual auto-equip overrides.');
+// Seven functional gear types, capacity 700, legacy-save migration, independent slot persistence.
+assert.equal(E.BAG_CAPACITY,700);assert.equal(E.EQUIPMENT_SLOTS.length,7);
 const legacyGear=fullyLearned();legacyGear.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacyGear.heroes[0].name;delete legacyGear.heroes[0].classId;const legacyStats=E.stats(legacyGear,legacyGear.heroes[0]);
 E.migrate(legacyGear);assert.equal(legacyGear.heroes[0].gear.weapon,oldWeapon);assert.equal(Object.keys(legacyGear.heroes[0].gear).length,7);assert.deepEqual(E.stats(legacyGear,legacyGear.heroes[0]),legacyStats);
 const gearState=fullyLearned(),gHero=gearState.heroes[0],baseStats=E.stats(gearState,gHero);let id=3000;for(const slot of E.EQUIPMENT_SLOTS){const g=E.generateGear(id++,gHero.id,slot.id,20,'rare');assert(g.name&&g.atk+g.def+g.hp>0);gearState.bag.push(g);assert(E.equip(gearState,g.id,gHero.id));assert.equal(gHero.gear[slot.id].id,g.id)}
 assert(E.stats(gearState,gHero).atk>baseStats.atk);assert(E.stats(gearState,gHero).def>baseStats.def);assert(E.stats(gearState,gHero).maxHP>baseStats.maxHP);assert(E.unequip(gearState,gHero.id,'head'));assert.equal(gHero.gear.head,null);
-const lootState=fullyLearned();lootState.autoEquip=false;lootState.autoSell=false;E.simulate(lootState,28800);assert(lootState.bag.length<=200);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
+const lootState=fullyLearned();lootState.autoEquip=false;lootState.autoSell=false;E.simulate(lootState,28800);assert(lootState.bag.length<=E.BAG_CAPACITY);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
 const allTypes=new Set(Array.from({length:100},(_,i)=>E.chooseGearSlot(()=>i/100)));assert.equal(allTypes.size,7);
 const Saves=require('./dist/saves');const memory=new Map();const storage={getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,v)};
 const legacy=fullyLearned();legacy.gold=4321;legacy.savedAt=123456789;legacy.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacy.heroes[0].name;delete legacy.heroes[0].classId;storage.setItem(E.SAVE_KEY,JSON.stringify(legacy));
@@ -119,10 +119,10 @@ const roster=[{name:'Aster',classId:'mage'},{name:'Iris',classId:'mage'},{name:'
 assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=unlockAll(Saves.startNew(storage,2,false,555,roster));assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
 custom.phase='fight';const cEnemy=custom.combat.enemies[0];Object.assign(cEnemy,{hp:4000,maxHP:4000,x:60,y:34,def:0,atk:5,range:9});custom.combat.enemies=[cEnemy];custom.combat.party.forEach(a=>Object.assign(a,{x:53,y:34,cd:0}));custom.heroes[2].hp=30;
 E.setAbilityAuto(custom,'ranger','iron_aegis',false);const skills=E.tick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
-const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Starwoven Scepter');assert.equal(classGear.hero,'sword');
+const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Dewfall Weapon');assert.equal(classGear.hero,'sword');
 custom.gold=999;assert(Saves.write(storage,2,custom,777));assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);assert(Saves.startNew(storage,3,false,888));assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
 assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(storage,2,true,999));assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
-console.log('Seven gear types, 200-item limit, duplicate-class combat, class-specific loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.');
+console.log('Seven gear types, 700-item limit, duplicate-class combat, biome loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.');
 
 // Auto-sell uses each owner's slot and the established gear score, not item level.
 const merchant=fullyLearned(),mHero=merchant.heroes[0],mOther=merchant.heroes[1];
@@ -150,7 +150,7 @@ const autoCopy=JSON.parse(JSON.stringify(older));autoCopy.autoEquip=true;E.migra
 const persisted=JSON.parse(JSON.stringify(merchant));E.migrate(persisted);assert.deepEqual(persisted,merchant);
 // Offline and live use the same drop path; with auto-equip on, no ordinary trash remains.
 const idle=fullyLearned();const idleSummary=E.simulate(idle,28800,()=>.5);assert(idle.lootCount>0);assert(idleSummary.sold>0);assert.equal(idleSummary.sold,idle.autoSellCount);assert.equal(idleSummary.saleGold,idle.autoSellGold);assert(idle.bag.every(g=>!E.autoSellRarity(idle,g.rarity)||g.kept));
-const manual=fullyLearned();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=200);assert(manual.autoSellCount>0);const sellable=manual.bag.filter(g=>E.autoSellRarity(manual,g.rarity));assert.equal(new Set(sellable.map(g=>g.hero+':'+g.slot)).size,sellable.length);
+const manual=fullyLearned();E.setPartyAutoEquip(manual,false);E.simulate(manual,28800);assert(manual.bag.length<=E.BAG_CAPACITY);assert(manual.autoSellCount>0);const sellable=manual.bag.filter(g=>E.autoSellRarity(manual,g.rarity));assert.equal(new Set(sellable.map(g=>g.hero+':'+g.slot+':'+g.setId)).size,sellable.length);
 console.log('Auto-sale, equal gear, per-owner/slot isolation, upgrades, manual overrides, protected unequip, old-save migration, gold accounting and offline loot verified.');
 
 // Class ability system: independent toggles, cooldowns, actual effects, save compatibility.
@@ -483,7 +483,7 @@ function artTest21(j,art,setId,enhance=false){
 }
 
 {
- const s=E.initial(),h=s.heroes[0];s.setHunter=h.id;
+ const s=E.initial(),h=s.heroes[0];s.setHunter=h.id;s.autoEquip=false;
  assert.equal(E.SETS.length,E.BIOMES.length);
  for(const set of E.SETS){
   s.zone=s.unlocked=E.biomeZones(set.id,1)[0];
@@ -491,23 +491,21 @@ function artTest21(j,art,setId,enhance=false){
   assert.equal(new Set(pieces.map(g=>g.slot)).size,7);
   for(const g of pieces){assert.equal(g.hero,h.id);assert.equal(g.setId,set.id);assert(g.affixes.length)}
  }
- assert.equal(s.vault.length,91);assert.equal(s.bag.length,0);
- const blind=s.vault.filter(g=>g.setId===5);
+ assert.equal(E.inventory(s).length,91);
+ const blind=E.inventory(s).filter(g=>g.setId===5);
  for(const g of blind.slice(0,4))assert(E.equip(s,g.id,h.id));
  assert.equal(E.setCount(h,5),4);assert.equal(E.setCount(s.heroes[1],5),0);
  assert.equal(E.setHit(h,{},{blind:1},true),1.2);assert.equal(E.setHit(h,{},{},true),1);
- for(const g of s.vault.filter(g=>g.setId===1&&!h.gear[g.slot]).slice(0,2))assert(E.equip(s,g.id,h.id));
+ for(const g of E.inventory(s).filter(g=>g.setId===1&&!h.gear[g.slot]).slice(0,2))assert(E.equip(s,g.id,h.id));
  assert.equal(E.setHit(h,{},{mark:3,blind:1},false),1.15*1.2);
- const copy=E.migrate(JSON.parse(JSON.stringify(s)));assert(E.valid(copy));assert.equal(E.setCount(copy.heroes[0],5),4);assert.equal(copy.vault.length,85);
+ const copy=E.migrate(JSON.parse(JSON.stringify(s)));assert(E.valid(copy));assert.equal(E.setCount(copy.heroes[0],5),4);assert.equal(E.inventory(copy).length,85);
  assert(E.unequip(s,h.id,blind[0].slot));assert.equal(E.setCount(h,5),3);assert(E.sell(s,blind[0].id));
- const v=E.initial(),who=v.heroes[0];v.setHunter=who.id;
- v.bag=Array.from({length:200},()=>({...E.generateGear(v.nextId++,who.id,'armor',2,'rare'),kept:true}));
- const piece=E.awardSet(v,3);assert(v.vault.includes(piece));assert.equal(v.bag.length,200);
- const old=who.gear[piece.slot]=E.generateGear(v.nextId++,who.id,piece.slot,4,'rare');
- assert(!E.equip(v,piece.id));assert.equal(who.gear[piece.slot],old);assert(v.vault.includes(piece));
- assert(E.sell(v,v.bag[0].id));assert(E.equip(v,piece.id));assert.equal(who.gear[piece.slot],piece);
- E.receiveGear(v,E.generateGear(v.nextId++,who.id,piece.slot,50,'legendary'));assert.equal(who.gear[piece.slot],piece);
- const q=E.initial();E.simulate(q,1500,()=>.45);assert(q.vault.length&&q.vault.every(g=>Number.isFinite(g.level)&&Number.isFinite(g.atk)));
+ const v=E.initial(),who=v.heroes[0];v.setHunter=who.id;v.autoEquip=false
+ const piece=E.awardSet(v,3);assert(E.inventory(v).includes(piece))
+ const old=who.gear[piece.slot]=E.generateGear(v.nextId++,who.id,piece.slot,4,'rare')
+ assert(E.equip(v,piece.id));assert.equal(who.gear[piece.slot],piece);assert(E.inventory(v).includes(old))
+ const q=E.initial();q.autoEquip=false;q.autoSell=false;E.simulate(q,1500,()=>.45)
+ assert(q.bag.length&&q.bag.every(g=>Number.isFinite(g.level)&&Number.isFinite(g.atk)&&E.SETS[g.setId]))
  console.log('13 biome sets, 91 pieces, mixed bonuses, full bags, auto-equip, boss rewards and persistence verified.');
 }
 {
@@ -641,7 +639,7 @@ function artTest21(j,art,setId,enhance=false){
   const g=F.make(s,h.id,slot.id,4)
   assert(g.kept&&s.bag.includes(g));assert.equal(g.affixes.length,6)
  }
- const g=E.awardSet(s,18);assert(E.equip(s,g.id,h.id))
+ const g=E.fieldGear(s,h,"hands",18,"rare",()=>.5);s.bag.push(g);assert(E.equip(s,g.id,h.id))
  const key=E.AFFIXES.find(x=>!g.affixes.some(a=>a.id===x.id)).id
  const before=g.setId,other=g.affixes.slice(1),q=F.quote(g,0,key)
  assert(q);assert(!F.rework(s,s.heroes[1].id,g.id,0,key))
@@ -743,11 +741,11 @@ function artTest21(j,art,setId,enhance=false){
  for(let n=1;n<99;n++)assert.equal(E.jobRank({jobWins:E.rankCost(n)}),n)
  h.jobWins=E.rankCost(99)-1
  for(let i=0;i<500&&h.jobWins<E.rankCost(99);i++)E.tick(s,()=>.5)
- assert.equal(h.jobWins,E.rankCost(99));assert.equal(E.jobRank(h),98)
+ assert.equal(h.jobWins,E.MAX_JOB_WINS);assert.equal(E.jobRank(h),99);assert.equal(E.worldsRestored(s),0)
  assert(!E.knightUnlocked(h));assert(E.changeJob(s,h.id,'mage'))
  for(let w=0;w<3;w++){
   for(const d of E.worldDungeons(w))s.clears[d.id]=1
-  assert(E.restoreWorld(s,w));assert.equal(E.mastered(h).length,w===2?1:0)
+  assert(E.restoreWorld(s,w));assert.equal(E.mastered(h).length,1)
  }
  assert.equal(E.jobRank(h),1)
  assert(E.changeJob(s,h.id,'sword'));assert.equal(E.jobRank(h),99)
@@ -759,7 +757,7 @@ function artTest21(j,art,setId,enhance=false){
  legacy.heroes[0].jobWins=6*74+3;legacy.heroes[1].jobWins=588
  E.migrate(legacy);E.migrate(legacy)
  assert.equal(E.jobRank(legacy.heroes[0]),75);assert.equal(E.jobRank(legacy.heroes[1]),99)
- console.log('World gate, stored job promotion, legacy ranks and Rainbow Crystal Knight passed')
+ console.log('Training-only mastery, stored job retention, legacy ranks and Rainbow Crystal Knight passed')
 }
 
 {
@@ -781,4 +779,47 @@ function artTest21(j,art,setId,enhance=false){
  }
  assert.equal(M.pose(1,1,140,0,false,false,false,true).step,0)
  console.log('27 battle rigs, stride, windup, casting, contact, recoil and recovery passed')
+}
+
+// Shared armory and fixed exploration rolls
+{
+ const s=E.initial(),[a,b]=s.heroes,F=require('./dist/smith')
+ const g=E.fieldGear(s,a,'hands',50,'legendary',()=>0)
+ assert.equal(g.name,'Dewfall Gloves');assert.equal(E.t0Count(g),6)
+ assert.equal(new Set(g.affixes.map(x=>x.id)).size,6)
+ const stats=JSON.stringify(g.affixes)
+ for(const [i,x] of g.affixes.entries()){
+  const def=E.AFFIXES.find(m=>m.id===x.id)
+  assert(x.value>Math.round((def.base+50*def.scale)*1.34))
+  for(const y of E.AFFIXES)assert(!F.quote(g,i,y.id))
+ }
+ for(const r of E.RARITIES)E.setAutoSellRarity(s,r.id,true)
+ s.bag=Array.from({length:E.BAG_CAPACITY},()=>({...E.generateGear(s.nextId++,b.id,'weapon',1,'common'),kept:true}))
+ assert(E.receiveGear(s,g));assert(s.vault.includes(g));assert(!E.sell(s,g.id));assert(!E.setGearKept(s,g.id,false))
+ assert(E.equip(s,g.id,b.id));assert.equal(b.gear.hands,g)
+ const second=a.gear.hands=E.generateGear(s.nextId++,a.id,'hands',2,'rare')
+ assert(E.exchange(s,a.id,b.id,'hands',g.id));assert.equal(b.gear.hands,second)
+ assert.equal(a.gear.hands,g);assert.equal(E.setCount(a,0),1);assert.equal(E.setCount(b,0),1)
+ assert(!E.exchange(s,a.id,b.id,'hands',g.id))
+ assert(E.unequip(s,a.id,'hands'));assert(E.valid(s))
+ s.heroes.forEach(h=>h.level=200);const save=E.migrate(JSON.parse(JSON.stringify(s)))
+ assert.equal(JSON.stringify(save.vault[0].affixes),stats);assert.equal(save.vault[0].level,50)
+ assert(E.sell(save,g.id,true))
+ for(let t=0;t<13;t++){
+  s.zone=E.biomeZones(t)[0]
+  for(const r of E.RARITIES){
+   const item=E.fieldGear(s,a,'hands',15,r.id,()=>.67)
+   assert.equal(item.setId,t);assert.equal(E.t0Count(item),0)
+   assert.equal(item.name,E.SETS[t].name+' Gloves')
+  }
+ }
+ const old=E.initial();delete old.armoryVersion
+ const oldItem=E.generateGear(3,'sword','armor',3,'rare');delete oldItem.setId;old.bag=[oldItem]
+ old.vault=[E.generateGear(4,'mage','head',4,'rare','mage',()=>.3,7)]
+ old.heroes[0].jobWins=E.rankCost(99)
+ old.heroes[1].jobBook={ash:{jobWins:E.rankCost(99)}}
+ E.migrate(old);E.migrate(old)
+ assert.deepEqual(E.inventory(old).map(x=>x.setId),[0,7]);assert(E.valid(old))
+ assert.equal(E.jobRank(old.heroes[0]),99);assert.equal(E.jobRank(old.heroes[1].jobBook.ash),99)
+ console.log('Universal transfers, perfect T0 rolls, full storage, locked forge, fixed stats, 65 biome/rarity combinations and migration passed')
 }
