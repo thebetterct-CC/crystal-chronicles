@@ -9,7 +9,7 @@ function offlineSnapshot(s){
  const d=s.dominion
  return {stock:d.stock.map(Math.floor),xp:d.trades.reduce((n,t)=>n+t.xp,0),
   goods:d.trades.reduce((n,t)=>n+t.goods,0),insight:d.arcana.insight,ink:d.arcana.ink,
-  jobs:E.JOBS.filter(j=>E.jobOpen(s,j)),levels:s.heroes.map(h=>h.level),ranks:s.heroes.map(E.jobRank)}
+  discovered:E.fieldGuide.flat().filter(x=>s.kills[x.name]).length,guideGold:s.guideGold||0,jobs:E.JOBS.filter(j=>E.jobOpen(s,j)),levels:s.heroes.map(h=>h.level),ranks:s.heroes.map(E.jobRank)}
 }
 function duration32(n){
  return [Math.floor(n/3600)+'h',Math.floor(n%3600/60)+'m',n%60+'s'].filter(x=>x[0]!=='0').join(' ')
@@ -29,7 +29,7 @@ function offlineReport(r,b,a,elapsed){
   (state.stall?row('Frontier stalled','Recovery farming'):'') )+
   group('Rewards',row('Gold earned','+'+fmt(r.gold))+row('Items found',fmt(r.loot))+
   (r.sold?row('Items auto-sold',fmt(r.sold))+row('Sale gold included',fmt(r.saleGold)):'')+amounts([['Crystals',r.crystals]]))+
-  group('Company',growth+unlocks)+group('Dominion',amounts([['Profession XP',a.xp-b.xp],['Specialty materials',a.goods-b.goods],['Insight',a.insight-b.insight],['Ink',a.ink-b.ink],...a.stock.map((v,i)=>[Dominion.resources[i],v-b.stock[i]])]))
+  group('Codex',amounts([['Species discovered',a.discovered-b.discovered],['Biomes catalogued',a.guideGold-b.guideGold]]))+group('Company',growth+unlocks)+group('Dominion',amounts([['Profession XP',a.xp-b.xp],['Specialty materials',a.goods-b.goods],['Insight',a.insight-b.insight],['Ink',a.ink-b.ink],...a.stock.map((v,i)=>[Dominion.resources[i],v-b.stock[i]])]))
  const dialog=$('offlineDialog')
  if(!dialog.open)dialog.showModal()
  $('offlineText').scrollTop=0
@@ -279,17 +279,44 @@ function renderCamp(){if(!renderRealm())return;
  const markup=E.BLESSINGS.map(b=>{let r=state.bless[b.id],cost=E.blessingCost(state,b.id);return '<article class="panel card facility-card"><div class="card-heading"><div class="item-icon facility-icon '+b.id+'">'+b.icon+'</div><div><h3>'+FACILITIES[b.id]+'</h3><span class="tag">'+b.name+' · RANK '+r+'</span></div></div><div class="desc">'+b.desc+'</div>'+meter(r,b.max)+'<button class="primary" data-bless="'+b.id+'" '+(r>=b.max||state.crystals<cost?'disabled':'')+'>'+(r>=b.max?'Max rank':'Upgrade · '+cost+' crystals')+'</button></article>'}).join('');
  if($('campList').dataset.markup!==markup){$('campList').innerHTML=markup;$('campList').dataset.markup=markup}
  $('stats').innerHTML=[['Monsters defeated',state.totalKills],['Dungeons cleared',state.totalClears],['Expeditions departed',state.trips],['Gold earned',state.totalGold],['Gold invested in training',state.trainingGold||0],['World-shards restored',E.worldsRestored(state)],['Worlds discovered',E.frontierWorld(state)+1],['Biomes liberated',Object.keys(state.liberated||{}).length],['Safe retreats',state.retreats],['Items recovered',state.lootCount],['Items sold automatically',state.autoSellCount],['Gold from automatic sales',state.autoSellGold],['Experience earned per hero',state.totalXP],['Simulated adventure time',Math.floor(state.seconds/60)+'m '+state.seconds%60+'s']].map(([a,b])=>'<div class="stat-row"><span>'+a+'</span><strong>'+ (typeof b==='number'?fmt(b):b)+'</strong></div>').join('')}
-function completionBar(label,current,total){const percent=Math.round(ratio(current,total));return '<div class="codex-completion-row"><div><strong>'+esc(label)+'</strong><span>'+percent+'%</span></div><div role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100">'+meter(current,total)+'</div></div>'}
+function completionBar(label,current,total){const percent=Math.floor(ratio(current,total));return '<div class="codex-completion-row"><div><strong>'+esc(label)+'</strong><span>'+percent+'%</span></div><div role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100">'+meter(current,total)+'</div></div>'}
 $('setHunter').onchange=()=>{state.setHunter=$('setHunter').value;refresh('Boss loot preference updated.')};
 function renderCodex(){
  const set=E.SETS[codexBiome];
  updateMarkup('setHunter','<option value="">Rotate party</option>'+state.heroes.map(h=>'<option value="'+h.id+'">'+esc(E.def(h).name)+'</option>').join(''));
  $('setHunter').value=state.setHunter||'';
  updateMarkup('setGuide','<div class="eyebrow">BIOME EQUIPMENT</div><h3>◆ '+set.name+'</h3>'+setLines(set.id)+'<p>Every drop here belongs to this set. Bosses award an extra piece. Anyone can wear it. Bonuses apply per wearer.</p>');
- const all=[...new Map(E.worldDungeons(E.worldIndex(state.zone)).flatMap(d=>[...d.enemies.map((n,kind)=>({n,d,b:false,kind})),{n:d.boss,d,b:true,kind:0}]).reverse().map(x=>[x.n,x])).values()].reverse();
- const found=all.filter(x=>state.kills[x.n]>0).length,mastered=all.reduce((n,x)=>n+Number((state.kills[x.n]||0)>=10)+Number((state.kills[x.n]||0)>=50),0);$('codexCount').textContent=E.worldName(E.worldIndex(state.zone));updateMarkup('codexOverall',completionBar('Creatures discovered',found,all.length)+completionBar('Hunting milestones',mastered,all.length*2));updateMarkup('codexBiome',mapBiomeOptions(E.worldIndex(state.zone)));$('codexBiome').value=String(codexBiome);
- const markup=all.filter(x=>x.d.terrain===codexBiome).map(x=>{let k=state.kills[x.n]||0;return '<article class="panel card '+(!k?'locked':'')+'"><div class="card-heading"><canvas class="portrait" width="55" height="55" data-monster="'+(k?x.d.terrain+':'+Number(x.b)+':'+x.kind:'unknown')+'"></canvas><div><h3>'+(k?esc(x.n):'Unknown creature')+'</h3><div class="tag">'+(k&&x.b?'BOSS · ':'')+(k?esc(x.d.name):'Unrecorded')+'</div></div></div><div class="desc">'+fmt(k)+' defeated · '+(k>=50?'All milestones completed':k>=10?'Next: 50 kills (+3 crystals)':'Next: 10 kills (+1 crystal)')+'</div>'+meter(k,k>=10?50:10)+'</article>'}).join('');
- if($('codexList').dataset.markup!==markup){$('codexList').innerHTML=markup;$('codexList').dataset.markup=markup}
+ const all=E.fieldGuide.flat(),entries=E.fieldGuide[codexBiome],known=x=>state.kills[x.name]||0
+ const found=all.filter(known).length,mastered=all.reduce((v,x)=>v+E.huntTrack(x).filter(([n])=>known(x)>=n).length,0)
+ const next=E.discoverySteps.find(([n])=>found<n),showDiscovery=$('codexOverall').querySelector('details')?.open
+ $('codexCount').textContent='All worlds'
+ updateMarkup('codexOverall',completionBar('Creatures discovered',found,all.length)+completionBar('Hunting milestones',mastered,all.length*6)+
+  '<div class="guide33">'+(next?'Discover '+(next[0]-found)+' more for '+next[1]+' crystals':'All discovery rewards earned')+' · +'+(state.guideGold||0)+'% gold from completed biomes</div>'+
+  '<details class="guide33"><summary>Discovery rewards</summary>'+E.discoverySteps.map(([n,v])=>'<div class="step33"><span>'+(found>=n?'✓ ':'')+n+' species</span><b>'+v+' crystals</b></div>').join('')+'</details>')
+ if(showDiscovery)$('codexOverall').querySelector('details').open=true
+ updateMarkup('codexBiome',mapBiomeOptions(E.worldIndex(state.zone)));$('codexBiome').value=String(codexBiome)
+ const seen=entries.filter(known).length
+ const card=x=>{
+  const k=known(x),track=E.huntTrack(x),next=track.find(([n])=>k<n)
+  const image=k?[x.biome,+x.boss,x.kind].join(':'):'unknown'
+  const origin=E.biomeZones(x.biome,E.worldIndex(state.zone)).map(E.dungeonAt).find(d=>!x.boss||d.boss===x.name)
+  const reward=n=>n+' crystal'+(n===1?'':'s')
+  return '<article class="panel hunt33 '+(x.boss?'lord33':'')+'"><div><canvas width="92" height="92" data-monster="'+image+'"></canvas><div><h3>'+esc(k?x.name:'Undiscovered')+'</h3><small>'+(k?fmt(k)+' defeated':x.boss?'Boss':'Creature')+'</small></div></div>'+
+  (x.boss?'<p>'+esc(k?E.bossPatterns[E.pattern(x)].hint:'Found in '+origin.name)+'</p>':'')+
+  meter(k,next?.[0]||track.at(-1)[0])+'<small>'+(!k?'First victory · '+reward(E.discoveryValue(x)):next?fmt(next[0]-k)+' more · '+reward(next[1]):'All rewards earned')+'</small>'+
+  '<details><summary>Hunt rewards</summary>'+(x.boss&&k?'<p>Hunt in '+esc(origin.name)+'</p>':'')+[[1,E.discoveryValue(x)],...track].map(([n,v])=>'<div class="step33"><span>'+(k>=n?'✓ ':'')+fmt(n)+(n===1?' defeat':' defeats')+'</span><b>'+reward(v)+'</b></div>').join('')+'</details></article>'
+ }
+ const markup='<div class="local33">'+completionBar('Biome discoveries',seen,entries.length)+'<small>'+(seen===entries.length?'Earned':'Discover every species here for')+' 10 crystals and +1% gold permanently</small></div>'+
+  '<h3>Bosses</h3><div class="species33">'+entries.filter(x=>x.boss).map(card).join('')+'</div><h3>Creatures</h3><div class="species33">'+entries.filter(x=>!x.boss).map(card).join('')+'</div>'
+ const el=$('codexList')
+ if(el.dataset.markup!==markup){
+  const expanded=[...el.querySelectorAll('details')].map(x=>x.open)
+  updateMarkup('codexList',markup)
+  if(el.dataset.region===String(codexBiome))el.querySelectorAll('details').forEach((d,i)=>d.open=expanded[i])
+  el.dataset.region=codexBiome
+ }
+
+
 }
 function render(){if(!state)return;header();
  if(state.lastT0&&state.lastT0.id!==state.seenT0){
@@ -509,7 +536,7 @@ function drawGearIcon(cv){const c=cv.getContext('2d'),slot=cv.dataset.gearIcon,c
  else if(slot==='accessory'){path(c,[[6,4],[4,7],[5,13],[12,19],[19,13],[20,7],[18,4]],col,1.5);poly(c,[[12,9],[16,14],[12,21],[8,14]],'#e8d7a1');poly(c,[[12,10],[15,14],[12,19],[9,14]],col);rect(c,11,12,2,3,'#f2f6ed')}
  else if(slot==='offhand'){poly(c,[[4,4],[20,4],[20,14],[17,19],[12,23],[7,19],[4,14]],dark);poly(c,[[5,5],[19,5],[19,14],[16,18],[12,21],[8,18],[5,14]],col);rect(c,11,7,2,10,shade);rect(c,8,10,8,2,shade)}
 }
-function paintIcons(){if(activeTab==='dungeons'&&overviewOpen)document.querySelectorAll('canvas[data-conquest-region]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;worldBase(c,+cv.dataset.conquestRegion,true)});document.querySelectorAll('.screen.active canvas[data-gear-icon]').forEach(drawGearIcon);document.querySelectorAll('.screen.active canvas[data-doll]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;const h=state.heroes.find(h=>h.id===cv.dataset.doll),d=E.def(h);c.fillStyle='#0a1c3e';c.fillRect(0,0,160,176);c.fillStyle='#182e58';c.fillRect(12,12,136,152);c.fillStyle='#274168';for(let y=24;y<151;y+=16){c.fillRect(12,y,136,1)}for(let x=16;x<153;x+=16)c.fillRect(x,12,1,152);c.fillStyle='#385880';c.fillRect(26,147,108,5);c.fillStyle='#0e1839';c.fillRect(39,152,82,6);heroSprite(c,E.jobOf(h).id,80,139,3.05,h.hp<=0,h);if(h.gear.armor){c.strokeStyle=d.color;c.lineWidth=2;c.strokeRect(18,18,124,140)}});document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,E.jobOf(state.heroes.find(h=>h.id===cv.dataset.portrait)).id,cv.width/2,cv.height-6,cv.width/54,false,state.heroes.find(h=>h.id===cv.dataset.portrait))});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;if(!paintWorldArt(c,+cv.dataset.terrain,cv.width,cv.height))terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d');if(cv.dataset.monster==='unknown'){c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#202e46';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#a5b6cd';c.font='bold 25px system-ui';c.textAlign='center';c.fillText('?',cv.width/2,cv.height/2+8);return}let [t,b,kind=0]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);if(!frame(c,ART.enemies?.[enemyFrame(t,{boss:!!b,kind})],cv.width/2,cv.height-5,cv.height-10,cv.width-7))enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
+function paintIcons(){if(activeTab==='dungeons'&&overviewOpen)document.querySelectorAll('canvas[data-conquest-region]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;worldBase(c,+cv.dataset.conquestRegion,true)});document.querySelectorAll('.screen.active canvas[data-gear-icon]').forEach(drawGearIcon);document.querySelectorAll('.screen.active canvas[data-doll]').forEach(cv=>{const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;const h=state.heroes.find(h=>h.id===cv.dataset.doll),d=E.def(h);c.fillStyle='#0a1c3e';c.fillRect(0,0,160,176);c.fillStyle='#182e58';c.fillRect(12,12,136,152);c.fillStyle='#274168';for(let y=24;y<151;y+=16){c.fillRect(12,y,136,1)}for(let x=16;x<153;x+=16)c.fillRect(x,12,1,152);c.fillStyle='#385880';c.fillRect(26,147,108,5);c.fillStyle='#0e1839';c.fillRect(39,152,82,6);heroSprite(c,E.jobOf(h).id,80,139,3.05,h.hp<=0,h);if(h.gear.armor){c.strokeStyle=d.color;c.lineWidth=2;c.strokeRect(18,18,124,140)}});document.querySelectorAll('.screen.active canvas[data-portrait]').forEach(cv=>{let c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;heroSprite(c,E.jobOf(state.heroes.find(h=>h.id===cv.dataset.portrait)).id,cv.width/2,cv.height-6,cv.width/54,false,state.heroes.find(h=>h.id===cv.dataset.portrait))});document.querySelectorAll('.screen.active canvas[data-terrain]').forEach(cv=>{let c=cv.getContext('2d');c.imageSmoothingEnabled=false;if(!paintWorldArt(c,+cv.dataset.terrain,cv.width,cv.height))terrain(c,+cv.dataset.terrain,cv.width,cv.height)});document.querySelectorAll('.screen.active canvas[data-monster]').forEach(cv=>{let c=cv.getContext('2d');if(cv.dataset.monster==='unknown'){c.clearRect(0,0,cv.width,cv.height);c.fillStyle='#202e46';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#a5b6cd';c.font='bold 25px system-ui';c.textAlign='center';c.fillText('?',cv.width/2,cv.height/2+8);return}let [t,b,kind=0]=cv.dataset.monster.split(':').map(Number);c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=false;if(!frame(c,creatureArt(t,{boss:!!b,kind}),cv.width/2,cv.height-5,cv.height-10,cv.width-7))enemySprite(c,t,!!b,cv.width/2,cv.height-8,.86)})}
 /* Overworld and room exploration are original map layouts, driven by engine phases. */
 const scene=$('battleCanvas'),ctx=scene.getContext('2d'),worldCv=$('worldMapCanvas'),worldCtx=worldCv.getContext('2d');
 
@@ -709,6 +736,24 @@ loadArt('enemies',im=>{
  [0,790,345,1240],[345,790,828,1240],[828,790,1269,1240]]);
  updateArt();
 });
+const creatures33=[]
+for(let sheet=0;sheet<5;sheet++){
+ const im=new Image(),cols=sheet===4?6:4,rows=sheet===4?7:4
+ im.onload=()=>{
+  const w=im.width/cols,h=im.height/rows
+  creatures33[sheet]=frames(im,Array.from({length:rows*cols},(_,i)=>{
+   const x=(i%cols)*w,y=Math.floor(i/cols)*h
+   return [x,y,x+w,y+h]
+  }))
+  updateArt()
+ }
+ im.src='art/fauna'+sheet+'.webp'
+}
+function creatureArt(t,e){
+ const k=e.boss&&e.name?E.dungeonAt(state.zone).bossKind:e.kind
+ const f=e.boss?creatures33[Math.floor(t/4)]?.[4*(t%4)+k]:creatures33[4]?.[t*3+k]
+ return f||ART.enemies?.[enemyFrame(t,e)]
+}
 function enemyFrame(t,e){
  const family=[0,1,1,2,2,1,0,1,2,2,0,2,1][t],kind=e.kind??0;
  if(e.boss)return family*3+2;
@@ -791,8 +836,9 @@ function drawArena(c){
    c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':a.burn?'#ff6738':a.decay?'#a57ce7':a.poison||a.root||a.regenRounds?'#8ee177':a.silence||a.blind?'#b69ee9':a.expose?'#e2b998':a.inspired?'#ffe79d':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
   }
   if(h){paintPet32(c,h,Math.max(10,x-19),y+3,17,alpha);if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,false,alpha,47,h,false,pose))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
-  else if(ART.enemies?.[enemyFrame(t,e)]){
-   const n=enemyFrame(t,e),f=ART.enemies[n];
+  else if(creatureArt(t,e)){
+   const f=creatureArt(t,e)
+   const n=e.boss?[[8,6,6,3],[4,4,5,7],[5,6,8,4],[6,7,6,8],[4,4,6,4],[5,7,8,5],[4,6,6,3],[6,8,3,4],[6,4,6,4],[3,6,8,4],[8,6,6,7],[6,6,7,5],[8,4,4,5]][t][E.dungeonAt(state.zone).bossKind]:enemyFrame(t,e);
    c.save();c.translate(x,y+bob);c.globalAlpha*=alpha;
    Motion29.render(c,f,'e'+n,Math.min(height,(e.boss?95:50)*f.h/f.w),pose,'#ffbe84');c.restore()
   }else{c.save();c.globalAlpha=alpha;enemySprite(c,t,e.boss,x,y,e.boss?1.3:.8);c.restore()}

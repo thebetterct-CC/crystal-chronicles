@@ -245,7 +245,7 @@ const recommended=['guard_break','starfire','twin_shot','dawnlight'],roster10=E.
 assert(E.validRoster(roster10));assert(!E.validRoster(roster10.map((h,i)=>({...h,abilityId:i===0?'starfire':h.abilityId}))));
 const chosen=freshInitial(roster10);chosen.heroes.forEach((h,i)=>{assert.equal(h.points,0);assert(E.abilityUnlocked(h,recommended[i]));assert.equal(E.activeAbilities(h).filter(a=>E.abilityUnlocked(h,a.id)).length,1)});
 const counts=E.BIOMES.map((_,i)=>E.DUNGEONS.filter(d=>d.terrain===i).length);
-assert.deepEqual(counts,[14,15,16,17,18,18,18,18,19,19,20,20,20]);assert.equal(new Set(E.DUNGEONS.map(d=>d.name)).size,232);assert.equal(new Set(E.DUNGEONS.map(d=>d.boss)).size,232);assert.equal(new Set(E.DUNGEONS.flatMap(d=>[...d.enemies,d.boss])).size,394);
+assert.deepEqual(counts,[14,15,16,17,18,18,18,18,19,19,20,20,20]);assert.equal(new Set(E.DUNGEONS.map(d=>d.name)).size,232);assert.equal(new Set(E.DUNGEONS.map(d=>d.boss)).size,52);assert.equal(new Set(E.DUNGEONS.flatMap(d=>[...d.enemies,d.boss])).size,91);
 const v09=freshInitial();delete v09.worldVersion;delete v09.progressionVersion;delete v09.routeVersion;delete v09.expeditionLevel;delete v09.expeditionMode;v09.ember=100;delete v09.crystals;v09.autoRoute=false;v09.zone=6;v09.unlocked=7;v09.pinnedZone=6;v09.queuedZone=7;v09.clears={0:2,1:1,5:1,6:1};v09.heroes.forEach(h=>{delete h.abilityRanks;h.level=20;h.points=8;h.xp=Math.floor(36*Math.pow(h.level,1.34)/2);h.skills=[3,4,5]});v09.heroes[0].abilityAuto.guard_break=false;
 const oldLayout=JSON.stringify(v09.layout),oldGold10=v09.gold;assert(E.valid(v09));E.migrate(v09);assert.equal(v09.zone,E.LEGACY_ZONE_MAP[6]);assert.equal(v09.unlocked,E.LEGACY_ZONE_MAP[7]);assert.equal(v09.farmBiome,null);assert(v09.autoRoute);assert.equal(v09.crystals,100);assert(!Object.hasOwn(v09,"ember"));assert.deepEqual(v09.clears,{[E.LEGACY_ZONE_MAP[0]]:2,[E.LEGACY_ZONE_MAP[1]]:1,[E.LEGACY_ZONE_MAP[5]]:1,[E.LEGACY_ZONE_MAP[6]]:1});assert.equal(JSON.stringify(v09.layout),oldLayout);assert.equal(v09.gold,oldGold10);assert.equal(v09.heroes[0].level,20);assert.equal(v09.heroes[0].points,8);assert.deepEqual(v09.heroes[0].skills,[3,4,5]);assert(E.abilityUnlocked(v09.heroes[0],'guard_break'));assert(!E.abilityEnabled(v09.heroes[0],'guard_break'));assert(Math.abs(v09.heroes[0].xp/E.xpNeed(v09.heroes[0])-.5)<.01);const stable=JSON.stringify(v09);E.migrate(v09);assert.equal(JSON.stringify(v09),stable);
 // The difficulty curve must stop an uninvested company, but a managed company
@@ -329,7 +329,7 @@ console.log('Eight uninvested starting parties stall at the fourth dungeon boss;
 // v0.15: one world is a shard of reality; no fixed map endpoint.
 const generatedCosmos=new Set();
 for(const w of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,20,30,50,100,1000]){
- const worlds=E.worldDungeons(w);assert.equal(worlds.length,E.WORLD_SIZE);assert.equal(new Set(worlds.map(d=>d.name)).size,E.WORLD_SIZE);assert.equal(new Set(worlds.map(d=>d.boss)).size,E.WORLD_SIZE);
+ const worlds=E.worldDungeons(w);assert.equal(worlds.length,E.WORLD_SIZE);assert.equal(new Set(worlds.map(d=>d.name)).size,E.WORLD_SIZE);assert.equal(new Set(worlds.map(d=>d.boss)).size,52);
  for(const d of worlds){assert.equal(E.worldIndex(d.id),w);assert.equal(E.dungeonAt(d.id).id,d.id);assert(!generatedCosmos.has(d.id));generatedCosmos.add(d.id);assert(E.layoutValid(E.generateLayout(d.id,12345)));assert(d.lvl>E.DUNGEONS.at(-1).lvl);assert(Number.isFinite(d.xpBudget)&&d.xpBudget>0);}
  for(let b=0;b<E.BIOMES.length;b++)assert.equal(E.biomeZones(b,w).length,E.BIOME_COUNTS[b]);
 }
@@ -854,4 +854,30 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(a.echo,1);assert.equal(a.solved,1)
  assert(E.valid(s));a.grid[3]=16;assert(!E.valid(s))
  console.log('Arcana migration, conversion, offline output, research, hero runes, resonance rewards and save validation passed.')
+}
+{
+ const book=E.fieldGuide.flat(),names=new Set(book.map(x=>x.name))
+ assert.equal(names.size,91)
+ for(const [i,page] of E.fieldGuide.entries()){
+  assert.equal(page.filter(x=>x.boss).length,4)
+  assert.equal(new Set(page.filter(x=>x.boss).map(E.pattern)).size,4)
+  for(const w of [0,1,12]){
+   const zones=E.worldDungeons(w).filter(d=>d.terrain===i)
+   assert.deepEqual(new Set(zones.flatMap(d=>[...d.enemies,d.boss])),new Set(page.map(x=>x.name)))
+  }
+ }
+ const s=E.initial();delete s.guideVersion
+ const d=E.worldDungeons(1).find(x=>x.terrain===0&&x.bossKind===0)
+ s.kills={Rootwarden:10,[d.legacy.boss]:15,Brambleling:6,'Leaf Stalker':4}
+ s.claimed.Rootwarden10=true
+ E.migrate(s)
+ assert.equal(s.kills['Old Knuckle'],25);assert.equal(s.kills.Brambleling,10)
+ assert.equal(s.crystals,3+2+4-1+8+1+1)
+ const r=E.initial();delete r.guideVersion
+ r.kills=Object.fromEntries(book.map(x=>[x.name,25000]))
+ E.migrate(r);assert.equal(r.guideGold,13)
+ const total=book.reduce((v,x)=>v+E.discoveryValue(x)+E.huntTrack(x).reduce((n,a)=>n+a[1],0),0)+130+E.discoverySteps.reduce((n,a)=>n+a[1],0)
+ assert.equal(r.crystals,total)
+ const copy=E.migrate(JSON.parse(JSON.stringify(r)));assert.equal(copy.crystals,total);assert(E.valid(copy))
+ console.log('91 species, 52 bosses, world rosters, old claims, all reward tiers and save idempotence passed')
 }

@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.33 — The Grand Hunt
+
+Each biome has four recurring bosses and three creatures. The Codex tracks each species once across all worlds. Hunt rewards and discovery bonuses are automatic. Existing saves combine older aliases and credit outstanding milestones on load.
+
 ## v0.32 — Kindred Spirits
 
 The expedition report lists offline rewards, hero progression and Dominion changes by line. Open Customize and select a hero to expand Job crystals or Pets. Three pets are available immediately. Each of the thirteen biome crystals unlocks a shared cosmetic pet. Each hero keeps their pet through job changes.

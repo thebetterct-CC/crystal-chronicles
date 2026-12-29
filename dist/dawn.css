@@ -169,3 +169,27 @@ strong .t0mark{margin-inline-start:4px}
  .menu32 .job18{padding:8px;gap:7px;font-size:.86rem}
 }
 @media(max-width:390px){.petList32{grid-template-columns:1fr}}
+
+/* Field guide */
+.guide33{grid-column:1/-1;color:var(--gold);font-size:.9rem}
+.local33{margin:15px 0;display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:16px}
+.local33 small{color:var(--muted)}
+.species33{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+#codexList>h3{margin:18px 0 9px;color:var(--gold);font:700 1.3rem var(--serif)}
+.hunt33{padding:12px;min-width:0}
+.hunt33.lord33{border-top:2px solid var(--gold)}
+.hunt33>div:first-child{display:flex;gap:10px;align-items:center}
+.hunt33 h3{margin:0 0 4px;font-size:1.06rem;overflow-wrap:anywhere}
+.hunt33 canvas{width:38%;max-width:92px;flex:none;image-rendering:pixelated;background:radial-gradient(#43618c66,#040c2100)}
+.hunt33 p,.hunt33 small{font-size:.85rem;line-height:1.4;color:var(--muted)}
+.hunt33 p{min-height:2.8em;margin:6px 0}
+.hunt33 .meter{margin:10px 0 4px}
+.hunt33 summary{cursor:pointer;padding:10px 0 3px;color:var(--gold);font-size:.9rem}
+.step33{display:flex;justify-content:space-between;gap:5px;font-size:.83rem;padding:6px 0;border-bottom:1px solid #ffffff22}
+.step33 b{color:var(--teal)}
+@media(max-width:1040px){.species33{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.local33{grid-template-columns:1fr;gap:6px}.species33{gap:8px}.hunt33{padding:9px}.hunt33>div:first-child{flex-direction:column;text-align:center;gap:4px}.hunt33 h3{font-size:.95rem}.hunt33 canvas{width:72px}.hunt33 small,.hunt33 p{font-size:.78rem}.step33{flex-wrap:wrap}}
+.guide33 summary{cursor:pointer}
+.guide33 .step33{color:var(--text);max-width:400px}
+#codexList .species33:last-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:700px){#codexList .species33:last-child{grid-template-columns:repeat(2,minmax(0,1fr))}}
