@@ -5,9 +5,42 @@ let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error
 const migration=S.migrateLegacy(storage);
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
 function save(){if(!state||activeSlot===null)return true;if(S.write(storage,activeSlot,state)){lastSave=Date.now();return true}notify('Unable to save in this browser. Export a manual backup.');return false}
-function backendElapsed(ms){let seconds=Math.floor(ms/1000);if(!state||seconds<2)return;const guildTotals=()=>state.dominion.trades.reduce((v,t)=>[v[0]+t.xp,v[1]+t.goods],[0,0]);
- const beforeGuild=guildTotals(),r=E.simulate(state,seconds),afterGuild=guildTotals(),earned=afterGuild[0]-beforeGuild[0],made=afterGuild[1]-beforeGuild[1];
- if(seconds>=30){$('offlineText').textContent='While you were away ('+Math.min(8,seconds/3600).toFixed(2)+' hours), the company defeated '+fmt(r.kills)+' enemies, cleared '+fmt(r.clears)+' dungeons, earned '+fmt(r.gold)+' gold and recovered '+fmt(r.loot)+' items. '+(r.sold?'Auto-sold '+fmt(r.sold)+' items for '+fmt(r.saleGold)+' gold. ':'')+(r.crystals?'Crystals earned: '+r.crystals+'.':'');if(earned||made)$('offlineText').textContent+=' Dominion crews earned '+fmt(earned)+' profession XP and made '+fmt(made)+' specialty materials.';if(!$('offlineDialog').open)$('offlineDialog').showModal()}save()}
+function offlineSnapshot(s){
+ const d=s.dominion
+ return {stock:d.stock.map(Math.floor),xp:d.trades.reduce((n,t)=>n+t.xp,0),
+  goods:d.trades.reduce((n,t)=>n+t.goods,0),insight:d.arcana.insight,ink:d.arcana.ink,
+  jobs:E.JOBS.filter(j=>E.jobOpen(s,j)),levels:s.heroes.map(h=>h.level),ranks:s.heroes.map(E.jobRank)}
+}
+function duration32(n){
+ return [Math.floor(n/3600)+'h',Math.floor(n%3600/60)+'m',n%60+'s'].filter(x=>x[0]!=='0').join(' ')
+}
+function offlineReport(r,b,a,elapsed){
+ const row=(name,value)=>'<div><dt>'+esc(name)+'</dt><dd>'+esc(value)+'</dd></div>'
+ const group=(title,rows)=>rows?'<section><h3>'+title+'</h3><dl>'+rows+'</dl></section>':''
+ const amounts=entries=>entries.filter(([,n])=>n).map(([k,n])=>row(k,(n>0?'+':'')+fmt(n))).join('')
+ const growth=state.heroes.map((h,i)=>{
+  const name=E.def(h).name
+  return (a.levels[i]>b.levels[i]?row(name+' · Level',b.levels[i]+' → '+a.levels[i]):'')+
+   (a.ranks[i]>b.ranks[i]?row(name+' · '+E.jobOf(h).name,b.ranks[i]+' → '+a.ranks[i]):'')
+ }).join('')
+ const unlocks=a.jobs.filter(j=>!b.jobs.includes(j)).map(j=>row('Job crystal',j.name)+row('Pet',petNames32[j.biome+3])).join('')
+ $('away32').textContent=duration32(r.seconds)+(elapsed>r.seconds?' · Offline limit reached':' offline')
+ $('offlineText').innerHTML=group('Expedition',row('Enemies defeated',fmt(r.kills))+row('Dungeons cleared',fmt(r.clears))+row('Party XP','+'+fmt(r.xp))+
+  (state.stall?row('Frontier stalled','Recovery farming'):'') )+
+  group('Rewards',row('Gold earned','+'+fmt(r.gold))+row('Items found',fmt(r.loot))+
+  (r.sold?row('Items auto-sold',fmt(r.sold))+row('Sale gold included',fmt(r.saleGold)):'')+amounts([['Crystals',r.crystals]]))+
+  group('Company',growth+unlocks)+group('Dominion',amounts([['Profession XP',a.xp-b.xp],['Specialty materials',a.goods-b.goods],['Insight',a.insight-b.insight],['Ink',a.ink-b.ink],...a.stock.map((v,i)=>[Dominion.resources[i],v-b.stock[i]])]))
+ const dialog=$('offlineDialog')
+ if(!dialog.open)dialog.showModal()
+ $('offlineText').scrollTop=0
+}
+function backendElapsed(ms){
+ const seconds=Math.floor(ms/1000)
+ if(!state||seconds<2)return
+ const before=seconds>=30&&offlineSnapshot(state),r=E.simulate(state,seconds)
+ if(before)offlineReport(r,before,offlineSnapshot(state),seconds)
+ save()
+}
 function renderTitle(mode='home'){
  titleMode=mode;const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
  $('titleHome').hidden=mode!=='home';$('titleSlots').hidden=!['new','continue'].includes(mode);$('titleClosed').hidden=mode!=='closed';$('titleCreator').hidden=mode!=='creator';document.querySelector('.title-shell').classList.toggle('creator-mode',mode==='creator');
@@ -262,7 +295,7 @@ function render(){if(!state)return;header();
  if(state.lastT0&&state.lastT0.id!==state.seenT0){
   const g=state.lastT0;state.seenT0=g.id;notify('✦ '+g.name+' · '+g.count+' × T0 · Protected')
  }
- if(state.lastCrystal&&state.lastCrystal!==state.seenCrystal){const j=E.JOBS.find(x=>x.id===state.lastCrystal);if(j)notify('◆ '+j.name+' crystal · Customize');state.seenCrystal=state.lastCrystal}({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,customize:renderCustomize,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
+ if(state.lastCrystal&&state.lastCrystal!==state.seenCrystal){const j=E.JOBS.find(x=>x.id===state.lastCrystal);if(j)notify('◆ '+j.name+' crystal · '+petNames32[j.biome+3]+' joined');state.seenCrystal=state.lastCrystal}({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,customize:renderCustomize,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
 let customizeId=null,previewId=null;
 const guardianNotes=['Root renewal · Living attendants heal the guardian every 6s.','Moonveil · Attendants absorb 52% of incoming boss damage.','Grave toll · All heroes lose 5 MP every 8s.'];
 function battleNotes(){
@@ -280,7 +313,35 @@ function battleNotes(){
  if(state.stall&&state.lastDefeat)$('stallDesc').textContent=E.dungeonAt(state.stall.zone).name+' · '+state.lastDefeat.hint+' Recovery farming is active.';
 }
 function choice18(values,current,id){return '<select id="'+id+'">'+values.map(v=>'<option '+(current===v?'selected':'')+'>'+v+'</option>').join('')+'</select>'}
+const petNames32=['Amber Fox','Ribbon Cat','Sky Drake','Briar Fawn','Lunar Owl','Lantern Wisp','Cinder Newt','Starwing','Dusk Bat','Jade Hopper','Dune Fox','Snowcap','Reef Crab','Morel','Gem Shell','Ink Raven']
+const petAtlas32=new Image()
+petAtlas32.src='art/pets.webp'
+const petOpen32=i=>Number.isInteger(i)&&i>=0&&i<petNames32.length&&(i<3||E.jobOpen(state,E.JOBS.find(j=>j.biome===i-3)))
+function paintPet32(c,h,x,y,size,opacity=1){
+ const i=h.pet
+ if(!petOpen32(i)||!petAtlas32.naturalWidth)return
+ const t=Date.now()/420+i
+ c.save();c.globalAlpha*=opacity
+ c.drawImage(petAtlas32,i%4*256,Math.floor(i/4)*256,256,256,Math.round(x-size/2),Math.round(y-size+Math.sin(t)*size*.043),size,size)
+ c.restore()
+}
+function menu32(id,title,selection,content){
+ return '<details class="menu32" id="'+id+'"><summary>'+title+'<span>'+esc(selection)+'</span></summary>'+content+'</details>'
+}
+function collection32(h,current,buttons){
+ const pet=petOpen32(h.pet)?h.pet:-1
+ const list=petNames32.map((name,i)=>{
+  const open=petOpen32(i)
+  return '<button class="pet32" data-pet="'+i+'" aria-pressed="'+(pet===i)+'" '+(open?'':'disabled')+'><i style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i><span>'+name+(open?pet===i?'<small>Equipped</small>':'':'<small>'+E.BIOMES[i-3]+'</small>')+'</span></button>'
+ }).join('')
+ return '<div class="panel collection18">'+
+  menu32('crystals32','Job crystals',current.name,'<div class="jobs18">'+buttons+'</div><p class="subtle">Each hero keeps a separate skill tree and SP for every job.</p>')+
+  menu32('pets32','Pets',petNames32[pet]||'None','<p class="subtle">Cosmetic companions follow you across jobs. Liberate a biome to meet its pet.</p><div class="petList32">'+list+'</div><button class="secondary compact" data-pet="-1" '+(pet<0?'disabled':'')+'>Remove pet</button>')+
+  legacyMenu(h)+'</div>'
+}
 function renderCustomize(){
+ const expanded=[...$('customBody').querySelectorAll('details')].map(el=>el.open)
+
  const h=state.heroes.find(x=>x.id===customizeId),last=E.JOBS.find(x=>x.id===state.lastCrystal);
  if(!h){
  updateMarkup('customBody','<h2>Customize</h2>'+(last?'<p class="crystalNews">◆ '+last.name+' crystal found in '+E.BIOMES[last.biome]+'</p>':'')+
@@ -288,7 +349,8 @@ function renderCustomize(){
  const current=E.jobOf(h),j=E.JOBS.find(x=>x.id===previewId)||current,open=E.jobOpen(state,j);
  const buttons=E.JOBS.slice().sort((a,b)=>Number(E.jobOpen(state,b))-Number(E.jobOpen(state,a))).map(x=>'<button data-job="'+x.id+'" style="--gem:'+x.color+'" class="job18 '+(x===j?'chosen ':'')+(E.jobOpen(state,x)?'':'sealed')+'" aria-pressed="'+(x===j)+'"><i></i><span>'+x.name+'</span><small>'+(rankFor(h,x)===99?(x===current?'Equipped · ':'')+'✦ Mastered':x===current?'Equipped · R'+E.jobRank(h):E.jobOpen(state,x)?'Rank '+rankFor(h,x):'Locked')+'</small></button>').join('');
  const arts=E.activeAbilities({jobId:j.id,classId:j.base});
- updateMarkup('customBody','<div class="customTop"><button class="secondary compact" data-custom="back">‹ Company</button><h2>'+esc(E.def(h).name)+'</h2><span>Lv. '+h.level+'</span></div><div class="work18"><div class="panel stage18" style="--gem:'+j.color+'"><div class="scene18"><canvas width="384" height="216" id="jobScene"></canvas><span>'+esc(j.biome<0?'Founding job':E.BIOMES[j.biome])+'</span></div><h2>'+j.name+'</h2><p>'+j.trait+'</p>'+regaliaMenu(h,j,arts)+'<details><summary>Art descriptions</summary><div class="job-arts21">'+arts.map(a=>'<article><div class="job-art-icon">'+a.icon+'</div><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.type)+' · '+a.mp+' MP</small><p>'+esc(a.description)+'</p></div></article>').join('')+'</div></details><button class="primary" id="equipJob" '+(!open||current===j?'disabled':'')+'>'+(!open?'Liberate '+E.BIOMES[j.biome]:current===j?'Equipped':'Equip '+j.name)+'</button>'+(current===j?'<button class="secondary" id="study19">Skill tree · Rank '+E.jobRank(h)+' · '+h.points+' SP</button>':'')+'<label>Target priority '+choice18(E.TARGETS,h.target||'Instinct','target18')+'</label><div class="subtle">Support targets shamans, guardians and hexers. Retinue targets the boss’s allies.</div></div><div class="panel collection18">'+legacyMenu(h)+'<h3>Job crystals</h3><div class="jobs18">'+buttons+'</div><p class="subtle">Crystals are shared. Each hero keeps a separate skill tree and SP for each job. Gear and training stay with the hero.</p></div></div>');
+ updateMarkup('customBody','<div class="customTop"><button class="secondary compact" data-custom="back">‹ Company</button><h2>'+esc(E.def(h).name)+'</h2><span>Lv. '+h.level+'</span></div><div class="work18"><div class="panel stage18" style="--gem:'+j.color+'"><div class="scene18"><canvas width="384" height="216" id="jobScene"></canvas><span>'+esc(j.biome<0?'Founding job':E.BIOMES[j.biome])+'</span></div><h2>'+j.name+'</h2><p>'+j.trait+'</p><button class="primary" id="equipJob" '+(!open||current===j?'disabled':'')+'>'+(!open?'Liberate '+E.BIOMES[j.biome]:current===j?'Equipped':'Equip '+j.name)+'</button>'+(current===j?'<button class="secondary" id="study19">Skill tree · Rank '+E.jobRank(h)+' · '+h.points+' SP</button>':'')+'</div><div class="panel stage18 extra32" style="--gem:'+j.color+'">'+regaliaMenu(h,j,arts)+'<details><summary>Art descriptions</summary><div class="job-arts21">'+arts.map(a=>'<article><div class="job-art-icon">'+a.icon+'</div><div><strong>'+esc(a.name)+'</strong><small>'+esc(a.type)+' · '+a.mp+' MP</small><p>'+esc(a.description)+'</p></div></article>').join('')+'</div></details><label>Target priority '+choice18(E.TARGETS,h.target||'Instinct','target18')+'</label><div class="subtle">Support targets shamans, guardians and hexers. Retinue targets the boss’s allies.</div></div>'+collection32(h,current,buttons)+'</div>');
+ $('customBody').querySelectorAll('details').forEach((el,i)=>el.open=!!expanded[i])
  paintJob();
 }
 function paintJob(){
@@ -300,10 +362,19 @@ function paintJob(){
  const g=c.createRadialGradient(192,114,8,192,114,114);g.addColorStop(0,alphaColor(j.color,.16));g.addColorStop(1,alphaColor(j.color,0));c.fillStyle=g;c.fillRect(0,0,384,216);
  c.beginPath();c.ellipse(192,187,77,13,0,0,2*Math.PI);c.fillStyle='#071437ad';c.fill();c.strokeStyle=j.color;c.lineWidth=2;c.stroke();
  paintFitting(c,h,j,b);
+ paintPet32(c,h,castingDemo&&Date.now()-castingDemo.time<1650?42:105,186,58);
 
 }
 $('customBody').addEventListener('click',ev=>{
  const btn=ev.target.closest('button');if(!btn||btn.disabled)return;
+ if(btn.dataset.pet!==undefined){
+  const h=state.heroes.find(x=>x.id===customizeId),i=Number(btn.dataset.pet)
+  if(!h||i!==-1&&!petOpen32(i))return
+  if(i===-1)delete h.pet;else h.pet=i
+  save();renderCustomize()
+  if(innerWidth<760)$('jobScene').scrollIntoView({block:'center'})
+  return
+ }
  if(fittingClick(btn))return;
  if(btn.dataset.custom){customizeId=btn.dataset.custom==='back'?null:btn.dataset.custom;previewId=null;window.scrollTo(0,0)}
  else if(btn.dataset.job){previewId=btn.dataset.job;if(innerWidth<760)window.scrollTo(0,0)}
@@ -719,7 +790,7 @@ function drawArena(c){
   if(hp>0&&(a.guard||a.ward||a.chill||a.mark||a.root||a.burn||a.poison||a.decay||a.blind||a.expose||a.silence||a.regenRounds||a.inspired||h&&combat.rallied||e?.action==='Preparing strike')){
    c.save();c.strokeStyle=a.ward?'#a9dfff':a.guard?'#f5cc71':a.chill?'#b9efff':a.mark?'#d9a1ff':a.burn?'#ff6738':a.decay?'#a57ce7':a.poison||a.root||a.regenRounds?'#8ee177':a.silence||a.blind?'#b69ee9':a.expose?'#e2b998':a.inspired?'#ffe79d':h&&combat.rallied?'#ffe19c':'#f58765';c.lineWidth=1.2;c.globalAlpha=.85;c.beginPath();c.ellipse(x,y+1,e?.boss?24:15,5,0,0,Math.PI*2);c.stroke();c.restore()
   }
-  if(h){if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,false,alpha,47,h,false,pose))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
+  if(h){paintPet32(c,h,Math.max(10,x-19),y+3,17,alpha);if(!detailedHero(c,E.jobOf(h).id,x,y+bob,height,false,alpha,47,h,false,pose))legacyHeroSprite(c,E.def(h).id,x,y,.95,hp<=0||stunned)}
   else if(ART.enemies?.[enemyFrame(t,e)]){
    const n=enemyFrame(t,e),f=ART.enemies[n];
    c.save();c.translate(x,y+bob);c.globalAlpha*=alpha;

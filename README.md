@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.32 — Kindred Spirits
+
+The expedition report lists offline rewards, hero progression and Dominion changes by line. Open Customize and select a hero to expand Job crystals or Pets. Three pets are available immediately. Each of the thirteen biome crystals unlocks a shared cosmetic pet. Each hero keeps their pet through job changes.
+
 ## v0.31 — The Resonant City
 
 Select a vacant Dominion plot or convert a duplicate building to add the Crystal Archive, Rune Atelier or Echo Belfry. The last ridge plot requires expansion. Open Dominion → Arcana to spend insight on research, bind runes to individual heroes and rotate crystal circuits for echoes. The floor map reveals illustrated chambers as the party explores.
