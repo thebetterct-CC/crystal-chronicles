@@ -1,4 +1,12 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.34 — Crown and Craft
+
+Dominion buildings now reach level 30. After level 10, their upgrade cards show a required tool and the specialty material consumed. Assign citizens to keep guilds progressing offline. Each five levels of a production building and every five ranks of its tool add one XP per worker per minute. All workers contribute. Every 80 crew XP produces one specialty material, including at profession level 99.
+
+Each guild has harder rounds at levels 12, 35 and 65. Existing rounds retain their rules until finished. Tool and project recipes run through rank 15. Projects add another benefit at ranks 6, 10 and 15. Check the workshop for the effect and the next recipe.
+
+Castle blessings reach rank 40. Smithing reaches 50 and reduces ingot costs at 25, 35 and 45. The Archive has 20 ranks per study. The Atelier can engrave each of its three runes ten times for all wearers. Existing gear and T0 rules stay unchanged. The next Belfry puzzle grows to 5 by 5 at level 10 and 6 by 6 at 20.
+
 ## v0.33 — The Grand Hunt
 
 Each biome has four recurring bosses and three creatures. The Codex tracks each species once across all worlds. Hunt rewards and discovery bonuses are automatic. Existing saves combine older aliases and credit outstanding milestones on load.

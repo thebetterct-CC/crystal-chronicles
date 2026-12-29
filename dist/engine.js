@@ -529,10 +529,10 @@ function statGrowth(level){return Math.max(1,level/85)*magnitude(level)}
 function economyGrowth(level){return magnitude(level)*Math.pow(Math.max(1,level/85),.55)}
 const WORLD_REGIONS=BIOMES;
 const BLESSINGS=[
- {id:'might',name:'Forge of Dawn',desc:'+5% party attack per rank',icon:'⚔',cost:3,max:20},
- {id:'life',name:'Lantern of Life',desc:'+8% maximum party HP per rank',icon:'✚',cost:3,max:20},
- {id:'wealth',name:'Gilded Oath',desc:'+12% gold gained per rank',icon:'◈',cost:2,max:20},
- {id:'wisdom',name:'Echoes of Valor',desc:'+10% experience per rank',icon:'✧',cost:4,max:20}
+ {id:'might',name:'Forge of Dawn',desc:'+5% party attack per rank',icon:'⚔',cost:3,max:40},
+ {id:'life',name:'Lantern of Life',desc:'+8% maximum party HP per rank',icon:'✚',cost:3,max:40},
+ {id:'wealth',name:'Gilded Oath',desc:'+12% gold gained per rank',icon:'◈',cost:2,max:40},
+ {id:'wisdom',name:'Echoes of Valor',desc:'+10% experience per rank',icon:'✧',cost:4,max:40}
 ];
 const GEAR_NAMES={sword:['Ironbrand','Dawnsteel Sword','Sunshard Edge'],mage:['Wispwood Staff','Astral Rod','Starwoven Scepter'],ranger:['Ashwood Bow','Moonleaf Bow','Skyglass Longbow'],healer:['Pilgrim Wand','Lantern Scepter','Aurora Staff']};
 const ARMOR=['Traveler Mantle','Runed Vestment','Emberguard Mail'];
@@ -634,7 +634,7 @@ function train(s,heroId,id='power'){const h=s.heroes.find(x=>x.id===heroId),t=TR
 function stats(s,h){const d=def(h),bonus=gearTotals(h),growth=statGrowth(h.level),carry=masteryBonus(h);
  const arc=s.dominion?.arcana,rune=arc?.runes[s.heroes.indexOf(h)],study=arc?.studies||[0,0,0];
  return {maxHP:Math.round((d.hp+(h.level-1)*12+h.skills[1]*d.skills[1][3]+bonus.hp+trainingRank(h,'vitality')*trainingValue(h,'vitality'))*(1+s.bless.life*.08)*(1+.03*TradeSim.rank(s,3))*growth*(1+carry.hp/100)),atk:Math.round((d.atk+(h.level-1)*3+h.skills[0]*d.skills[0][3]+bonus.atk+trainingRank(h,'power')*trainingValue(h,'power'))*(1+s.bless.might*.05)*(1+.02*TradeSim.rank(s,2))*(s.phase==="fight"&&s.combat?.rallied?1.6:1)*growth*(1+carry.atk/100)),def:Math.round((d.def+Math.floor((h.level-1)*1.2)+h.skills[2]*d.skills[2][3]+bonus.def+trainingRank(h,'guard')*trainingValue(h,'guard'))*(1+.03*TradeSim.rank(s,1))*(s.phase==="fight"&&s.combat?.rallied?1.35:1)*growth*(1+carry.def/100)),
- crit:Math.min(55,8+2*TradeSim.rank(s,4)+bonus.crit),critPower:Math.min(150,50+bonus.critPower+study[0]*2+(rune===1?12:0)),heal:Math.min(100,bonus.heal+study[2]*2+(rune===3?12:0)),pierce:Math.min(75,bonus.pierce),resist:Math.min(45,bonus.resist+study[1]+(rune===2?5:0)),regen:Math.min(4,bonus.regen)}
+ crit:Math.min(55,8+2*TradeSim.rank(s,4)+bonus.crit),critPower:Math.min(150,50+bonus.critPower+study[0]*2+(rune===1?DominionSim.runeValue(arc,0):0)),heal:Math.min(100,bonus.heal+study[2]*2+(rune===3?DominionSim.runeValue(arc,2):0)),pierce:Math.min(75,bonus.pierce),resist:Math.min(45,bonus.resist+study[1]+(rune===2?DominionSim.runeValue(arc,1):0)),regen:Math.min(4,bonus.regen)}
 }
 const xpNeed=h=>xpNeedAt(h.level);
 const partyLevel=s=>Math.min(...s.heroes.map(h=>h.level));
@@ -1334,7 +1334,7 @@ function tick(s,rand=Math.random){migrate(s);s.seconds++;DominionSim.tick(s);if(
 function rallyParty(s){migrate(s);if(s.phase!=='fight'||s.round<60||s.combat.rallied)return false;s.combat.rallied=true;
  log(s,'Crystal Rally! +60% ATK and +35% DEF for this battle.','rare');return true}
 function buySkill(s,id,k){const h=s.heroes.find(x=>x.id===id);if(!h||!canBuyPassive(h,k))return false;h.points--;h.skills[k]++;h.hp=Math.min(stats(s,h).maxHP,h.hp+(k===1?def(h).skills[1][3]:0));return true}
-function blessingCost(s,id){const b=BLESSINGS.find(x=>x.id===id);return b?b.cost+Math.floor(s.bless[id]*1.8):Infinity}
+function blessingCost(s,id){const b=BLESSINGS.find(x=>x.id===id);return b?b.cost+Math.floor(s.bless[id]*1.8)+Math.max(0,s.bless[id]-19)**2:Infinity}
 function buyBless(s,id){const b=BLESSINGS.find(x=>x.id===id),cost=blessingCost(s,id);if(!b||s.bless[id]>=b.max||s.crystals<cost)return false;s.crystals-=cost;s.bless[id]++;log(s,'Castle facility upgraded: '+b.name+'.','rare');return true}
 function equip(s,id,heroId){const g=inventory(s).find(x=>x.id===id);if(!g)return false;const h=s.heroes.find(x=>x.id===(heroId??g.hero));if(!h||!EQUIPMENT_SLOTS.some(slot=>slot.id===g.slot))return false;
  const old=h.gear[g.slot],src=storage(s,g);

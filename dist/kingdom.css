@@ -111,3 +111,19 @@
 .grid31 .lit31 svg{filter:drop-shadow(0 0 4px #33ffff)}
 .grid31 button:hover{border-color:gold}
 @media(max-width:900px){.rail24.arcRail31{grid-template-columns:repeat(3,minmax(0,1fr))}.arcRail31 .skill24{display:block;text-align:center;padding:5px;font-size:.8rem}.arcRail31 .skill24>div:first-child{width:55%;margin:auto}}
+.grade34{margin:10px 0;padding:10px;background:#07163666;border-left:2px solid var(--gold);color:var(--gold)}
+.grade34 small{margin-top:4px}
+.tile24.bonus34{outline:2px solid var(--gold);outline-offset:-4px}
+.info23 .compact{max-width:100%;white-space:normal}
+.grid5,.grid6{width:100%;gap:4px}
+#realm .grid5 button,#realm .grid6 button{min-width:0;min-height:0;font-size:clamp(.82rem,3vw,1.25rem)}
+#realm .grid6 .timber24,#realm .grid5 .timber24{font-size:.8rem}
+#realm .grid6 b,#realm .grid5 b{font-size:1rem}
+.recipes24 b{font-variant-numeric:tabular-nums}
+.plot23.crest1>.sprite23{filter:drop-shadow(0 1px 3px #93dfff)}
+.plot23.crest2>.sprite23{filter:drop-shadow(0 0 5px #f8ca6a)}
+.plot23.crest3>.sprite23{filter:drop-shadow(0 0 6px #ade8ff) drop-shadow(0 0 3px #f5a9ff)}
+.plot23.crest3 span:before{content:"✦ "}
+.recipes24 li{flex-wrap:wrap}
+.recipes24 li b{margin-left:auto}
+.recipes24 article{min-width:0}

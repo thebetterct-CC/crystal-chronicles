@@ -7,11 +7,12 @@ function pick25(label,key,options){
  return '<label>'+label+'<select data-smith="'+key+'">'+options.map(([v,n])=>'<option value="'+esc(v)+'" '+(smithUI[key]===v?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>'
 }
 function alloy25(f){
- const b=f.batch,base=1+Math.floor(F25.level(f)/5),ready=F25.ready(state)
- const intro='<div class="anvil25"><div class="eyebrow">SMITHING · LV. '+F25.level(f)+'</div><h3>Royal Forge</h3></div><div class="pad25">'+(F25.level(f)<20?meter(f.xp%100,100,'xp')+'<small>'+f.xp%100+' / 100 XP · '+f.perfect+' perfect batches</small>':'Master smith')
+ const b=f.batch,base=1+Trades.milestone(state.dominion,2)+Math.floor(F25.level(f)/5),ready=F25.ready(state)
+ const rank=F25.level(f),progress=f.xp-F25.threshold(rank),needed=F25.threshold(rank+1)-F25.threshold(rank)
+ const intro='<div class="anvil25"><div class="eyebrow">SMITHING · LV. '+F25.level(f)+'</div><h3>Royal Forge</h3></div><div class="pad25">'+(rank<50?meter(progress,needed,'xp')+'<small>'+progress+' / '+needed+' XP · '+f.perfect+' perfect batches</small>':'Master smith')
  const message='<div role="status" class="msg25">'+esc(smithUI.message)+'</div></div>'
- if(!b)return intro+'<h3>Refine ore</h3><p>12 Wood · 8 Stone · 30 Iron · 5 Aether</p><p>Quick refinement yields '+base+' ingot'+(base===1?'':'s')+' and 25 XP. Work the anvil for up to 3 more ingots and 50 extra XP. Both use the same materials.</p>'+action25('quick','Quick refine',ready)+action25('start','Work the anvil',ready,true)+message
- return intro+'<h3>Strike '+(b.hits+1)+' of 5 · '+b.exact+' exact</h3><p>Match the gold target in up to three adjustments. Each strike cools the bar by one. A miss still counts toward completion.</p><div class="heat25">'+Array.from({length:13},(_,i)=>'<span class="'+(b.heat===i?'hot25 ':'')+(b.goal===i?'goal25':'')+'">'+i+'</span>').join('')+'</div><p>Heat '+b.heat+' · Target '+b.goal+' · '+b.steps+' adjustments left</p>'+action25('heat','Bellows +3',b.steps&&b.heat<=9)+action25('cool','Quench −2',b.steps&&b.heat>=2)+action25('strike','Strike',true,b.goal===b.heat)+message
+ if(!b)return intro+'<h3>Refine ore</h3><p>'+F25.cost(f).map((n,i)=>n?fmt(n)+' '+D23.resources[i]:'').filter(Boolean).join(' · ')+'</p><p>Quick refinement yields '+base+' ingot'+(base===1?'':'s')+' and 25 XP. Work the anvil for up to 3 more ingots and '+(F25.exactXP(f)*5)+' extra XP. Both use the same materials. Smith levels 25, 35 and 45 each save one ingot per item, down to one.</p>'+action25('quick','Quick refine',ready)+action25('start','Work the anvil',ready,true)+message
+ return intro+'<h3>Strike '+(b.hits+1)+' of 5 · '+b.exact+' exact</h3><p>Match the gold target in up to '+F25.heatSteps(f)+' adjustments. Each strike cools the bar by one. A miss still counts toward completion.</p><div class="heat25">'+Array.from({length:13},(_,i)=>'<span class="'+(b.heat===i?'hot25 ':'')+(b.goal===i?'goal25':'')+'">'+i+'</span>').join('')+'</div><p>Heat '+b.heat+' · Target '+b.goal+' · '+b.steps+' adjustments left</p>'+action25('heat','Bellows +3',b.steps&&b.heat<=9)+action25('cool','Quench −2',b.steps&&b.heat>=2)+action25('strike','Strike',true,b.goal===b.heat)+message
 }
 function aff25(a){
  const type=E.AFFIXES.find(x=>x.id===a.id)

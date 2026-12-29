@@ -277,9 +277,9 @@ console.log('Skill trees, all 232 conquests, gold training, real progression sta
 // recovery from party-wide stuns and a persistent manual rally.
 const legacy11=freshInitial();legacy11.ember=47;delete legacy11.crystals;delete legacy11.routeVersion;legacy11.autoRoute=false;legacy11.pinnedZone=1;legacy11.unlocked=FIRST_BIOME.length;legacy11.clears=Object.fromEntries(FIRST_BIOME.map(z=>[z,1]));
 const originalExpedition=JSON.stringify(legacy11.layout);assert(E.valid(legacy11));E.migrate(legacy11);assert.equal(legacy11.crystals,47);assert.equal(legacy11.farmBiome,0);assert(!legacy11.autoRoute);assert.equal(JSON.stringify(legacy11.layout),originalExpedition);assert(!Object.hasOwn(legacy11,'ember'));E.migrate(legacy11);assert.equal(legacy11.crystals,47);
-const castle=freshInitial();castle.crystals=10000;assert.equal(E.castleStage(castle).index,0);const castleVisited=new Set([0]);
+const castle=freshInitial();castle.crystals=100000;assert.equal(E.castleStage(castle).index,0);const castleVisited=new Set([0]);
 for(const b of E.BLESSINGS)for(let rank=0;rank<b.max;rank++){let cost=E.blessingCost(castle,b.id),before=castle.crystals;assert(E.buyBless(castle,b.id));assert.equal(castle.crystals,before-cost);castleVisited.add(E.castleStage(castle).index)}
-assert.equal(castleVisited.size,6);assert.equal(E.castleStage(castle).ranks,80);assert.equal(E.castleStage(castle).index,5);assert(!E.buyBless(castle,'might'));
+assert.equal(castleVisited.size,6);assert.equal(E.castleStage(castle).ranks,160);assert.equal(E.castleStage(castle).index,5);assert(!E.buyBless(castle,'might'));
 const farm=fullyLearned();farm.clears=Object.fromEntries(FIRST_BIOME.slice(0,-1).map(z=>[z,1]));farm.unlocked=FIRST_BIOME.length;assert(!E.selectBiome(farm,0));farm.clears[FIRST_BIOME.at(-1)]=1;assert(E.selectBiome(farm,0));assert(!E.selectBiome(farm,1));assert.equal(farm.farmBiome,0);farm.heroes.forEach(h=>{h.level=26;h.hp=E.stats(farm,h).maxHP});farm.phase='rest';farm.phaseLeft=1;E.tick(farm,()=>.5);
 assert.equal(farm.expeditionMode,'farm');assert.equal(farm.expeditionLevel,26);assert.equal(farm.enemy.level,26);assert.equal(E.currentBudget(farm),Math.round(E.xpNeed(farm.heroes[0])/4));assert.equal(E.DUNGEONS[farm.zone].terrain,0);
 const farmZone=farm.zone, farmTrips=farm.trips, farmXP=farm.totalXP, budget=E.currentBudget(farm);farm.heroes.forEach(h=>{h.skills=[40,40,40];h.hp=E.stats(farm,h).maxHP});
@@ -605,11 +605,11 @@ function artTest21(j,art,setId,enhance=false){
  for(const x of t){x.xp=T.need(50);x.goods=500}
  for(let i=0;i<5;i++)for(const kind of ['tool','project']){
   for(let j=1;j<=5;j++){assert(T.craft(d,i,kind));assert.equal(t[i][kind],j)}
-  assert(!T.craft(d,i,kind))
+  assert.equal(T.order(d,i,kind).n,6)
  }
  const after=E.stats(s,h)
  for(const key of ['atk','def','maxHP','crit'])assert(after[key]>before[key])
- assert.equal(T.boost(t[0]),148);assert(E.valid(s));t[0].tool=6;assert(!E.valid(s))
+ assert.equal(T.boost(t[0]),148);assert(E.valid(s));t[0].tool=16;assert(!E.valid(s))
  console.log('Guilds migration, crew goods, all five minigames, mid-round persistence, 50 workshop ranks, job stats and save validation passed.')
 }
 // Royal Forge and art paths
@@ -880,4 +880,74 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(r.crystals,total)
  const copy=E.migrate(JSON.parse(JSON.stringify(r)));assert.equal(copy.crystals,total);assert(E.valid(copy))
  console.log('91 species, 52 bosses, world rosters, old claims, all reward tiers and save idempotence passed')
+}
+
+// Crown and Craft
+{
+ const D=require('./dist/dominion'),T=require('./dist/trades'),F=require('./dist/smith')
+ const s=E.initial(),d=s.dominion
+ delete d.arcana.engravings
+ assert(E.valid(s));E.migrate(s);assert.deepEqual(d.arcana.engravings,[0,0,0])
+ d.stock.fill(1e12);s.gold=1e12
+ assert(D.action(s,'expand',2))
+ for(const [n,id] of [2,5,8].entries())assert(D.action(s,'build',id,6+n))
+ for(let i=0;i<9;i++){
+  while(d.plots[i].lv<10)assert(D.action(s,'up',i))
+  const old=JSON.stringify(d.stock);assert(!D.action(s,'up',i));assert.equal(JSON.stringify(d.stock),old)
+ }
+ for(const [tier,lv] of T.gates.entries()){
+  for(const t of d.trades)t.xp=T.need(lv)
+  const timber=T.board(d,0)
+  assert.equal(timber.left,3+tier);assert(E.valid(s))
+  function findCut(n,left){
+   if(!n)return left===0?[]:null
+   for(const [i,x] of timber.cuts.entries()){
+    const rest=findCut(n-1,left-x);if(rest)return [i,...rest]
+   }
+  }
+  for(const j of findCut(timber.left,timber.target))T.play(d,0,j)
+  assert.equal(d.trades[0].rounds,tier+1)
+  const stones=T.board(d,1)
+  for(let k=0;k<6+2*tier;k++)for(let j=0;j<stones.c.length;j++)if(stones.c[j]===k)T.play(d,1,j)
+  for(let j=0;j<10+2*tier;j++){D.dig(d,j);assert(E.valid(s))}
+  for(let j=0;j<6+2*tier;j++){T.play(d,3,j);assert(E.valid(s))}
+  const stars=T.board(d,4);assert.equal(stars.c.length,(3+tier)**2)
+  T.play(d,4,1);if(d.trades[4].game)T.play(d,4,-1)
+  assert(E.valid(s));delete d.trades[4].game
+  for(const t of d.trades.slice(0,4))assert.equal(t.rounds,tier+1)
+ }
+ for(const t of d.trades){t.xp=T.need(99);t.goods=100000}
+ for(let i=0;i<5;i++)for(const type of ['tool','project']){
+  for(let n=1;n<=15;n++)assert(T.craft(d,i,type))
+  assert(!T.craft(d,i,type))
+ }
+ for(let i=0;i<9;i++){
+  for(let lv=10;lv<30;lv++)assert(D.action(s,'up',i))
+  assert(!D.action(s,'up',i))
+ }
+ assert.equal(D.capacity(d),146)
+ assert.equal(T.crewRate(d,0),10)
+ d.pop=146;d.plots[0].w=32;const count=d.trades[0].goods
+ T.passive(d);assert.equal(d.trades[0].goods,count+4)
+ const a=d.arcana
+ a.insight=a.ink=a.echo=1e10
+ for(let i=0;i<3;i++){
+  for(let n=0;n<20;n++)assert(D.arc(d,'study',i))
+  for(let n=0;n<10;n++)assert(D.arc(d,'engrave',i))
+  assert(!D.arc(d,'study',i));assert(!D.arc(d,'engrave',i))
+ }
+ assert(D.arc(d,'bind',1,0));assert.equal(E.stats(s,s.heroes[0]).critPower,122)
+ for(const size of [4,5,6]){
+  a.grid=D.lattice(()=>0,size);const old=a.echo
+  assert(E.valid(s));assert.equal(a.grid.length,size*size)
+  for(let j=0;j<3;j++)D.arc(d,'turn',0)
+  assert(a.echo>old);assert.equal(a.grid.length,36)
+ }
+ const f=F.init(s);f.xp=F.threshold(49)
+ assert(F.smith(s,'start'));assert.equal(f.batch.steps,5)
+ assert(E.valid(s));assert.deepEqual(E.migrate(JSON.parse(JSON.stringify(s))).dominion,d)
+ while(f.batch)F.smith(s,'strike')
+ for(let i=0;i<180;i++)assert(F.smith(s,'quick'))
+ assert.equal(F.level(f),50);assert(E.valid(s))
+ console.log('Four guild difficulties, crew rates, rank caps, building gates, engraving, research, larger circuits, smithing and late saves passed')
 }
