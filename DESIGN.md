@@ -207,3 +207,8 @@ Rank 99 now needs only the training curve. The 672 successful dungeon clears aft
 All drops take their set from the encounter terrain. Forging uses the current biome and normal tiers. Existing pieces retain their set, and unrecorded legacy origins use Dewfall. The old bag and set vault provide 700 shared spaces. The hero field is a default for automation. Any character can equip stored gear or exchange equipped pieces. Automatic upgrades preserve active set thresholds and never replace a worn T0 item.
 
 Only naturally dropped items with affixes roll a 2% initial T0 chance, then 50% per additional affix until a miss. Six T0 rolls have probability 1/1600 given a Legendary drop. The first successful modifiers in the shuffled pool receive the bonus. T0 uses 2.4 times the stat formula before rounding, or 2 MP regeneration. Gear never scales with time or hero level. T0 modifiers are locked, while ordinary modifiers remain eligible for smithing. T0 gear uses reserved storage and requires confirmation to sell.
+
+
+## Foundation · v0.35
+
+The v0.34 runtime is preserved. The canonical design starting point is now `docs/GAME-DESIGN-BIBLE.md`; the current balance snapshot and development roadmap live in `docs/`. This historical chronology is retained for context and does not supersede the latest runtime.

@@ -1,4 +1,10 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.35 — Foundation (2026-12-29)
+
+Formal development milestone. No gameplay or save-format changes from v0.34; the release updates the version label and establishes the project references below. All existing gameplay regression tests passed. The established private deployment and local saves are retained.
+
+**Start here for future development:** [Game Design Bible](docs/GAME-DESIGN-BIBLE.md) · [Development Roadmap](docs/DEVELOPMENT-ROADMAP.md) · [Balance database guide](docs/BALANCE-README.md) · [Agent operating guide](AGENTS.md). The generated database is in `docs/BALANCE.json` and `docs/BALANCE.sqlite`; test and Dominion benchmark output are in `docs/`. See `VERSION` for current game version. Earlier design history is preserved in `DESIGN.md`.
+
 ## v0.34 — Crown and Craft
 
 Dominion buildings now reach level 30. After level 10, their upgrade cards show a required tool and the specialty material consumed. Assign citizens to keep guilds progressing offline. Each five levels of a production building and every five ranks of its tool add one XP per worker per minute. All workers contribute. Every 80 crew XP produces one specialty material, including at profession level 99.
