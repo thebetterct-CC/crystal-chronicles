@@ -507,35 +507,42 @@ function worldBase(c,region,mini=false,w=mapWorld){
  const dark=c.createLinearGradient(0,0,0,216);dark.addColorStop(0,'#060b1b25');dark.addColorStop(.5,'#0000');dark.addColorStop(1,'#0c142c50');c.fillStyle=dark;c.fillRect(0,0,384,216);
  paintRestoration(c,region,mini,w);
 }
-function center(r){return [37+r.x*55,29+r.y*46]}
-function entrance(f){const root=center(f.cells[0]);return [Math.max(8,root[0]-28),root[1]]}
-function roomDecor(c,t,x,y,p){
- if([0,6].includes(t)){rect(c,x-1,y,2,5,p[5]);rect(c,x-4,y+1,8,2,p[5]);rect(c,x-2,y-1,4,2,p[6])}
- else if(t===3){rect(c,x-4,y,8,2,'#b86f43');rect(c,x-1,y-3,3,3,'#e8b268')}
- else if([4,8,11].includes(t)){poly(c,[[x-4,y+4],[x,y-5],[x+4,y+4]],p[5]);rect(c,x,y-2,1,4,p[6])}
- else if(t===9){rect(c,x,y-3,2,7,p[5]);rect(c,x-3,y,7,2,p[5]);rect(c,x-3,y-2,2,3,p[6])}
- else if(t===10){rect(c,x,y,2,4,'#edb8a8');poly(c,[[x-4,y],[x-2,y-4],[x+4,y-4],[x+6,y]],p[5]);rect(c,x,y-3,2,1,p[6])}
- else if(t===7){rect(c,x-3,y-2,6,7,p[5]);rect(c,x-2,y-4,4,2,p[6]);rect(c,x-1,y,2,2,p[3])}
- else if(t===12){rect(c,x-4,y-5,8,10,p[3]);rect(c,x-3,y-4,6,3,p[5]);rect(c,x-3,y+1,6,2,p[5])}
- else{rect(c,x-3,y-3,6,6,p[5]);rect(c,x-2,y-2,4,1,p[6])}
-}
-function roomMap(c,t){let p=PALETTES[t],f=E.floorPlan(state);c.save();c.scale(240/384,150/216);backdrop(c,t);c.restore();rect(c,0,0,240,150,'#081324a0');let seed=(state.layout.seed+state.floor*177+t)>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-for(let i=0;i<190;i++){let x=rnd()*240,y=rnd()*150;rect(c,x,y,2,2,p[3]+'88')}
-const root=center(f.cells[0]);path(c,[entrance(f),root],p[3],12);path(c,[entrance(f),root],p[4],8);
-const revealed=new Set(E.revealedRoomIds(state));f.cells.forEach(r=>{if(r.parent<0||!revealed.has(r.id)||!revealed.has(r.parent))return;let a=center(f.cells[r.parent]),b=center(r);path(c,[a,b],p[3],12);path(c,[a,b],p[4],8);path(c,[a,b],p[5]+'66',1)});
-const done=Math.max(0,Math.min(f.order.length,state.roomsDone-state.layout.floors.slice(0,state.floor).reduce((n,v)=>n+v.order.length,0)));
-f.order.forEach((id,i)=>{if(!revealed.has(id))return;const r=f.cells[id],[x,y]=center(r),w=[42,46,40][r.shape||0],h=[32,30,35][r.shape||0],visited=i<done,active=i===state.stage,discovered=i<state.stage||i<=done&&i<state.stage||active&&state.phase!=='explore';
-rect(c,x-w/2,y-h/2,w,h,discovered?p[3]:'#18272f');rect(c,x-w/2+3,y-h/2+3,w-6,h-6,discovered?p[4]:'#243640');
-for(let k=0;k<19;k++){let xx=x-w/2+4+rnd()*(w-8),yy=y-h/2+4+rnd()*(h-8);rect(c,xx,yy,2,1,discovered?p[5]+'44':'#32444a')}
-if(discovered){roomDecor(c,t,x-w/2+6,y-h/2+6,p);roomDecor(c,t,x+w/2-7,y+h/2-7,p)}
-if(active){c.strokeStyle='#eacb79';c.lineWidth=1.4;c.strokeRect(Math.round(x-w/2),Math.round(y-h/2),w,h)}
-const kind={encounter:'CHAMBER',elite:'ELITE',cache:'CACHE',shrine:'SHRINE',stairs:'STAIRS',boss:'BOSS'}[r.kind];const clr=r.kind==='boss'?'#eea6a0':r.kind==='cache'?'#f4d78f':r.kind==='shrine'?'#8bdcbe':r.kind==='stairs'?'#bad6ee':'#e9d7ad';
-if(visited){label(c,'✓ '+kind,x,y+h/2-3,'#a3d6ae',5.6)}
-else if(!discovered){label(c,'?',x,y+2,'#879a99',6.9)}
-else{label(c,kind,x,y-h/2+7,clr,6)}
-if(discovered&&r.kind==='stairs'){for(let j=0;j<4;j++)rect(c,x+7,y-2+j*3,8-j,1,p[6]);}
-});
-let en=entrance(f);rect(c,en[0]-4,en[1]-5,8,10,'#576c65');rect(c,en[0]-2,en[1]-3,4,6,'#e8c77b');label(c,state.floor?'UP':'EXIT',en[0],en[1]-7,'#e8d093',5);
+const chamberArt=new Image()
+chamberArt.src='art/arcana.webp'
+function roomMap(c,t,f,center,gate,seen){
+ const p=PALETTES[t],now=Date.now()/1000
+ backdrop(c,t)
+ const shade=c.createRadialGradient(192,108,16,192,108,216)
+ shade.addColorStop(0,'#08132977');shade.addColorStop(1,'#02091cf2')
+ rect(c,0,0,384,216,shade)
+ for(let i=0;i<50;i++){
+  const x=(i*113+state.layout.seed)%384,y=(i*71+216-(now*4)%216)%216
+  rect(c,x,y,1.2,1.2,i%2?p[6]+'aa':'#fcd98488')
+ }
+ function bridge(a,b){
+  path(c,[a,b],'#030920',15);path(c,[a,b],'#a6916e',12);path(c,[a,b],'#28253b',10)
+  const n=Math.round(Math.hypot(a[0]-b[0],a[1]-b[1])/6)
+  for(let i=0;i<n;i++){
+   const [x,y]=lerp(a,b,i/n),v=a[0]===b[0]
+   rect(c,x-(v?5:2),y-(v?2:5),v?10:4,v?4:10,i%2?'#75636a':'#625762')
+   rect(c,x-1,y-1,2,2,'#ffdf92')
+  }
+ }
+ for(const r of seen)bridge(r.parent<0?gate:center(f.cells[r.parent]),center(r))
+ label(c,state.floor?'UP':'EXIT',gate[0],gate[1]+3,'#ffe3a4',8)
+ const done=state.roomsDone-state.layout.floors.slice(0,state.floor).reduce((n,v)=>n+v.order.length,0)
+ const size=seen.length===1?90:Math.min(70,Math.abs(center({x:0,y:0})[1]-center({x:0,y:1})[1])-16)
+ seen.forEach((r,i)=>{
+  const [x,y]=center(r),active=i===state.stage,unknown=active&&state.phase==='explore',visited=i<done
+  const tile=unknown?3:({encounter:4,elite:5,cache:6,shrine:7,boss:8,stairs:3})[r.kind]
+  c.save()
+  c.shadowColor=active?'#ffcb5c':visited?'#50eddd':'#030c1f';c.shadowBlur=active?14+5*Math.sin(now*4):5
+  if(chamberArt.naturalWidth)c.drawImage(chamberArt,tile%3*418,Math.floor(tile/3)*418,418,418,x-size*.56,y-size*.54,size*1.12,size*.94)
+  else rect(c,x-22,y-22,44,40,p[4])
+  c.restore()
+  const title=unknown?'?':r.kind==='encounter'?'Hall':r.kind[0].toUpperCase()+r.kind.slice(1)
+  label(c,(visited?'✓ ':'')+title,x,y+size*.39,active?'#ffdd83':'#9bfae4',9)
+ })
 }
 function phaseFraction(){if(!state.phaseTotal)return 1;let frac=Math.max(0,Math.min(.98,(Date.now()-lastTick)/1000));return Math.max(0,Math.min(1,(state.phaseTotal-state.phaseLeft+frac)/state.phaseTotal))}
 function travelPose(i,moving){return moving?Motion29.pose(1,1,Date.now(),i*1.7,false,false,false):null}
@@ -554,14 +561,22 @@ function drawWorld(c,party=true,region=E.travelPosition(state).region,live=false
  const offsets=[[-7,-3],[7,-3],[-15,5],[15,5]];state.heroes.forEach((h,i)=>{const [dx,dy]=offsets[i],bob=Math.sin(Date.now()/180+i)*.7;if(!detailedHero(c,E.jobOf(h).id,cx+dx,cy+dy+bob,19,false,h.hp>0?1:.5,18,h,false,travelPose(i,state.phase==='travel'||state.phase==='return')))legacyHeroSprite(c,E.def(h).id,cx+dx,cy+dy,.4,h.hp<=0)});
  if(state.phase==='rest'){rect(c,cx+8,cy-6,3,5,'#f6a444');rect(c,cx+9,cy-8,1,4,'#fff0aa')}label(c,state.phase==='rest'?'CAMP':'PARTY',cx,Math.min(211,cy+15),'#ffeab7',6.5)
 }
-function drawDungeon(c){let t=E.dungeonAt(state.zone).terrain,f=E.floorPlan(state),r=E.currentRoom(state),p=center(r),fraction=phaseFraction(),pt=[p[0]+3,p[1]+6];roomMap(c,t);
- if(state.phase==='explore'){let route=state.stage?E.roomPath(f,f.order[state.stage-1],r.id).map(id=>center(f.cells[id])):[entrance(f),p];pt=onPath(route,fraction);pt=[Math.max(21,pt[0]+Math.min(12,(1-fraction)*12)+2),pt[1]+6]}
- if(state.phase==='exit'){let route=E.roomPath(f,r.id,0).map(id=>center(f.cells[id])).concat([entrance(f)]);pt=onPath(route,fraction);pt=[Math.max(21,pt[0]),pt[1]+5]}
- if(state.phase==='fight'){const e=state.combat.enemies.filter(a=>a.hp>0)[0];if(e)enemySprite(c,t,e.boss,p[0]+13,p[1]+8,e.boss?.53:.38)}
- if(state.phase==='loot'&&r.kind!=='shrine'){rect(c,p[0]+9,p[1]+4,8,6,'#a77c40');rect(c,p[0]+8,p[1]+2,10,3,'#f5d482');rect(c,p[0]+12,p[1]+5,2,2,'#fff2bf')}
- if(state.phase==='loot'&&r.kind==='shrine'){rect(c,p[0]+5,p[1]-3,3,11,'#b0f0c1');rect(c,p[0]+1,p[1]+1,11,3,'#b0f0c1')}
- if(state.phase==='descend')label(c,'DESCENDING',p[0],p[1]-10,'#e9d7ad',5);
- partyAt(c,pt,.36,state.phase==='fight');
+function drawDungeon(c){
+ const t=E.dungeonAt(state.zone).terrain,f=E.floorPlan(state),r=E.currentRoom(state)
+ const seen=E.revealedRoomIds(state).map(id=>f.cells[id])
+ const rows=seen.map(q=>q.y),top=Math.min(...rows),bottom=Math.max(...rows),right=Math.max(...seen.map(q=>q.x))
+ const dx=right===3?87:101,dy=bottom-top===2?66:91
+ const center=q=>[216+(q.x-right/2)*dx,101+(q.y-(top+bottom)/2)*dy]
+ const p=center(r),gate=center(f.cells[0]);gate[0]-=right===3?66:78
+ roomMap(c,t,f,center,gate,seen)
+ let point=p
+ if(state.phase==='explore'||state.phase==='exit'){
+  const route=state.phase==='exit'?E.roomPath(f,r.id,0).map(id=>center(f.cells[id])).concat([gate]):
+   state.stage?E.roomPath(f,f.order[state.stage-1],r.id).map(id=>center(f.cells[id])):[gate,p]
+  point=onPath(route,phaseFraction())
+ }
+ c.save();c.translate(point[0]+8,point[1]+8);c.scale(1.39,1.39)
+ partyAt(c,[0,0],.44,state.phase==='fight');c.restore()
 }
 function drawWaiting(c){let t=E.dungeonAt(state.zone).terrain,p=PALETTES[t];rect(c,0,0,240,150,p[0]);for(let i=0;i<38;i++){let x=(i*73)%240,y=(i*43)%150;rect(c,x,y,2,2,p[3])}landmark(c,120,68,t,false);label(c,E.dungeonAt(state.zone).name,120,89,'#f2d593',9);label(c,state.phase==='travel'?'The company is travelling':state.phase==='return'?'The company is returning':'The company is resting',120,108,'#bdd5cb',7);label(c,'Visit World to follow the journey',120,121,'#acccc1',6)}
 /* Original painted pixel-art assets, drawn at a fixed virtual resolution. */
@@ -740,7 +755,7 @@ function drawArena(c){
  if(combatVictory()&&eventT>.65){c.save();c.textAlign='center';c.font='bold 17px Georgia';c.fillStyle='#f9dda3';c.strokeStyle='#111725';c.lineWidth=3;c.strokeText('VICTORY',192,27);c.fillText('VICTORY',192,27);c.restore()}
 }
 let lastDraw=0;
-function draw(now=0){if(state&&!document.hidden&&((activeTab==='adventure'&&arenaVisible()&&!floorView)||activeTab==='customize'&&customizeId||now-lastDraw>32)){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(scene.width/240,scene.height/150);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
+function draw(now=0){if(state&&!document.hidden&&((activeTab==='adventure'&&arenaVisible()&&!floorView)||activeTab==='customize'&&customizeId||now-lastDraw>32)){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(2,2);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
 /* Hand-drawn original title illustration: starfield, broken mountain sanctuary, Sunheart crystal. */
 function drawTitleArt(){const cv=$('titleCanvas'),c=cv.getContext('2d');c.save();c.scale(2,2);c.imageSmoothingEnabled=false;let seed=61881;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const sky=c.createLinearGradient(0,0,0,240);sky.addColorStop(0,'#07112c');sky.addColorStop(.55,'#1d3464');sky.addColorStop(1,'#5e7790');c.fillStyle=sky;c.fillRect(0,0,320,240);

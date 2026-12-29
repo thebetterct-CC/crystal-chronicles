@@ -102,3 +102,12 @@
 .phone24{display:none}
 @media(max-width:650px){.phone24{display:block;color:var(--gold);margin-bottom:5px}}
 @media(max-width:390px){.skill24 strong{font-size:.58rem;overflow-wrap:anywhere}}
+.sprite23.arc31{background-image:url(art/arcana.webp)}
+.row31{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #7890b455}
+.grid31{display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,340px);margin:14px auto;background:#041024;border:2px solid #c6ac76}
+.grid31 button{display:block;background:radial-gradient(#23365f,#08142b);color:#8192b0;border:1px solid #53699766;padding:0;aspect-ratio:1}
+.grid31 svg{display:block;width:100%}
+.grid31 .lit31{background:radial-gradient(#207b99,#0a2341);color:#90ffff}
+.grid31 .lit31 svg{filter:drop-shadow(0 0 4px #33ffff)}
+.grid31 button:hover{border-color:gold}
+@media(max-width:900px){.rail24.arcRail31{grid-template-columns:repeat(3,minmax(0,1fr))}.arcRail31 .skill24{display:block;text-align:center;padding:5px;font-size:.8rem}.arcRail31 .skill24>div:first-child{width:55%;margin:auto}}

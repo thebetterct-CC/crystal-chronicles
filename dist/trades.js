@@ -22,7 +22,7 @@ const rank=(s,k)=>s.dominion?.trades?.[k]?.project||0
 function gain(t,xp){t.xp=Math.min(need(50),t.xp+xp)}
 function passive(d){
  const crew=[0,0,0,0,0]
- for(const p of d.plots)if(p?.k)crew[p.k-1]+=p.w
+ for(const p of d.plots)if(p?.k&&p.k<=5)crew[p.k-1]+=p.w
  init(d).forEach((t,i)=>{
   if(!crew[i])return
   const n=Math.min(5,crew[i])

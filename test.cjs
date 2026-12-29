@@ -823,3 +823,35 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(E.jobRank(old.heroes[0]),99);assert.equal(E.jobRank(old.heroes[1].jobBook.ash),99)
  console.log('Universal transfers, perfect T0 rolls, full storage, locked forge, fixed stats, 65 biome/rarity combinations and migration passed')
 }
+{
+ const D=require('./dist/dominion'),s=E.initial(),d=s.dominion
+ delete d.arcana
+ assert(E.valid(s));E.migrate(s)
+ s.gold=1e5;d.stock.fill(1e5)
+ assert(D.action(s,'expand',2))
+ assert(D.action(s,'build',2,0))
+ const cap=D.capacity(d)
+ assert(D.action(s,'convert',2,6));assert.equal(D.capacity(d),cap)
+ assert(!D.action(s,'build',5,6))
+ assert(D.action(s,'build',5,7));assert(D.action(s,'build',8,8))
+ assert(D.action(s,'work',2,1))
+ E.simulate(s,180)
+ const a=d.arcana
+ assert.equal(a.insight,6);assert.equal(a.ink,3)
+ const h=s.heroes[1],gear=JSON.stringify(h.gear),before=E.stats(s,h)
+ assert(D.arc(d,'bind',1,1));assert.equal(E.stats(s,h).critPower,before.critPower+12)
+ assert.equal(JSON.stringify(h.gear),gear)
+ assert(D.arc(d,'study',1));assert.equal(E.stats(s,h).resist,before.resist+1)
+ assert(!D.arc(d,'study',1))
+ for(let n=0;n<100;n++){
+  const c=D.lattice()
+  assert(D.lit(c).size<16)
+  assert.equal(c.reduce((count,m)=>count+m.toString(2).split('1').length-1,0),30)
+ }
+ a.grid=D.lattice(()=>0)
+ assert(E.valid(s));assert.deepEqual(E.migrate(JSON.parse(JSON.stringify(s))).dominion,d)
+ for(let i=0;i<3;i++)assert(D.arc(d,'turn',0))
+ assert.equal(a.echo,1);assert.equal(a.solved,1)
+ assert(E.valid(s));a.grid[3]=16;assert(!E.valid(s))
+ console.log('Arcana migration, conversion, offline output, research, hero runes, resonance rewards and save validation passed.')
+}

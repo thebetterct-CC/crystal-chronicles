@@ -1,4 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
+## v0.31 — The Resonant City
+
+Select a vacant Dominion plot or convert a duplicate building to add the Crystal Archive, Rune Atelier or Echo Belfry. The last ridge plot requires expansion. Open Dominion → Arcana to spend insight on research, bind runes to individual heroes and rotate crystal circuits for echoes. The floor map reveals illustrated chambers as the party explores.
+
 ## v0.30 — Treasures of the Realms
 
 All heroes share equipment. Select a slot in Party to swap with a teammate, or use the T0 filter to see protected dungeon finds. Rank 99 comes from training alone.
