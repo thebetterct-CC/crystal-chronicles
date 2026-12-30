@@ -1,5 +1,9 @@
 # Crystal Chronicles — The Shattered Dawn
 
+## v0.45.1 — Audio foundations (AUDIO-001)
+
+Owner approved publication of the audio-only update from the current published v0.45 baseline. Crystal Sanctuary and Shardbound March loop according to the current screen; five menu/reward effects, separate music/effects volume and mute, local preference storage, gesture-based playback and hidden-page suspension. No engine, balance, existing saves or unpublished branch changes. Physical-device and listening QA remain open.
+
 ## v0.45 Refined Horizons — release authorization (DEC-037)
 
 Owner authorized publication to the existing owner-only site. DEC-032–036 implement the desktop, mobile, Armory and title/visual updates. Gameplay balance, engine and save schema unchanged from v0.40; regenerate balance from this source. The following private candidate sections preserve their historical status. Remaining QA gates are not closed by release authorization; Development HQ records verified deployment.

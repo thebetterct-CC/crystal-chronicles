@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "game_version": "0.45",
+  "game_version": "0.45.1",
   "purpose": "v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
     "engine.js": "4edc9ac86b3a1d5f3529358c4eacd4278ef5a37d00c4e72d437ac255bf137c64",

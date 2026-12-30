@@ -43,7 +43,7 @@ function backendElapsed(ms){
  save()
 }
 function renderTitle(mode='home'){
- titleMode=mode;titleDirty=true;const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
+ titleMode=mode;titleDirty=true;window.CrystalAudio?.scene(mode==='closed'?null:'sanctuary');const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
  $('titleHome').hidden=mode!=='home';$('titleSlots').hidden=!['new','continue'].includes(mode);$('titleClosed').hidden=mode!=='closed';$('titleCreator').hidden=mode!=='creator';document.querySelector('.title-shell').classList.toggle('creator-mode',mode==='creator');
  $('savedCount').textContent=saved===0?'No saved adventures':saved+' saved adventure'+(saved===1?'':'s');$('continueChoice').disabled=saved===0;
  const notice=migration.status==='migrated'?'Your previous adventure has been moved into Save 1.':migration.status==='damaged'?'The old save could not be read. Your original data has been kept.':migration.status==='unavailable'?'Local storage is unavailable. Enable browser storage to save progress.':'';
@@ -367,7 +367,7 @@ function renderCodex(){
 
 
 }
-function render(){if(!state)return;header();
+function render(){if(!state)return;window.CrystalAudio?.scene(activeTab==='adventure'?'march':'sanctuary');header();
  if(state.lastT0&&state.lastT0.id!==state.seenT0){
   const g=state.lastT0;state.seenT0=g.id;notify('✦ '+g.name+' · '+g.count+' × T0 · Protected')
  }
@@ -527,7 +527,9 @@ setInterval(()=>{if(!state||document.hidden)return;const now=Date.now(),elapsed=
  if(elapsed>20000){backendElapsed(elapsed);lastTick=now;animAt=0;render();return}
  const steps=Math.floor(elapsed/quantum);if(steps<1)return;
  lastTick+=steps*quantum;
+ const audioBefore=activeTab==='adventure'?{levels:state.heroes.map(h=>h.level),loot:state.lootCount}:null;
  for(let i=0;i<steps;i++)lastResult=E.tick(state);
+ if(audioBefore)window.CrystalAudio?.tick(audioBefore,state);
  if(lastResult?.events?.length||(state.phase==='fight'&&state.combat?.casts?.length))animAt=now;
  render();if(now-lastSave>=5000)save();
 },60);
