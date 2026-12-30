@@ -661,10 +661,10 @@ function artTest21(j,art,setId,enhance=false){
    if(j.biome!=null&&j.biome>=0)artTest21(j,a,null,true)
   }
  }
- assert.equal(names.size,153)
- assert(E.changeJob(s,h.id,'sword'));assert.deepEqual(E.pathNodes(h,'guard_break').map(n=>n.rank),[3,3,1])
+ assert.equal(names.size,117)
+ assert(E.changeJob(s,h.id,'sword'));assert.deepEqual(E.pathNodes(h,'guard_break'),[])
  assert(E.valid(JSON.parse(JSON.stringify(s))))
- console.log('Perfect batches, all slots, affix isolation, set identity, all 153 job upgrades and re-equipped paths passed.')
+ console.log('Perfect batches, all slots, affix isolation, set identity, all 117 remaining legacy job upgrades and re-equipped paths passed.')
 }
 {
  const q=E.initial(),h=q.heroes[0],seen=new Set()

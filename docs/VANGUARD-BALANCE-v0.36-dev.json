@@ -1,0 +1,1711 @@
+{
+  "baseline": "5a7e4529ffe8e9c398c7cd508573a66e75aaffa8",
+  "rounds": 60,
+  "seeds": 12,
+  "sp": 75,
+  "notes": "All arts rank 2, rank 4 instinct, equal 75 SP (Foundation 39 legacy + 7 passive; branches 27 + 19 passive; both 29 arts/instinct), level 30, no gear/training; artificial durable foes, no kills or rewards. solo: three allies stunned; boss and pack: conscious native party; vulnerable: 4 high-ATK assassins, mage starts at 28% HP. Peer replacements use current unchanged jobs with the Foundation SP distribution. Fixed passives by distribution, not optimized. Means and ranges; not campaign balance proof.",
+  "cases": {
+    "solo": {
+      "foundation": {
+        "personal": {
+          "mean": 8470.92,
+          "min": 8273,
+          "max": 8663
+        },
+        "party": {
+          "mean": 8470.92,
+          "min": 8273,
+          "max": 8663
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 431.67,
+          "min": 365,
+          "max": 466
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 7716,
+          "min": 7353,
+          "max": 8003
+        },
+        "party": {
+          "mean": 7716,
+          "min": 7353,
+          "max": 8003
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 302.67,
+          "min": 266,
+          "max": 338
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 5324,
+          "min": 5324,
+          "max": 5324
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 7910.92,
+          "min": 7606,
+          "max": 8159
+        },
+        "party": {
+          "mean": 7910.92,
+          "min": 7606,
+          "max": 8159
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 308,
+          "min": 276,
+          "max": 366
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 5276,
+          "min": 5276,
+          "max": 5276
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 10545.25,
+          "min": 10276,
+          "max": 10938
+        },
+        "party": {
+          "mean": 10545.25,
+          "min": 10276,
+          "max": 10938
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 332.25,
+          "min": 262,
+          "max": 372
+        },
+        "guard": {
+          "mean": 38,
+          "min": 38,
+          "max": 38
+        },
+        "resolve": {
+          "mean": 1346,
+          "min": 1346,
+          "max": 1346
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 13,
+          "min": 13,
+          "max": 13
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      }
+    },
+    "boss": {
+      "foundation": {
+        "personal": {
+          "mean": 9257.17,
+          "min": 9031,
+          "max": 9504
+        },
+        "party": {
+          "mean": 31237.25,
+          "min": 30882,
+          "max": 31769
+        },
+        "allyTaken": {
+          "mean": 102.5,
+          "min": 87,
+          "max": 126
+        },
+        "tankTaken": {
+          "mean": 173,
+          "min": 141,
+          "max": 199
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 8288.58,
+          "min": 7953,
+          "max": 8614
+        },
+        "party": {
+          "mean": 28293.33,
+          "min": 27612,
+          "max": 28760
+        },
+        "allyTaken": {
+          "mean": 73.5,
+          "min": 63,
+          "max": 96
+        },
+        "tankTaken": {
+          "mean": 120.58,
+          "min": 97,
+          "max": 144
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 5158,
+          "min": 5158,
+          "max": 5158
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 8755.67,
+          "min": 8383,
+          "max": 9030
+        },
+        "party": {
+          "mean": 30211.08,
+          "min": 29091,
+          "max": 30708
+        },
+        "allyTaken": {
+          "mean": 122.5,
+          "min": 99,
+          "max": 150
+        },
+        "tankTaken": {
+          "mean": 115.67,
+          "min": 96,
+          "max": 134
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 1499,
+          "min": 1499,
+          "max": 1499
+        },
+        "cap": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 36,
+          "min": 36,
+          "max": 36
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 11087.08,
+          "min": 10727,
+          "max": 11452
+        },
+        "party": {
+          "mean": 30973.25,
+          "min": 30492,
+          "max": 31364
+        },
+        "allyTaken": {
+          "mean": 78.25,
+          "min": 57,
+          "max": 93
+        },
+        "tankTaken": {
+          "mean": 128.17,
+          "min": 100,
+          "max": 150
+        },
+        "guard": {
+          "mean": 38,
+          "min": 38,
+          "max": 38
+        },
+        "resolve": {
+          "mean": 995,
+          "min": 995,
+          "max": 995
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 13,
+          "min": 13,
+          "max": 13
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "star": {
+        "personal": {
+          "mean": 4276.08,
+          "min": 4096,
+          "max": 4488
+        },
+        "party": {
+          "mean": 33134.42,
+          "min": 31194,
+          "max": 34778
+        },
+        "allyTaken": {
+          "mean": 165.25,
+          "min": 111,
+          "max": 211
+        },
+        "tankTaken": {
+          "mean": 252.33,
+          "min": 220,
+          "max": 297
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 11.5,
+          "min": 1,
+          "max": 20
+        }
+      },
+      "grave": {
+        "personal": {
+          "mean": 11691.33,
+          "min": 11396,
+          "max": 11993
+        },
+        "party": {
+          "mean": 33283.33,
+          "min": 32677,
+          "max": 33731
+        },
+        "allyTaken": {
+          "mean": 111.75,
+          "min": 81,
+          "max": 129
+        },
+        "tankTaken": {
+          "mean": 188.58,
+          "min": 168,
+          "max": 205
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "sand": {
+        "personal": {
+          "mean": 12301.67,
+          "min": 12055,
+          "max": 12551
+        },
+        "party": {
+          "mean": 32778.33,
+          "min": 32372,
+          "max": 33305
+        },
+        "allyTaken": {
+          "mean": 147.17,
+          "min": 117,
+          "max": 186
+        },
+        "tankTaken": {
+          "mean": 157.83,
+          "min": 139,
+          "max": 184
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      },
+      "prism": {
+        "personal": {
+          "mean": 12313.33,
+          "min": 11798,
+          "max": 12597
+        },
+        "party": {
+          "mean": 35594.58,
+          "min": 34844,
+          "max": 36537
+        },
+        "allyTaken": {
+          "mean": 48.25,
+          "min": 42,
+          "max": 57
+        },
+        "tankTaken": {
+          "mean": 57.17,
+          "min": 46,
+          "max": 70
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        }
+      }
+    },
+    "pack": {
+      "foundation": {
+        "personal": {
+          "mean": 10837.92,
+          "min": 10589,
+          "max": 11122
+        },
+        "party": {
+          "mean": 31624.83,
+          "min": 31108,
+          "max": 32202
+        },
+        "allyTaken": {
+          "mean": 55.42,
+          "min": 33,
+          "max": 73
+        },
+        "tankTaken": {
+          "mean": 140.58,
+          "min": 134,
+          "max": 148
+        },
+        "guard": {
+          "mean": 39,
+          "min": 39,
+          "max": 39
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 8011.92,
+          "min": 7702,
+          "max": 8214
+        },
+        "party": {
+          "mean": 27071.5,
+          "min": 26354,
+          "max": 27586
+        },
+        "allyTaken": {
+          "mean": 58,
+          "min": 44,
+          "max": 71
+        },
+        "tankTaken": {
+          "mean": 107,
+          "min": 107,
+          "max": 107
+        },
+        "guard": {
+          "mean": 37,
+          "min": 37,
+          "max": 37
+        },
+        "resolve": {
+          "mean": 5772,
+          "min": 5772,
+          "max": 5772
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 13,
+          "min": 13,
+          "max": 13
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 9560.33,
+          "min": 9211,
+          "max": 9904
+        },
+        "party": {
+          "mean": 31138.83,
+          "min": 30793,
+          "max": 31479
+        },
+        "allyTaken": {
+          "mean": 58.83,
+          "min": 31,
+          "max": 76
+        },
+        "tankTaken": {
+          "mean": 107,
+          "min": 107,
+          "max": 107
+        },
+        "guard": {
+          "mean": 36,
+          "min": 36,
+          "max": 36
+        },
+        "resolve": {
+          "mean": 5166,
+          "min": 5166,
+          "max": 5166
+        },
+        "cap": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 92,
+          "min": 92,
+          "max": 92
+        },
+        "gb": {
+          "mean": 13,
+          "min": 13,
+          "max": 13
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 18391.83,
+          "min": 18036,
+          "max": 18954
+        },
+        "party": {
+          "mean": 37392.5,
+          "min": 36960,
+          "max": 37915
+        },
+        "allyTaken": {
+          "mean": 53.83,
+          "min": 33,
+          "max": 72
+        },
+        "tankTaken": {
+          "mean": 108,
+          "min": 108,
+          "max": 108
+        },
+        "guard": {
+          "mean": 38,
+          "min": 38,
+          "max": 38
+        },
+        "resolve": {
+          "mean": 4443,
+          "min": 4443,
+          "max": 4443
+        },
+        "cap": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 36,
+          "min": 36,
+          "max": 36
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 13,
+          "min": 13,
+          "max": 13
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "mage": {
+        "personal": {
+          "mean": 13370.25,
+          "min": 13062,
+          "max": 13936
+        },
+        "party": {
+          "mean": 32299.5,
+          "min": 31698,
+          "max": 33292
+        },
+        "allyTaken": {
+          "mean": 117.33,
+          "min": 95,
+          "max": 149
+        },
+        "tankTaken": {
+          "mean": 203.83,
+          "min": 170,
+          "max": 244
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        }
+      },
+      "ranger": {
+        "personal": {
+          "mean": 11644.83,
+          "min": 11229,
+          "max": 12324
+        },
+        "party": {
+          "mean": 33459.67,
+          "min": 32719,
+          "max": 34173
+        },
+        "allyTaken": {
+          "mean": 129.5,
+          "min": 92,
+          "max": 153
+        },
+        "tankTaken": {
+          "mean": 276.83,
+          "min": 250,
+          "max": 297
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    "vulnerable": {
+      "foundation": {
+        "personal": {
+          "mean": 6713.67,
+          "min": 6261,
+          "max": 7254
+        },
+        "party": {
+          "mean": 19509.58,
+          "min": 18982,
+          "max": 20175
+        },
+        "allyTaken": {
+          "mean": 3559.08,
+          "min": 3351,
+          "max": 3832
+        },
+        "tankTaken": {
+          "mean": 2088.58,
+          "min": 1908,
+          "max": 2247
+        },
+        "guard": {
+          "mean": 27,
+          "min": 27,
+          "max": 27
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 33.75,
+          "min": 31,
+          "max": 36
+        },
+        "mp": {
+          "mean": 5.5,
+          "min": 4,
+          "max": 12
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 5325.42,
+          "min": 4800,
+          "max": 6273
+        },
+        "party": {
+          "mean": 17240.17,
+          "min": 16689,
+          "max": 17926
+        },
+        "allyTaken": {
+          "mean": 3865.92,
+          "min": 3612,
+          "max": 4154
+        },
+        "tankTaken": {
+          "mean": 1922.75,
+          "min": 1629,
+          "max": 2293
+        },
+        "guard": {
+          "mean": 27.17,
+          "min": 24,
+          "max": 30
+        },
+        "resolve": {
+          "mean": 5572,
+          "min": 5572,
+          "max": 5572
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 1.08,
+          "min": 0,
+          "max": 2
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 9.17,
+          "min": 8,
+          "max": 10
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "stuns": {
+          "mean": 32.5,
+          "min": 31,
+          "max": 34
+        },
+        "mp": {
+          "mean": 4.67,
+          "min": 2,
+          "max": 12
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 6004.75,
+          "min": 5796,
+          "max": 6395
+        },
+        "party": {
+          "mean": 19538.92,
+          "min": 18969,
+          "max": 20397
+        },
+        "allyTaken": {
+          "mean": 3341.67,
+          "min": 3122,
+          "max": 3653
+        },
+        "tankTaken": {
+          "mean": 2220.92,
+          "min": 1946,
+          "max": 2399
+        },
+        "guard": {
+          "mean": 29.5,
+          "min": 27,
+          "max": 30
+        },
+        "resolve": {
+          "mean": 2705.67,
+          "min": 2238,
+          "max": 3320
+        },
+        "cap": {
+          "mean": 3.42,
+          "min": 3,
+          "max": 4
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 47.42,
+          "min": 36,
+          "max": 56
+        },
+        "gb": {
+          "mean": 10.83,
+          "min": 10,
+          "max": 11
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 30.75,
+          "min": 29,
+          "max": 33
+        },
+        "mp": {
+          "mean": 5.5,
+          "min": 4,
+          "max": 12
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 9611.25,
+          "min": 8517,
+          "max": 10503
+        },
+        "party": {
+          "mean": 21658.33,
+          "min": 20063,
+          "max": 22587
+        },
+        "allyTaken": {
+          "mean": 3490.33,
+          "min": 3351,
+          "max": 3738
+        },
+        "tankTaken": {
+          "mean": 2183.67,
+          "min": 2003,
+          "max": 2423
+        },
+        "guard": {
+          "mean": 27.92,
+          "min": 26,
+          "max": 29
+        },
+        "resolve": {
+          "mean": 5336.58,
+          "min": 5170,
+          "max": 5414
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 8.17,
+          "min": 7,
+          "max": 9
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 9.08,
+          "min": 9,
+          "max": 10
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 31.67,
+          "min": 30,
+          "max": 34
+        },
+        "mp": {
+          "mean": 6,
+          "min": 2,
+          "max": 8
+        }
+      }
+    }
+  }
+}

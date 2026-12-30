@@ -324,3 +324,13 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 .job-arts21 strong{color:#f3ecdb;font-size:.92rem}
 .job-arts21 small{display:block;color:#9eafd0;font-size:.75rem;margin:3px 0}
 .job-arts21 p{font-size:.85rem;color:#d5e0ef;line-height:1.4;margin:0}
+/* Unpublished Vanguard pilot */
+.vg-panel{margin:1rem 0;padding:1rem;border:1px solid #8b7150;border-radius:12px;background:#a57b2910}
+.vg-panel h3,.vg-branch h4{margin:0 0 .4rem}
+.vg-columns{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.vg-branch{border:1px solid #8b715066;padding:.75rem;border-radius:8px;min-width:0}
+.vg-selected{border-color:#d9a366}
+.vg-branch .node25{margin-top:.5rem}
+.vg-controls,.vg-exchanges{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
+
+.arc-meter{height:12px;min-width:110px;flex:1;accent-color:#aa85f2}.arc-hint{flex-basis:100%;line-height:1.4}

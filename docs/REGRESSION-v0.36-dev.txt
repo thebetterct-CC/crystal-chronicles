@@ -1,0 +1,38 @@
+69,600 generated layouts verified; range 5–24 rooms, connected branching floors, 3-floor ascent/descent, routing, save migration, upgrades, loot, fixed-time and offline cap passed.
+Independent AI movement, melee/ranged range, role skills, healing, cooldowns, AoE, weak-target selection, per-enemy rewards and mid-fight save verified.
+Paper doll ownership, precise stat deltas, gear swapping, unequip, bag capacity protection, and per-hero auto-equip persistence verified.
+Loot generation respects individual auto-equip overrides.
+Seven gear types, 700-item limit, duplicate-class combat, biome loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.
+Auto-sale, equal gear, per-owner/slot isolation, upgrades, manual overrides, protected unequip, old-save migration, gold accounting and offline loot verified.
+All 12 active abilities, triggered effects, per-hero toggles, actual cooldowns, fallback attacks, duplicate classes, migration and offline use verified.
+Large pack ranges, boss retinues, eight-enemy save/load, one-time rewards, early encounter pacing and three-tick victory hold verified.
+Invested campaign completed in 116848 game seconds; uninvested party stalled at dungeon 4.
+Skill trees, all 232 conquests, gold training, real progression stalls and safe recovery farming verified.
+Crystal balance migration, 6 castle tiers / 80 upgrades, complete-biome gates, scaled enemies and loot, farm XP budget, no repeated first-clear reward, healer recovery, party-wide stun recovery, persisted rally and room reset verified.
+All ability MP costs, depletion, basic attack regeneration, no negative MP, save persistence, castle refill, old dungeon IDs, legacy XP budget, sector sizes and 232 unique destinations verified.
+500 randomized affix items, unique rolls and stat totals, per-rarity autosell, protection, four training paths, restored biome rewards, migration and safe retreat verified.
+Eight uninvested starting parties stall at the fourth dungeon boss; 13 distinct Sunheart shard themes verified.
+Infinite world definitions, 4,640 distinct generated destinations, stable generation, shard reward idempotence, legacy save expansion, next-world travel, cross-world farming and high-number scaling verified.
+Direct journeys, region/world crossings, field camps, saved mid-path interpolation, legacy travel migration and hidden room discovery verified.
+Fixed 1× realtime simulation, former paused/speed save migration, no retroactive pause rewards, and removed time controls verified.
+17 job crystals, shared unlocks, skill transfer, old saves, equipment, targeting, formations and reports passed.
+51 distinct arts and linked passive names, 66/186 victory gates, save round-trip and SP accounting verified.
+Retired talents refund active and inactive jobs once; learned arts, rank, SP, auto-use, cooldowns and invested passives survive.
+All 39 crystal arts cast, with burn, poison, root, mark, ward, regrowth, inspiration, silence, exposure and mid-battle save persistence verified.
+23,200 named dungeon instances and 1,300 thematic region instances verified.
+Independent toggles, mana depletion, passive upgrades, decay and four mixed-job expeditions verified.
+13 biome sets, 91 pieces, mixed bonuses, full bags, auto-equip, boss rewards and persistence verified.
+Set effects confirmed in combat for blind, root, burn, poison, decay, regrowth and ward.
+Dominion migration, worker output, moving, building, expansion, offline growth, cargo, mining, persistence and invalid saves passed.
+Guilds migration, crew goods, all five minigames, mid-round persistence, 50 workshop ranks, job stats and save validation passed.
+Perfect batches, all slots, affix isolation, set identity, all 144 non-Vanguard job upgrades and re-equipped paths passed.
+17 distinct instincts, four gates, SP costs, fifth-round triggers and job switching passed.
+Radiance animation traces, save migration and cast events OK
+Mastery cap, migration, SP retention and all 17 cross-job bonuses passed
+Training-only mastery, stored job retention, legacy ranks and Rainbow Crystal Knight passed
+27 battle rigs, stride, windup, casting, contact, recoil and recovery passed
+Universal transfers, perfect T0 rolls, full storage, locked forge, fixed stats, 65 biome/rarity combinations and migration passed
+Arcana migration, conversion, offline output, research, hero runes, resonance rewards and save validation passed.
+91 species, 52 bosses, world rosters, old claims, all reward tiers and save idempotence passed
+Four guild difficulties, crew rates, rank caps, building gates, engraving, research, larger circuits, smithing and late saves passed
+Vanguard: all 21 nodes, costs/gates, exclusivity, reset queue, explicit art swap, active/archived migration, missing record, validation, single-target counter, capstones, interception, Rally and serialized parity passed.

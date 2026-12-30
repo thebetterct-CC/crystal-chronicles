@@ -1,0 +1,785 @@
+{
+  "notes": "3 seeds per build. Native new game, 5400 seconds per trial. Automated investment every 10 sec, branch signature first, training cap 3, Might/Life blessings, recovery resume, select biome 0 farm after minute 60 if liberated. Dynamic earned SP only; different choices appropriate per build, not equal point spend at every moment; RNG seeded but diverges with decisions. Farm rate includes transition time. Not max-rank campaign proof.",
+  "rows": [
+    {
+      "seed": 19239,
+      "branch": "legacy",
+      "seconds": 5400,
+      "rank": 34,
+      "level": 15,
+      "selected": null,
+      "clears": 22,
+      "unlocked": 14,
+      "retreats": 0,
+      "kills": 1194,
+      "loot": 174,
+      "gold": 32646,
+      "farmStart": 3750,
+      "farmKillsPerHour": 1102,
+      "farmLootPerHour": 161
+    },
+    {
+      "seed": 827,
+      "branch": "legacy",
+      "seconds": 5400,
+      "rank": 33,
+      "level": 14,
+      "selected": null,
+      "clears": 20,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 1171,
+      "loot": 152,
+      "gold": 27045,
+      "farmStart": 5100,
+      "farmKillsPerHour": 1032,
+      "farmLootPerHour": 96
+    },
+    {
+      "seed": 1663,
+      "branch": "legacy",
+      "seconds": 5400,
+      "rank": 34,
+      "level": 16,
+      "selected": null,
+      "clears": 23,
+      "unlocked": 14,
+      "retreats": 0,
+      "kills": 1119,
+      "loot": 157,
+      "gold": 30721,
+      "farmStart": 3870,
+      "farmKillsPerHour": 1082,
+      "farmLootPerHour": 136
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "bastion",
+        "astralist",
+        "deadeye",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 13,
+      "selected": [
+        "bastion",
+        "astralist",
+        "deadeye",
+        "seraph"
+      ],
+      "clears": 17,
+      "unlocked": 13,
+      "retreats": 1,
+      "kills": 1034,
+      "loot": 156,
+      "gold": 23865,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "bastion",
+        "astralist",
+        "deadeye",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 13,
+      "selected": [
+        "bastion",
+        "astralist",
+        "deadeye",
+        "seraph"
+      ],
+      "clears": 17,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 984,
+      "loot": 132,
+      "gold": 21736,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "bastion",
+        "astralist",
+        "deadeye",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 31,
+      "level": 13,
+      "selected": [
+        "bastion",
+        "astralist",
+        "deadeye",
+        "seraph"
+      ],
+      "clears": 17,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 971,
+      "loot": 137,
+      "gold": 21531,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "bastion",
+        "chronomancer",
+        "pathfinder",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 28,
+      "level": 13,
+      "selected": [
+        "bastion",
+        "chronomancer",
+        "pathfinder",
+        "inquisitor"
+      ],
+      "clears": 16,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 860,
+      "loot": 134,
+      "gold": 19663,
+      "farmStart": 4930,
+      "farmKillsPerHour": 866,
+      "farmLootPerHour": 100
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "bastion",
+        "chronomancer",
+        "pathfinder",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 29,
+      "level": 14,
+      "selected": [
+        "bastion",
+        "chronomancer",
+        "pathfinder",
+        "inquisitor"
+      ],
+      "clears": 17,
+      "unlocked": 13,
+      "retreats": 3,
+      "kills": 872,
+      "loot": 122,
+      "gold": 17577,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "bastion",
+        "chronomancer",
+        "pathfinder",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 28,
+      "level": 13,
+      "selected": [
+        "bastion",
+        "chronomancer",
+        "pathfinder",
+        "inquisitor"
+      ],
+      "clears": 16,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 875,
+      "loot": 133,
+      "gold": 18281,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "bastion",
+        "spellweaver",
+        "windrunner",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 31,
+      "level": 14,
+      "selected": [
+        "bastion",
+        "spellweaver",
+        "windrunner",
+        "aegis"
+      ],
+      "clears": 21,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 954,
+      "loot": 153,
+      "gold": 18683,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "bastion",
+        "spellweaver",
+        "windrunner",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 26,
+      "level": 12,
+      "selected": [
+        "bastion",
+        "spellweaver",
+        "windrunner",
+        "aegis"
+      ],
+      "clears": 14,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 819,
+      "loot": 110,
+      "gold": 16537,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "bastion",
+        "spellweaver",
+        "windrunner",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 26,
+      "level": 13,
+      "selected": [
+        "bastion",
+        "spellweaver",
+        "windrunner",
+        "aegis"
+      ],
+      "clears": 15,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 838,
+      "loot": 129,
+      "gold": 18221,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "commander",
+        "astralist",
+        "pathfinder",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 15,
+      "selected": [
+        "commander",
+        "astralist",
+        "pathfinder",
+        "aegis"
+      ],
+      "clears": 21,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 988,
+      "loot": 142,
+      "gold": 23258,
+      "farmStart": 4660,
+      "farmKillsPerHour": 910,
+      "farmLootPerHour": 117
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "commander",
+        "astralist",
+        "pathfinder",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 14,
+      "selected": [
+        "commander",
+        "astralist",
+        "pathfinder",
+        "aegis"
+      ],
+      "clears": 19,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 1053,
+      "loot": 154,
+      "gold": 23032,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "commander",
+        "astralist",
+        "pathfinder",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 34,
+      "level": 17,
+      "selected": [
+        "commander",
+        "astralist",
+        "pathfinder",
+        "aegis"
+      ],
+      "clears": 28,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 1166,
+      "loot": 168,
+      "gold": 25932,
+      "farmStart": 4650,
+      "farmKillsPerHour": 931,
+      "farmLootPerHour": 120
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "commander",
+        "chronomancer",
+        "windrunner",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 28,
+      "level": 13,
+      "selected": [
+        "commander",
+        "chronomancer",
+        "windrunner",
+        "seraph"
+      ],
+      "clears": 15,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 857,
+      "loot": 111,
+      "gold": 18255,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "commander",
+        "chronomancer",
+        "windrunner",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 27,
+      "level": 12,
+      "selected": [
+        "commander",
+        "chronomancer",
+        "windrunner",
+        "seraph"
+      ],
+      "clears": 14,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 865,
+      "loot": 120,
+      "gold": 18328,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "commander",
+        "chronomancer",
+        "windrunner",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 29,
+      "level": 13,
+      "selected": [
+        "commander",
+        "chronomancer",
+        "windrunner",
+        "seraph"
+      ],
+      "clears": 17,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 893,
+      "loot": 140,
+      "gold": 22509,
+      "farmStart": 4950,
+      "farmKillsPerHour": 904,
+      "farmLootPerHour": 160
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "commander",
+        "spellweaver",
+        "deadeye",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 31,
+      "level": 14,
+      "selected": [
+        "commander",
+        "spellweaver",
+        "deadeye",
+        "inquisitor"
+      ],
+      "clears": 18,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 989,
+      "loot": 140,
+      "gold": 22675,
+      "farmStart": 5100,
+      "farmKillsPerHour": 912,
+      "farmLootPerHour": 168
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "commander",
+        "spellweaver",
+        "deadeye",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 14,
+      "selected": [
+        "commander",
+        "spellweaver",
+        "deadeye",
+        "inquisitor"
+      ],
+      "clears": 18,
+      "unlocked": 13,
+      "retreats": 3,
+      "kills": 1078,
+      "loot": 136,
+      "gold": 20856,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "commander",
+        "spellweaver",
+        "deadeye",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 14,
+      "selected": [
+        "commander",
+        "spellweaver",
+        "deadeye",
+        "inquisitor"
+      ],
+      "clears": 19,
+      "unlocked": 13,
+      "retreats": 3,
+      "kills": 1036,
+      "loot": 137,
+      "gold": 21444,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "retaliator",
+        "astralist",
+        "windrunner",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 31,
+      "level": 13,
+      "selected": [
+        "retaliator",
+        "astralist",
+        "windrunner",
+        "inquisitor"
+      ],
+      "clears": 16,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 950,
+      "loot": 130,
+      "gold": 21301,
+      "farmStart": 5190,
+      "farmKillsPerHour": 926,
+      "farmLootPerHour": 103
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "retaliator",
+        "astralist",
+        "windrunner",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 30,
+      "level": 13,
+      "selected": [
+        "retaliator",
+        "astralist",
+        "windrunner",
+        "inquisitor"
+      ],
+      "clears": 16,
+      "unlocked": 13,
+      "retreats": 1,
+      "kills": 947,
+      "loot": 135,
+      "gold": 21060,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "retaliator",
+        "astralist",
+        "windrunner",
+        "inquisitor"
+      ],
+      "seconds": 5400,
+      "rank": 31,
+      "level": 14,
+      "selected": [
+        "retaliator",
+        "astralist",
+        "windrunner",
+        "inquisitor"
+      ],
+      "clears": 19,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 947,
+      "loot": 149,
+      "gold": 24025,
+      "farmStart": 4440,
+      "farmKillsPerHour": 926,
+      "farmLootPerHour": 176
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "retaliator",
+        "chronomancer",
+        "deadeye",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 30,
+      "level": 13,
+      "selected": [
+        "retaliator",
+        "chronomancer",
+        "deadeye",
+        "aegis"
+      ],
+      "clears": 17,
+      "unlocked": 13,
+      "retreats": 2,
+      "kills": 939,
+      "loot": 121,
+      "gold": 16992,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "retaliator",
+        "chronomancer",
+        "deadeye",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 29,
+      "level": 14,
+      "selected": [
+        "retaliator",
+        "chronomancer",
+        "deadeye",
+        "aegis"
+      ],
+      "clears": 17,
+      "unlocked": 13,
+      "retreats": 3,
+      "kills": 906,
+      "loot": 135,
+      "gold": 18990,
+      "farmStart": null,
+      "farmKillsPerHour": null,
+      "farmLootPerHour": null
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "retaliator",
+        "chronomancer",
+        "deadeye",
+        "aegis"
+      ],
+      "seconds": 5400,
+      "rank": 30,
+      "level": 14,
+      "selected": [
+        "retaliator",
+        "chronomancer",
+        "deadeye",
+        "aegis"
+      ],
+      "clears": 20,
+      "unlocked": 14,
+      "retreats": 2,
+      "kills": 939,
+      "loot": 150,
+      "gold": 21446,
+      "farmStart": 4930,
+      "farmKillsPerHour": 827,
+      "farmLootPerHour": 161
+    },
+    {
+      "seed": 19239,
+      "branch": [
+        "retaliator",
+        "spellweaver",
+        "pathfinder",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 31,
+      "level": 14,
+      "selected": [
+        "retaliator",
+        "spellweaver",
+        "pathfinder",
+        "seraph"
+      ],
+      "clears": 19,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 942,
+      "loot": 158,
+      "gold": 23922,
+      "farmStart": 4940,
+      "farmKillsPerHour": 884,
+      "farmLootPerHour": 110
+    },
+    {
+      "seed": 827,
+      "branch": [
+        "retaliator",
+        "spellweaver",
+        "pathfinder",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 30,
+      "level": 14,
+      "selected": [
+        "retaliator",
+        "spellweaver",
+        "pathfinder",
+        "seraph"
+      ],
+      "clears": 18,
+      "unlocked": 14,
+      "retreats": 1,
+      "kills": 919,
+      "loot": 133,
+      "gold": 20686,
+      "farmStart": 4890,
+      "farmKillsPerHour": 875,
+      "farmLootPerHour": 162
+    },
+    {
+      "seed": 1663,
+      "branch": [
+        "retaliator",
+        "spellweaver",
+        "pathfinder",
+        "seraph"
+      ],
+      "seconds": 5400,
+      "rank": 32,
+      "level": 14,
+      "selected": [
+        "retaliator",
+        "spellweaver",
+        "pathfinder",
+        "seraph"
+      ],
+      "clears": 19,
+      "unlocked": 14,
+      "retreats": 0,
+      "kills": 992,
+      "loot": 143,
+      "gold": 24851,
+      "farmStart": 4210,
+      "farmKillsPerHour": 920,
+      "farmLootPerHour": 127
+    }
+  ]
+}

@@ -20,7 +20,7 @@ for table,rows in source['tables'].items():
     assert db.execute(f'SELECT count(*) FROM {q(table)}').fetchone()[0]==len(rows)
 db.execute('CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT)')
 db.executemany('INSERT INTO metadata VALUES (?,?)',[(k,str(val(v))) for k,v in source.items() if k!='tables'])
-for table,cols in [('jobs','id'),('arts','job_id, art_id'),('art_paths','art_id,node_order'),('dungeons','id'),('species','biome,boss,kind'),('guild_recipes','guild_id,type,rank')]:
+for table,cols in [('jobs','id'),('arts','job_id, art_id'),('art_paths','art_id,node_order'),('specialization_nodes','branch_id,node_order'),('specializations','branch_id'),('dungeons','id'),('species','biome,boss,kind'),('guild_recipes','guild_id,type,rank')]:
     db.execute(f'CREATE UNIQUE INDEX {table}_key ON {table} ({cols})')
 assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
 db.commit()

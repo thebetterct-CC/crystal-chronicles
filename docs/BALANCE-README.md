@@ -1,9 +1,13 @@
-# Balance database | v0.35 Foundation
+# Balance database | v0.40 Founding Jobs private playtest candidate (unpublished)
 
-**Where to start:** `BALANCE.sqlite` is a portable queryable SQLite database with 35 tables/1,944 rows; `BALANCE.json` is the equivalent machine-readable source snapshot. Both are generated from currently implemented JavaScript data. Values are not proposed rebalances. Runtime code is the single source of truth; the database does not drive gameplay.
+## v0.40 release authorization
+
+The owner approved the combined Founding Jobs playtest for the existing owner-only site. The Development HQ Release History records deployment status and source revision. Earlier private candidate notes describe pre-release checks. Early farming and mobile validation remain open.
+
+**Where to start:** `BALANCE.sqlite` is a portable queryable SQLite database with 41 tables (candidate snapshot); `BALANCE.json` is the equivalent machine-readable source snapshot. Both are generated from currently implemented JavaScript data. Values represent the approved local candidate, not the published Foundation snapshot. Published baseline is preserved at the Foundation commit. Runtime code is the single source of truth; the database does not drive gameplay.
 
 ## Tables
-- **Jobs:** `jobs`, `arts`, `art_paths`, `instinct_ranks`, `job_ranks`. Join on job ID; join paths on job and art ID. Kit order is definition order, not necessarily cast priority.
+- **Jobs:** `jobs`, `arts`, `art_paths`, `instinct_ranks`, `job_ranks`, `specializations`, `specialization_nodes`, `vanguard_rules`, `arcanist_rules`, `wayfarer_rules`, `luminary_rules`. Join on job ID; join paths on job and art ID. Kit order is definition order, not necessarily cast priority.
 - **World:** `biomes`, `dungeons` (232 authored World 1 locations), `species`, `hunt_rewards`, `discovery_rewards`, `enemy_roles`, `boss_patterns`, `world_rewards` (worlds 1–10 samples).
 - **Equipment:** `gear_slots`, `gear_rarities`, `gear_affixes`, `gear_sets`, `rarity_rolls` (levels 1/6/14 bracket), `t0_odds` (conditional on an item having sufficient affixes; T0 natural drops only).
 - **Progression:** `level_curve` and `training_samples` are sampled curves, `training`, `blessings`, `blessing_costs`, `castle_tiers`, `constants`.
@@ -16,8 +20,8 @@ SELECT j.name AS job, a.name AS art, a.mp, a.cooldown, a.trigger
 FROM jobs j JOIN arts a ON j.id=a.job_id
 WHERE j.id='sword' ORDER BY a.kit_order;
 
-SELECT name, gate, max_rank, sp_per_rank, description FROM art_paths
-WHERE job_id='sword' ORDER BY art_id, node_order;
+SELECT branch_id, name, gate, max_rank, sp_per_rank, description FROM specialization_nodes
+WHERE job_id='sword' ORDER BY branch_id, node_order;
 
 SELECT rank, battles_required, dungeons_required, sp_granted
 FROM job_ranks WHERE rank IN (1,8,12,32,42,60,75,99);

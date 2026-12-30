@@ -1,4 +1,36 @@
 # Crystal Chronicles — The Shattered Dawn
+
+## v0.40 release authorization
+
+The owner approved the combined Founding Jobs playtest for the existing owner-only site. The Development HQ Release History records deployment status and source revision. Earlier private candidate notes describe pre-release checks. Early farming and mobile validation remain open.
+
+## v0.40 Founding Jobs • private integration playtest
+
+DEC-029 combines 12 branches and 84 nodes with an unsaved trial picker. Early farming access regressed in the automated team sample. Review boss pacing, support AI, gear and mobile layout before publication. See [playtest results](PLAYTEST.md).
+## v0.39-rc1 — Luminary private playtest candidate
+
+DEC-027 implementation; 21 exclusive healer nodes, Radiance, Miracle, Barrier, Judgment, migration and functional tests. Balance and UI gates remain open; see [Luminary brief](docs/jobs/healer.md), [combat results](docs/LUMINARY-BALANCE-v0.39-rc1.json), [campaign](docs/LUMINARY-CAMPAIGN-v0.39-rc1.json). Not published.
+
+## v0.38-rc1 — Wayfarer private playtest candidate
+
+Three exclusive ranger specializations implemented on combined RC1; all functional regression suites passed. Deadeye boss target met, Pathfinder narrowly misses personal/ally targets, Windrunner pack overshoot/identity and native farm gates open. See [Wayfarer brief](docs/jobs/ranger.md), [combat results](docs/WAYFARER-BALANCE-v0.38-rc1.json), [campaign](docs/WAYFARER-CAMPAIGN-v0.38-rc1.json). Not published.
+
+## v0.37-rc1 — Arcanist private playtest candidate
+
+First balance iteration adjusts Astralist splash and Spellweaver empowerment; Chronomancer unchanged. Main synthetic targets met; marked-Quiver, farm throughput, late-world and responsive UI gates open. 780 seeded combat probes, 12 native campaign trials, extended save/offline checks and full regression passed. See [Arcanist brief](docs/jobs/mage.md), [combat results](docs/ARCANIST-BALANCE-v0.37-rc1.json) and [campaign results](docs/ARCANIST-CAMPAIGN-v0.37-rc1.json). Not published.
+
+## v0.37-dev — Arcanist implementation candidate (unpublished)
+
+DEC-017 approved; three exclusive mage branches, Resonance, migration, role-specific AI and skill UI implemented. Functional regression passes; initial comparative results require tuning, deeper campaign/gear/offline and mobile validation. See [Arcanist brief](docs/jobs/mage.md) and [benchmark](docs/ARCANIST-BALANCE-v0.37-dev.json). No publication.
+
+## v0.36-rc1 — Vanguard playtest candidate (unpublished)
+
+DEC-013 balance iteration. Commander meets boss party-damage target, Retaliator respects dedicated DPS guardrail (incompatible Foundation-relative target documented), Bastion improves conscious uptime but protection target remains open. Native campaign probe and expanded rank/gear/save/markup tests pass; real browser UI smoke remains blocked. See [job brief](docs/jobs/sword.md), [combat benchmark](docs/VANGUARD-BALANCE-v0.36-rc1.json), [campaign probe](docs/VANGUARD-CAMPAIGN-v0.36-rc1.json). No release.
+
+## v0.36-dev — Vanguard preview (unpublished)
+
+DEC-011 approved and implemented as a local candidate: Bastion, Commander and Retaliator, exclusive per-hero specialization with free reset, encounter Resolve, new AI and Foundation save migration. Full mechanical regression passed; balance targets and browser QA remain open. See [the job brief](docs/jobs/sword.md), [seeded comparison](docs/VANGUARD-BALANCE-v0.36-dev.json) and [regression record](docs/REGRESSION-v0.36-dev.txt). No publication or release history entry.
+
 ## v0.35 — Foundation (2026-12-29)
 
 Formal development milestone. No gameplay or save-format changes from v0.34; the release updates the version label and establishes the project references below. All existing gameplay regression tests passed. The established private deployment and local saves are retained.

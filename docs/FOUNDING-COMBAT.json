@@ -1,0 +1,6806 @@
+[
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42261,
+    "taken": 1843,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 41828,
+    "taken": 1833,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42046,
+    "taken": 1904,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 48022,
+    "taken": 4257,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 47866,
+    "taken": 4338,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47728,
+    "taken": 4440,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 41217,
+    "taken": 1419,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 41377,
+    "taken": 1378,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 41778,
+    "taken": 1332,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 44467,
+    "taken": 2959,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43955,
+    "taken": 3251,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44229,
+    "taken": 2945,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42986,
+    "taken": 1976,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42588,
+    "taken": 1967,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43219,
+    "taken": 2062,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40684,
+    "taken": 4844,
+    "stuns": 14,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 36599,
+    "taken": 4924,
+    "stuns": 21,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 36465,
+    "taken": 4728,
+    "stuns": 21,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44020,
+    "taken": 1939,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43973,
+    "taken": 1993,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44565,
+    "taken": 2025,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 43716,
+    "taken": 4336,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 42854,
+    "taken": 4444,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44214,
+    "taken": 4362,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43412,
+    "taken": 1439,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43865,
+    "taken": 1403,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43681,
+    "taken": 1366,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40345,
+    "taken": 2898,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 39682,
+    "taken": 3242,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 39936,
+    "taken": 2921,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 45165,
+    "taken": 2014,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 45255,
+    "taken": 1895,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 46445,
+    "taken": 2101,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 33738,
+    "taken": 4955,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 33092,
+    "taken": 4744,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 32510,
+    "taken": 4711,
+    "stuns": 21,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 38091,
+    "taken": 1911,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 38758,
+    "taken": 1998,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 38428,
+    "taken": 1915,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 46619,
+    "taken": 4434,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 46406,
+    "taken": 4366,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 46795,
+    "taken": 4485,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 37913,
+    "taken": 1338,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 37860,
+    "taken": 1332,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 37924,
+    "taken": 1341,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42994,
+    "taken": 3472,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43005,
+    "taken": 3247,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 43145,
+    "taken": 3020,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 38936,
+    "taken": 1811,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 39473,
+    "taken": 2093,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 39763,
+    "taken": 2055,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 38266,
+    "taken": 4866,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37388,
+    "taken": 4795,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 37078,
+    "taken": 4771,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 41834,
+    "taken": 1574,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 40232,
+    "taken": 1526,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 41714,
+    "taken": 1492,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40663,
+    "taken": 3627,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 41289,
+    "taken": 3681,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 41391,
+    "taken": 3483,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 40230,
+    "taken": 868,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 39970,
+    "taken": 1013,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 40441,
+    "taken": 1132,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40160,
+    "taken": 2480,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 39912,
+    "taken": 2240,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40318,
+    "taken": 2401,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42372,
+    "taken": 1554,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42231,
+    "taken": 1557,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43022,
+    "taken": 1548,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 34642,
+    "taken": 4306,
+    "stuns": 14,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 38219,
+    "taken": 4191,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 35974,
+    "taken": 4159,
+    "stuns": 14,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43207,
+    "taken": 1424,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42924,
+    "taken": 1555,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43575,
+    "taken": 1589,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 37278,
+    "taken": 3539,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37666,
+    "taken": 3749,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 38058,
+    "taken": 3586,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42768,
+    "taken": 850,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42969,
+    "taken": 1009,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42346,
+    "taken": 954,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 35798,
+    "taken": 2304,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 36487,
+    "taken": 2371,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 36937,
+    "taken": 2338,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44961,
+    "taken": 1608,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44913,
+    "taken": 1545,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44919,
+    "taken": 1637,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 33418,
+    "taken": 4041,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 34495,
+    "taken": 4113,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 35654,
+    "taken": 3861,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 37253,
+    "taken": 1537,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 37695,
+    "taken": 1568,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 37540,
+    "taken": 1634,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40932,
+    "taken": 3585,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 39566,
+    "taken": 3698,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40354,
+    "taken": 3636,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 36815,
+    "taken": 873,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 36718,
+    "taken": 924,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 36720,
+    "taken": 936,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 39757,
+    "taken": 2321,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37011,
+    "taken": 2449,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 39190,
+    "taken": 2194,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 38855,
+    "taken": 1562,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 39489,
+    "taken": 1485,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 38714,
+    "taken": 1508,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 37174,
+    "taken": 4143,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 38668,
+    "taken": 3943,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 34396,
+    "taken": 4266,
+    "stuns": 13,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 46380,
+    "taken": 2192,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 45961,
+    "taken": 2215,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 47067,
+    "taken": 2233,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 46668,
+    "taken": 4350,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 46633,
+    "taken": 4136,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47389,
+    "taken": 4431,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 45363,
+    "taken": 1701,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 45493,
+    "taken": 1601,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 46119,
+    "taken": 1817,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 44091,
+    "taken": 2715,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 45050,
+    "taken": 2526,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44257,
+    "taken": 2860,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 47057,
+    "taken": 2380,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 47062,
+    "taken": 2389,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 47591,
+    "taken": 2401,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 38699,
+    "taken": 4646,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 39688,
+    "taken": 4891,
+    "stuns": 14,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 37818,
+    "taken": 4628,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49395,
+    "taken": 2332,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 49310,
+    "taken": 2346,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 49134,
+    "taken": 2361,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 44253,
+    "taken": 4175,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 42683,
+    "taken": 4292,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44669,
+    "taken": 4245,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 48764,
+    "taken": 1276,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 48525,
+    "taken": 1624,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 48691,
+    "taken": 1601,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 41628,
+    "taken": 2907,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 40453,
+    "taken": 3170,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 42208,
+    "taken": 2739,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 50390,
+    "taken": 2472,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 51434,
+    "taken": 2221,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 51559,
+    "taken": 2370,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 35639,
+    "taken": 4817,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37787,
+    "taken": 4860,
+    "stuns": 15,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 35141,
+    "taken": 4618,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43258,
+    "taken": 2230,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43944,
+    "taken": 2423,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42798,
+    "taken": 2366,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45871,
+    "taken": 4272,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 45769,
+    "taken": 4275,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 45925,
+    "taken": 4415,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42946,
+    "taken": 1277,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42589,
+    "taken": 1637,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42877,
+    "taken": 1467,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42449,
+    "taken": 2992,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43040,
+    "taken": 2877,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 42073,
+    "taken": 3237,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 45238,
+    "taken": 2261,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44401,
+    "taken": 2423,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44702,
+    "taken": 2433,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 37948,
+    "taken": 4681,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37160,
+    "taken": 4712,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "bastion",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 38389,
+    "taken": 4677,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49021,
+    "taken": 2083,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 49209,
+    "taken": 1968,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 49391,
+    "taken": 2068,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 56104,
+    "taken": 4441,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 56716,
+    "taken": 4539,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 56956,
+    "taken": 4233,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 47906,
+    "taken": 1345,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 47440,
+    "taken": 1341,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 48241,
+    "taken": 1290,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 50220,
+    "taken": 3425,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 51292,
+    "taken": 3249,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 51646,
+    "taken": 2988,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49333,
+    "taken": 2066,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 49910,
+    "taken": 1913,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 50289,
+    "taken": 1953,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42368,
+    "taken": 5093,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43379,
+    "taken": 4994,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 43664,
+    "taken": 4942,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49731,
+    "taken": 2014,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 50422,
+    "taken": 2039,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 50368,
+    "taken": 1999,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 52422,
+    "taken": 4489,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 52473,
+    "taken": 4332,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 52509,
+    "taken": 4307,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 48655,
+    "taken": 1477,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 48806,
+    "taken": 1119,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 49292,
+    "taken": 1391,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45800,
+    "taken": 3300,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 47417,
+    "taken": 3280,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47427,
+    "taken": 3177,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 51619,
+    "taken": 1921,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 51487,
+    "taken": 1926,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 51722,
+    "taken": 1879,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40821,
+    "taken": 5008,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 41804,
+    "taken": 4695,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40840,
+    "taken": 4872,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44056,
+    "taken": 2052,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44854,
+    "taken": 2072,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44351,
+    "taken": 2079,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 55148,
+    "taken": 4641,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 55055,
+    "taken": 4733,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 57576,
+    "taken": 4448,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42080,
+    "taken": 1020,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42871,
+    "taken": 1127,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43838,
+    "taken": 1278,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 49425,
+    "taken": 3223,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 51706,
+    "taken": 3248,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 52885,
+    "taken": 3061,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44773,
+    "taken": 2017,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 45972,
+    "taken": 2083,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 45785,
+    "taken": 2029,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 41764,
+    "taken": 5214,
+    "stuns": 21,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43036,
+    "taken": 4930,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 41886,
+    "taken": 4998,
+    "stuns": 21,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 47831,
+    "taken": 1691,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 47582,
+    "taken": 1700,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 48757,
+    "taken": 1683,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 47739,
+    "taken": 3869,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 49910,
+    "taken": 3733,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 48764,
+    "taken": 3938,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 47859,
+    "taken": 1051,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 47581,
+    "taken": 952,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 48086,
+    "taken": 898,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 47117,
+    "taken": 2094,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 48475,
+    "taken": 2030,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47633,
+    "taken": 2224,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 48582,
+    "taken": 1538,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 48292,
+    "taken": 1722,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 48634,
+    "taken": 1604,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45468,
+    "taken": 4099,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43449,
+    "taken": 4177,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44240,
+    "taken": 4348,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 48321,
+    "taken": 1594,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 48826,
+    "taken": 1670,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 49749,
+    "taken": 1680,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45155,
+    "taken": 3897,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 44931,
+    "taken": 3821,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 45753,
+    "taken": 3961,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49083,
+    "taken": 1072,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 47910,
+    "taken": 1043,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 48804,
+    "taken": 1006,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 41884,
+    "taken": 2384,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 42469,
+    "taken": 2271,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 43564,
+    "taken": 2161,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49260,
+    "taken": 1722,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 49999,
+    "taken": 1588,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 49548,
+    "taken": 1639,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 41444,
+    "taken": 4075,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 38948,
+    "taken": 4224,
+    "stuns": 12,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 41891,
+    "taken": 4159,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42186,
+    "taken": 1593,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42519,
+    "taken": 1687,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43554,
+    "taken": 1583,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 49000,
+    "taken": 3908,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 48410,
+    "taken": 3841,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 49052,
+    "taken": 3942,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 41968,
+    "taken": 1055,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42027,
+    "taken": 1119,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42517,
+    "taken": 1027,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45997,
+    "taken": 2218,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 46900,
+    "taken": 2243,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47102,
+    "taken": 2362,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43542,
+    "taken": 1707,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43980,
+    "taken": 1693,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43272,
+    "taken": 1558,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42601,
+    "taken": 4214,
+    "stuns": 11,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43572,
+    "taken": 4173,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 43500,
+    "taken": 4230,
+    "stuns": 11,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 55083,
+    "taken": 2317,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 54864,
+    "taken": 2205,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 55661,
+    "taken": 2404,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 55588,
+    "taken": 4303,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 55889,
+    "taken": 4348,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 56379,
+    "taken": 4286,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 53326,
+    "taken": 1737,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 53781,
+    "taken": 1783,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 55143,
+    "taken": 1749,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 53496,
+    "taken": 2643,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 52804,
+    "taken": 3358,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 53577,
+    "taken": 2895,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 57023,
+    "taken": 2434,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 56170,
+    "taken": 2224,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 56067,
+    "taken": 2250,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42438,
+    "taken": 4822,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 45686,
+    "taken": 4911,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 46584,
+    "taken": 5131,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 57225,
+    "taken": 2378,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 57918,
+    "taken": 2399,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 57691,
+    "taken": 2270,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 53697,
+    "taken": 4294,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 53158,
+    "taken": 4272,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 53983,
+    "taken": 4253,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 57130,
+    "taken": 1756,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 56399,
+    "taken": 1766,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 57762,
+    "taken": 1810,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 50708,
+    "taken": 3004,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 48286,
+    "taken": 3356,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47763,
+    "taken": 3057,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 58779,
+    "taken": 2340,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 60033,
+    "taken": 2323,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 58868,
+    "taken": 2282,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42342,
+    "taken": 4755,
+    "stuns": 16,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 45092,
+    "taken": 4763,
+    "stuns": 15,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 41520,
+    "taken": 4840,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 50884,
+    "taken": 2365,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 51849,
+    "taken": 2470,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 51028,
+    "taken": 2443,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 56450,
+    "taken": 4244,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 56099,
+    "taken": 4284,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 57382,
+    "taken": 4287,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 50220,
+    "taken": 1718,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 50852,
+    "taken": 1950,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 50837,
+    "taken": 1810,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 53801,
+    "taken": 2908,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 51768,
+    "taken": 3259,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 53530,
+    "taken": 3038,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 51821,
+    "taken": 2261,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 53899,
+    "taken": 2333,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 52458,
+    "taken": 2350,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 47161,
+    "taken": 4682,
+    "stuns": 16,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43806,
+    "taken": 4577,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "commander",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 42484,
+    "taken": 4824,
+    "stuns": 21,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42029,
+    "taken": 2156,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42123,
+    "taken": 2176,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42833,
+    "taken": 2148,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 48599,
+    "taken": 4878,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 48968,
+    "taken": 4755,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 48633,
+    "taken": 4854,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 41274,
+    "taken": 1334,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 41321,
+    "taken": 1679,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42091,
+    "taken": 1658,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 44453,
+    "taken": 3157,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 44614,
+    "taken": 3011,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44049,
+    "taken": 3296,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43693,
+    "taken": 2363,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43262,
+    "taken": 2207,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43353,
+    "taken": 2135,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 39068,
+    "taken": 5155,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37917,
+    "taken": 5066,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40260,
+    "taken": 4894,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44355,
+    "taken": 2180,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44928,
+    "taken": 2232,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44882,
+    "taken": 2315,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 44907,
+    "taken": 4945,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 44628,
+    "taken": 4822,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 45291,
+    "taken": 4705,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43630,
+    "taken": 1610,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44375,
+    "taken": 1700,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44243,
+    "taken": 1605,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 39252,
+    "taken": 3257,
+    "stuns": 10,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 39404,
+    "taken": 2953,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40120,
+    "taken": 3228,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 45627,
+    "taken": 2159,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 46579,
+    "taken": 2278,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 46141,
+    "taken": 2327,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 35272,
+    "taken": 5005,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 36109,
+    "taken": 4837,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 34852,
+    "taken": 5087,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 38237,
+    "taken": 2234,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 38920,
+    "taken": 2202,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 38574,
+    "taken": 2267,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 47628,
+    "taken": 4769,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 46429,
+    "taken": 4920,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47896,
+    "taken": 4915,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 37613,
+    "taken": 1623,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 38822,
+    "taken": 1639,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 38479,
+    "taken": 1693,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 41154,
+    "taken": 3482,
+    "stuns": 11,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 44872,
+    "taken": 3285,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 43485,
+    "taken": 3282,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 39619,
+    "taken": 2230,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 40064,
+    "taken": 2219,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 39906,
+    "taken": 2179,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 38020,
+    "taken": 5033,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 37511,
+    "taken": 5161,
+    "stuns": 18,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "astralist",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 37759,
+    "taken": 5081,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 41256,
+    "taken": 1850,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 40661,
+    "taken": 1775,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 41148,
+    "taken": 1924,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42366,
+    "taken": 4159,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 43433,
+    "taken": 4266,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 42752,
+    "taken": 4129,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 41072,
+    "taken": 1148,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 40051,
+    "taken": 1190,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 40545,
+    "taken": 1060,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 40892,
+    "taken": 2615,
+    "stuns": 4,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 41018,
+    "taken": 2152,
+    "stuns": 2,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40246,
+    "taken": 2384,
+    "stuns": 3,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42318,
+    "taken": 1878,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42162,
+    "taken": 1663,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 41950,
+    "taken": 1861,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 36060,
+    "taken": 4527,
+    "stuns": 16,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 36287,
+    "taken": 4652,
+    "stuns": 16,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 38508,
+    "taken": 4381,
+    "stuns": 11,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43090,
+    "taken": 1804,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43385,
+    "taken": 1915,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43814,
+    "taken": 1865,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 39535,
+    "taken": 4144,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 38471,
+    "taken": 4222,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 39605,
+    "taken": 4114,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42561,
+    "taken": 1149,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 42212,
+    "taken": 1152,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 42984,
+    "taken": 980,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 34929,
+    "taken": 2738,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 34782,
+    "taken": 2909,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 36300,
+    "taken": 2567,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44437,
+    "taken": 1883,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44609,
+    "taken": 1916,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44031,
+    "taken": 1920,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 34896,
+    "taken": 4468,
+    "stuns": 11,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 34357,
+    "taken": 4152,
+    "stuns": 13,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 36298,
+    "taken": 4112,
+    "stuns": 11,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 37362,
+    "taken": 1871,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 37711,
+    "taken": 1839,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 38242,
+    "taken": 1850,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 41751,
+    "taken": 4051,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 42194,
+    "taken": 4178,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 42091,
+    "taken": 4103,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 36740,
+    "taken": 1180,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 37015,
+    "taken": 890,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 37351,
+    "taken": 907,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 39375,
+    "taken": 2555,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 39244,
+    "taken": 2477,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 39359,
+    "taken": 2885,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 38534,
+    "taken": 1813,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 38834,
+    "taken": 1810,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 39291,
+    "taken": 1954,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 37542,
+    "taken": 4478,
+    "stuns": 12,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 35799,
+    "taken": 4531,
+    "stuns": 14,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "chronomancer",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 35588,
+    "taken": 4444,
+    "stuns": 15,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 46496,
+    "taken": 2597,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 46027,
+    "taken": 2676,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 47019,
+    "taken": 2552,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 48299,
+    "taken": 4806,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 48186,
+    "taken": 5009,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 48121,
+    "taken": 4709,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 45674,
+    "taken": 1950,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 45793,
+    "taken": 1914,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 46095,
+    "taken": 1893,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45525,
+    "taken": 3194,
+    "stuns": 5,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 42805,
+    "taken": 3354,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 42753,
+    "taken": 3302,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 47295,
+    "taken": 2719,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 47222,
+    "taken": 2659,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 47292,
+    "taken": 2509,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 39850,
+    "taken": 5005,
+    "stuns": 17,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 38122,
+    "taken": 5061,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "deadeye",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 37616,
+    "taken": 4946,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 49519,
+    "taken": 2714,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 50895,
+    "taken": 2689,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 50389,
+    "taken": 2635,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 45844,
+    "taken": 4534,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 44981,
+    "taken": 4783,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 45857,
+    "taken": 4889,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 48832,
+    "taken": 1999,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 49529,
+    "taken": 2140,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 50002,
+    "taken": 2142,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42076,
+    "taken": 2964,
+    "stuns": 6,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 40893,
+    "taken": 3331,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 40508,
+    "taken": 3082,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 50916,
+    "taken": 2706,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 52441,
+    "taken": 2757,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 51791,
+    "taken": 2544,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 33910,
+    "taken": 5007,
+    "stuns": 19,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 33803,
+    "taken": 4979,
+    "stuns": 24,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "pathfinder",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 32307,
+    "taken": 5101,
+    "stuns": 26,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 43080,
+    "taken": 2771,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 44140,
+    "taken": 2628,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43729,
+    "taken": 2650,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 46498,
+    "taken": 4830,
+    "stuns": 1,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 46957,
+    "taken": 4716,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "seraph"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 47831,
+    "taken": 4739,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 42170,
+    "taken": 1974,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 43924,
+    "taken": 2063,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 43260,
+    "taken": 2003,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 42201,
+    "taken": 3148,
+    "stuns": 9,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 42666,
+    "taken": 2999,
+    "stuns": 8,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "aegis"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 44044,
+    "taken": 3195,
+    "stuns": 7,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 41,
+    "damage": 44469,
+    "taken": 2783,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 82,
+    "damage": 45591,
+    "taken": 2703,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 1,
+    "seed": 123,
+    "damage": 44642,
+    "taken": 2672,
+    "stuns": 0,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 41,
+    "damage": 36872,
+    "taken": 5005,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 82,
+    "damage": 36610,
+    "taken": 4999,
+    "stuns": 20,
+    "round": 60
+  },
+  {
+    "build": [
+      "retaliator",
+      "spellweaver",
+      "windrunner",
+      "inquisitor"
+    ],
+    "n": 4,
+    "seed": 123,
+    "damage": 38320,
+    "taken": 5000,
+    "stuns": 17,
+    "round": 60
+  }
+]

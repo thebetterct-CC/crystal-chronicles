@@ -1,7 +1,40 @@
 # Crystal Chronicles — The Shattered Dawn
+
+## v0.40 release authorization
+
+The owner approved the combined Founding Jobs playtest for the existing owner-only site. The Development HQ Release History records deployment status and source revision. Earlier private candidate notes describe pre-release checks. Early farming and mobile validation remain open.
+
+## v0.40 Founding Jobs • private integration playtest
+
+DEC-029 combines 12 branches and 84 nodes with an unsaved trial picker. Early farming access regressed in the automated team sample. Review boss pacing, support AI, gear and mobile layout before publication. See [playtest results](../PLAYTEST.md).
+
+### v0.39-rc1 Luminary — private playtest only
+
+DEC-027 approved and implemented on Wayfarer RC1. All four founding jobs now have private candidates; 84 specialization nodes, 117 remaining legacy nodes. Luminary functional tests pass; Seraph stressed boss, Aegis prevention/stun tradeoff, Inquisitor native farm, cross-job gear/late-world/mobile gates remain open. See [Luminary brief](jobs/healer.md). Published Foundation unchanged.
+
+### v0.38-rc1 Wayfarer — private playtest only
+
+DEC-025 implemented locally, 21 exclusive specialization nodes, Focus/Scout/Tailwind, active/archived migration. Functional regression passes; Deadeye boss role gate met; Pathfinder marginally below personal/ally targets, Windrunner farming and role separation, late-world and UI gates open. See [Wayfarer brief](jobs/ranger.md). Published Foundation unchanged.
+
 ## Game Design Bible | v0.35 Foundation | 2026-12-29
 
-**Status:** implemented baseline, with explicit design direction and open decisions. This replaces chronological design notes as the first design reference; `../DESIGN.md` remains historical. Exact live values are in `BALANCE.json` and `BALANCE.sqlite`. Runtime code is authoritative when documentation conflicts. Direction statements are proposals for discussion, not newly implemented mechanics.
+**Status:** published Foundation baseline, with explicit design direction and open decisions. This replaces chronological design notes as the first design reference; `../DESIGN.md` remains historical. Exact live values are in `BALANCE.json` and `BALANCE.sqlite`. Runtime code is authoritative when documentation conflicts. Direction statements are proposals for discussion, not newly implemented mechanics.
+
+### Unpublished Arcanist RC1 private playtest
+
+Runtime tuning supersedes v0.37-dev Arcanist splash and Rift coefficients. Main synthetic targets pass; farm throughput, marked-Quiver pack identity, larger-pack tuning, late-world and actual responsive UI validation remain open. See [Arcanist brief](jobs/mage.md). Published Foundation unchanged.
+
+### Unpublished Arcanist development candidate (v0.37-dev)
+
+DEC-017 approved, implemented locally on v0.36-rc1. [Arcanist job brief](jobs/mage.md) records candidate mechanics, retirement/refund of nine legacy mage path nodes, 21 specialization nodes and unresolved balance targets. Candidate database: 135 legacy nodes and 42 exclusive Vanguard/Arcanist specialization nodes. Foundation remains published; this is not final balance or a release candidate.
+
+### Unpublished Vanguard playtest candidate (v0.36-rc1)
+
+DEC-013 tuning supersedes DEC-011 candidate numerical values. See [Vanguard brief](jobs/sword.md) and current generated database. Foundation remains published. Commander target met, Retaliator dedicated DPS guardrail met with incompatible relative target explicitly noted; Bastion raw damage and actual browser QA remain open.
+
+### Historical unpublished Vanguard candidate (v0.36-dev)
+
+DEC-011 approved and implemented on the development branch only. Published v0.35 behavior below remains historical baseline. The local generated balance database now describes v0.36-dev: 144 non-Vanguard art-path nodes + 21 Vanguard exclusive specialization nodes. Vanguard branch-only reset, Resolve, dynamic AI and save migration are specified in [the Vanguard brief](jobs/sword.md). Functional tests passed; balance targets not met and browser QA blocked. Do not treat the candidate as live or approved for release.
 
 ### 1. Vision and player promise
 

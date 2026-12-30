@@ -1,0 +1,2227 @@
+{
+  "baseline": "5a7e4529ffe8e9c398c7cd508573a66e75aaffa8",
+  "rounds": 60,
+  "seeds": 12,
+  "sp": 75,
+  "notes": "All arts rank 2, rank 4 instinct, equal 75 SP (Foundation 39 legacy + 7 passive; branches 27 + 19 passive; both 29 arts/instinct), level 30, no gear/training; artificial durable foes, no kills or rewards. solo: three allies stunned; boss and pack: conscious native party; vulnerable: 4 high-ATK assassins, mage starts at 28% HP. Interception: same assassin placement, ATK65, Guard Break disabled to isolate protective mechanics. Peer replacements use current unchanged jobs with the Foundation SP distribution. Fixed passives by distribution, not optimized. Means and ranges; not campaign balance proof.",
+  "cases": {
+    "solo": {
+      "foundation": {
+        "personal": {
+          "mean": 8470.92,
+          "min": 8273,
+          "max": 8663
+        },
+        "party": {
+          "mean": 8470.92,
+          "min": 8273,
+          "max": 8663
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 431.67,
+          "min": 365,
+          "max": 466
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 8266.67,
+          "min": 7886,
+          "max": 8593
+        },
+        "party": {
+          "mean": 8266.67,
+          "min": 7886,
+          "max": 8593
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 270.25,
+          "min": 240,
+          "max": 303
+        },
+        "guard": {
+          "mean": 56,
+          "min": 56,
+          "max": 56
+        },
+        "resolve": {
+          "mean": 5324,
+          "min": 5324,
+          "max": 5324
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 23,
+          "min": 23,
+          "max": 23
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 8936.83,
+          "min": 8672,
+          "max": 9257
+        },
+        "party": {
+          "mean": 8936.83,
+          "min": 8672,
+          "max": 9257
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 274.92,
+          "min": 244,
+          "max": 305
+        },
+        "guard": {
+          "mean": 51,
+          "min": 51,
+          "max": 51
+        },
+        "resolve": {
+          "mean": 5284,
+          "min": 5284,
+          "max": 5284
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 21,
+          "min": 21,
+          "max": 21
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 8508.75,
+          "min": 8219,
+          "max": 8813
+        },
+        "party": {
+          "mean": 8508.75,
+          "min": 8219,
+          "max": 8813
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 306.17,
+          "min": 262,
+          "max": 350
+        },
+        "guard": {
+          "mean": 42,
+          "min": 42,
+          "max": 42
+        },
+        "resolve": {
+          "mean": 1644,
+          "min": 1644,
+          "max": 1644
+        },
+        "cap": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "slash": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "boss": {
+      "foundation": {
+        "personal": {
+          "mean": 9257.17,
+          "min": 9031,
+          "max": 9504
+        },
+        "party": {
+          "mean": 31237.25,
+          "min": 30882,
+          "max": 31769
+        },
+        "allyTaken": {
+          "mean": 102.5,
+          "min": 87,
+          "max": 126
+        },
+        "tankTaken": {
+          "mean": 173,
+          "min": 141,
+          "max": 199
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 122.67,
+          "min": 117,
+          "max": 133
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 8584.25,
+          "min": 8318,
+          "max": 8756
+        },
+        "party": {
+          "mean": 28797.33,
+          "min": 27914,
+          "max": 29332
+        },
+        "allyTaken": {
+          "mean": 61,
+          "min": 42,
+          "max": 78
+        },
+        "tankTaken": {
+          "mean": 110.42,
+          "min": 96,
+          "max": 137
+        },
+        "guard": {
+          "mean": 55,
+          "min": 55,
+          "max": 55
+        },
+        "resolve": {
+          "mean": 4926,
+          "min": 4926,
+          "max": 4926
+        },
+        "cap": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 21,
+          "min": 21,
+          "max": 21
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 42,
+          "min": 42,
+          "max": 42
+        },
+        "healed": {
+          "mean": 9.33,
+          "min": 5,
+          "max": 15
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 9646.33,
+          "min": 9308,
+          "max": 10106
+        },
+        "party": {
+          "mean": 33858.58,
+          "min": 33320,
+          "max": 34451
+        },
+        "allyTaken": {
+          "mean": 78.5,
+          "min": 63,
+          "max": 102
+        },
+        "tankTaken": {
+          "mean": 105.75,
+          "min": 87,
+          "max": 118
+        },
+        "guard": {
+          "mean": 51,
+          "min": 51,
+          "max": 51
+        },
+        "resolve": {
+          "mean": 1382,
+          "min": 1382,
+          "max": 1382
+        },
+        "cap": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 103,
+          "min": 103,
+          "max": 103
+        },
+        "gb": {
+          "mean": 21,
+          "min": 21,
+          "max": 21
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 9222.08,
+          "min": 8938,
+          "max": 9694
+        },
+        "party": {
+          "mean": 29138.58,
+          "min": 28269,
+          "max": 29743
+        },
+        "allyTaken": {
+          "mean": 72.25,
+          "min": 48,
+          "max": 93
+        },
+        "tankTaken": {
+          "mean": 117,
+          "min": 95,
+          "max": 151
+        },
+        "guard": {
+          "mean": 41,
+          "min": 41,
+          "max": 41
+        },
+        "resolve": {
+          "mean": 1592,
+          "min": 1592,
+          "max": 1592
+        },
+        "cap": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 11,
+          "min": 11,
+          "max": 11
+        },
+        "slash": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 32.17,
+          "min": 0,
+          "max": 130
+        }
+      },
+      "star": {
+        "personal": {
+          "mean": 4276.08,
+          "min": 4096,
+          "max": 4488
+        },
+        "party": {
+          "mean": 33134.42,
+          "min": 31194,
+          "max": 34778
+        },
+        "allyTaken": {
+          "mean": 165.25,
+          "min": 111,
+          "max": 211
+        },
+        "tankTaken": {
+          "mean": 252.33,
+          "min": 220,
+          "max": 297
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 11.5,
+          "min": 1,
+          "max": 20
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 50.67,
+          "min": 36,
+          "max": 71
+        },
+        "healed": {
+          "mean": 232.33,
+          "min": 113,
+          "max": 391
+        }
+      },
+      "grave": {
+        "personal": {
+          "mean": 11691.33,
+          "min": 11396,
+          "max": 11993
+        },
+        "party": {
+          "mean": 33283.33,
+          "min": 32677,
+          "max": 33731
+        },
+        "allyTaken": {
+          "mean": 111.75,
+          "min": 81,
+          "max": 129
+        },
+        "tankTaken": {
+          "mean": 188.58,
+          "min": 168,
+          "max": 205
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "sand": {
+        "personal": {
+          "mean": 12301.67,
+          "min": 12055,
+          "max": 12551
+        },
+        "party": {
+          "mean": 32778.33,
+          "min": 32372,
+          "max": 33305
+        },
+        "allyTaken": {
+          "mean": 147.17,
+          "min": 117,
+          "max": 186
+        },
+        "tankTaken": {
+          "mean": 157.83,
+          "min": 139,
+          "max": 184
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 1.33,
+          "min": 0,
+          "max": 6
+        },
+        "healed": {
+          "mean": 136.83,
+          "min": 129,
+          "max": 143
+        }
+      },
+      "prism": {
+        "personal": {
+          "mean": 12313.33,
+          "min": 11798,
+          "max": 12597
+        },
+        "party": {
+          "mean": 35594.58,
+          "min": 34844,
+          "max": 36537
+        },
+        "allyTaken": {
+          "mean": 48.25,
+          "min": 42,
+          "max": 57
+        },
+        "tankTaken": {
+          "mean": 57.17,
+          "min": 46,
+          "max": 70
+        },
+        "guard": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 57,
+          "min": 57,
+          "max": 57
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      }
+    },
+    "pack": {
+      "foundation": {
+        "personal": {
+          "mean": 10837.92,
+          "min": 10589,
+          "max": 11122
+        },
+        "party": {
+          "mean": 31624.83,
+          "min": 31108,
+          "max": 32202
+        },
+        "allyTaken": {
+          "mean": 55.42,
+          "min": 33,
+          "max": 73
+        },
+        "tankTaken": {
+          "mean": 140.58,
+          "min": 134,
+          "max": 148
+        },
+        "guard": {
+          "mean": 39,
+          "min": 39,
+          "max": 39
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 1.33,
+          "min": 0,
+          "max": 3
+        },
+        "healed": {
+          "mean": 116.67,
+          "min": 116,
+          "max": 118
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 8324.42,
+          "min": 8116,
+          "max": 8672
+        },
+        "party": {
+          "mean": 27470.25,
+          "min": 26979,
+          "max": 28005
+        },
+        "allyTaken": {
+          "mean": 19.42,
+          "min": 7,
+          "max": 28
+        },
+        "tankTaken": {
+          "mean": 115,
+          "min": 115,
+          "max": 115
+        },
+        "guard": {
+          "mean": 54,
+          "min": 54,
+          "max": 54
+        },
+        "resolve": {
+          "mean": 5762,
+          "min": 5762,
+          "max": 5762
+        },
+        "cap": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 19,
+          "min": 19,
+          "max": 19
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 42,
+          "min": 42,
+          "max": 42
+        },
+        "healed": {
+          "mean": 16,
+          "min": 16,
+          "max": 16
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 9574.75,
+          "min": 9218,
+          "max": 10028
+        },
+        "party": {
+          "mean": 33196.92,
+          "min": 32710,
+          "max": 34110
+        },
+        "allyTaken": {
+          "mean": 25.83,
+          "min": 19,
+          "max": 36
+        },
+        "tankTaken": {
+          "mean": 115,
+          "min": 115,
+          "max": 115
+        },
+        "guard": {
+          "mean": 48,
+          "min": 48,
+          "max": 48
+        },
+        "resolve": {
+          "mean": 5274,
+          "min": 5274,
+          "max": 5274
+        },
+        "cap": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 129,
+          "min": 129,
+          "max": 129
+        },
+        "gb": {
+          "mean": 17,
+          "min": 17,
+          "max": 17
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 9878.5,
+          "min": 9623,
+          "max": 10192
+        },
+        "party": {
+          "mean": 28938.92,
+          "min": 28346,
+          "max": 29445
+        },
+        "allyTaken": {
+          "mean": 42.67,
+          "min": 26,
+          "max": 60
+        },
+        "tankTaken": {
+          "mean": 110,
+          "min": 110,
+          "max": 110
+        },
+        "guard": {
+          "mean": 42,
+          "min": 42,
+          "max": 42
+        },
+        "resolve": {
+          "mean": 3522,
+          "min": 3522,
+          "max": 3522
+        },
+        "cap": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 40,
+          "min": 40,
+          "max": 40
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "slash": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "mage": {
+        "personal": {
+          "mean": 13370.25,
+          "min": 13062,
+          "max": 13936
+        },
+        "party": {
+          "mean": 32299.5,
+          "min": 31698,
+          "max": 33292
+        },
+        "allyTaken": {
+          "mean": 117.33,
+          "min": 95,
+          "max": 149
+        },
+        "tankTaken": {
+          "mean": 203.83,
+          "min": 170,
+          "max": 244
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 9.5,
+          "min": 3,
+          "max": 18
+        },
+        "healed": {
+          "mean": 233.92,
+          "min": 108,
+          "max": 309
+        }
+      },
+      "ranger": {
+        "personal": {
+          "mean": 11644.83,
+          "min": 11229,
+          "max": 12324
+        },
+        "party": {
+          "mean": 33459.67,
+          "min": 32719,
+          "max": 34173
+        },
+        "allyTaken": {
+          "mean": 129.5,
+          "min": 92,
+          "max": 153
+        },
+        "tankTaken": {
+          "mean": 276.83,
+          "min": 250,
+          "max": 297
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 8,
+          "min": 3,
+          "max": 12
+        },
+        "healed": {
+          "mean": 307.08,
+          "min": 219,
+          "max": 333
+        }
+      }
+    },
+    "vulnerable": {
+      "foundation": {
+        "personal": {
+          "mean": 6713.67,
+          "min": 6261,
+          "max": 7254
+        },
+        "party": {
+          "mean": 19509.58,
+          "min": 18982,
+          "max": 20175
+        },
+        "allyTaken": {
+          "mean": 3559.08,
+          "min": 3351,
+          "max": 3832
+        },
+        "tankTaken": {
+          "mean": 2088.58,
+          "min": 1908,
+          "max": 2247
+        },
+        "guard": {
+          "mean": 27,
+          "min": 27,
+          "max": 27
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 33.75,
+          "min": 31,
+          "max": 36
+        },
+        "mp": {
+          "mean": 5.5,
+          "min": 4,
+          "max": 12
+        },
+        "allyConsciousRounds": {
+          "mean": 81.17,
+          "min": 72,
+          "max": 92
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1558.67,
+          "min": 1440,
+          "max": 1833
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 5105.33,
+          "min": 4895,
+          "max": 5422
+        },
+        "party": {
+          "mean": 18460.08,
+          "min": 18066,
+          "max": 18945
+        },
+        "allyTaken": {
+          "mean": 3214.17,
+          "min": 3113,
+          "max": 3415
+        },
+        "tankTaken": {
+          "mean": 2171.67,
+          "min": 2029,
+          "max": 2255
+        },
+        "guard": {
+          "mean": 35,
+          "min": 35,
+          "max": 35
+        },
+        "resolve": {
+          "mean": 5485.5,
+          "min": 5414,
+          "max": 5492
+        },
+        "cap": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "intercepts": {
+          "mean": 2,
+          "min": 1,
+          "max": 3
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "slash": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "aegis": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "stuns": {
+          "mean": 28.25,
+          "min": 27,
+          "max": 30
+        },
+        "mp": {
+          "mean": 6.83,
+          "min": 6,
+          "max": 8
+        },
+        "allyConsciousRounds": {
+          "mean": 103.83,
+          "min": 96,
+          "max": 108
+        },
+        "allyWardRounds": {
+          "mean": 44.75,
+          "min": 39,
+          "max": 48
+        },
+        "healed": {
+          "mean": 1712.17,
+          "min": 1611,
+          "max": 1767
+        }
+      },
+      "commander": {
+        "personal": {
+          "mean": 6983.75,
+          "min": 6545,
+          "max": 7318
+        },
+        "party": {
+          "mean": 21729.5,
+          "min": 20898,
+          "max": 23050
+        },
+        "allyTaken": {
+          "mean": 3300.67,
+          "min": 3110,
+          "max": 3587
+        },
+        "tankTaken": {
+          "mean": 2221.08,
+          "min": 2065,
+          "max": 2374
+        },
+        "guard": {
+          "mean": 36.42,
+          "min": 34,
+          "max": 37
+        },
+        "resolve": {
+          "mean": 4841.42,
+          "min": 4770,
+          "max": 5025
+        },
+        "cap": {
+          "mean": 3.92,
+          "min": 3,
+          "max": 5
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 67.25,
+          "min": 59,
+          "max": 75
+        },
+        "gb": {
+          "mean": 12.83,
+          "min": 12,
+          "max": 13
+        },
+        "slash": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 30.92,
+          "min": 29,
+          "max": 33
+        },
+        "mp": {
+          "mean": 3.5,
+          "min": 3,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 86,
+          "min": 76,
+          "max": 92
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1695.25,
+          "min": 1528,
+          "max": 1796
+        }
+      },
+      "retaliator": {
+        "personal": {
+          "mean": 6377.5,
+          "min": 5945,
+          "max": 6786
+        },
+        "party": {
+          "mean": 19048.67,
+          "min": 18237,
+          "max": 20340
+        },
+        "allyTaken": {
+          "mean": 3253.75,
+          "min": 2946,
+          "max": 3468
+        },
+        "tankTaken": {
+          "mean": 2317.42,
+          "min": 2077,
+          "max": 2530
+        },
+        "guard": {
+          "mean": 31.5,
+          "min": 30,
+          "max": 33
+        },
+        "resolve": {
+          "mean": 4576.33,
+          "min": 4196,
+          "max": 5068
+        },
+        "cap": {
+          "mean": 2.83,
+          "min": 2,
+          "max": 3
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 10.75,
+          "min": 9,
+          "max": 13
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 6.83,
+          "min": 6,
+          "max": 8
+        },
+        "slash": {
+          "mean": 4.83,
+          "min": 4,
+          "max": 5
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 29.25,
+          "min": 26,
+          "max": 32
+        },
+        "mp": {
+          "mean": 6,
+          "min": 3,
+          "max": 11
+        },
+        "allyConsciousRounds": {
+          "mean": 93.17,
+          "min": 88,
+          "max": 102
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1758.17,
+          "min": 1642,
+          "max": 1861
+        }
+      }
+    },
+    "interception": {
+      "foundation": {
+        "personal": {
+          "mean": 12491.08,
+          "min": 11734,
+          "max": 13448
+        },
+        "party": {
+          "mean": 30089.75,
+          "min": 29199,
+          "max": 31303
+        },
+        "allyTaken": {
+          "mean": 2165.75,
+          "min": 1980,
+          "max": 2297
+        },
+        "tankTaken": {
+          "mean": 1033,
+          "min": 945,
+          "max": 1141
+        },
+        "guard": {
+          "mean": 48.83,
+          "min": 48,
+          "max": 50
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 6.92,
+          "min": 5,
+          "max": 9
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 8.42,
+          "min": 8,
+          "max": 9
+        },
+        "aegis": {
+          "mean": 2.58,
+          "min": 2,
+          "max": 3
+        },
+        "stuns": {
+          "mean": 5.08,
+          "min": 2,
+          "max": 8
+        },
+        "mp": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "allyConsciousRounds": {
+          "mean": 161,
+          "min": 148,
+          "max": 172
+        },
+        "allyWardRounds": {
+          "mean": 30.75,
+          "min": 24,
+          "max": 36
+        },
+        "healed": {
+          "mean": 2111.75,
+          "min": 1907,
+          "max": 2257
+        }
+      },
+      "bastion": {
+        "personal": {
+          "mean": 8123.25,
+          "min": 7750,
+          "max": 8522
+        },
+        "party": {
+          "mean": 26247.75,
+          "min": 25808,
+          "max": 26478
+        },
+        "allyTaken": {
+          "mean": 2405.5,
+          "min": 2319,
+          "max": 2459
+        },
+        "tankTaken": {
+          "mean": 133.83,
+          "min": 78,
+          "max": 191
+        },
+        "guard": {
+          "mean": 36,
+          "min": 36,
+          "max": 36
+        },
+        "resolve": {
+          "mean": 1026,
+          "min": 676,
+          "max": 1296
+        },
+        "cap": {
+          "mean": 0.25,
+          "min": 0,
+          "max": 1
+        },
+        "intercepts": {
+          "mean": 8.83,
+          "min": 6,
+          "max": 12
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "aegis": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        },
+        "stuns": {
+          "mean": 2.17,
+          "min": 1,
+          "max": 3
+        },
+        "mp": {
+          "mean": 11,
+          "min": 11,
+          "max": 11
+        },
+        "allyConsciousRounds": {
+          "mean": 171.33,
+          "min": 168,
+          "max": 176
+        },
+        "allyWardRounds": {
+          "mean": 162.92,
+          "min": 154,
+          "max": 165
+        },
+        "healed": {
+          "mean": 2120.83,
+          "min": 2015,
+          "max": 2191
+        }
+      }
+    }
+  }
+}

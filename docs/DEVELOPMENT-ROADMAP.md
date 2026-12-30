@@ -1,4 +1,21 @@
 # Crystal Chronicles — Development roadmap
+
+## v0.40 release authorization
+
+The owner approved the combined Founding Jobs playtest for the existing owner-only site. The Development HQ Release History records deployment status and source revision. Earlier private candidate notes describe pre-release checks. Early farming and mobile validation remain open.
+
+## v0.40 Founding Jobs • private integration playtest
+
+DEC-029 combines 12 branches and 84 nodes with an unsaved trial picker. Early farming access regressed in the automated team sample. Review boss pacing, support AI, gear and mobile layout before publication. See [playtest results](../PLAYTEST.md).
+
+### v0.39-rc1 Luminary — private playtest only
+
+DEC-027 approved and implemented on Wayfarer RC1. All four founding jobs now have private candidates; 84 specialization nodes, 117 remaining legacy nodes. Luminary functional tests pass; Seraph stressed boss, Aegis prevention/stun tradeoff, Inquisitor native farm, cross-job gear/late-world/mobile gates remain open. See [Luminary brief](jobs/healer.md). Published Foundation unchanged.
+
+### v0.38-rc1 Wayfarer — private playtest only
+
+DEC-025 implemented locally, 21 exclusive specialization nodes, Focus/Scout/Tailwind, active/archived migration. Functional regression passes; Deadeye boss role gate met; Pathfinder marginally below personal/ally targets, Windrunner farming and role separation, late-world and UI gates open. See [Wayfarer brief](jobs/ranger.md). Published Foundation unchanged.
+
 ## Baseline v0.35 Foundation | 2026-12-29
 
 This is a proposed development sequence, not a promise of dates or a fixed feature specification. Prioritize the user's current goal: strengthen each job's identity before adding more unrelated systems. We will use small, reviewable design passes, batch implementations only after approval and maintain playable milestone releases.
@@ -6,9 +23,9 @@ This is a proposed development sequence, not a promise of dates or a fixed featu
 | ID | Milestone / stage | State | Acceptance criteria |
 |---|---|---|---|
 | FND-001 | v0.35 Foundation baseline | Complete when published | Existing game rules retained, full regression pass, Bible/database/roadmap, reproducible data export, stable hosting and save keys |
-| JOB-001 | Vanguard design review | Next | Current kit audited; job promise, distinctive loop, synergy, weaknesses, progression gates and proposed values approved |
-| JOB-002 | Vanguard implementation and test | Planned | Approved behavior and presentation, per-art/instinct tests, save migration, seeded comparisons vs v0.35 |
-| JOB-003 | Founding class audit | Planned | Arcanist, Wayfarer, Luminary each receive equivalent design review and tests; no one class eclipses peers across every scenario |
+| JOB-001 | Vanguard design review | Approved DEC-011 | Current kit audited; job promise, distinctive loop, synergy, weaknesses, progression gates and proposed values approved |
+| JOB-002 | Vanguard implementation and test | RC1 playtest candidate; Bastion balance and browser QA open | Approved behavior and presentation, per-art/instinct tests, save migration, seeded comparisons vs v0.35 |
+| JOB-003 | Founding class audit | All four founding jobs private RC1; combined balance and UI gates open | Arcanist, Wayfarer, Luminary each receive equivalent design review and tests; no one class eclipses peers across every scenario |
 | JOB-004 | Biome job identity pass | Planned | Thirteen individual briefs; compare each against family and different parties, validate clear strengths/weaknesses |
 | JOB-005 | Cross-job balance milestone | Planned | All 17 reviewed, test matrix, gear/trait interactions, early-game pacing and stable save compatibility |
 | BAL-001 | Balance laboratory | Planned | Reusable seeded party scenarios, per-job metrics, automation edge cases and time-to-mastery measures; compare baseline versions |

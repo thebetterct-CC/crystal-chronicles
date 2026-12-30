@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "game_version": "0.35",
-  "purpose": "Implemented baseline; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
+  "game_version": "0.40",
+  "purpose": "Private v0.40 Founding Jobs playtest; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
-    "engine.js": "ec915d2eb571111eb2f8207b577541599f5bdf62873330e1ec7fce303c7acebf",
+    "engine.js": "4edc9ac86b3a1d5f3529358c4eacd4278ef5a37d00c4e72d437ac255bf137c64",
     "jobs.js": "435ea37004e1596694ba34f4bb4921432a5049f8706966a3b297b34860bb3f86",
     "paths.js": "1203a08efb77d5c8787b664929940dcd3463fecbd63ff865235df52cafae4233",
     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",
@@ -1223,551 +1223,6 @@
       }
     ],
     "art_paths": [
-      {
-        "job_id": "sword",
-        "art_id": "iron_aegis",
-        "node_order": 1,
-        "name": "Castle Rations",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "self"
-        ],
-        "description": "Recover 4% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "iron_aegis",
-        "node_order": 2,
-        "name": "Oathkeeper",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "ward"
-        ],
-        "description": "Ward the weakest ally for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "iron_aegis",
-        "node_order": 3,
-        "name": "Last Rampart",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "guard",
-          "pulse"
-        ],
-        "description": "Gain Guard for 2 rounds. Heal the party for 8% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "guard_break",
-        "node_order": 1,
-        "name": "Crushing Rim",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "expose"
-        ],
-        "description": "Expose the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "guard_break",
-        "node_order": 2,
-        "name": "Battle Cry",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "rally"
-        ],
-        "description": "Inspire the strongest attacker for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "guard_break",
-        "node_order": 3,
-        "name": "Kingslayer",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "exposed"
-        ],
-        "description": "Strike each exposed foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "crescent_slash",
-        "node_order": 1,
-        "name": "Steel Tide",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "slash"
-        ],
-        "description": "Strike the closest foe for 25% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "crescent_slash",
-        "node_order": 2,
-        "name": "Ring of Iron",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "guard"
-        ],
-        "description": "Gain Guard for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "sword",
-        "art_id": "crescent_slash",
-        "node_order": 3,
-        "name": "Sweeping Standard",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "taunt",
-          "wave"
-        ],
-        "description": "Taunt all foes for 3 rounds. Hit all foes for 40% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "starfire",
-        "node_order": 1,
-        "name": "Fireseed",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "burn"
-        ],
-        "description": "Burn the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "starfire",
-        "node_order": 2,
-        "name": "Nova Dust",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "expose"
-        ],
-        "description": "Expose the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "starfire",
-        "node_order": 3,
-        "name": "Supernova",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "burning"
-        ],
-        "description": "Strike each burning foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "frostbind",
-        "node_order": 1,
-        "name": "Cold Snap",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "root"
-        ],
-        "description": "Root the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "frostbind",
-        "node_order": 2,
-        "name": "Winter Mist",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "chill"
-        ],
-        "description": "Chill the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "frostbind",
-        "node_order": 3,
-        "name": "Glacial Collapse",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "frozen"
-        ],
-        "description": "Strike each frozen foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "rift_bolt",
-        "node_order": 1,
-        "name": "Ley Tap",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "rift_bolt",
-        "node_order": 2,
-        "name": "Fracture",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "decay"
-        ],
-        "description": "Decay the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "mage",
-        "art_id": "rift_bolt",
-        "node_order": 3,
-        "name": "Arcane Breach",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "silence",
-          "piercing"
-        ],
-        "description": "Silence the closest foe for 2 rounds. Pierce the toughest foe for 90% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "twin_shot",
-        "node_order": 1,
-        "name": "Barbed String",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "mark"
-        ],
-        "description": "Mark the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "twin_shot",
-        "node_order": 2,
-        "name": "Quick Nock",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "tempo"
-        ],
-        "description": "Reduce another art’s longest cooldown by 1.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "twin_shot",
-        "node_order": 3,
-        "name": "Third Arrow",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "marked"
-        ],
-        "description": "Strike each marked foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "hunters_mark",
-        "node_order": 1,
-        "name": "Falcon Eye",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "expose"
-        ],
-        "description": "Expose the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "hunters_mark",
-        "node_order": 2,
-        "name": "Trail Rations",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "hunters_mark",
-        "node_order": 3,
-        "name": "Open Season",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "brands"
-        ],
-        "description": "Mark all foes.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "volley",
-        "node_order": 1,
-        "name": "Bramble Flight",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "root"
-        ],
-        "description": "Root the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "volley",
-        "node_order": 2,
-        "name": "Feather Cloud",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "blind"
-        ],
-        "description": "Blind the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ranger",
-        "art_id": "volley",
-        "node_order": 3,
-        "name": "Arrowstorm",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "wave",
-          "poison"
-        ],
-        "description": "Hit all foes for 40% ATK. Poison the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "sanctuary",
-        "node_order": 1,
-        "name": "Quiet Prayer",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "sanctuary",
-        "node_order": 2,
-        "name": "Bell Choir",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "choir"
-        ],
-        "description": "Party recovers 1 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "sanctuary",
-        "node_order": 3,
-        "name": "Sacred Ground",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "shelter"
-        ],
-        "description": "Ward the party for 3 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "dawnlight",
-        "node_order": 1,
-        "name": "Morning Dew",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "mend"
-        ],
-        "description": "Heal the weakest ally for 5% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "dawnlight",
-        "node_order": 2,
-        "name": "Second Sunrise",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "tempo"
-        ],
-        "description": "Reduce another art’s longest cooldown by 1.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "dawnlight",
-        "node_order": 3,
-        "name": "Angelic Grace",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "rescue"
-        ],
-        "description": "Heal the weakest ally for 25% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "radiant_ward",
-        "node_order": 1,
-        "name": "Lampbearer",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "rally"
-        ],
-        "description": "Inspire the strongest attacker for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "radiant_ward",
-        "node_order": 2,
-        "name": "Chapel Light",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "mend"
-        ],
-        "description": "Heal the weakest ally for 5% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "healer",
-        "art_id": "radiant_ward",
-        "node_order": 3,
-        "name": "Hallowed Mirror",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "choir",
-          "pulse"
-        ],
-        "description": "Party recovers 1 MP. Heal the party for 8% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
       {
         "job_id": "grove",
         "art_id": "verdant_circle",
@@ -4097,6 +3552,1579 @@
         "sp": 5,
         "check_interval_rounds": 5,
         "source": "dist/engine.js; dist/paths.js"
+      }
+    ],
+    "luminary_rules": [
+      {
+        "rule": "radianceStart",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "radianceMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "gainCap",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "basicGain",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "dawnlightGain",
+        "value": 15,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "sanctuaryGain",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "wardGain",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "healQualification",
+        "value": 0.05,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "miracleCost",
+        "value": 35,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "miracleCooldown",
+        "value": 6,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "greaterCost",
+        "value": 45,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "barrierCost",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "citadelCost",
+        "value": 60,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "judgmentCost",
+        "value": 24,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "reckoningThreshold",
+        "value": 40,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capCooldown",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "healthyThreshold",
+        "value": 0.85,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "primaryAtkCap",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capstoneAtkCap",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "secondaryAtkCap",
+        "value": 1.5,
+        "source": "dist/engine.js"
+      }
+    ],
+    "wayfarer_rules": [
+      {
+        "rule": "focusStart",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "focusMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "gainCap",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "basicGain",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "markGain",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "threshold",
+        "value": 45,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "cost",
+        "value": 40,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capCooldown",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "scoutDuration",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "scoutLock",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "volleyGearMPMax",
+        "value": 6,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "deadeyeEmpoweredPP",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "deadeyeTrueDrawPPPerRank",
+        "value": 20,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "pathfinderEmpoweredPP",
+        "value": 95,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "pathfinderMarkPPPerRank",
+        "value": 15,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "windrunnerMidFalloff",
+        "value": 0.5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "windrunnerFarFalloff",
+        "value": 0.25,
+        "source": "dist/engine.js"
+      }
+    ],
+    "specializations": [
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "name": "Bastion",
+        "signature_art": "iron_aegis",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "name": "Commander",
+        "signature_art": "guard_break",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "name": "Retaliator",
+        "signature_art": "crescent_slash",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "name": "Astralist",
+        "signature_art": "starfire",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "name": "Chronomancer",
+        "signature_art": "frostbind",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "name": "Spellweaver",
+        "signature_art": "rift_bolt",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "name": "Deadeye",
+        "signature_art": "twin_shot",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "name": "Pathfinder",
+        "signature_art": "hunters_mark",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "name": "Windrunner",
+        "signature_art": "volley",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "name": "Seraph",
+        "signature_art": "dawnlight",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "name": "Aegis",
+        "signature_art": "radiant_ward",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "name": "Inquisitor",
+        "signature_art": "sanctuary",
+        "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      }
+    ],
+    "specialization_nodes": [
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 1,
+        "name": "Guardian's Oath",
+        "description": "Intercept an ally within 26 units while guarding, above 20% self HP (18 Resolve). Prioritize Iron Aegis (9 MP) and Guard Break (6 MP); Aegis wards allies 2 extra rounds.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 2,
+        "name": "Castle Rations",
+        "description": "Iron Aegis restores 2% maximum HP per rank.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 3,
+        "name": "Oathkeeper",
+        "description": "Ward an ally after interception for 1 round per rank.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 4,
+        "name": "Fortified Formation",
+        "description": "Reduce intercepted damage by 5% per rank while guarding. Nearby allies take 4% less damage per rank, or 10% less when warded; add 2 percentage points per rank below 35% HP (strongest Bastion only).",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 5,
+        "name": "Unbroken Vigil",
+        "description": "Increase the 65% interception threshold by 5 percentage points per rank.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 6,
+        "name": "Last Rampart",
+        "description": "Free otherwise lethal interception above 30% HP; cooldown 24/20/16 rounds.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "bastion",
+        "node_order": 7,
+        "name": "The Unbreakable Wall",
+        "description": "Aegis: 45 Resolve required, spend 30; for 4 rounds intercept for 10 Resolve and reduce intercepted damage by 20%.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 1,
+        "name": "Commanding Presence",
+        "description": "Guard Break costs 7 MP. Spend 15 Resolve to grant the two highest-ATK allies 12% direct damage for 5 rounds.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 2,
+        "name": "Crushing Rim",
+        "description": "Expose the primary target for 2/3/4 rounds.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 3,
+        "name": "Battle Cry",
+        "description": "Battle Rally gains 4 percentage points per rank (combined with Inspire capped at 30%).",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 4,
+        "name": "Tactical Supremacy",
+        "description": "Own taunted foes deal 4% less damage per rank to other heroes.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 5,
+        "name": "Kingslayer",
+        "description": "Battle Rally adds 2 percentage points per rank against Exposed foes.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 6,
+        "name": "Unyielding Leadership",
+        "description": "Restore 1/1/2 MP per rally recipient, with a shared 4-round cooldown.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "commander",
+        "node_order": 7,
+        "name": "Supreme Commander",
+        "description": "Grand Order: spend 40 Resolve; rally all other allies for 6 rounds, +4 percentage points, Expose nearby foes for 3 rounds. 30% combined damage cap.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 1,
+        "name": "Vengeful Spirit",
+        "description": "Crescent costs 11 MP and grants Guard; base damage 115% ATK against one foe, 41% against each of multiple foes. Surviving guarded primary hits counter for 15 Resolve (13% ATK + 6% capped DEF).",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 2,
+        "name": "Steel Tide",
+        "description": "Crescent adds 5% capped DEF per rank.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 3,
+        "name": "Ring of Iron",
+        "description": "Crescent grants Guard for 2/3/4 rounds.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 4,
+        "name": "Reprisal",
+        "description": "Counter adds 1.5% ATK and 2% capped DEF per rank.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 5,
+        "name": "Sweeping Standard",
+        "description": "Crescent taunts for 1 round per rank; +3% damage per rank against own previously taunted foes.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 6,
+        "name": "Relentless Assault",
+        "description": "Single-target Crescent gains 22% ATK per rank.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "sword",
+        "branch_id": "retaliator",
+        "node_order": 7,
+        "name": "Eye of the Storm",
+        "description": "Crescent: 45 Resolve required, spend 30; for 4 rounds counter twice per round for 10 Resolve, splash 20% to two nearby foes.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 1,
+        "name": "Astral Attunement",
+        "description": "Clustered Starfire: 40 Resonance required, spend 30; +10 percentage points to up to four splash targets; second and third splash hits deal 55% of modified damage, fourth and later 30%.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 2,
+        "name": "Stellar Convergence",
+        "description": "Starfire splash radius +2/4/6.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 3,
+        "name": "Astral Echo",
+        "description": "Empowered kills echo once to up to two survivors within 10 units for 20/35/50% ATK.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 4,
+        "name": "Cosmic Cascade",
+        "description": "Empowered splash +2/4/6 percentage points before falloff.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 5,
+        "name": "Orbital Convergence",
+        "description": "Frostbind or Rift Bolt hitting a cluster grants +3/6/9 Resonance.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 6,
+        "name": "Celestial Ruin",
+        "description": "Empowered Starfire restores 1/2/3 MP once.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "astralist",
+        "node_order": 7,
+        "name": "Supernova",
+        "description": "60 Resonance required, spend 45; +25 splash and +20 primary percentage points; cooldown 12.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 1,
+        "name": "Temporal Attunement",
+        "description": "Frostbind: 35 Resonance required, spend 25 to delay the next normal attack one round; target resistance 8/12 rounds.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 2,
+        "name": "Time Dilation",
+        "description": "Next two normal attacks within six rounds deal 5/10/15% less HP damage after a delay.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 3,
+        "name": "Fractured Moment",
+        "description": "The next allied paid art hit within three rounds deals 6/12/18% more damage.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 4,
+        "name": "Temporal Distortion",
+        "description": "Hit your recently delayed enemy with Starfire or Rift Bolt: next Frostbind costs 1/2/3 less MP.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 5,
+        "name": "Borrowed Time",
+        "description": "Reduce an ally’s longest enabled art cooldown by one; recipient lock 12/10/8 rounds.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 6,
+        "name": "Accelerated Thought",
+        "description": "Actual primary delay restores 1/2/3 MP.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "chronomancer",
+        "node_order": 7,
+        "name": "Time Collapse",
+        "description": "60 Resonance required, spend 45; delay up to two nearby nonboss foes, primary first attack mitigation +10pp and cooldown aid to up to three allies; cooldown 12.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 1,
+        "name": "Arcane Attunement",
+        "description": "Rift Bolt: 35 Resonance required, spend 25; +45 percentage points. Starfire and Frostbind create distinct threads.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 2,
+        "name": "Spell Cycling",
+        "description": "Alternate successful arts within 12 rounds for +2/4/6 Resonance.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 3,
+        "name": "Ley Channeling",
+        "description": "Starfire/Frostbind creating a missing thread costs 2/4/6 less MP.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 4,
+        "name": "Arcane Sequence",
+        "description": "Consume threads: +40/80/120pp each, plus +10/25/40pp for both.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 5,
+        "name": "Runic Precision",
+        "description": "Empowered Rift Bolt pierces +5/10/15 percentage points of DEF and gains +42/84/126 percentage points of ATK.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 6,
+        "name": "Arcane Overflow",
+        "description": "Next basic within six rounds restores 1/2/3 MP per consumed thread.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "mage",
+        "branch_id": "spellweaver",
+        "node_order": 7,
+        "name": "Perfect Weave",
+        "description": "60 Resonance required, spend 50 with at least one thread; +110pp instead of +45pp; cooldown 12.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 1,
+        "name": "Precision",
+        "description": "45 Focus required, spend 40; same-target second Twin Shot arrow gains 100pp ATK.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 2,
+        "name": "Steady Aim",
+        "description": "Successful basic on previous primary grants +1/2/3 Focus.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 3,
+        "name": "Measured Draw",
+        "description": "Empowered same-target second hit refunds 1/2/3 MP.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 4,
+        "name": "True Draw",
+        "description": "Empowered second arrow gains another 20/40/60pp ATK.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 5,
+        "name": "Hunter’s Rhythm",
+        "description": "Mark or Volley hitting previous primary grants 3/6/9 Focus.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 6,
+        "name": "Armor Reader",
+        "description": "Empowered second arrow pierces another 10/20/30pp DEF, total cap 75%.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "deadeye",
+        "node_order": 7,
+        "name": "Perfect Shot",
+        "description": "Empowered second arrow adds 65pp ATK; 12-round cooldown.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 1,
+        "name": "Surveyor",
+        "description": "45 Focus required, spend 40; Empowered Mark gains 95pp ATK; Scout for three rounds: allied original hits gain +8pp Mark vulnerability. Shared four-round target lock.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 2,
+        "name": "Coordinated Fire",
+        "description": "First allied hit on own Scout each round grants 1/2/3 Focus.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 3,
+        "name": "Field Rations",
+        "description": "First allied hit on a new Scout refunds 1/2/3 MP.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 4,
+        "name": "Expose Weakness",
+        "description": "Scout adds 2/4/6 more percentage points; empowered Mark +15/30/45pp ATK. Not Expose.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 5,
+        "name": "Pinning Volley",
+        "description": "At 65 Focus spend 20 to root one surviving nonboss for 1/2/3 rounds.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 6,
+        "name": "Exploit Orders",
+        "description": "At 55 Focus spend 10 once/round on a qualifying ally paid hit for +2/4/6pp.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "pathfinder",
+        "node_order": 7,
+        "name": "Perfect Survey",
+        "description": "Scout +6pp; mark up to two other reachable nearby foes for three rounds; cooldown 12.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 1,
+        "name": "Gale Shot",
+        "description": "45 Focus required, spend 40; up to three original Volley hits gain 25pp ATK. Volley falloff: first two full, third/fourth 50%, fifth onward 25%.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 2,
+        "name": "Crosswind",
+        "description": "Twin Shot or Volley hitting two distinct foes grants 2/4/6 Focus.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 3,
+        "name": "Wind’s Grace",
+        "description": "Empowered Volley hitting two foes refunds 1/2/3 MP.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 4,
+        "name": "Sharpened Flight",
+        "description": "Empowered hits gain another 10/20/30pp ATK.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 5,
+        "name": "Tailwind",
+        "description": "An empowered kill with a survivor spends 25/20/15 surplus Focus to reduce Volley cooldown by one (minimum two).",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 6,
+        "name": "Gale Relay",
+        "description": "An empowered kill strikes one surviving original target for 20/40/60% ATK; no further triggers.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ranger",
+        "branch_id": "windrunner",
+        "node_order": 7,
+        "name": "Arrow Tempest",
+        "description": "First three empowered hits +20pp; fourth/fifth +30pp; cooldown 12.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 1,
+        "name": "Divine Miracle",
+        "description": "Spend 35 Radiance; heal a living ally at or below 35% HP for 20% max HP, capped at 2 ATK + 10. No MP, 6-round cooldown.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 2,
+        "name": "Merciful Light",
+        "description": "Dawnlight heals 8% more per rank below 50% HP.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 3,
+        "name": "Grace",
+        "description": "Dawnlight costs 1 less MP per rank.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 4,
+        "name": "Saving Grace",
+        "description": "Miracle gains 3 percentage points of max HP healing per rank.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 5,
+        "name": "Communion",
+        "description": "Sanctuary heals 6% more per rank.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 6,
+        "name": "Devotion",
+        "description": "Ordinary Miracle costs 2 less Radiance per rank.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "seraph",
+        "node_order": 7,
+        "name": "Ascension",
+        "description": "Greater Miracle costs 45 Radiance; primary 40%, other nearby allies 10% max HP, resets Dawnlight. 12-round capstone lock.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 1,
+        "name": "Sacred Bulwark",
+        "description": "Useful Ward spends 30 Radiance to grant a 12% max HP barrier for 3 rounds.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 2,
+        "name": "Hallowed Armor",
+        "description": "Primary barrier gains 2 percentage points per rank.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 3,
+        "name": "Consecration",
+        "description": "Ward costs 1 less MP per rank.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 4,
+        "name": "Sheltering Light",
+        "description": "Secondary nearby ally receives a 2% max HP barrier per rank.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 5,
+        "name": "Divine Vigil",
+        "description": "Ordinary barrier costs 2 less Radiance per rank.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 6,
+        "name": "Unbroken Faith",
+        "description": "Enemy depletion heals surviving recipient for 2% max HP per rank.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "aegis",
+        "node_order": 7,
+        "name": "Citadel of Light",
+        "description": "Spend 60 Radiance; 25% primary, 12% other nearby allies, 4 rounds, 12-round lock.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 1,
+        "name": "Sacred Judgment",
+        "description": "When all living allies have at least 85% HP, spend 24 Radiance to convert Sanctuary: 100% ATK primary and 45% to up to two other enemies. Direct heals 10% weaker.",
+        "gate": 2,
+        "max_rank": 1,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 2,
+        "name": "Zeal",
+        "description": "Healthy-party basics grant +2 Radiance per rank.",
+        "gate": 8,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 3,
+        "name": "Tempered Flame",
+        "description": "Converted Sanctuary costs 2 less MP per rank.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 4,
+        "name": "Purifying Light",
+        "description": "Judgment gains +10pp primary and +5pp secondary damage per rank.",
+        "gate": 22,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 5,
+        "name": "Solemn Verdict",
+        "description": "Healthy-party basic attacks gain 5% damage per rank.",
+        "gate": 42,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 6,
+        "name": "Unwavering Conviction",
+        "description": "Judgment costs 2 less Radiance per rank.",
+        "gate": 60,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "healer",
+        "branch_id": "inquisitor",
+        "node_order": 7,
+        "name": "Day of Reckoning",
+        "description": "At 40 Radiance, spend ordinary cost for +50pp primary and +25pp secondary, 12-round capstone lock.",
+        "gate": 75,
+        "max_rank": 1,
+        "sp_per_rank": 5,
+        "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      }
+    ],
+    "vanguard_rules": [
+      {
+        "id": "resolveMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "gainCap",
+        "value": 20,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "hitGain",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "guardedGain",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "interceptGain",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "tauntGain",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "tauntLock",
+        "value": 6,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "capstoneCooldown",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "capstoneDuration",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "wallStormThreshold",
+        "value": 45,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "wallStormCost",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "grandOrderCost",
+        "value": 40,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "ordinaryInterceptCost",
+        "value": 18,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "wallInterceptCost",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "ordinaryRallyCost",
+        "value": 15,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "counterCost",
+        "value": 15,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "stormCounterCost",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "interceptRadius",
+        "value": 26,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "rallyInspireCap",
+        "value": 0.3,
+        "source": "dist/engine.js"
+      }
+    ],
+    "arcanist_rules": [
+      {
+        "id": "resonanceStart",
+        "value": 20,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "resonanceMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "gainCap",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "artGain",
+        "value": 16,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "splashGain",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "splashGainCap",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "capCooldown",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "capThreshold",
+        "value": 60,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralThreshold",
+        "value": 40,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralCost",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "temporalThreshold",
+        "value": 35,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "temporalCost",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weaveThreshold",
+        "value": 35,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weaveCost",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralCapCost",
+        "value": 45,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "temporalCapCost",
+        "value": 45,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weaveCapCost",
+        "value": 50,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "starfireGearMPMax",
+        "value": 6,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "threadDuration",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "delayDuration",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "normalResistance",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "bossResistance",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralEmpoweredSplashPP",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralCascadePPPerRank",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralCapSplashPP",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralSplashFalloff",
+        "value": 0.55,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralFarSplashFalloff",
+        "value": 0.3,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralMidSplashTargets",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "astralFullSplashTargets",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weaveEmpoweredPP",
+        "value": 45,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weaveCapPP",
+        "value": 110,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weaveThreadPPPerRank",
+        "value": 40,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "weavePrecisionPPPerRank",
+        "value": 42,
+        "source": "dist/engine.js"
       }
     ],
     "job_ranks": [

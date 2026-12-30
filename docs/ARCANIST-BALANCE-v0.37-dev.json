@@ -1,0 +1,5625 @@
+{
+  "baseline": "a6c9e4100b131d4d325a7bde5a89707231c6946a",
+  "rounds": 60,
+  "seeds": 12,
+  "sp": 75,
+  "notes": "Unpublished v0.37-dev; equal 75SP, level30, no gear/training, rank4 instinct, two ranks all arts, old legacy 39 + 7 passives vs tree 27 + 19 passives. 60 rounds, immortal fixtures, not real campaign or release signoff. Baseline is RC1 mage. Solo has three stunned allies; boss/pack native allies; vulnerable four high ATK assassins.",
+  "cases": {
+    "solo": {
+      "mage": {
+        "resonanceRequested": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceGained": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 13255.83,
+          "min": 12754,
+          "max": 13875
+        },
+        "party": {
+          "mean": 13255.83,
+          "min": 12754,
+          "max": 13875
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 399.92,
+          "min": 353,
+          "max": 438
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0.08,
+          "min": 0,
+          "max": 1
+        },
+        "mp": {
+          "mean": 6.83,
+          "min": 5,
+          "max": 7
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "frostbind": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 208,
+          "min": 208,
+          "max": 208
+        },
+        "resonanceGained": {
+          "mean": 80,
+          "min": 80,
+          "max": 80
+        },
+        "resonanceClipped": {
+          "mean": 128,
+          "min": 128,
+          "max": 128
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 10930.33,
+          "min": 10495,
+          "max": 11117
+        },
+        "party": {
+          "mean": 10930.33,
+          "min": 10495,
+          "max": 11117
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 267,
+          "min": 225,
+          "max": 298
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "rift": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 320,
+          "min": 320,
+          "max": 320
+        },
+        "resonanceGained": {
+          "mean": 289,
+          "min": 289,
+          "max": 289
+        },
+        "resonanceClipped": {
+          "mean": 31,
+          "min": 31,
+          "max": 31
+        },
+        "resonanceSpent": {
+          "mean": 230,
+          "min": 230,
+          "max": 230
+        },
+        "capstones": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "empowered": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "delaysApplied": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "delaysTriggered": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "mitigatedAttacks": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 9859,
+          "min": 9625,
+          "max": 10215
+        },
+        "party": {
+          "mean": 9859,
+          "min": 9625,
+          "max": 10215
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 184.75,
+          "min": 149,
+          "max": 213
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delayMP": {
+          "mean": 18,
+          "min": 18,
+          "max": 18
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 368,
+          "min": 368,
+          "max": 368
+        },
+        "resonanceGained": {
+          "mean": 318,
+          "min": 318,
+          "max": 318
+        },
+        "resonanceClipped": {
+          "mean": 50,
+          "min": 50,
+          "max": 50
+        },
+        "resonanceSpent": {
+          "mean": 250,
+          "min": 250,
+          "max": 250
+        },
+        "capstones": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "empowered": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "dualWeaves": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "threadsCreated": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "discountMP": {
+          "mean": 30,
+          "min": 30,
+          "max": 30
+        },
+        "overflowMP": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 12950.67,
+          "min": 12506,
+          "max": 13490
+        },
+        "party": {
+          "mean": 12950.67,
+          "min": 12506,
+          "max": 13490
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 427.25,
+          "min": 376,
+          "max": 463
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 17,
+          "min": 17,
+          "max": 17
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "rift": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    "boss": {
+      "mage": {
+        "resonanceRequested": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceGained": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 14439.5,
+          "min": 14080,
+          "max": 15043
+        },
+        "party": {
+          "mean": 34745.75,
+          "min": 34265,
+          "max": 35638
+        },
+        "allyTaken": {
+          "mean": 120.25,
+          "min": 102,
+          "max": 144
+        },
+        "tankTaken": {
+          "mean": 209.17,
+          "min": 187,
+          "max": 241
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 140,
+          "min": 107,
+          "max": 232
+        },
+        "starfire": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "frostbind": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "rift": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 208,
+          "min": 208,
+          "max": 208
+        },
+        "resonanceGained": {
+          "mean": 80,
+          "min": 80,
+          "max": 80
+        },
+        "resonanceClipped": {
+          "mean": 128,
+          "min": 128,
+          "max": 128
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 11964.33,
+          "min": 11713,
+          "max": 12327
+        },
+        "party": {
+          "mean": 32380.67,
+          "min": 31728,
+          "max": 32837
+        },
+        "allyTaken": {
+          "mean": 70.5,
+          "min": 57,
+          "max": 96
+        },
+        "tankTaken": {
+          "mean": 124,
+          "min": 92,
+          "max": 180
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 79.83,
+          "min": 0,
+          "max": 128
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "rift": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 320,
+          "min": 320,
+          "max": 320
+        },
+        "resonanceGained": {
+          "mean": 260,
+          "min": 260,
+          "max": 260
+        },
+        "resonanceClipped": {
+          "mean": 60,
+          "min": 60,
+          "max": 60
+        },
+        "resonanceSpent": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "capstones": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "delaysTriggered": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "mitigatedAttacks": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "cooldownAid": {
+          "mean": 5.67,
+          "min": 5,
+          "max": 7
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 10742.58,
+          "min": 10318,
+          "max": 11083
+        },
+        "party": {
+          "mean": 31319.92,
+          "min": 30857,
+          "max": 31838
+        },
+        "allyTaken": {
+          "mean": 65.5,
+          "min": 45,
+          "max": 81
+        },
+        "tankTaken": {
+          "mean": 100.67,
+          "min": 78,
+          "max": 120
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 19.5,
+          "min": 0,
+          "max": 117
+        },
+        "delayMP": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "openingsConsumed": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 368,
+          "min": 368,
+          "max": 368
+        },
+        "resonanceGained": {
+          "mean": 318,
+          "min": 318,
+          "max": 318
+        },
+        "resonanceClipped": {
+          "mean": 50,
+          "min": 50,
+          "max": 50
+        },
+        "resonanceSpent": {
+          "mean": 250,
+          "min": 250,
+          "max": 250
+        },
+        "capstones": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "empowered": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "dualWeaves": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "threadsCreated": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "discountMP": {
+          "mean": 30,
+          "min": 30,
+          "max": 30
+        },
+        "overflowMP": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 14160.17,
+          "min": 13748,
+          "max": 14508
+        },
+        "party": {
+          "mean": 34297.92,
+          "min": 33620,
+          "max": 34795
+        },
+        "allyTaken": {
+          "mean": 154.83,
+          "min": 129,
+          "max": 192
+        },
+        "tankTaken": {
+          "mean": 173.25,
+          "min": 144,
+          "max": 214
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 17,
+          "min": 17,
+          "max": 17
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 2.67,
+          "min": 0,
+          "max": 6
+        },
+        "healed": {
+          "mean": 118.58,
+          "min": 115,
+          "max": 127
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "rift": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    "pack": {
+      "mage": {
+        "resonanceRequested": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceGained": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 13370.25,
+          "min": 13062,
+          "max": 13936
+        },
+        "party": {
+          "mean": 32299.5,
+          "min": 31698,
+          "max": 33292
+        },
+        "allyTaken": {
+          "mean": 117.33,
+          "min": 95,
+          "max": 149
+        },
+        "tankTaken": {
+          "mean": 203.83,
+          "min": 170,
+          "max": 244
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 9.5,
+          "min": 3,
+          "max": 18
+        },
+        "healed": {
+          "mean": 233.92,
+          "min": 108,
+          "max": 309
+        },
+        "starfire": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "frostbind": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 385,
+          "min": 385,
+          "max": 385
+        },
+        "resonanceGained": {
+          "mean": 381,
+          "min": 381,
+          "max": 381
+        },
+        "resonanceClipped": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "resonanceSpent": {
+          "mean": 330,
+          "min": 330,
+          "max": 330
+        },
+        "capstones": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "empowered": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 19444.67,
+          "min": 19019,
+          "max": 19960
+        },
+        "party": {
+          "mean": 38378.17,
+          "min": 37832,
+          "max": 39187
+        },
+        "allyTaken": {
+          "mean": 119.25,
+          "min": 102,
+          "max": 136
+        },
+        "tankTaken": {
+          "mean": 133.25,
+          "min": 125,
+          "max": 150
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 10.5,
+          "min": 0,
+          "max": 21
+        },
+        "healed": {
+          "mean": 188.58,
+          "min": 116,
+          "max": 213
+        },
+        "celestialMP": {
+          "mean": 27,
+          "min": 27,
+          "max": 27
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 11,
+          "min": 11,
+          "max": 11
+        },
+        "frostbind": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "rift": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 360,
+          "min": 360,
+          "max": 360
+        },
+        "resonanceGained": {
+          "mean": 360,
+          "min": 360,
+          "max": 360
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 345,
+          "min": 345,
+          "max": 345
+        },
+        "capstones": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "empowered": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "delaysApplied": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "delaysTriggered": {
+          "mean": 14.08,
+          "min": 14,
+          "max": 15
+        },
+        "mitigatedAttacks": {
+          "mean": 28,
+          "min": 28,
+          "max": 28
+        },
+        "cooldownAid": {
+          "mean": 7.67,
+          "min": 6,
+          "max": 9
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 10475.75,
+          "min": 10123,
+          "max": 10788
+        },
+        "party": {
+          "mean": 29526.83,
+          "min": 28680,
+          "max": 30050
+        },
+        "allyTaken": {
+          "mean": 80.92,
+          "min": 65,
+          "max": 102
+        },
+        "tankTaken": {
+          "mean": 111,
+          "min": 100,
+          "max": 122
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 2.25,
+          "min": 2,
+          "max": 5
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 2.5,
+          "min": 0,
+          "max": 15
+        },
+        "healed": {
+          "mean": 61,
+          "min": 0,
+          "max": 197
+        },
+        "delayMP": {
+          "mean": 36.25,
+          "min": 36,
+          "max": 39
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "openingsConsumed": {
+          "mean": 2.17,
+          "min": 1,
+          "max": 4
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 378,
+          "min": 378,
+          "max": 378
+        },
+        "resonanceGained": {
+          "mean": 334,
+          "min": 334,
+          "max": 334
+        },
+        "resonanceClipped": {
+          "mean": 44,
+          "min": 44,
+          "max": 44
+        },
+        "resonanceSpent": {
+          "mean": 275,
+          "min": 275,
+          "max": 275
+        },
+        "capstones": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "empowered": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "dualWeaves": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "threadsCreated": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "discountMP": {
+          "mean": 30,
+          "min": 30,
+          "max": 30
+        },
+        "overflowMP": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 14198.83,
+          "min": 13542,
+          "max": 14919
+        },
+        "party": {
+          "mean": 33380.75,
+          "min": 32809,
+          "max": 34360
+        },
+        "allyTaken": {
+          "mean": 105.67,
+          "min": 90,
+          "max": 132
+        },
+        "tankTaken": {
+          "mean": 127.58,
+          "min": 112,
+          "max": 146
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 5.5,
+          "min": 0,
+          "max": 21
+        },
+        "healed": {
+          "mean": 166.25,
+          "min": 115,
+          "max": 207
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "frostbind": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "rift": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    "vulnerable": {
+      "mage": {
+        "resonanceRequested": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceGained": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 10193.83,
+          "min": 9610,
+          "max": 10743
+        },
+        "party": {
+          "mean": 19283.83,
+          "min": 18621,
+          "max": 20173
+        },
+        "allyTaken": {
+          "mean": 5152.92,
+          "min": 5043,
+          "max": 5294
+        },
+        "tankTaken": {
+          "mean": 970.5,
+          "min": 822,
+          "max": 1118
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 39.92,
+          "min": 39,
+          "max": 41
+        },
+        "mp": {
+          "mean": 5.67,
+          "min": 1,
+          "max": 13
+        },
+        "allyConsciousRounds": {
+          "mean": 44,
+          "min": 38,
+          "max": 48
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1636.58,
+          "min": 1593,
+          "max": 1686
+        },
+        "starfire": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "frostbind": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 307,
+          "min": 273,
+          "max": 329
+        },
+        "resonanceGained": {
+          "mean": 304.67,
+          "min": 271,
+          "max": 327
+        },
+        "resonanceClipped": {
+          "mean": 2.33,
+          "min": 2,
+          "max": 4
+        },
+        "resonanceSpent": {
+          "mean": 242.5,
+          "min": 210,
+          "max": 285
+        },
+        "capstones": {
+          "mean": 2.67,
+          "min": 2,
+          "max": 3
+        },
+        "empowered": {
+          "mean": 4.08,
+          "min": 4,
+          "max": 5
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 14272.67,
+          "min": 12552,
+          "max": 15763
+        },
+        "party": {
+          "mean": 22771.08,
+          "min": 20778,
+          "max": 24730
+        },
+        "allyTaken": {
+          "mean": 5187.33,
+          "min": 5125,
+          "max": 5255
+        },
+        "tankTaken": {
+          "mean": 1188,
+          "min": 1103,
+          "max": 1329
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 41.75,
+          "min": 40,
+          "max": 43
+        },
+        "mp": {
+          "mean": 9.75,
+          "min": 4,
+          "max": 19
+        },
+        "allyConsciousRounds": {
+          "mean": 39.33,
+          "min": 34,
+          "max": 42
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1642.58,
+          "min": 1594,
+          "max": 1673
+        },
+        "celestialMP": {
+          "mean": 20.25,
+          "min": 18,
+          "max": 24
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 8.67,
+          "min": 8,
+          "max": 9
+        },
+        "frostbind": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "rift": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 312,
+          "min": 288,
+          "max": 336
+        },
+        "resonanceGained": {
+          "mean": 312,
+          "min": 288,
+          "max": 336
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 292.92,
+          "min": 270,
+          "max": 320
+        },
+        "capstones": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "empowered": {
+          "mean": 9.92,
+          "min": 9,
+          "max": 11
+        },
+        "delaysApplied": {
+          "mean": 12.92,
+          "min": 12,
+          "max": 14
+        },
+        "delaysTriggered": {
+          "mean": 12.75,
+          "min": 12,
+          "max": 14
+        },
+        "mitigatedAttacks": {
+          "mean": 25,
+          "min": 24,
+          "max": 26
+        },
+        "cooldownAid": {
+          "mean": 4.08,
+          "min": 3,
+          "max": 6
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 8750.58,
+          "min": 8151,
+          "max": 9882
+        },
+        "party": {
+          "mean": 18860.42,
+          "min": 18137,
+          "max": 20376
+        },
+        "allyTaken": {
+          "mean": 4857,
+          "min": 4743,
+          "max": 4985
+        },
+        "tankTaken": {
+          "mean": 857.42,
+          "min": 670,
+          "max": 990
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 35.25,
+          "min": 32,
+          "max": 36
+        },
+        "mp": {
+          "mean": 7.83,
+          "min": 1,
+          "max": 14
+        },
+        "allyConsciousRounds": {
+          "mean": 57.42,
+          "min": 54,
+          "max": 64
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1609.08,
+          "min": 1569,
+          "max": 1643
+        },
+        "delayMP": {
+          "mean": 31,
+          "min": 27,
+          "max": 36
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "openingsConsumed": {
+          "mean": 1.58,
+          "min": 0,
+          "max": 3
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 12,
+          "min": 11,
+          "max": 13
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 314.17,
+          "min": 278,
+          "max": 324
+        },
+        "resonanceGained": {
+          "mean": 280,
+          "min": 255,
+          "max": 296
+        },
+        "resonanceClipped": {
+          "mean": 34.17,
+          "min": 16,
+          "max": 47
+        },
+        "resonanceSpent": {
+          "mean": 218.75,
+          "min": 175,
+          "max": 225
+        },
+        "capstones": {
+          "mean": 1.58,
+          "min": 1,
+          "max": 2
+        },
+        "empowered": {
+          "mean": 5.58,
+          "min": 5,
+          "max": 7
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 4.58,
+          "min": 4,
+          "max": 5
+        },
+        "dualWeaves": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "threadsCreated": {
+          "mean": 4.67,
+          "min": 4,
+          "max": 5
+        },
+        "discountMP": {
+          "mean": 28,
+          "min": 24,
+          "max": 30
+        },
+        "overflowMP": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 10691.83,
+          "min": 9559,
+          "max": 11217
+        },
+        "party": {
+          "mean": 19359.17,
+          "min": 18320,
+          "max": 19967
+        },
+        "allyTaken": {
+          "mean": 5159.92,
+          "min": 5081,
+          "max": 5247
+        },
+        "tankTaken": {
+          "mean": 1165.33,
+          "min": 1073,
+          "max": 1282
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 41.17,
+          "min": 40,
+          "max": 42
+        },
+        "mp": {
+          "mean": 3.83,
+          "min": 0,
+          "max": 19
+        },
+        "allyConsciousRounds": {
+          "mean": 41,
+          "min": 38,
+          "max": 42
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 1615.17,
+          "min": 1589,
+          "max": 1643
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "frostbind": {
+          "mean": 2.67,
+          "min": 2,
+          "max": 3
+        },
+        "rift": {
+          "mean": 7.17,
+          "min": 6,
+          "max": 8
+        }
+      }
+    }
+  },
+  "rotation": {
+    "riftOnly": {
+      "resonanceRequested": {
+        "mean": 267.33,
+        "min": 264,
+        "max": 272
+      },
+      "resonanceGained": {
+        "mean": 267.33,
+        "min": 264,
+        "max": 272
+      },
+      "resonanceClipped": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "resonanceSpent": {
+        "mean": 225,
+        "min": 225,
+        "max": 225
+      },
+      "capstones": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "empowered": {
+        "mean": 9,
+        "min": 9,
+        "max": 9
+      },
+      "delaysApplied": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "delaysTriggered": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "mitigatedAttacks": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cooldownAid": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsConsumed": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "dualWeaves": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsCreated": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "discountMP": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "overflowMP": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "gearMP": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "personal": {
+        "mean": 12019.83,
+        "min": 11161,
+        "max": 12342
+      },
+      "party": {
+        "mean": 12019.83,
+        "min": 11161,
+        "max": 12342
+      },
+      "allyTaken": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tankTaken": {
+        "mean": 534.92,
+        "min": 499,
+        "max": 574
+      },
+      "guard": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "resolve": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cap": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "intercepts": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "counters": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "rallyRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "gb": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "slash": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "aegis": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "stuns": {
+        "mean": 1.08,
+        "min": 1,
+        "max": 2
+      },
+      "mp": {
+        "mean": 9.83,
+        "min": 8,
+        "max": 10
+      },
+      "allyConsciousRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "allyWardRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "healed": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "starfire": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "frostbind": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "rift": {
+        "mean": 11,
+        "min": 11,
+        "max": 11
+      }
+    },
+    "frostRift": {
+      "resonanceRequested": {
+        "mean": 362,
+        "min": 362,
+        "max": 362
+      },
+      "resonanceGained": {
+        "mean": 335,
+        "min": 335,
+        "max": 335
+      },
+      "resonanceClipped": {
+        "mean": 27,
+        "min": 27,
+        "max": 27
+      },
+      "resonanceSpent": {
+        "mean": 275,
+        "min": 275,
+        "max": 275
+      },
+      "capstones": {
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "empowered": {
+        "mean": 7,
+        "min": 7,
+        "max": 7
+      },
+      "delaysApplied": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "delaysTriggered": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "mitigatedAttacks": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cooldownAid": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsConsumed": {
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      },
+      "dualWeaves": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsCreated": {
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      },
+      "discountMP": {
+        "mean": 24,
+        "min": 24,
+        "max": 24
+      },
+      "overflowMP": {
+        "mean": 12,
+        "min": 12,
+        "max": 12
+      },
+      "gearMP": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "personal": {
+        "mean": 12947.17,
+        "min": 12535,
+        "max": 13194
+      },
+      "party": {
+        "mean": 12947.17,
+        "min": 12535,
+        "max": 13194
+      },
+      "allyTaken": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tankTaken": {
+        "mean": 436.92,
+        "min": 387,
+        "max": 472
+      },
+      "guard": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "resolve": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cap": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "intercepts": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "counters": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "rallyRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "gb": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "slash": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "aegis": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "stuns": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "mp": {
+        "mean": 10,
+        "min": 10,
+        "max": 10
+      },
+      "allyConsciousRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "allyWardRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "healed": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "manaWasted": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "starfire": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "frostbind": {
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      },
+      "rift": {
+        "mean": 10,
+        "min": 10,
+        "max": 10
+      }
+    },
+    "starRift": {
+      "resonanceRequested": {
+        "mean": 301.33,
+        "min": 298,
+        "max": 306
+      },
+      "resonanceGained": {
+        "mean": 301.33,
+        "min": 298,
+        "max": 306
+      },
+      "resonanceClipped": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "resonanceSpent": {
+        "mean": 250,
+        "min": 250,
+        "max": 250
+      },
+      "capstones": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "empowered": {
+        "mean": 8,
+        "min": 8,
+        "max": 8
+      },
+      "delaysApplied": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "delaysTriggered": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "mitigatedAttacks": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cooldownAid": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsConsumed": {
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "dualWeaves": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsCreated": {
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "discountMP": {
+        "mean": 12,
+        "min": 12,
+        "max": 12
+      },
+      "overflowMP": {
+        "mean": 6,
+        "min": 6,
+        "max": 6
+      },
+      "gearMP": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "personal": {
+        "mean": 12414.75,
+        "min": 11645,
+        "max": 12726
+      },
+      "party": {
+        "mean": 12414.75,
+        "min": 11645,
+        "max": 12726
+      },
+      "allyTaken": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tankTaken": {
+        "mean": 534.92,
+        "min": 499,
+        "max": 574
+      },
+      "guard": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "resolve": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cap": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "intercepts": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "counters": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "rallyRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "gb": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "slash": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "aegis": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "stuns": {
+        "mean": 1.08,
+        "min": 1,
+        "max": 2
+      },
+      "mp": {
+        "mean": 5.83,
+        "min": 4,
+        "max": 6
+      },
+      "allyConsciousRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "allyWardRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "healed": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "manaWasted": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "starfire": {
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "frostbind": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "rift": {
+        "mean": 10,
+        "min": 10,
+        "max": 10
+      }
+    },
+    "all": {
+      "resonanceRequested": {
+        "mean": 368,
+        "min": 368,
+        "max": 368
+      },
+      "resonanceGained": {
+        "mean": 318,
+        "min": 318,
+        "max": 318
+      },
+      "resonanceClipped": {
+        "mean": 50,
+        "min": 50,
+        "max": 50
+      },
+      "resonanceSpent": {
+        "mean": 250,
+        "min": 250,
+        "max": 250
+      },
+      "capstones": {
+        "mean": 2,
+        "min": 2,
+        "max": 2
+      },
+      "empowered": {
+        "mean": 6,
+        "min": 6,
+        "max": 6
+      },
+      "delaysApplied": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "delaysTriggered": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "mitigatedAttacks": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cooldownAid": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "threadsConsumed": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "dualWeaves": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "threadsCreated": {
+        "mean": 5,
+        "min": 5,
+        "max": 5
+      },
+      "discountMP": {
+        "mean": 30,
+        "min": 30,
+        "max": 30
+      },
+      "overflowMP": {
+        "mean": 15,
+        "min": 15,
+        "max": 15
+      },
+      "gearMP": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "personal": {
+        "mean": 12950.67,
+        "min": 12506,
+        "max": 13490
+      },
+      "party": {
+        "mean": 12950.67,
+        "min": 12506,
+        "max": 13490
+      },
+      "allyTaken": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "tankTaken": {
+        "mean": 427.25,
+        "min": 376,
+        "max": 463
+      },
+      "guard": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "resolve": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "cap": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "intercepts": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "counters": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "rallyRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "gb": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "slash": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "aegis": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "stuns": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "mp": {
+        "mean": 17,
+        "min": 17,
+        "max": 17
+      },
+      "allyConsciousRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "allyWardRounds": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "healed": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "manaWasted": {
+        "mean": 0,
+        "min": 0,
+        "max": 0
+      },
+      "starfire": {
+        "mean": 1,
+        "min": 1,
+        "max": 1
+      },
+      "frostbind": {
+        "mean": 4,
+        "min": 4,
+        "max": 4
+      },
+      "rift": {
+        "mean": 9,
+        "min": 9,
+        "max": 9
+      }
+    }
+  },
+  "matchedPassives": {
+    "solo": {
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 202.67,
+          "min": 192,
+          "max": 208
+        },
+        "resonanceGained": {
+          "mean": 80,
+          "min": 80,
+          "max": 80
+        },
+        "resonanceClipped": {
+          "mean": 122.67,
+          "min": 112,
+          "max": 128
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 8960.58,
+          "min": 8585,
+          "max": 9353
+        },
+        "party": {
+          "mean": 8960.58,
+          "min": 8585,
+          "max": 9353
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 514.75,
+          "min": 499,
+          "max": 526
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 1.33,
+          "min": 1,
+          "max": 2
+        },
+        "mp": {
+          "mean": 6,
+          "min": 2,
+          "max": 15
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 9.67,
+          "min": 9,
+          "max": 10
+        },
+        "rift": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 320,
+          "min": 320,
+          "max": 320
+        },
+        "resonanceGained": {
+          "mean": 285,
+          "min": 285,
+          "max": 285
+        },
+        "resonanceClipped": {
+          "mean": 35,
+          "min": 35,
+          "max": 35
+        },
+        "resonanceSpent": {
+          "mean": 205,
+          "min": 205,
+          "max": 205
+        },
+        "capstones": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "empowered": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "delaysApplied": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "delaysTriggered": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "mitigatedAttacks": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 8552.75,
+          "min": 8291,
+          "max": 8762
+        },
+        "party": {
+          "mean": 8552.75,
+          "min": 8291,
+          "max": 8762
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 430,
+          "min": 394,
+          "max": 452
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0.67,
+          "min": 0,
+          "max": 1
+        },
+        "mp": {
+          "mean": 10.5,
+          "min": 5,
+          "max": 11
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delayMP": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 324.67,
+          "min": 316,
+          "max": 332
+        },
+        "resonanceGained": {
+          "mean": 301.08,
+          "min": 294,
+          "max": 305
+        },
+        "resonanceClipped": {
+          "mean": 23.58,
+          "min": 22,
+          "max": 29
+        },
+        "resonanceSpent": {
+          "mean": 225,
+          "min": 225,
+          "max": 225
+        },
+        "capstones": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "empowered": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "dualWeaves": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "threadsCreated": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "discountMP": {
+          "mean": 24,
+          "min": 24,
+          "max": 24
+        },
+        "overflowMP": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 9877.33,
+          "min": 9265,
+          "max": 10165
+        },
+        "party": {
+          "mean": 9877.33,
+          "min": 9265,
+          "max": 10165
+        },
+        "allyTaken": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "tankTaken": {
+          "mean": 583.75,
+          "min": 545,
+          "max": 614
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 2.17,
+          "min": 2,
+          "max": 3
+        },
+        "mp": {
+          "mean": 10.33,
+          "min": 5,
+          "max": 11
+        },
+        "allyConsciousRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "rift": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    "boss": {
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 208,
+          "min": 208,
+          "max": 208
+        },
+        "resonanceGained": {
+          "mean": 80,
+          "min": 80,
+          "max": 80
+        },
+        "resonanceClipped": {
+          "mean": 128,
+          "min": 128,
+          "max": 128
+        },
+        "resonanceSpent": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "capstones": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 10434.17,
+          "min": 9817,
+          "max": 10916
+        },
+        "party": {
+          "mean": 30229.17,
+          "min": 29269,
+          "max": 30895
+        },
+        "allyTaken": {
+          "mean": 134.25,
+          "min": 120,
+          "max": 162
+        },
+        "tankTaken": {
+          "mean": 212.33,
+          "min": 184,
+          "max": 228
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 154.5,
+          "min": 106,
+          "max": 223
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 10,
+          "min": 10,
+          "max": 10
+        },
+        "rift": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 320,
+          "min": 320,
+          "max": 320
+        },
+        "resonanceGained": {
+          "mean": 260,
+          "min": 260,
+          "max": 260
+        },
+        "resonanceClipped": {
+          "mean": 60,
+          "min": 60,
+          "max": 60
+        },
+        "resonanceSpent": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "capstones": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "empowered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysApplied": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "delaysTriggered": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "mitigatedAttacks": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "cooldownAid": {
+          "mean": 3.75,
+          "min": 3,
+          "max": 4
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 9480,
+          "min": 9364,
+          "max": 9655
+        },
+        "party": {
+          "mean": 29388.75,
+          "min": 29070,
+          "max": 29899
+        },
+        "allyTaken": {
+          "mean": 126,
+          "min": 105,
+          "max": 150
+        },
+        "tankTaken": {
+          "mean": 191.83,
+          "min": 169,
+          "max": 216
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 8,
+          "min": 8,
+          "max": 8
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "healed": {
+          "mean": 121,
+          "min": 106,
+          "max": 216
+        },
+        "delayMP": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "openingsConsumed": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 11,
+          "min": 11,
+          "max": 11
+        },
+        "rift": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 368,
+          "min": 368,
+          "max": 368
+        },
+        "resonanceGained": {
+          "mean": 318,
+          "min": 318,
+          "max": 318
+        },
+        "resonanceClipped": {
+          "mean": 50,
+          "min": 50,
+          "max": 50
+        },
+        "resonanceSpent": {
+          "mean": 250,
+          "min": 250,
+          "max": 250
+        },
+        "capstones": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "empowered": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "dualWeaves": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "threadsCreated": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "discountMP": {
+          "mean": 30,
+          "min": 30,
+          "max": 30
+        },
+        "overflowMP": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 12251.08,
+          "min": 11762,
+          "max": 12544
+        },
+        "party": {
+          "mean": 32198.75,
+          "min": 31281,
+          "max": 32904
+        },
+        "allyTaken": {
+          "mean": 158.75,
+          "min": 132,
+          "max": 186
+        },
+        "tankTaken": {
+          "mean": 290.75,
+          "min": 235,
+          "max": 326
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 17,
+          "min": 17,
+          "max": 17
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 0.5,
+          "min": 0,
+          "max": 3
+        },
+        "healed": {
+          "mean": 227.58,
+          "min": 213,
+          "max": 235
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "rift": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    "pack": {
+      "astralist": {
+        "resonanceRequested": {
+          "mean": 385,
+          "min": 385,
+          "max": 385
+        },
+        "resonanceGained": {
+          "mean": 381,
+          "min": 381,
+          "max": 381
+        },
+        "resonanceClipped": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "resonanceSpent": {
+          "mean": 330,
+          "min": 330,
+          "max": 330
+        },
+        "capstones": {
+          "mean": 4,
+          "min": 4,
+          "max": 4
+        },
+        "empowered": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 16496.42,
+          "min": 16028,
+          "max": 16857
+        },
+        "party": {
+          "mean": 35097.25,
+          "min": 34613,
+          "max": 35904
+        },
+        "allyTaken": {
+          "mean": 126,
+          "min": 93,
+          "max": 165
+        },
+        "tankTaken": {
+          "mean": 295.67,
+          "min": 267,
+          "max": 337
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 7.75,
+          "min": 1,
+          "max": 12
+        },
+        "healed": {
+          "mean": 330.33,
+          "min": 217,
+          "max": 413
+        },
+        "celestialMP": {
+          "mean": 27,
+          "min": 27,
+          "max": 27
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 11,
+          "min": 11,
+          "max": 11
+        },
+        "frostbind": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "rift": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "chronomancer": {
+        "resonanceRequested": {
+          "mean": 360,
+          "min": 360,
+          "max": 360
+        },
+        "resonanceGained": {
+          "mean": 360,
+          "min": 360,
+          "max": 360
+        },
+        "resonanceClipped": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resonanceSpent": {
+          "mean": 345,
+          "min": 345,
+          "max": 345
+        },
+        "capstones": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "empowered": {
+          "mean": 12,
+          "min": 12,
+          "max": 12
+        },
+        "delaysApplied": {
+          "mean": 15,
+          "min": 15,
+          "max": 15
+        },
+        "delaysTriggered": {
+          "mean": 14.42,
+          "min": 14,
+          "max": 15
+        },
+        "mitigatedAttacks": {
+          "mean": 28,
+          "min": 28,
+          "max": 28
+        },
+        "cooldownAid": {
+          "mean": 7.58,
+          "min": 6,
+          "max": 9
+        },
+        "threadsConsumed": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "dualWeaves": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsCreated": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "discountMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "overflowMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 8984.25,
+          "min": 8818,
+          "max": 9190
+        },
+        "party": {
+          "mean": 27988,
+          "min": 27778,
+          "max": 28323
+        },
+        "allyTaken": {
+          "mean": 92.58,
+          "min": 81,
+          "max": 109
+        },
+        "tankTaken": {
+          "mean": 259.83,
+          "min": 225,
+          "max": 292
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 3.25,
+          "min": 2,
+          "max": 5
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 5.83,
+          "min": 0,
+          "max": 9
+        },
+        "healed": {
+          "mean": 225.75,
+          "min": 214,
+          "max": 323
+        },
+        "openingsConsumed": {
+          "mean": 3.17,
+          "min": 0,
+          "max": 5
+        },
+        "delayMP": {
+          "mean": 37.25,
+          "min": 36,
+          "max": 39
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        },
+        "frostbind": {
+          "mean": 14,
+          "min": 14,
+          "max": 14
+        },
+        "rift": {
+          "mean": 1,
+          "min": 1,
+          "max": 1
+        }
+      },
+      "spellweaver": {
+        "resonanceRequested": {
+          "mean": 378,
+          "min": 378,
+          "max": 378
+        },
+        "resonanceGained": {
+          "mean": 334,
+          "min": 334,
+          "max": 334
+        },
+        "resonanceClipped": {
+          "mean": 44,
+          "min": 44,
+          "max": 44
+        },
+        "resonanceSpent": {
+          "mean": 275,
+          "min": 275,
+          "max": 275
+        },
+        "capstones": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "empowered": {
+          "mean": 7,
+          "min": 7,
+          "max": 7
+        },
+        "delaysApplied": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "delaysTriggered": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mitigatedAttacks": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cooldownAid": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "threadsConsumed": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "dualWeaves": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "threadsCreated": {
+          "mean": 5,
+          "min": 5,
+          "max": 5
+        },
+        "discountMP": {
+          "mean": 30,
+          "min": 30,
+          "max": 30
+        },
+        "overflowMP": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        },
+        "gearMP": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "personal": {
+          "mean": 12200,
+          "min": 11871,
+          "max": 12569
+        },
+        "party": {
+          "mean": 31069.75,
+          "min": 30399,
+          "max": 31857
+        },
+        "allyTaken": {
+          "mean": 102.5,
+          "min": 89,
+          "max": 124
+        },
+        "tankTaken": {
+          "mean": 317.92,
+          "min": 256,
+          "max": 367
+        },
+        "guard": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "resolve": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "cap": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "intercepts": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "counters": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "rallyRounds": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "gb": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "slash": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "aegis": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "stuns": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "mp": {
+          "mean": 6,
+          "min": 6,
+          "max": 6
+        },
+        "allyConsciousRounds": {
+          "mean": 180,
+          "min": 180,
+          "max": 180
+        },
+        "allyWardRounds": {
+          "mean": 5.83,
+          "min": 0,
+          "max": 12
+        },
+        "healed": {
+          "mean": 334.08,
+          "min": 213,
+          "max": 429
+        },
+        "manaWasted": {
+          "mean": 0,
+          "min": 0,
+          "max": 0
+        },
+        "starfire": {
+          "mean": 2,
+          "min": 2,
+          "max": 2
+        },
+        "frostbind": {
+          "mean": 3,
+          "min": 3,
+          "max": 3
+        },
+        "rift": {
+          "mean": 9,
+          "min": 9,
+          "max": 9
+        }
+      }
+    }
+  }
+}
