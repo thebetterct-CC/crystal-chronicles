@@ -73,6 +73,6 @@ tables.constants=[
 assert.equal(tables.jobs.length,17);assert.equal(tables.arts.length,51);assert.equal(tables.art_paths.length,117);assert.equal(tables.specializations.length,12);assert.equal(tables.specialization_nodes.length,84);assert.equal(tables.species.length,91);assert.equal(tables.dungeons.length,232);assert.equal(tables.guild_recipes.length,150);assert.equal(tables.building_costs.length,270);
 for(const rows of Object.values(tables))assert(rows.length>0&&rows.every(row=>row&&typeof row==='object'));
 const source_hashes=Object.fromEntries(['engine.js','jobs.js','paths.js','dominion.js','trades.js','smith.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'dist',f))).digest('hex')]));
-const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'Private v0.45-dev Refined Horizons UI integration candidate; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
+const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
 fs.writeFileSync(path.join(root,'docs/BALANCE.json'),JSON.stringify(db,null,2)+'\n');
 console.log(Object.entries(tables).map(([k,v])=>k+': '+v.length).join('\n'));

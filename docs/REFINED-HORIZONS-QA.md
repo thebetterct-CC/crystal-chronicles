@@ -22,3 +22,7 @@ Checks exercised all screens, title, no document horizontal overflow, skill tree
 
 ## Outstanding gates
 Not a release-ready claim: physical Android Chrome and iOS Safari, safe-area and text scaling on real devices, alternate theme exhaustive visual inspection, long-session frame/battery performance and all animations under reduced-motion hardware settings, complete real-browser saved-slot import/export/creation and offline dialog exercise, full visual review at all breakpoints, and user playtest. Existing v0.40 role/farm/gear/late-world and early progression gates remain open. No changes to combat balance or hosted version. Explicit release authorization required.
+
+
+## DEC-037 — Release authorization
+Owner approved publishing the tested candidate as v0.45 Refined Horizons. No mechanics or save schema changes; outstanding QA gates above remain open. Drive Release History records verified deployment.
