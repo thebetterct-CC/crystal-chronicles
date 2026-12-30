@@ -1,0 +1,37 @@
+{
+  "rounds": 60,
+  "seeds": 8,
+  "baseline": "810b81233e00bfbd863ab80b56ec8db7e5fed0c7",
+  "rows": [
+    {
+      "branch": "wildfire",
+      "legacy": 75416,
+      "candidate": 75889,
+      "damage_change_pct": 0.63,
+      "legacyAllied": 0,
+      "candidateAllied": 0,
+      "allied_change_pct": null,
+      "capstones": 0
+    },
+    {
+      "branch": "hellforger",
+      "legacy": 25984,
+      "candidate": 33676,
+      "damage_change_pct": 29.6,
+      "legacyAllied": 14591,
+      "candidateAllied": 20799,
+      "allied_change_pct": 42.55,
+      "capstones": 8
+    },
+    {
+      "branch": "phoenix",
+      "legacy": 60635,
+      "candidate": 109051,
+      "damage_change_pct": 79.85,
+      "legacyAllied": 0,
+      "candidateAllied": 0,
+      "allied_change_pct": null,
+      "capstones": 40
+    }
+  ]
+}

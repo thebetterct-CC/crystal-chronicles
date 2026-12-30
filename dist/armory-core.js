@@ -4,7 +4,7 @@
  function entries(E,s,view){const stored=E.inventory(s).map(g=>({g,owner:null})),worn=s.heroes.flatMap(h=>E.EQUIPMENT_SLOTS.map(x=>h.gear[x.id]).filter(Boolean).map(g=>({g,owner:h})));return view==='equipped'?worn:stored}
  function query(E,s,h,f){
   const lower=v=>String(v??'').toLocaleLowerCase(),words=lower(f.search).trim().split(/\s+/).filter(Boolean);
-  const score=g=>E.gearScore(g),delta=g=>score(g)-score(h.gear[g.slot]);
+  const score=g=>E.gearScore(g,h),delta=g=>score(g)-score(h.gear[g.slot]);
   const rows=entries(E,s,f.view).filter(({g,owner})=>{
    const aff=g.affixes||[],t0=E.t0Count(g),set=E.SETS[g.setId],kept=!!g.kept||!!t0;
    if(f.view==='upgrades'&&delta(g)<=0||f.view==='vault'&&!t0||f.view==='protected'&&!kept||f.view==='sets'&&!set)return false;
@@ -21,6 +21,6 @@
  function quote(E,s,ids){const items=eligible(E,s,ids);return {ids:items.map(g=>g.id).sort((a,b)=>a-b),count:items.length,gold:items.reduce((n,g)=>n+E.value(g),0)}}
  // Revalidate exact IDs AND value before any destructive action. No new matching items.
  function sell(E,s,expected){const q=quote(E,s,expected.ids);if(q.count!==expected.count||q.gold!==expected.gold||q.ids.some((id,i)=>id!==expected.ids[i]))return {ok:false,...q};for(const id of q.ids)if(!E.sell(s,id,false))throw new Error('Validated sale failed');return {ok:true,...q}}
- function compare(E,s,h,g){const next={...h,gear:{...h.gear,[g.slot]:g}},projected={...s,heroes:s.heroes.map(x=>x===h?next:x)};return {before:{...E.stats(s,h),maxMP:E.maxMP(h)},after:{...E.stats(projected,next),maxMP:E.maxMP(next)}}}
+ function compare(E,s,h,g){const next={...h,gear:{...h.gear,[g.slot]:g}},projected={...s,heroes:s.heroes.map(x=>x===h?next:x)};const snapshot=(state,x)=>{const maxMP=E.maxMP(x);return {...E.stats(state,x),maxMP,...(E.resourceName(x)==='Blood'?{bloodMax:E.resourceMax(x),bloodBasic:10+E.bloodBonus(x)}:E.resourceName(x)==='Heat'?{heatMax:E.resourceMax(x),heatEfficiency:Math.min(20,Math.max(0,maxMP-60-Math.min(20,Math.floor((x.level-1)/2))))}:{})}};return {before:snapshot(s,h),after:snapshot(projected,next)}}
  return {defaults,entries,query,eligible,quote,sell,compare}
 });

@@ -1,0 +1,25 @@
+Synthetic support-role bench: 864 90-round fights, 12 seeds × 3 levels × 3 encounters × 8 configurations
+legacy boss heal 2461.2 dmg 10875.5 taken 2687 stuns 0 caps 0 F 0
+legacy pack heal 2410.8 dmg 13969.4 taken 3989.6 stuns 4.8 caps 0 F 0
+legacy ranged heal 2472.2 dmg 12518.8 taken 4748.6 stuns 9.3 caps 0 F 0
+shared boss heal 2434.5 dmg 9102.6 taken 2795.6 stuns 0 caps 0 F 0
+shared pack heal 3295.7 dmg 8510.6 taken 4927 stuns 4.4 caps 0 F 0
+shared ranged heal 3405.9 dmg 8422.2 taken 5154.3 stuns 5.9 caps 0 F 0
+wildbloom boss heal 2690.5 dmg 9244.2 taken 2772.3 stuns 0 caps 0.2 F 9.8
+wildbloom pack heal 3513.7 dmg 8592.5 taken 4889 stuns 3.5 caps 0.6 F 12
+wildbloom ranged heal 3574.5 dmg 8460.5 taken 5026.9 stuns 4.4 caps 0.3 F 9.8
+lifebinder boss heal 2476.5 dmg 9182.2 taken 2807.7 stuns 0 caps 0.4 F 9.3
+lifebinder pack heal 4300.1 dmg 8377.5 taken 4820.5 stuns 0.8 caps 2.6 F 22.1
+lifebinder ranged heal 4421 dmg 8343.4 taken 4956.6 stuns 0.9 caps 2.6 F 22
+thornwarden boss heal 1496.6 dmg 9791 taken 2625.4 stuns 0.2 caps 4.9 F 33.2
+thornwarden pack heal 1651.4 dmg 11265.4 taken 3971.1 stuns 7.8 caps 4.5 F 31
+thornwarden ranged heal 3961 dmg 8829.9 taken 4987.8 stuns 2.6 caps 0 F 8.9
+seraph boss heal 2547.4 dmg 8849 taken 2868.9 stuns 0 caps 0 F 0
+seraph pack heal 4632.3 dmg 7925.1 taken 4843.7 stuns 0 caps 0 F 0
+seraph ranged heal 4645.9 dmg 7955.5 taken 4859.5 stuns 0 caps 0 F 0
+aegis boss heal 1066.3 dmg 8403.6 taken 1944.7 stuns 0 caps 0 F 0
+aegis pack heal 1322.4 dmg 7622.1 taken 2675.4 stuns 2.3 caps 0 F 0
+aegis ranged heal 1322.6 dmg 7598.1 taken 2660.9 stuns 2.6 caps 0 F 0
+inquisitor boss heal 2491.2 dmg 10066.8 taken 2908.1 stuns 0 caps 0 F 0
+inquisitor pack heal 3342.9 dmg 8801.8 taken 4912.4 stuns 5.8 caps 0 F 0
+inquisitor ranged heal 3451.1 dmg 8960.6 taken 4908.7 stuns 6.3 caps 0 F 0

@@ -1,0 +1,308 @@
+{
+  "seeds": 8,
+  "baseline": "810b81233e00bfbd863ab80b56ec8db7e5fed0c7",
+  "rows": [
+    {
+      "branch": "wildfire",
+      "n": 4,
+      "def": 20,
+      "hp": 10000000,
+      "rounds": 60,
+      "legacy": {
+        "damage": 75416,
+        "ally": 0,
+        "turns": 480,
+        "clears": 0,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 83235,
+        "ally": 0,
+        "turns": 480,
+        "clears": 0,
+        "cap": 0
+      },
+      "damagePct": 10.37,
+      "allyPct": null,
+      "clearSpeedPct": 0
+    },
+    {
+      "branch": "wildfire",
+      "n": 4,
+      "def": 20,
+      "hp": 450,
+      "rounds": 60,
+      "legacy": {
+        "damage": 14400,
+        "ally": 0,
+        "turns": 40,
+        "clears": 8,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 14400,
+        "ally": 0,
+        "turns": 35,
+        "clears": 8,
+        "cap": 8
+      },
+      "damagePct": 0,
+      "allyPct": null,
+      "clearSpeedPct": 14.29
+    },
+    {
+      "branch": "wildfire",
+      "n": 4,
+      "def": 20,
+      "hp": 900,
+      "rounds": 60,
+      "legacy": {
+        "damage": 28800,
+        "ally": 0,
+        "turns": 105,
+        "clears": 8,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 28800,
+        "ally": 0,
+        "turns": 90,
+        "clears": 8,
+        "cap": 9
+      },
+      "damagePct": 0,
+      "allyPct": null,
+      "clearSpeedPct": 16.67
+    },
+    {
+      "branch": "wildfire",
+      "n": 6,
+      "def": 30,
+      "hp": 1500,
+      "rounds": 60,
+      "legacy": {
+        "damage": 72000,
+        "ally": 0,
+        "turns": 418,
+        "clears": 8,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 72000,
+        "ally": 0,
+        "turns": 362,
+        "clears": 8,
+        "cap": 6
+      },
+      "damagePct": 0,
+      "allyPct": null,
+      "clearSpeedPct": 15.47
+    },
+    {
+      "branch": "hellforger",
+      "n": 1,
+      "def": 100,
+      "hp": 10000000,
+      "rounds": 60,
+      "legacy": {
+        "damage": 41283,
+        "ally": 28876,
+        "turns": 480,
+        "clears": 0,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 43998,
+        "ally": 30994,
+        "turns": 480,
+        "clears": 0,
+        "cap": 8
+      },
+      "damagePct": 6.58,
+      "allyPct": 7.33,
+      "clearSpeedPct": 0
+    },
+    {
+      "branch": "hellforger",
+      "n": 1,
+      "def": 160,
+      "hp": 10000000,
+      "rounds": 60,
+      "legacy": {
+        "damage": 25984,
+        "ally": 14591,
+        "turns": 480,
+        "clears": 0,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 27919,
+        "ally": 17026,
+        "turns": 480,
+        "clears": 0,
+        "cap": 8
+      },
+      "damagePct": 7.45,
+      "allyPct": 16.69,
+      "clearSpeedPct": 0
+    },
+    {
+      "branch": "hellforger",
+      "n": 1,
+      "def": 60,
+      "hp": 10000000,
+      "rounds": 60,
+      "legacy": {
+        "damage": 51476,
+        "ally": 38406,
+        "turns": 480,
+        "clears": 0,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 54232,
+        "ally": 39726,
+        "turns": 480,
+        "clears": 0,
+        "cap": 8
+      },
+      "damagePct": 5.35,
+      "allyPct": 3.44,
+      "clearSpeedPct": 0
+    },
+    {
+      "branch": "phoenix",
+      "n": 1,
+      "def": 20,
+      "hp": 10000000,
+      "rounds": 60,
+      "legacy": {
+        "damage": 60635,
+        "ally": 0,
+        "turns": 480,
+        "clears": 0,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 70656,
+        "ally": 0,
+        "turns": 480,
+        "clears": 0,
+        "cap": 24
+      },
+      "damagePct": 16.53,
+      "allyPct": null,
+      "clearSpeedPct": 0
+    },
+    {
+      "branch": "phoenix",
+      "n": 1,
+      "def": 20,
+      "hp": 2400,
+      "rounds": 60,
+      "legacy": {
+        "damage": 19200,
+        "ally": 0,
+        "turns": 126,
+        "clears": 8,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 19200,
+        "ally": 0,
+        "turns": 138,
+        "clears": 8,
+        "cap": 8
+      },
+      "damagePct": 0,
+      "allyPct": null,
+      "clearSpeedPct": -8.7
+    },
+    {
+      "branch": "phoenix",
+      "n": 4,
+      "def": 20,
+      "hp": 900,
+      "rounds": 60,
+      "legacy": {
+        "damage": 28800,
+        "ally": 0,
+        "turns": 131,
+        "clears": 8,
+        "cap": 0
+      },
+      "candidate": {
+        "damage": 28800,
+        "ally": 0,
+        "turns": 195,
+        "clears": 8,
+        "cap": 8
+      },
+      "damagePct": 0,
+      "allyPct": null,
+      "clearSpeedPct": -32.82
+    }
+  ],
+  "peers": [
+    {
+      "branch": "wildfire",
+      "n": 1,
+      "damage": 69096,
+      "meanDamagePerRound": 143.95
+    },
+    {
+      "branch": "hellforger",
+      "n": 1,
+      "damage": 64037,
+      "meanDamagePerRound": 133.41
+    },
+    {
+      "branch": "phoenix",
+      "n": 1,
+      "damage": 70656,
+      "meanDamagePerRound": 147.2
+    },
+    {
+      "branch": "astralist",
+      "n": 1,
+      "damage": 52477,
+      "meanDamagePerRound": 109.33
+    },
+    {
+      "branch": "spellweaver",
+      "n": 1,
+      "damage": 68963,
+      "meanDamagePerRound": 143.67
+    },
+    {
+      "branch": "wildfire",
+      "n": 4,
+      "damage": 83235,
+      "meanDamagePerRound": 173.41
+    },
+    {
+      "branch": "hellforger",
+      "n": 4,
+      "damage": 67138,
+      "meanDamagePerRound": 139.87
+    },
+    {
+      "branch": "phoenix",
+      "n": 4,
+      "damage": 82738,
+      "meanDamagePerRound": 172.37
+    },
+    {
+      "branch": "astralist",
+      "n": 4,
+      "damage": 67478,
+      "meanDamagePerRound": 140.58
+    },
+    {
+      "branch": "spellweaver",
+      "n": 4,
+      "damage": 69653,
+      "meanDamagePerRound": 145.11
+    }
+  ]
+}

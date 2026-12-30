@@ -1,4 +1,9 @@
-# Balance database | v0.40 Founding Jobs private playtest candidate (unpublished)
+# Balance database | v0.46 Biome Jobs Playtest
+
+## v0.46 — Biome Jobs Playtest
+
+Owner approved a combined milestone playtest on v0.45.1: Grave Knight (Bloodreaver, Dreadwarden, Soulreaper), Pyromancer (Wildfire, Hellforger, Phoenix), Moonstalker and Grovekeeper, three exclusive branches each. Retains founding jobs, audio, existing save slots and ordinary progression. Blood and Heat replace MP in their respective branches. The title's Try Biome Jobs option creates an unsaved party across 81 possible branch combinations. Combined safety/functional gate passed; numerical balance, campaign and physical-device gates remain open. No Emporium, training or unrelated private branches. See BIOME-JOBS-PLAYTEST-QA.md for evidence; Development HQ records verified deployment.
+
 
 ## v0.45 Refined Horizons — release authorization (DEC-037)
 
@@ -13,10 +18,10 @@ DEC-032–035 approved, DEC-036 integration on published v0.40 parent 4ca850da8a
 
 The owner approved the combined Founding Jobs playtest for the existing owner-only site. The Development HQ Release History records deployment status and source revision. Earlier private candidate notes describe pre-release checks. Early farming and mobile validation remain open.
 
-**Where to start:** `BALANCE.sqlite` is a portable queryable SQLite database with 41 tables (candidate snapshot); `BALANCE.json` is the equivalent machine-readable source snapshot. Both are generated from currently implemented JavaScript data. Values represent the approved local candidate, not the published Foundation snapshot. Published baseline is preserved at the Foundation commit. Runtime code is the single source of truth; the database does not drive gameplay.
+**Where to start:** `BALANCE.sqlite` is a portable queryable SQLite database with 45 gameplay tables (v0.46 snapshot); `BALANCE.json` is the equivalent machine-readable source snapshot. Both are generated from currently implemented JavaScript data. Values represent the integrated v0.46 playtest source, not the older Foundation snapshot. The v0.45.1 parent is preserved in Git. Runtime code is the single source of truth; the database does not drive gameplay.
 
 ## Tables
-- **Jobs:** `jobs`, `arts`, `art_paths`, `instinct_ranks`, `job_ranks`, `specializations`, `specialization_nodes`, `vanguard_rules`, `arcanist_rules`, `wayfarer_rules`, `luminary_rules`. Join on job ID; join paths on job and art ID. Kit order is definition order, not necessarily cast priority.
+- **Jobs:** `jobs`, `arts`, `art_paths`, `instinct_ranks`, `job_ranks`, `specializations`, `specialization_nodes`, `vanguard_rules`, `arcanist_rules`, `wayfarer_rules`, `luminary_rules`, `grovekeeper_rules`, `moonstalker_rules`, `grave_knight_rules`, `pyromancer_rules`. Join on job ID; join paths on job and art ID. Kit order is definition order, not necessarily cast priority.
 - **World:** `biomes`, `dungeons` (232 authored World 1 locations), `species`, `hunt_rewards`, `discovery_rewards`, `enemy_roles`, `boss_patterns`, `world_rewards` (worlds 1–10 samples).
 - **Equipment:** `gear_slots`, `gear_rarities`, `gear_affixes`, `gear_sets`, `rarity_rolls` (levels 1/6/14 bracket), `t0_odds` (conditional on an item having sufficient affixes; T0 natural drops only).
 - **Progression:** `level_curve` and `training_samples` are sampled curves, `training`, `blessings`, `blessing_costs`, `castle_tiers`, `constants`.

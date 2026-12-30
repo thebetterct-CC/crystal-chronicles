@@ -6,9 +6,9 @@
 const art=(id,name,icon,type,mp,cooldown,description,trigger,passive,effect)=>({id,name,icon,type,mp,cooldown,description,trigger,passive,effect});
 const JOB_KITS={
  grove:[
- art('verdant_circle','Verdant Circle','✿','Group healing',22,5,'Heal allies within 35 units for 105% attack power + 6 HP, then grant 3 rounds of Regrowth (2% maximum HP per round).','At least two nearby allies are below 80% HP.','Deep Roots','+0.2 percentage points Regrowth healing per rank'),
+ art('verdant_circle','Verdant Circle','✿','Group healing',22,5,'Heal allies within 35 units for 105% attack power + 6 HP, then grant 3 rounds of Regrowth (2% maximum HP per round).','At least two nearby allies are below 80% HP.','Deep Roots','+0.1 percentage points Regrowth healing per rank'),
  art('lifebloom','Lifebloom','❀','Single-target restoration',15,3,'Heal the lowest-health ally for 165% attack power + 10 HP. Heal another 5% maximum HP if they have Regrowth.','An ally is below 76% HP.','Spring Renewal','+4% attack power to Lifebloom per rank'),
- art('briar_covenant','Briar Covenant','♧','Root / protection',12,5,'Ward a wounded ally for 3 rounds and root enemies within 20 units of them for 3 rounds. Rooted foes cannot move.','An unwarded living ally is below 85% HP and an enemy is near them.','Thorn Mantle','+1 root round per 3 ranks')
+ art('briar_covenant','Briar Covenant','♧','Root / protection',12,5,'Ward a wounded ally for 3 rounds and root enemies within 20 units of them for 3 rounds. Rooted foes cannot move; Grovekeeper roots have resistance windows and boss duration is one round.','An unwarded living ally is below 85% HP and an enemy is near them.','Thorn Mantle','+1 root round per 3 ranks, maximum 2 extra rounds (normal root cap 5)')
  ],
  moon:[
  art('moonpiercer','Moonpiercer','☽','Precision shot',11,3,'Fire a moonlit arrow for 145% attack power, or 200% against a marked foe.','Prefer marked enemies in bow range.','Silver Fletching','+4% attack power to Moonpiercer per rank'),

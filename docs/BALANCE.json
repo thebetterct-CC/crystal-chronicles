@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "game_version": "0.45.1",
-  "purpose": "v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
+  "game_version": "0.46",
+  "purpose": "v0.46 integrated biome-job playtest candidate on published v0.45.1; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
-    "engine.js": "4edc9ac86b3a1d5f3529358c4eacd4278ef5a37d00c4e72d437ac255bf137c64",
-    "jobs.js": "435ea37004e1596694ba34f4bb4921432a5049f8706966a3b297b34860bb3f86",
-    "paths.js": "1203a08efb77d5c8787b664929940dcd3463fecbd63ff865235df52cafae4233",
+    "engine.js": "239ccb8a93261f6a611cb8ff134f8faf9993116f32332c22bc81da72aebd06fb",
+    "jobs.js": "420277342186837d5feb699ac106831a307c5fb31f29d32a6415baded16af8d3",
+    "paths.js": "bade29f4d0bbcabbf11251258ec21760672e16e75da3f98e8183fe1c9e20e8ad",
     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",
     "trades.js": "50036e99786c4484cbfc6723e696aa343f72752e821c30f70f15b0e545aaea4d",
     "smith.js": "6d8afdf18b9e77bee739f4d3b1644375e9fc0f786001a2eeffe3834dbbc9b4aa"
@@ -109,7 +109,7 @@
         "mastery_stat": "hp",
         "mastery_pct": 4,
         "instinct": "Living Roots",
-        "instinct_effect": "Allies with Regrowth recover 3% max HP and 1 MP per rank.",
+        "instinct_effect": "Every fifth round, living allies with your Regrowth recover 2/3/4/5% max HP and 1/1/1/2 MP. Does not grant Flourish.",
         "source": "dist/engine.js; dist/paths.js"
       },
       {
@@ -569,10 +569,10 @@
         "description": "Heal allies within 35 units for 105% attack power + 6 HP, then grant 3 rounds of Regrowth (2% maximum HP per round).",
         "trigger": "At least two nearby allies are below 80% HP.",
         "passive": "Deep Roots",
-        "passive_description": "+12 maximum HP per rank. +0.2 percentage points Regrowth healing per rank (first 10 ranks).",
+        "passive_description": "+12 maximum HP per rank. +0.1 percentage points Regrowth healing per rank (first 10 ranks).",
         "passive_stat": "hp",
         "passive_value": 12,
-        "passive_art_effect": "+0.2 percentage points Regrowth healing per rank",
+        "passive_art_effect": "+0.1 percentage points Regrowth healing per rank",
         "source": "dist/jobs.js"
       },
       {
@@ -600,13 +600,13 @@
         "type": "Root / protection",
         "mp": 12,
         "cooldown": 5,
-        "description": "Ward a wounded ally for 3 rounds and root enemies within 20 units of them for 3 rounds. Rooted foes cannot move.",
+        "description": "Ward a wounded ally for 3 rounds and root enemies within 20 units of them for 3 rounds. Rooted foes cannot move; Grovekeeper roots have resistance windows and boss duration is one round.",
         "trigger": "An unwarded living ally is below 85% HP and an enemy is near them.",
         "passive": "Thorn Mantle",
-        "passive_description": "+2 defense per rank. +1 root round per 3 ranks (first 10 ranks).",
+        "passive_description": "+2 defense per rank. +1 root round per 3 ranks, maximum 2 extra rounds (normal root cap 5) (first 10 ranks).",
         "passive_stat": "def",
         "passive_value": 2,
-        "passive_art_effect": "+1 root round per 3 ranks",
+        "passive_art_effect": "+1 root round per 3 ranks, maximum 2 extra rounds (normal root cap 5)",
         "source": "dist/jobs.js"
       },
       {
@@ -1223,554 +1223,6 @@
       }
     ],
     "art_paths": [
-      {
-        "job_id": "grove",
-        "art_id": "verdant_circle",
-        "node_order": 1,
-        "name": "Seed Bank",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "choir"
-        ],
-        "description": "Party recovers 1 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "verdant_circle",
-        "node_order": 2,
-        "name": "Canopy",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "ward"
-        ],
-        "description": "Ward the weakest ally for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "verdant_circle",
-        "node_order": 3,
-        "name": "Ancient Forest",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "roots",
-          "pulse"
-        ],
-        "description": "Root all foes. Heal the party for 8% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "lifebloom",
-        "node_order": 1,
-        "name": "Orchid Sap",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "lifebloom",
-        "node_order": 2,
-        "name": "Fresh Shoots",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "rally"
-        ],
-        "description": "Inspire the strongest attacker for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "lifebloom",
-        "node_order": 3,
-        "name": "Springtide",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "rescue",
-          "choir"
-        ],
-        "description": "Heal the weakest ally for 25% max HP. Party recovers 1 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "briar_covenant",
-        "node_order": 1,
-        "name": "Briar Thorn",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "poison"
-        ],
-        "description": "Poison the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "briar_covenant",
-        "node_order": 2,
-        "name": "Hedge Wall",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "guard"
-        ],
-        "description": "Gain Guard for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grove",
-        "art_id": "briar_covenant",
-        "node_order": 3,
-        "name": "Wild Reprisal",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "rooted"
-        ],
-        "description": "Strike each rooted foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "moonpiercer",
-        "node_order": 1,
-        "name": "Silver Tip",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "slash"
-        ],
-        "description": "Strike the closest foe for 25% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "moonpiercer",
-        "node_order": 2,
-        "name": "Nightfall",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "blind"
-        ],
-        "description": "Blind the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "moonpiercer",
-        "node_order": 3,
-        "name": "Lunar Hunt",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "marked",
-          "refund"
-        ],
-        "description": "Strike each marked foe for 75% ATK. Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "lunar_brand",
-        "node_order": 1,
-        "name": "New Moon",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "lunar_brand",
-        "node_order": 2,
-        "name": "Crater",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "expose"
-        ],
-        "description": "Expose the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "lunar_brand",
-        "node_order": 3,
-        "name": "Blood Moon",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "blinded"
-        ],
-        "description": "Strike each blinded foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "eclipse_rain",
-        "node_order": 1,
-        "name": "Dusk Arrows",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "mark"
-        ],
-        "description": "Mark the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "eclipse_rain",
-        "node_order": 2,
-        "name": "Pale Shroud",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "ward"
-        ],
-        "description": "Ward the weakest ally for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "moon",
-        "art_id": "eclipse_rain",
-        "node_order": 3,
-        "name": "Total Eclipse",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "veil",
-          "marked"
-        ],
-        "description": "Blind all foes. Strike each marked foe for 75% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "grave_oath",
-        "node_order": 1,
-        "name": "Bone Plate",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "guard"
-        ],
-        "description": "Gain Guard for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "grave_oath",
-        "node_order": 2,
-        "name": "Corpse Candle",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "decay"
-        ],
-        "description": "Decay the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "grave_oath",
-        "node_order": 3,
-        "name": "Deathless",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "self",
-          "shelter"
-        ],
-        "description": "Recover 4% max HP. Ward the party for 3 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "soul_reaver",
-        "node_order": 1,
-        "name": "Soul Feast",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "self"
-        ],
-        "description": "Recover 4% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "soul_reaver",
-        "node_order": 2,
-        "name": "Hollow Blade",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "expose"
-        ],
-        "description": "Expose the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "soul_reaver",
-        "node_order": 3,
-        "name": "Reaping Hour",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "dying"
-        ],
-        "description": "Strike the weakest foe for 180% ATK below half HP or 80% otherwise.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "sepulchral_sweep",
-        "node_order": 1,
-        "name": "Crypt Chill",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "chill"
-        ],
-        "description": "Chill the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "sepulchral_sweep",
-        "node_order": 2,
-        "name": "Still Heart",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "grave",
-        "art_id": "sepulchral_sweep",
-        "node_order": 3,
-        "name": "Funeral March",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "muted",
-          "pulse"
-        ],
-        "description": "Strike each muted foe for 75% ATK. Heal the party for 8% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "inferno",
-        "node_order": 1,
-        "name": "Scorch",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "expose"
-        ],
-        "description": "Expose the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "inferno",
-        "node_order": 2,
-        "name": "Feeding Flame",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "refund"
-        ],
-        "description": "Recover 2 MP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "inferno",
-        "node_order": 3,
-        "name": "Firestorm",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "burning",
-          "wave"
-        ],
-        "description": "Strike each burning foe for 75% ATK. Hit all foes for 40% ATK.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "cinder_seal",
-        "node_order": 1,
-        "name": "Coal Dust",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "blind"
-        ],
-        "description": "Blind the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "cinder_seal",
-        "node_order": 2,
-        "name": "Kindling",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "burn"
-        ],
-        "description": "Burn the closest foe for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "cinder_seal",
-        "node_order": 3,
-        "name": "Flashover",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "wildfire"
-        ],
-        "description": "Burn all foes.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "phoenix_lance",
-        "node_order": 1,
-        "name": "Rebirth",
-        "gate": 2,
-        "max_rank": 3,
-        "sp_per_rank": 1,
-        "previous_rank_required": 0,
-        "effects": [
-          "self"
-        ],
-        "description": "Recover 4% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "phoenix_lance",
-        "node_order": 2,
-        "name": "Blazing Wings",
-        "gate": 14,
-        "max_rank": 3,
-        "sp_per_rank": 2,
-        "previous_rank_required": 2,
-        "effects": [
-          "rally"
-        ],
-        "description": "Inspire the strongest attacker for 2 rounds.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
-      {
-        "job_id": "ash",
-        "art_id": "phoenix_lance",
-        "node_order": 3,
-        "name": "From Ashes",
-        "gate": 42,
-        "max_rank": 1,
-        "sp_per_rank": 4,
-        "previous_rank_required": 2,
-        "effects": [
-          "burning",
-          "rescue"
-        ],
-        "description": "Strike each burning foe for 75% ATK. Heal the weakest ally for 25% max HP.",
-        "source": "dist/paths.js; dist/engine.js"
-      },
       {
         "job_id": "star",
         "art_id": "constellation",
@@ -3554,6 +3006,103 @@
         "source": "dist/engine.js; dist/paths.js"
       }
     ],
+    "grovekeeper_rules": [
+      {
+        "rule": "flourishStart",
+        "value": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "flourishMax",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "flourishPerRound",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capCost",
+        "value": 6,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capCooldown",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "regrowthPct",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "masteryPP",
+        "value": 0.1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "regrowthDuration",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "normalRootLock",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bossRootLock",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bossRootDuration",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "rootMaxDuration",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ancientTicks",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ancientMultiplier",
+        "value": 1.3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "springTicks",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "springPct",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "springRefund",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "thornCap",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bondSwitchRounds",
+        "value": 6,
+        "source": "dist/engine.js"
+      }
+    ],
     "luminary_rules": [
       {
         "rule": "radianceStart",
@@ -3743,6 +3292,98 @@
         "source": "dist/engine.js"
       }
     ],
+    "moonstalker_rules": [
+      {
+        "rule": "focusStart",
+        "value": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "focusMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "basicGain",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "markedGain",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capCost",
+        "value": 50,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capCooldown",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "critCap",
+        "value": 55,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "moonfangDamagePerRank",
+        "value": 0.04,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "moonfangCritPerRank",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "apexMultiplier",
+        "value": 1.5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "eclipseBlindPerRank",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "eclipseDamagePerRank",
+        "value": 0.06,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "totalEclipseTargets",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "totalEclipseBlind",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "silverMarkPerRank",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "silverAllyBonusPerRank",
+        "value": 0.02,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "convergenceBonus",
+        "value": 0.12,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "convergenceRounds",
+        "value": 4,
+        "source": "dist/engine.js"
+      }
+    ],
     "specializations": [
       {
         "job_id": "sword",
@@ -3849,6 +3490,114 @@
         "name": "Inquisitor",
         "signature_art": "sanctuary",
         "sp_total": 27,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "wildbloom",
+        "name": "Wildbloom",
+        "signature_art": "verdant_circle",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "lifebinder",
+        "name": "Lifebinder",
+        "signature_art": "lifebloom",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "thornwarden",
+        "name": "Thornwarden",
+        "signature_art": "briar_covenant",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "moonfang",
+        "name": "Moonfang",
+        "signature_art": "moonpiercer",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "eclipse",
+        "name": "Eclipse",
+        "signature_art": "lunar_brand",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "silverwarden",
+        "name": "Silverwarden",
+        "signature_art": "lunar_brand",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "bloodreaver",
+        "name": "Bloodreaver",
+        "signature_art": "soul_reaver",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "dreadwarden",
+        "name": "Dreadwarden",
+        "signature_art": "sepulchral_sweep",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "soulreaper",
+        "name": "Soulreaper",
+        "signature_art": "sepulchral_sweep",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "wildfire",
+        "name": "Wildfire",
+        "signature_art": "inferno",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "hellforger",
+        "name": "Hellforger",
+        "signature_art": "cinder_seal",
+        "sp_total": 13,
+        "exclusive": true,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "phoenix",
+        "name": "Phoenix",
+        "signature_art": "phoenix_lance",
+        "sp_total": 13,
         "exclusive": true,
         "source": "dist/engine.js"
       }
@@ -4860,6 +4609,807 @@
         "max_rank": 1,
         "sp_per_rank": 5,
         "previous_rank_required": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "wildbloom",
+        "node_order": 1,
+        "name": "Seed Bank",
+        "description": "Own Regrowth lasts 1 extra round and heals 5% more per rank.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "wildbloom",
+        "node_order": 2,
+        "name": "Canopy",
+        "description": "Own Regrowth heals 5% more per rank while at least two living allies have it. Verdant Circle costs 1 less MP per rank.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "wildbloom",
+        "node_order": 3,
+        "name": "Ancient Forest",
+        "description": "Spend 6 Flourish on Verdant Circle with two nearby allies below 85% HP. Own active Regrowth gains 30% healing and at least five subsequent ticks. 10-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "lifebinder",
+        "node_order": 1,
+        "name": "Orchid Sap",
+        "description": "Lifebloom heals 5% more per rank and costs 1 less MP per rank on own Regrowth. Bond one other ally; Lifebloom on the bond grants Regrowth.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "lifebinder",
+        "node_order": 2,
+        "name": "Fresh Shoots",
+        "description": "Lifebloom and Regrowth heal the bonded ally 8% more per rank.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "lifebinder",
+        "node_order": 3,
+        "name": "Springtide",
+        "description": "Lifebloom on the bond below 65% HP spends 6 Flourish: 3% max HP for four subsequent rounds, refund 3 MP. 10-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "thornwarden",
+        "node_order": 1,
+        "name": "Briar Thorn",
+        "description": "Briar Covenant grants 2 rounds of Regrowth and 3 rounds of Living Thorns: retaliate for 20/30/40% ATK against nearby melee attacks.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "thornwarden",
+        "node_order": 2,
+        "name": "Hedge Wall",
+        "description": "Briar Covenant reduces direct damage by 3/6/9% for 4/5/6 rounds.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grove",
+        "branch_id": "thornwarden",
+        "node_order": 3,
+        "name": "Wild Reprisal",
+        "description": "Spend 6 Flourish on Briar Covenant for an ally below 85% HP threatened by melee: double Living Thorns for 4 rounds, root the first eligible attacker each round. 10-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "moonfang",
+        "node_order": 1,
+        "name": "Relentless Hunt",
+        "description": "Direct hits deal 4/8/12% more damage to marked foes.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "moonfang",
+        "node_order": 2,
+        "name": "Lunar Precision",
+        "description": "Direct hits against marked foes gain 5/10/15 percentage points of critical chance (55% total cap).",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "moonfang",
+        "node_order": 3,
+        "name": "Apex Predator",
+        "description": "Spend 50 Lunar Focus on Moonpiercer against a marked foe for 50% more damage. 10-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "eclipse",
+        "node_order": 1,
+        "name": "Deepening Night",
+        "description": "Lunar Brand applies Blind for 1/2/3 additional rounds. Midnight Pact is unchanged.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "eclipse",
+        "node_order": 2,
+        "name": "Shadowed Quarry",
+        "description": "Direct hits deal 6/12/18% more damage to already blinded foes.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "eclipse",
+        "node_order": 3,
+        "name": "Total Eclipse",
+        "description": "Spend 50 Lunar Focus on Lunar Brand to blind up to two additional reachable living foes for 3 rounds. Requires a useful additional target. 10-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "silverwarden",
+        "node_order": 1,
+        "name": "Quarry’s Oath",
+        "description": "Lunar Brand marks for 1/2/3 additional rounds and designates a single quarry.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "silverwarden",
+        "node_order": 2,
+        "name": "Coordinated Hunt",
+        "description": "Other heroes deal 2/4/6 additional percentage points of marked-hit damage against your marked quarry. Strongest eligible bonus only.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "moon",
+        "branch_id": "silverwarden",
+        "node_order": 3,
+        "name": "Convergence",
+        "description": "Spend 50 Lunar Focus on Lunar Brand to grant Shared Hunt: +12 percentage points to other heroes against your marked quarry for four rounds, replacing your regular bonus. 10-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "bloodreaver",
+        "node_order": 1,
+        "name": "Sanguine Heart",
+        "description": "Replace MP with Blood. Soul Reaver gains 5 percentage points of extra life steal per rank.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "bloodreaver",
+        "node_order": 2,
+        "name": "Crimson Endurance",
+        "description": "Reduce direct incoming damage by 4% per rank while below half HP.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "bloodreaver",
+        "node_order": 3,
+        "name": "Crimson Rebirth",
+        "description": "Below 35% HP, Grave Oath may spend 50 Blood and heal 12% max HP. 12-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "dreadwarden",
+        "node_order": 1,
+        "name": "Dread Aura",
+        "description": "Sweep inflicts Dread for 4 rounds: 8% + 2 percentage points per rank less direct damage to allies other than the caster. Half effect on bosses.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "dreadwarden",
+        "node_order": 2,
+        "name": "Ossuary Bulwark",
+        "description": "Grave Oath grants the weakest living other ally a barrier of 3% caster max HP per rank, capped at 15% recipient max HP, for 4 rounds.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "dreadwarden",
+        "node_order": 3,
+        "name": "Eternal Vigil",
+        "description": "If another living ally is below 35% HP, Grave Oath instead grants all living other allies a 10% caster max HP barrier (same cap). 12-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "soulreaper",
+        "node_order": 1,
+        "name": "Soul Harvester",
+        "description": "Start with 2 Souls, gain 1 on a damaging basic or Soul Reaver and 2 per party kill (max 3 per round). Soul Reaver gains 10 percentage points ATK per rank. Receive 10% more direct enemy damage.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "soulreaper",
+        "node_order": 2,
+        "name": "Soulstorm",
+        "description": "Sweep spends 5 Souls for +40% ATK plus 10 percentage points per rank to the first two foes; half bonus to others.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "grave",
+        "branch_id": "soulreaper",
+        "node_order": 3,
+        "name": "Final Harvest",
+        "description": "At 10 Souls, Sweep spends all 10 instead of 5: add 60 percentage points ATK to primary and 30 to second, heal 8% max HP. 12-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "wildfire",
+        "node_order": 1,
+        "name": "Kindling",
+        "description": "Personal Burn starts at intensity 2/3/4, grows every two ticks (max 5, +15% periodic damage per extra intensity). Duration +1/2/3 and Inferno direct damage +8/16/24%.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "wildfire",
+        "node_order": 2,
+        "name": "Contagious Flame",
+        "description": "A burning death spreads up to 1/2/3 intensity to one foe within 27 units.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "wildfire",
+        "node_order": 3,
+        "name": "Conflagration",
+        "description": "A maximum-intensity death explodes for 100% ATK against up to three nearby foes; 6-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "hellforger",
+        "node_order": 1,
+        "name": "Tempered Ruin",
+        "description": "Primary seal lasts +1/2/3 rounds; Cinder Seal Exposure lasts +1 round. One Molten Armor stack plus one per two personal Burn ticks (max 5), +2pp while exposed; extra armor-melt damage capped at 9% above ordinary raw damage per hit.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "hellforger",
+        "node_order": 2,
+        "name": "Molten Fracture",
+        "description": "Deal 3/6/9% more damage to your sealed target.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "hellforger",
+        "node_order": 3,
+        "name": "Furnace Heart",
+        "description": "Seal at five stacks grants up to 35pp Exposure for four rounds; 12-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "phoenix",
+        "node_order": 1,
+        "name": "Inner Flame",
+        "description": "Replace MP with Heat (0–100); basic +4, Inferno +10, Seal +7, plus 1/2/3 per generating action. Inferno and Seal have +3 rounds cooldown and 20% less direct damage. Inferno secondary hits and Burns have 30% strength. Lance costs 60.",
+        "gate": 2,
+        "max_rank": 3,
+        "sp_per_rank": 1,
+        "previous_rank_required": 0,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "phoenix",
+        "node_order": 2,
+        "name": "Blazing Soul",
+        "description": "At 40+ pre-action Heat, fire arts deal 2/4/6% more direct damage.",
+        "gate": 14,
+        "max_rank": 3,
+        "sp_per_rank": 2,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "job_id": "ash",
+        "branch_id": "phoenix",
+        "node_order": 3,
+        "name": "Phoenix Ascension",
+        "description": "At 80 Heat, Lance against a burning foe deals 300% ATK and heals 12% max HP; 16-round lock.",
+        "gate": 42,
+        "max_rank": 1,
+        "sp_per_rank": 4,
+        "previous_rank_required": 2,
+        "source": "dist/engine.js"
+      }
+    ],
+    "grave_knight_rules": [
+      {
+        "rule": "bloodStart",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodBasic",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodHit",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodLowHit",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodGainCap",
+        "value": 22,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bonusMPPerBlood",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bonusBloodMax",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodOath",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodReaver",
+        "value": 20,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "bloodSweep",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "rebirthCost",
+        "value": 50,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "rebirthHeal",
+        "value": 0.12,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "rebirthThreshold",
+        "value": 0.35,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "enduranceThreshold",
+        "value": 0.5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "reserve",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "dreadBase",
+        "value": 8,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "dreadPerRank",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "dreadDuration",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "barrierPerRank",
+        "value": 0.03,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "barrierCap",
+        "value": 0.15,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "vigilBarrier",
+        "value": 0.1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "vigilThreshold",
+        "value": 0.35,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulsStart",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulsMax",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulBasic",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulKill",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulGainCap",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulSweep",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulSweepBonus",
+        "value": 0.4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "soulstormPerRank",
+        "value": 0.1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvesterPerRank",
+        "value": 0.1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvestCost",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvestPrimary",
+        "value": 0.6,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvestSecond",
+        "value": 0.3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvestHeal",
+        "value": 0.08,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvestVulnerability",
+        "value": 0.1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "capstoneCooldown",
+        "value": 12,
+        "source": "dist/engine.js"
+      }
+    ],
+    "pyromancer_rules": [
+      {
+        "rule": "intensityMax",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ticksPerStack",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "burnBonus",
+        "value": 0.15,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "initialIntensityPerRank",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "infernoDamagePerRank",
+        "value": 0.08,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "spreadRadius",
+        "value": 27,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "explosionTargets",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "explosionCooldown",
+        "value": 6,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "moltenMax",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "exposurePerStack",
+        "value": 0.02,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "furnaceExposure",
+        "value": 0.35,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "sealExposureExtraRounds",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "moltenDamageCap",
+        "value": 0.09,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "moltenFracturePerRank",
+        "value": 0.03,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "furnaceDuration",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "furnaceCooldown",
+        "value": 12,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "heatMax",
+        "value": 100,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "basicHeat",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "infernoHeat",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "sealHeat",
+        "value": 7,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "lanceCost",
+        "value": 60,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "generatorCooldownExtra",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "generatorDirectMultiplier",
+        "value": 0.8,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "phoenixSplashMultiplier",
+        "value": 0.3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "blazingSoulPerRank",
+        "value": 0.02,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ascensionCost",
+        "value": 80,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ascensionMultiplier",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ascensionHeal",
+        "value": 0.12,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "ascensionCooldown",
+        "value": 16,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "firebirdRefundCap",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "mpEfficiencyCap",
+        "value": 0.2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "regenCap",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "supportCap",
+        "value": 10,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "supportRatio",
+        "value": 0.5,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "drainCap",
+        "value": 10,
         "source": "dist/engine.js"
       }
     ],

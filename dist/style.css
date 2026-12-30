@@ -334,3 +334,7 @@ h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;font-weight:
 .vg-controls,.vg-exchanges{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:.75rem 0}
 
 .arc-meter{height:12px;min-width:110px;flex:1;accent-color:#aa85f2}.arc-hint{flex-basis:100%;line-height:1.4}
+
+/* Grave Knight active resource */
+.meter.blood i{background:linear-gradient(90deg,#9e2439,#ef5968)}
+.meter.heat{height:5px;background:#392415;margin-top:4px}.meter.heat i{background:linear-gradient(90deg,#ca5528,#ffbd65)}

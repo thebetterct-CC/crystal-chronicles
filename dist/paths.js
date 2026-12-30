@@ -142,7 +142,7 @@ const instincts={
  mage:['Polar Star','Strike the healthiest enemy for 45% ATK per rank. Double against chilled or burning foes.'],
  ranger:['Trailblazer','Mark the healthiest enemy for 4 rounds. If already marked, strike it for 55% ATK per rank.'],
  healer:['Life Bell','Heal the most injured ally for 4% max HP per rank. Double while stunned.'],
- grove:['Living Roots','Allies with Regrowth recover 3% max HP and 1 MP per rank.'],
+ grove:['Living Roots','Every fifth round, living allies with your Regrowth recover 2/3/4/5% max HP and 1/1/1/2 MP. Does not grant Flourish.'],
  moon:['Midnight Pact','Blind marked foes for 3 rounds. Each returns 1 MP per rank to you.'],
  grave:['Last Toll','Strike the weakest foe for 45% ATK per rank and recover half the damage as HP.'],
  ash:['Firebird','Each burning foe takes an extra 30% ATK per rank. Each defeated by this pulse restores 5 MP.'],
@@ -176,7 +176,7 @@ function pulse(j,r,x){
  case 'grave':{const amount=strike(bottom,.45);h.hp=Math.min(stats(s,h).maxHP,h.hp+Math.round(amount/2));break}
  case 'ash':for(const e of pool)if(e.burn){strike(e,.3);if(!e.hp)restoreMP(h,5)}break
  case 'star':{
-  const z=allies.sort((u,v)=>u.mp/maxMP(u)-v.mp/maxMP(v))[0];restoreMP(z,3*r);unit(z).inspired=Math.max(3,unit(z).inspired||0);break
+  const z=allies.filter(x.usesMana||(()=>true)).sort((u,v)=>(x.resourceRatio?x.resourceRatio(u):u.mp/maxMP(u))-(x.resourceRatio?x.resourceRatio(v):v.mp/maxMP(v)))[0];if(z){restoreMP(z,3*r);unit(z).inspired=Math.max(3,unit(z).inspired||0);}break
  }
  case 'shade':{const e=pool.reverse().find(e=>e.blind);if(e){strike(e,.65,1);a.guard=Math.max(a.guard,3)}break}
  case 'marsh':for(const e of pool)if(e.root)dot(a,h,e,'poison',.14*r,3,name);break

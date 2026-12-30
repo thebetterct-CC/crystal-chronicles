@@ -658,13 +658,13 @@ function artTest21(j,art,setId,enhance=false){
     for(let r=0;r<node.max;r++)assert(E.investPath(s,h.id,a.id,k))
     assert(!E.investPath(s,h.id,a.id,k))
    }
-   if(j.biome!=null&&j.biome>=0)artTest21(j,a,null,true)
+   if(j.biome!=null&&j.biome>=0)artTest21(j,a,null,j.id!=='moon')
   }
  }
- assert.equal(names.size,117)
+ assert.equal(names.size,81)
  assert(E.changeJob(s,h.id,'sword'));assert.deepEqual(E.pathNodes(h,'guard_break'),[])
  assert(E.valid(JSON.parse(JSON.stringify(s))))
- console.log('Perfect batches, all slots, affix isolation, set identity, all 117 remaining legacy job upgrades and re-equipped paths passed.')
+ console.log('Perfect batches, all slots, affix isolation, set identity, all 81 remaining legacy job upgrades and re-equipped paths passed.')
 }
 {
  const q=E.initial(),h=q.heroes[0],seen=new Set()

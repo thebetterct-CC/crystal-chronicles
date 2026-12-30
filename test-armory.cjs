@@ -26,3 +26,11 @@ delete g.kept;const unrelated=s.bag[8];assert(A.sell(E,s,q).ok);assert.equal(s.g
 assert.equal(JSON.stringify(s),pre);assert(E.equip(s,target.id,h.id));assert.deepEqual(cmp.after,{...E.stats(s,h),maxMP:E.maxMP(h)});
 assert.equal(s.bag.length,699);assert.equal(s.vault.length,80);
 console.log('Armory: 700 ordinary + 80 T0 + 28 equipped, all slots/rarities/tiers, combined search/filter, view/sort, read-only browsing, exact quote/duplicate ID exclusion, kept/T0/equipped safety, stale selection and actual equip preview passed.');
+for(const [job,branch,resource] of [['grave','bloodreaver','Blood'],['ash','phoenix','Heat']]){
+ const t=E.initial(),u=t.heroes[0];t.jobCrystals[job]=1;assert(E.changeJob(t,u.id,job));u.jobWins=E.rankCost(99);u.points=30;for(const a of E.activeAbilities(u))u.abilityRanks[a.id]=2;assert(E.investSpecialization(t,u.id,branch,0));assert.equal(E.resourceName(u),resource);
+ const item=E.generateGear(8000,u.id,'weapon',30,'rare',u.classId,()=>.63,1);t.bag.push(item);
+ const prev=JSON.stringify(t),projected=A.compare(E,t,u,item);assert.equal(JSON.stringify(t),prev);assert(E.equip(t,item.id,u.id));
+ if(resource==='Blood'){assert.equal(projected.after.bloodMax,E.resourceMax(u));assert.equal(projected.after.bloodBasic,10+E.bloodBonus(u));assert(!('heatMax' in projected.after));}
+ else {assert.equal(projected.after.heatMax,E.resourceMax(u));assert.equal(projected.after.heatEfficiency,Math.min(20,Math.max(0,E.maxMP(u)-60-Math.min(20,Math.floor((u.level-1)/2)))));assert(!('bloodMax' in projected.after));}
+}
+console.log('Blood and Heat equipment preview matches equipped resource statistics.');
