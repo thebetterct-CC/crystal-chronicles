@@ -1,6 +1,7 @@
 'use strict';
 const E=window.EmberEngine,S=window.CrystalSaves,A=window.CrystalAtlas,$=id=>document.getElementById(id),fmt=n=>Math.abs(n)>=1e12?Number(n).toExponential(2):Math.round(n).toLocaleString(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=null,activeSlot=null,activeTab='adventure',lastTick=Date.now(),lastSave=Date.now(),toastTimer,hiddenAt=0,animAt=0,lastResult=null,followParty=true,floorView=false,selectedHero=null,heroPanel='gear',setFilter='',gearFilter='all',partySignature='',mapWorld=0,mapRegion=0,mapSelected=0,overviewOpen=false,codexBiome=0,titleMode='home',pendingSlot=null;
+const screenScroll={};
 let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error('Storage unavailable')},setItem(){throw Error('Storage unavailable')}}}
 const migration=S.migrateLegacy(storage);
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
@@ -42,7 +43,7 @@ function backendElapsed(ms){
  save()
 }
 function renderTitle(mode='home'){
- titleMode=mode;const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
+ titleMode=mode;titleDirty=true;const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
  $('titleHome').hidden=mode!=='home';$('titleSlots').hidden=!['new','continue'].includes(mode);$('titleClosed').hidden=mode!=='closed';$('titleCreator').hidden=mode!=='creator';document.querySelector('.title-shell').classList.toggle('creator-mode',mode==='creator');
  $('savedCount').textContent=saved===0?'No saved adventures':saved+' saved adventure'+(saved===1?'':'s');$('continueChoice').disabled=saved===0;
  const notice=migration.status==='migrated'?'Your previous adventure has been moved into Save 1.':migration.status==='damaged'?'The old save could not be read. Your original data has been kept.':migration.status==='unavailable'?'Local storage is unavailable. Enable browser storage to save progress.':'';
@@ -77,7 +78,7 @@ function launchGame(data,slot,continuing){
  for(const id of ['exportBtn','importBtn','resetBtn'])$(id).hidden=slot===null;
  $('returnTitleBtn').textContent=slot===null?'End trial & return to title':'Save & return to title';
 
- state=E.migrate(data);activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';gearPage=0;setFilter='';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
+ state=E.migrate(data);for(const k of Object.keys(screenScroll))delete screenScroll[k];activeTab='adventure';resetArmory();activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';gearPage=0;setFilter='';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
  document.body.classList.remove('at-title');$('gameSubtitle').textContent=slot===null?'FOUNDING JOBS · UNSAVED TRIAL':'THE SHATTERED DAWN · SAVE '+slot;
  const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
 }
@@ -103,7 +104,17 @@ const pct=(a,b)=>ratio(a,b)+'%';
 function meter(a,b,cls=''){return '<div class="meter '+cls+'"><i style="width:'+pct(a,b)+'"></i></div>'}
 function portrait(h,size=42){return '<canvas class="portrait" width="'+size+'" height="'+size+'" data-portrait="'+h.id+'" aria-label="'+esc(E.def(h).name)+' portrait"></canvas>'}
 const inWorld=()=>['travel','return','rest'].includes(state.phase);
-function showTab(name,automatic=false){if(!state)return;if(!['adventure','dungeons','party','camp','codex','customize'].includes(name))return;if(!automatic&&name==='dungeons')followParty=false;if(!automatic&&name==='adventure'){followParty=true;floorView=false;}if(name==='party'&&activeTab!=='party'){selectedHero=null;heroPanel='gear';gearFilter='all';partySignature=''}if(name==='dungeons'&&activeTab!=='dungeons'){const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;}if(name==="customize"&&activeTab!==name){customizeId=null;previewId=null}activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));document.querySelectorAll('.nav .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));render();window.scrollTo({top:0,behavior:'instant'})}
+function showTab(name,automatic=false){
+ if(!state||!['adventure','dungeons','party','camp','codex','customize','armory'].includes(name))return;
+ if(name!==activeTab)screenScroll[activeTab]=window.scrollY;
+ if(!automatic&&name==='dungeons')followParty=false;
+ if(!automatic&&name==='adventure')followParty=true;
+ activeTab=name;document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===name));
+ document.querySelectorAll('.nav .tab[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===name);if(x.dataset.tab===name)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+ $('moreNav').classList.toggle('active',['dungeons','codex','customize'].includes(name));
+ if($('armDialog').open)$('armDialog').close();
+ render();window.scrollTo({top:screenScroll[name]||0,behavior:'instant'})
+}
 function header(){ $('gold').textContent=fmt(state.gold);$('crystals').textContent=fmt(state.crystals);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
 const combatVictory=()=>state.phase==='loot'&&state.combat.enemies.length>0&&state.combat.enemies.every(e=>e.hp<=0)&&!['cache','shrine'].includes(E.currentRoom(state).kind);
 const arenaHP=new WeakMap();
@@ -113,7 +124,7 @@ function renderAdventure(){let d=E.dungeonAt(state.zone),e=state.enemy;
  const world=inWorld(),r=E.currentRoom(state),loc=E.travelPosition(state);
  const roomType={encounter:'Encounter',elite:'Elite encounter',cache:'Treasure cache',shrine:'Sanctuary',stairs:'Guarded stairs',boss:'Boss chamber'}[r.kind];
  const phaseNames={travel:'Travelling',explore:'Exploring the passages',fight:roomType,loot:r.kind==='shrine'?'Restoring vitality':'Collecting rewards',descend:'Descending into the depths',exit:state.failed?'Retreating to the entrance':'Returning to the entrance',return:'Making camp',rest:'Resting outside the dungeon'};
- $('regionName').textContent=E.worldName(loc.world).split(' · ')[0].toUpperCase()+' · '+E.biomeName(loc.region,loc.world).toUpperCase();$('dungeonName').textContent=d.name;$('difficulty').textContent='LV. '+state.expeditionLevel+(state.expeditionMode==='farm'?' · SCALED':'');
+ $('regionName').textContent=E.worldName(loc.world).split(' · ')[0].toUpperCase()+' · '+E.biomeName(loc.region,loc.world).toUpperCase();$('dungeonName').textContent=d.name;$('expeditionStatus').textContent=state.stall?'Recovery':state.expeditionMode==='farm'?'Farming':'Exploring';$('expeditionStatus').classList.toggle('stalled',!!state.stall);$('difficulty').textContent='LV. '+state.expeditionLevel+(state.expeditionMode==='farm'?' · SCALED':'');
  const enemies=state.combat.enemies,alive=enemies.filter(a=>a.hp>0),victory=combatVictory(),show=arenaVisible();$('enemyName').textContent=(victory?'Room cleared':e.boss?e.name+' · Boss & retinue':e.elite?'Elite warband':'Enemy group');$('enemyHP').style.width=pct(e.hp,e.maxHP);$('enemyHPText').textContent=fmt(Math.max(0,e.hp))+' / '+fmt(e.maxHP)+' HP';document.querySelector('.enemy-hud').hidden=!show;$('zoneLabel').textContent=world?'OVERWORLD':'FLOOR '+(state.floor+1)+' · ROOM '+(state.stage+1);$('turnLabel').textContent=victory?'VICTORY · '+state.round+'s':state.phase==='fight'?roomType.toUpperCase()+' · '+state.round+'s':phaseNames[state.phase].toUpperCase();
  $('floorView').hidden=world||!show;$('floorView').textContent=floorView?'Battle view':'Floor map';$('hostiles').hidden=!show;$('combatActions').innerHTML=show?enemies.map(a=>'<div class="enemy-unit '+(a.hp<=0?'defeated':a.action==='Preparing strike'?'windup':'')+'"><span class="enemy-label">'+(a.boss?'★ ':a.elite?'◆ ':'')+esc(a.name)+'</span><strong>'+fmt(a.hp)+' / '+fmt(a.maxHP)+'</strong>'+meter(a.hp,a.maxHP,'red')+'<small>'+esc(a.hp<=0?'Defeated':['blind','mark','root','chill','burn','expose','silence','decay','poison'].filter(k=>a[k]>0).map(k=>k+' '+a[k]).concat(a.temporalPending?.until>=state.round?['Delay pending']:[],a.temporalResist>state.round?['Temporal resistance '+(a.temporalResist-state.round)+'r']:[],a.temporalMitigation?.until>=state.round&&a.temporalMitigation.charges?['Mitigation ×'+a.temporalMitigation.charges]:[],a.temporalOpening?.until>=state.round?['Temporal opening']:[]).join(' · ')||a.action||'Ready')+'</small></div>').join(''):'';
  $('autoRouteBtn').textContent=state.stall?'Change route':state.autoRoute?'Auto route':'End farming';
@@ -132,7 +143,8 @@ function setMapWorld(w){mapWorld=Math.max(0,Math.min(E.frontierWorld(state),w));
 function setMapRegion(region){followParty=false;mapRegion=region;const ids=E.biomeZones(region,mapWorld);mapSelected=ids.includes(state.zone)?state.zone:ids.find(i=>!state.clears[i])??ids[0];overviewOpen=false;render();window.scrollTo({top:0,behavior:"instant"})}
 function markerStatus(i){return state.clears[i]?'Liberated':i>state.unlocked?'Beyond reach':'Unexplored'}
 function markerIcon(i){return state.clears[i]?'✓':i>state.unlocked?'·':'◇'}
-function updateMarkup(id,markup){const el=$(id);if(el.dataset.markup!==markup){el.innerHTML=markup;el.dataset.markup=markup}}
+function replaceMarkup(el,markup){const focus=document.activeElement,inside=el.contains(focus),attrs=inside?[...focus.attributes].filter(a=>a.name==='id'||a.name.startsWith('data-')).map(a=>[a.name,a.value]):[],scroll=el.scrollTop;el.innerHTML=markup;el.scrollTop=scroll;if(inside&&attrs.length)Array.from(el.querySelectorAll('button,input,select,summary,[tabindex]')).find(x=>attrs.every(([k,v])=>x.getAttribute(k)===v))?.focus({preventScroll:true})}
+function updateMarkup(id,markup){const el=$(id);if(el.dataset.markup!==markup){replaceMarkup(el,markup);el.dataset.markup=markup}}
 function renderDungeons(){
  const d=E.dungeonAt(state.zone),loc=E.travelPosition(state),ids=E.biomeZones(mapRegion,mapWorld),liberated=E.biomeCompleted(state,mapRegion,mapWorld);
  if(!ids.includes(mapSelected))mapSelected=ids.includes(state.zone)?state.zone:ids.find(i=>!state.clears[i])??ids[0];
@@ -231,6 +243,10 @@ function wornElsewhere(h){
   return `<details class="swap30"><summary>${esc(E.def(x).name)} · ${esc(g.name)} ${crest30(g)}</summary>${affixList(g)}${setPreview(h,g)}<div class="gear-deltas">${compareStats(h,g)}${gearExtraDelta(h,g)}</div><button class="secondary compact" data-swap="${x.id}" data-pick="${g.id}">${h.gear[gearFilter]?'Swap with':'Take from'} ${esc(E.def(x).name)}</button></details>`
  }).join('')
 }
+function partyEquipmentSummary(h){
+ const st=E.stats(state,h);
+ return '<section class="panel party-equip-summary"><div class="panel-title"><h3>Equipped gear</h3><button class="primary" data-open-armory="'+h.id+'">Open Armory</button></div><div class="party-equip-grid">'+E.EQUIPMENT_SLOTS.map(slot=>{const g=h.gear[slot.id];return '<button class="secondary compact" data-open-armory="'+h.id+'" data-armory-slot="'+slot.id+'">'+itemIcon(g,slot.id)+'<span><small>'+slot.name+'</small><strong class="'+gearRarity(g)+'-item">'+esc(g?.name||'Empty')+'</strong></span></button>'}).join('')+'</div><p>'+fmt(st.atk)+' ATK · '+fmt(st.def)+' DEF · '+fmt(st.maxHP)+' HP · '+fmt(E.maxMP(h))+' MP</p>'+wornSets(h)+'</section>'
+}
 function renderEquipment(h){
  const d=E.def(h),st=E.stats(state,h),pool=E.inventory(state)
  const gear=pool.filter(g=>(!setFilter||String(g.setId)===setFilter)&&(gearFilter==='all'||g.slot===gearFilter||gearFilter==='t0'&&E.t0Count(g))).sort((a,b)=>E.t0Count(b)-E.t0Count(a)||Number(E.gearScore(b)>E.gearScore(h.gear[b.slot]))-Number(E.gearScore(a)>E.gearScore(h.gear[a.slot]))||b.level-a.level||E.gearScore(b)-E.gearScore(a)||b.id-a.id)
@@ -290,10 +306,10 @@ function updateAbilityReadouts(h){
 function renderParty(){
  const h=state.heroes.find(x=>x.id===selectedHero);
  $('partyRoster').hidden=!!h;$('heroDetail').hidden=!h;$('partyCount').textContent=h?'CHARACTER PROFILE':'4 ADVENTURERS';
- if(!h){$('storageCount').textContent=storageLabel();$('autoEquipBtn').textContent=state.autoEquip?'ON':'OFF';$('autoEquipBtn').setAttribute('aria-pressed',state.autoEquip);$('autoSellBtn').textContent=E.autoSellEnabled(state)?'ON':'OFF';$('autoSellBtn').setAttribute('aria-pressed',E.autoSellEnabled(state));$('soldRecord').textContent=fmt(state.autoSellCount)+' gear sold automatically';$('saleGoldRecord').textContent='+'+fmt(state.autoSellGold)+' gold';updateMarkup('rarityFilters',E.RARITIES.map(r=>{const on=E.autoSellRarity(state,r.id);return '<button class="rarity-filter '+r.id+'-item '+(on?'selling':'keeping')+'" data-sell-rarity="'+r.id+'" aria-pressed="'+on+'" aria-label="'+r.name+': '+(on?'sell obsolete':'keep all')+'"><strong>'+r.name+'</strong><span>'+r.min+(r.max>r.min?'–'+r.max:'')+' affixes</span><b>'+(on?'✓ Sell obsolete':'Keep all')+'</b></button>'}).join(''));$('storageWarning').hidden=state.bag.length<E.BAG_CAPACITY&&!(state.storageMissed>0);$('storageWarning').textContent=state.bag.length>=E.BAG_CAPACITY?'Storage full. Loot that cannot fit is not silently sold outside your filter. Sell or enable more obsolete rarities.':fmt(state.storageMissed)+' previous drops could not fit; review your storage policy.';const markup=rosterMarkup();if(partySignature!==markup){$('partyList').innerHTML=markup;partySignature=markup}return}
- const d=E.def(h),st=E.stats(state,h),gearMarkup=heroPanel==='gear'?renderEquipment(h):heroPanel==='training'?renderTraining(h):renderAbilities(h);
+ if(!h){const markup=rosterMarkup();if(partySignature!==markup){replaceMarkup($('partyList'),markup);partySignature=markup}return}
+ const d=E.def(h),st=E.stats(state,h),gearMarkup=heroPanel==='gear'?partyEquipmentSummary(h):heroPanel==='training'?renderTraining(h):renderAbilities(h);
  const body='<div class="character-top"><button class="secondary compact" data-party-back="true">‹ Party roster</button><div class="character-switch" aria-label="Select character">'+state.heroes.map(a=>'<button class="secondary compact '+(a.id===h.id?'active-filter':'')+'" data-hero="'+a.id+'" aria-pressed="'+(a.id===h.id)+'">'+esc(E.def(a).name)+'</button>').join('')+'</div></div><div class="panel character-header"><div class="character-info">'+portrait(h,64)+'<div><h2>'+esc(d.name)+'</h2><div class="character-job">'+d.job+' · Level '+h.level+'</div></div></div><div class="character-vitals"><div class="vital-line"><span>HP</span><strong id="profileHP"></strong></div><div id="profileHPMeter"></div><div class="vital-line mana-text"><span>MP</span><strong id="profileMP"></strong></div><div id="profileMPMeter"></div><div class="vital-line"><span>XP</span><strong id="profileXP"></strong></div><div id="profileXPMeter"></div></div></div><div class="character-tabs"><button class="secondary '+(heroPanel==='gear'?'active-filter':'')+'" data-hero-panel="gear" aria-pressed="'+(heroPanel==='gear')+'">Equipment</button><button class="secondary '+(heroPanel==='abilities'?'active-filter':'')+'" data-hero-panel="abilities" aria-pressed="'+(heroPanel==='abilities')+'">Skill tree'+(h.points?' · '+h.points+' SP':'')+'</button><button class="secondary '+(heroPanel==='training'?'active-filter':'')+'" data-hero-panel="training" aria-pressed="'+(heroPanel==='training')+'">Training</button></div>'+gearMarkup;
- if(partySignature!==body){const scroll=partySignature?$('heroDetail').querySelector('.armory-list')?.scrollTop||0:0;$('heroDetail').innerHTML=body;partySignature=body;const list=$('heroDetail').querySelector('.armory-list');if(list)list.scrollTop=scroll}
+ if(partySignature!==body){const scroll=partySignature?$('heroDetail').querySelector('.armory-list')?.scrollTop||0:0;const focus=document.activeElement,attrs=[...focus.attributes||[]].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]),restore=$('heroDetail').contains(focus)&&attrs.length;$('heroDetail').innerHTML=body;partySignature=body;if(restore){Array.from($('heroDetail').querySelectorAll('button,select,input')).find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v))?.focus({preventScroll:true})}const list=$('heroDetail').querySelector('.armory-list');if(list)list.scrollTop=scroll}
  $('profileHP').textContent=fmt(h.hp)+' / '+fmt(st.maxHP);$('profileHPMeter').innerHTML=meter(h.hp,st.maxHP);$('profileMP').textContent=fmt(h.mp)+' / '+E.maxMP(h);$('profileMPMeter').innerHTML=meter(h.mp,E.maxMP(h),'mp');$('profileXP').textContent=fmt(h.xp)+' / '+fmt(E.xpNeed(h));$('profileXPMeter').innerHTML=meter(h.xp,E.xpNeed(h),'xp');if(heroPanel==='abilities')updateAbilityReadouts(h);
 }
 const FACILITIES={might:'Royal Forge',life:'Infirmary',wealth:'Treasury',wisdom:'Arcane Archive'};
@@ -355,7 +371,7 @@ function render(){if(!state)return;header();
  if(state.lastT0&&state.lastT0.id!==state.seenT0){
   const g=state.lastT0;state.seenT0=g.id;notify('✦ '+g.name+' · '+g.count+' × T0 · Protected')
  }
- if(state.lastCrystal&&state.lastCrystal!==state.seenCrystal){const j=E.JOBS.find(x=>x.id===state.lastCrystal);if(j)notify('◆ '+j.name+' crystal · '+petNames32[j.biome+3]+' joined');state.seenCrystal=state.lastCrystal}({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,customize:renderCustomize,camp:renderCamp,codex:renderCodex}[activeTab])();paintIcons()}
+ if(state.lastCrystal&&state.lastCrystal!==state.seenCrystal){const j=E.JOBS.find(x=>x.id===state.lastCrystal);if(j)notify('◆ '+j.name+' crystal · '+petNames32[j.biome+3]+' joined');state.seenCrystal=state.lastCrystal}({adventure:renderAdventure,dungeons:renderDungeons,party:renderParty,customize:renderCustomize,camp:renderCamp,codex:renderCodex,armory:renderArmory}[activeTab])();paintIcons()}
 let customizeId=null,previewId=null;
 const guardianNotes=['Root renewal · Living attendants heal the guardian every 6s.','Moonveil · Attendants absorb 52% of incoming boss damage.','Grave toll · All heroes lose 5 MP every 8s.'];
 function battleNotes(){
@@ -451,12 +467,13 @@ $('customBody').addEventListener('change',ev=>{
 function refresh(message){if(message)notify(message);save();render()}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.titleChoice){if(d.titleChoice==='closed')leaveGame('closed');else renderTitle(d.titleChoice);return}
  if(d.saveSlot){chooseSave(+d.saveSlot);return}
- if(!state)return;if(d.tab){if(d.tab==='codex')codexBiome=E.dungeonAt(state.zone).terrain;showTab(d.tab);return}
+ if(!state)return;if(d.tab){showTab(d.tab);return}
+ if(d.openArmory){openArmory(d.openArmory,d.armorySlot||'');return}
  if(d.trainHero){showTab('party');selectedHero=d.trainHero;heroPanel='training';partySignature='';render();return}
  if(d.train){const [id,kind]=d.train.split(':');if(E.train(state,id,kind))refresh('Training rank increased.');return}
  if(d.sellRarity){const on=!E.autoSellRarity(state,d.sellRarity);if(E.setAutoSellRarity(state,d.sellRarity,on))refresh(on?'Selected rarity will auto-sell only obsolete items.':'Selected rarity is retained.');return}
  if(d.keep){const g=E.inventory(state).find(g=>g.id===Number(d.keep));if(g){const kept=!g.kept;if(E.setGearKept(state,g.id,kept))refresh(kept?'Item protected from auto-sale.':'Item unprotected.')}return}
- if(d.hero){if(state.heroes.some(h=>h.id===d.hero)){if(!selectedHero)heroPanel='gear';selectedHero=d.hero;gearPage=0;setFilter='';gearFilter='all';partySignature='';render();window.scrollTo({top:0,behavior:'instant'})}return}
+ if(d.hero){if(state.heroes.some(h=>h.id===d.hero)){if(!selectedHero)heroPanel='gear';selectedHero=d.hero;partySignature='';render()}return}
  if(d.partyBack){selectedHero=null;partySignature='';render();window.scrollTo({top:0,behavior:'instant'});return}
  if(d.heroPanel){heroPanel=d.heroPanel;partySignature='';render();return}
  if(d.buyAbility){const h=state.heroes.find(x=>x.id===selectedHero);if(h&&E.buyAbility(state,h.id,d.buyAbility))refresh('◆ '+E.activeAbilities(h).find(x=>x.id===d.buyAbility).name+(h.abilityRanks[d.buyAbility]===1?' learned · Auto-use enabled':' · Quickcast learned'));return}
@@ -488,7 +505,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(d.bless){if(E.buyBless(state,d.bless))refresh('Castle facility upgraded.');return}
 });
 $('worldBack').onclick=()=>setMapWorld(mapWorld-1);$('worldNext').onclick=()=>setMapWorld(mapWorld+1);$('worldLive').onclick=()=>setMapWorld(E.travelPosition(state).world);$('worldJump').onchange=()=>{const n=Math.round(Number($('worldJump').value));if(Number.isFinite(n)&&n>=1)setMapWorld(n-1);else $('worldJump').value=mapWorld+1};$('mapBiome').onchange=()=>setMapRegion(Number($('mapBiome').value));$('biomeBack').onclick=()=>setMapRegion(biomeOrder(mapWorld)[biomeOrder(mapWorld).indexOf(mapRegion)-1]);$('biomeNext').onclick=()=>setMapRegion(biomeOrder(mapWorld)[biomeOrder(mapWorld).indexOf(mapRegion)+1]);$('worldOverviewBtn').onclick=()=>{overviewOpen=!overviewOpen;render();window.scrollTo({top:0,behavior:'instant'})};$('overviewLive').onclick=()=>showTab('adventure');$('codexBiome').onchange=()=>{codexBiome=Number($('codexBiome').value);render()};
-function toggleFollow(){floorView=false;showTab('adventure')}
+function toggleFollow(){floorView=false;delete screenScroll.adventure;showTab('adventure')}
 $('followWorld').onclick=toggleFollow;
 $('floorView').onclick=()=>{floorView=!floorView;render()};
 $('autoRouteBtn').onclick=()=>{if(state.stall){showTab('dungeons')}else if(state.autoRoute)showTab('dungeons');else{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled for the next trip.')}};$('autoRouteMap').onclick=()=>{E.setAutoRoute(state,true);refresh('Automatic expeditions enabled.')};
@@ -752,7 +769,7 @@ mantleAtlas.onload=()=>{
  }));updateArt()
 };
 mantleAtlas.src='art/mantles.webp';
-function updateArt(){if(state){paintIcons();if(activeTab==="customize")paintJob()}else if(titleMode==='creator')updateCreation()}
+function updateArt(){titleDirty=true;if(state){paintIcons();if(activeTab==="customize")paintJob()}else if(titleMode==='creator')updateCreation()}
 ART.bg=[loadArt('biomes-a',()=>{}),loadArt('biomes-b',()=>{}),loadArt('archive',()=>{})];
 loadArt('jobs',im=>{
  const cols=[0,314,621,940,1254],rows=[0,311,625,939,1254];
@@ -907,9 +924,10 @@ function drawArena(c){
  if(combatVictory()&&eventT>.65){c.save();c.textAlign='center';c.font='bold 17px Georgia';c.fillStyle='#f9dda3';c.strokeStyle='#111725';c.lineWidth=3;c.strokeText('VICTORY',192,27);c.fillText('VICTORY',192,27);c.restore()}
 }
 let lastDraw=0;
-function draw(now=0){if(state&&!document.hidden&&((activeTab==='adventure'&&arenaVisible()&&!floorView)||activeTab==='customize'&&customizeId||now-lastDraw>32)){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(2,2);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
+function draw(now=0){if(!state&&!document.hidden&&(titleDirty||titleMode==='home'&&!titleReduced.matches&&now-titleLastFrame>=32)){drawTitleArt(now)}else if(state&&!document.hidden&&((activeTab==='adventure'&&arenaVisible()&&!floorView)||activeTab==='customize'&&customizeId||now-lastDraw>32)){lastDraw=now;const mapMode=inWorld();if(activeTab==='adventure'){ctx.save();ctx.imageSmoothingEnabled=false;if(mapMode){ctx.scale(2,2);drawWorld(ctx,true,E.travelPosition(state).region,true)}else if(arenaVisible()&&!floorView){ctx.scale(2,2);drawArena(ctx)}else{ctx.scale(2,2);drawDungeon(ctx)}ctx.restore()}else if(activeTab==='customize'&&customizeId)paintJob();else if(activeTab==='dungeons'&&!overviewOpen){worldCtx.save();worldCtx.scale(2,2);worldCtx.imageSmoothingEnabled=false;drawWorld(worldCtx,true,mapRegion);worldCtx.restore()}}requestAnimationFrame(draw)}
 /* Hand-drawn original title illustration: starfield, broken mountain sanctuary, Sunheart crystal. */
-function drawTitleArt(){const cv=$('titleCanvas'),c=cv.getContext('2d');c.save();c.scale(2,2);c.imageSmoothingEnabled=false;let seed=61881;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+let titleBackdrop=null,titleClock=0,titleLastFrame=0,titleDirty=true;const titleReduced=matchMedia('(prefers-reduced-motion: reduce)');
+function buildTitleBackdrop(){const cv=document.createElement('canvas');cv.width=640;cv.height=480;const c=cv.getContext('2d');c.save();c.scale(2,2);c.imageSmoothingEnabled=false;let seed=61881;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const sky=c.createLinearGradient(0,0,0,240);sky.addColorStop(0,'#07112c');sky.addColorStop(.55,'#1d3464');sky.addColorStop(1,'#5e7790');c.fillStyle=sky;c.fillRect(0,0,320,240);
  const glow=c.createRadialGradient(174,96,3,174,96,106);glow.addColorStop(0,'#78d6e97a');glow.addColorStop(.55,'#4d8fbc44');glow.addColorStop(1,'#18345700');c.fillStyle=glow;c.fillRect(0,0,320,220);
  for(let i=0;i<170;i++){let x=rnd()*320,y=rnd()*148,w=rnd()<.08?2:1;rect(c,x,y,w,w,i%4===0?'#dbe9ef':'#90a9cc88')}
@@ -923,14 +941,36 @@ function drawTitleArt(){const cv=$('titleCanvas'),c=cv.getContext('2d');c.save()
  for(let i=0;i<5;i++){rect(c,137-i*5,208+i*4,65+i*10,3,i%2?'#46627a':'#6c8596')}
  for(const [x,y,h] of [[92,193,49],[243,193,60],[113,196,27],[220,196,31]]){rect(c,x-6,y-h,12,h,'#44627b');rect(c,x-4,y-h,3,h,'#78939e');rect(c,x+4,y-h,2,h,'#243a57');rect(c,x-9,y-h-4,18,5,'#7995a7');rect(c,x-9,y-4,18,5,'#314d68');}
  // Faceted luminous original crystal and fragments.
- const core=[[174,36],[203,66],[194,115],[168,155],[140,122],[132,79]];
- const halo=c.createRadialGradient(173,91,0,173,91,78);halo.addColorStop(0,'#c7fafd53');halo.addColorStop(1,'#71d1f000');c.fillStyle=halo;c.fillRect(90,12,165,155);
- poly(c,core,'#bfeaf1');poly(c,[[174,36],[168,92],[132,79]],'#d8fbf8');poly(c,[[174,36],[203,66],[183,93]],'#8bd3ed');poly(c,[[132,79],[168,92],[168,155],[140,122]],'#4f96c1');poly(c,[[168,92],[183,93],[194,115],[168,155]],'#76bfd3');poly(c,[[183,93],[203,66],[194,115]],'#3d83b9');poly(c,[[168,92],[174,36],[183,93]],'#f2fff2');path(c,[[174,36],[168,92],[168,155]],'#effffa',1.3);path(c,[[132,79],[168,92],[203,66]],'#c8f5ff',1);
  for(const [x,y] of [[118,96],[221,97],[209,40],[145,21],[231,56],[111,55]]){poly(c,[[x,y-7],[x+4,y],[x,y+8],[x-3,y]],'#8ccce7');rect(c,x-1,y-5,1,8,'#d6f5fc')}
  for(let i=0;i<35;i++){let x=101+rnd()*137,y=30+rnd()*150;if(rnd()>.5)rect(c,x,y,1,1,'#d8f8e9')}
  path(c,[[135,183],[152,177],[183,177],[208,183],[193,189],[148,189],[135,183]],'#b9efe6',1);rect(c,158,182,18,1,'#f3f8d6');rect(c,165,174,3,15,'#e8ffff');
  // Foreground rocks and glimmering plants.
  poly(c,[[0,205],[25,193],[47,202],[81,214],[103,240],[0,240]],'#0b1b30');poly(c,[[320,194],[296,187],[276,201],[260,216],[246,240],[320,240]],'#0b1b30');
  for(let i=0;i<25;i++){let x=i%2?rnd()*96:235+rnd()*85,y=206+rnd()*34;rect(c,x,y-6,1,7,'#29495c');rect(c,x-2,y-5,3,2,'#68b3b4')}
- c.restore()}
-renderTitle('home');drawTitleArt();requestAnimationFrame(draw);
+ c.restore();return cv}
+function titleCrystalDraw(c,bob){
+ c.save();c.translate(0,bob);
+ const core=[[174,36],[203,66],[194,115],[168,155],[140,122],[132,79]];
+ const halo=c.createRadialGradient(173,91,0,173,91,78);halo.addColorStop(0,'#c7fafd53');halo.addColorStop(1,'#71d1f000');c.fillStyle=halo;c.fillRect(90,12,165,155);
+ poly(c,core,'#bfeaf1');poly(c,[[174,36],[168,92],[132,79]],'#d8fbf8');poly(c,[[174,36],[203,66],[183,93]],'#8bd3ed');poly(c,[[132,79],[168,92],[168,155],[140,122]],'#4f96c1');poly(c,[[168,92],[183,93],[194,115],[168,155]],'#76bfd3');poly(c,[[183,93],[203,66],[194,115]],'#3d83b9');poly(c,[[168,92],[174,36],[183,93]],'#f2fff2');path(c,[[174,36],[168,92],[168,155]],'#effffa',1.3);path(c,[[132,79],[168,92],[203,66]],'#c8f5ff',1);
+ c.restore()
+}
+function drawTitleArt(now=0){
+ if(document.hidden)return;
+ if(!titleBackdrop)titleBackdrop=buildTitleBackdrop();
+ const canvas=$('titleCanvas'),ctx=canvas.getContext('2d');
+ if(titleMode==='home'&&!titleReduced.matches&&titleLastFrame)titleClock+=Math.min(50,Math.max(0,now-titleLastFrame));
+ titleLastFrame=now;titleDirty=false;
+ const t=titleReduced.matches||titleMode!=='home'?0:titleClock/1000;
+ ctx.clearRect(0,0,640,480);ctx.drawImage(titleBackdrop,0,0);ctx.save();ctx.scale(2,2);ctx.imageSmoothingEnabled=false;
+ const points=E.JOBS.map((j,i)=>{const outer=i<9,n=outer?9:8,k=outer?i:i-9,a=k/n*Math.PI*2+(outer?t/39:t/33)*Math.PI*2+(outer?0:.32);return {j,x:169+Math.cos(a)*(outer?127:88),y:102+Math.sin(a)*(outer?73:49),z:Math.sin(a)}});
+ const orbit=(p)=>{const size=22+(p.z+1)*2;detailedHero(ctx,p.j.id,p.x,p.y+size/2,size,false,.94,size*1.1)};
+ if(titleMode==='home'){
+ for(const [rx,ry,col] of [[127,73,'#d8b47776'],[88,49,'#9ae7ed66']]){ctx.beginPath();ctx.ellipse(169,102,rx,ry,0,0,Math.PI*2);ctx.strokeStyle=col;ctx.lineWidth=.7;ctx.stroke()}
+ points.filter(p=>p.z<0).sort((a,b)=>a.z-b.z).forEach(orbit)
+ }
+ titleCrystalDraw(ctx,Math.sin(t*Math.PI*2/5)*4);
+ if(titleMode==='home')points.filter(p=>p.z>=0).sort((a,b)=>a.z-b.z).forEach(orbit);
+ ctx.restore()
+}
+titleReduced.addEventListener('change',()=>{titleDirty=true});document.addEventListener('visibilitychange',()=>{titleLastFrame=0;titleDirty=true});renderTitle('home');drawTitleArt();requestAnimationFrame(draw);

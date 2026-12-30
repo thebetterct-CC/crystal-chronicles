@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "game_version": "0.40",
-  "purpose": "Private v0.40 Founding Jobs playtest; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
+  "game_version": "0.45-dev",
+  "purpose": "Private v0.45-dev Refined Horizons UI integration candidate; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
     "engine.js": "4edc9ac86b3a1d5f3529358c4eacd4278ef5a37d00c4e72d437ac255bf137c64",
     "jobs.js": "435ea37004e1596694ba34f4bb4921432a5049f8706966a3b297b34860bb3f86",

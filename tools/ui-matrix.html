@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Refined Horizons private responsive QA</title><style>body{font:16px system-ui;background:#111d35;color:#eee}iframe{border:1px solid #d7b675;display:block;background:#111d35}pre{white-space:pre-wrap}</style>
+<h1>Private responsive QA</h1><p id="progress">Running…</p><pre id="results"></pre><div id="stage"></div>
+<script>
+(async()=>{
+const sizes=[[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1440],[320,568],[360,800],[390,844],[430,932],[768,1024],[844,390],[1024,768]];
+const results=document.querySelector('#results'),progress=document.querySelector('#progress'),stage=document.querySelector('#stage');
+let passed=0,logs=[];
+const log=x=>{logs.push(x);results.textContent=logs.join('\n')};
+const check=(ok,msg)=>{if(!ok)throw Error(msg)};
+for(const [width,height] of sizes){
+ const label=width+'×'+height;progress.textContent='Testing '+label;
+ const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.src='index.html?private-qa='+width+'x'+height;stage.replaceChildren(frame);
+ try{
+ await new Promise((resolve,reject)=>{frame.addEventListener('load',resolve,{once:true});setTimeout(()=>reject(Error('load timeout')),12000)});
+ const w=frame.contentWindow,d=frame.contentDocument,E=w.EmberEngine;
+ const errors=[];w.addEventListener('error',e=>errors.push(e.message));w.confirm=()=>true;
+ const q=s=>d.querySelector(s),click=s=>{const el=q(s);check(el&&!el.disabled,'missing/disabled '+s);el.click();check(!errors.length,errors.join('; '))};
+ const overflow=name=>{const v=d.documentElement.clientWidth,sw=d.documentElement.scrollWidth;check(sw<=v+2,name+' horizontal overflow '+sw+' > '+v);check(!errors.length,name+' '+errors.join('; '))};
+ // Real rendering in CSS viewport; no real save reads/writes except harmless title slot display.
+ overflow('title');check(w.innerWidth===width,'viewport width mismatch');
+ const s=structuredClone(w.foundingTrial);
+ const hero=s.heroes[0];s.autoSell=false;s.autoEquip=false;
+ for(let i=0;i<30;i++)s.bag.push(E.generateGear(s.nextId++,hero.id,E.EQUIPMENT_SLOTS[i%7].id,10+i,'rare',hero.classId,()=>.65,i%13));
+ w.launchGame(s,null,false);overflow('Explore');
+ const nav=name=>{const b=q('.nav [data-tab='+name+']');if(w.getComputedStyle(b).display==='none'){click('#moreNav');click('#moreDialog [data-tab='+name+']')}else b.click();check(q('#'+name).classList.contains('active'),'navigation '+name);overflow(name)};
+ nav('party');click('#partyList [data-hero]');click('[data-hero-panel=abilities]');overflow('skill tree');
+ nav('armory');check(q('#armItems [data-arm-inspect]'),'gear visible');click('#armItems [data-arm-inspect]');
+ if(width<1280){check(q('#armDialog').open,'inspection sheet not open');overflow('inspection sheet');click('#armDialogClose')}
+ else check(q('#armInspectBody .arm-detail-title'),'inspector missing');
+ q('#armSearch').value='Dewfall';q('#armSearch').dispatchEvent(new w.Event('input',{bubbles:true}));overflow('search');
+ click('#armLayout');overflow('grid');click('#armLayout');q('#armSearch').value='';q('#armSearch').dispatchEvent(new w.Event('input',{bubbles:true}));
+ click('#armMulti');click('#armItems input[type=checkbox]:enabled');check(!q('#armSell').disabled,'selection not recognized');click('#armProtect');click('[data-arm-view=protected]');check(q('#armItems input:disabled'),'protected not excluded');overflow('protected');
+ click('#armMulti');click('[data-arm-view=sets]');check(q('#armSetIndex [data-arm-set]'),'set list missing');click('#armSetIndex [data-arm-set]');overflow('set filter');click('#armClear');click('#armPolicyToggle');overflow('loot policy');click('#armPolicyToggle');click('[data-arm-view=all]');click('#armMulti');click('#armItems input[type=checkbox]:enabled');click('#armSell');check(!errors.length,'sale failed');
+ nav('dungeons');nav('camp');nav('codex');nav('customize');nav('party');check(q('[data-hero-panel=abilities]').getAttribute('aria-pressed')==='true','party context lost');nav('armory');
+ click('#settings');check(q('#exportBtn').hidden&&q('#importBtn').hidden,'trial save operations exposed');overflow('settings');click('#returnTitleBtn');overflow('return title');
+ log(label+' PASS');passed++;
+ }catch(e){log(label+' FAIL: '+e.message)}
+}
+progress.textContent='Complete: '+passed+'/'+sizes.length+' viewport checks passed';stage.replaceChildren();
+})()
+</script>
