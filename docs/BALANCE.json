@@ -1,14 +1,15 @@
 {
   "schema_version": 1,
-  "game_version": "0.45",
-  "purpose": "v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
+  "game_version": "0.46-dev",
+  "purpose": "Private v0.46-dev COS-001 candidate; not published. Cosmetic pilot prices provisional; other gameplay values unchanged. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
-    "engine.js": "4edc9ac86b3a1d5f3529358c4eacd4278ef5a37d00c4e72d437ac255bf137c64",
+    "engine.js": "a53af36285007346027ee935b82ab3f5dcbca15ec76c7eb1c71335648234c6c1",
     "jobs.js": "435ea37004e1596694ba34f4bb4921432a5049f8706966a3b297b34860bb3f86",
     "paths.js": "1203a08efb77d5c8787b664929940dcd3463fecbd63ff865235df52cafae4233",
     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",
     "trades.js": "50036e99786c4484cbfc6723e696aa343f72752e821c30f70f15b0e545aaea4d",
-    "smith.js": "6d8afdf18b9e77bee739f4d3b1644375e9fc0f786001a2eeffe3834dbbc9b4aa"
+    "smith.js": "6d8afdf18b9e77bee739f4d3b1644375e9fc0f786001a2eeffe3834dbbc9b4aa",
+    "cosmetics.js": "c88566e79f944d0c00b6d82064ec7e696ee19f7336dba77ae163cf73c7de810c"
   },
   "tables": {
     "jobs": [
@@ -19070,61 +19071,224 @@
         "world": 1,
         "gold": 25000,
         "crystals": 100,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 2,
         "gold": 88135,
         "crystals": 140,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 3,
         "gold": 244284,
         "crystals": 180,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 4,
         "gold": 564094,
         "crystals": 220,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 5,
         "gold": 1178594,
         "crystals": 260,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 6,
         "gold": 2311519,
         "crystals": 300,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 7,
         "gold": 4339775,
         "crystals": 340,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 8,
         "gold": 7891452,
         "crystals": 380,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 9,
         "gold": 14003787,
         "crystals": 420,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
       },
       {
         "world": 10,
         "gold": 24376524,
         "crystals": 460,
-        "source": "dist/engine.js"
+        "world_shards": 1,
+        "source": "dist/engine.js; dist/cosmetics.js"
+      }
+    ],
+    "cosmetic_pilot": [
+      {
+        "id": "solar-vanguard",
+        "name": "Sunforged Vanguard",
+        "slot": "palette",
+        "job": "sword",
+        "price_shards": 1,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-arcanist",
+        "name": "Solar Arcanist",
+        "slot": "palette",
+        "job": "mage",
+        "price_shards": 1,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-wayfarer",
+        "name": "Dawnstrider Wayfarer",
+        "slot": "palette",
+        "job": "ranger",
+        "price_shards": 1,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-luminary",
+        "name": "Radiant Luminary",
+        "slot": "palette",
+        "job": "healer",
+        "price_shards": 1,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-crown",
+        "name": "Crown of Dawn",
+        "slot": "frame",
+        "job": null,
+        "price_shards": 2,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-standard",
+        "name": "Standard of the Sun",
+        "slot": "banner",
+        "job": null,
+        "price_shards": 2,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-halo",
+        "name": "Solar Halo",
+        "slot": "aura",
+        "job": null,
+        "price_shards": 5,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-embers",
+        "name": "Embers of Dawn",
+        "slot": "aura",
+        "job": null,
+        "price_shards": 5,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-dawnbringer",
+        "name": "Dawnbringer Vanguard",
+        "slot": "weapon",
+        "job": "sword",
+        "price_shards": 3,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-sunshard",
+        "name": "Sunshard",
+        "slot": "crystal",
+        "job": null,
+        "price_shards": 3,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-regalia",
+        "name": "Solar Regalia Vanguard",
+        "slot": "skin",
+        "job": "sword",
+        "price_shards": 5,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-sanctuary",
+        "name": "Golden Sanctuary",
+        "slot": "theme",
+        "job": null,
+        "price_shards": 10,
+        "collection": "solar-ascension",
+        "status": "private-pilot",
+        "source": "dist/cosmetics.js"
+      },
+      {
+        "id": "solar-phoenix",
+        "name": "Phoenix of the First Dawn",
+        "slot": "pet",
+        "job": null,
+        "price_shards": 0,
+        "collection": "solar-ascension",
+        "status": "collection-reward",
+        "source": "dist/cosmetics.js"
+      }
+    ],
+    "cosmetic_collections": [
+      {
+        "id": "solar-ascension",
+        "requires": [
+          "solar-vanguard",
+          "solar-arcanist",
+          "solar-wayfarer",
+          "solar-luminary",
+          "solar-crown",
+          "solar-standard",
+          "solar-halo",
+          "solar-embers",
+          "solar-dawnbringer",
+          "solar-sunshard",
+          "solar-regalia",
+          "solar-sanctuary"
+        ],
+        "reward": "solar-phoenix",
+        "source": "dist/cosmetics.js"
       }
     ],
     "guilds": [

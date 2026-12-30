@@ -50,7 +50,9 @@ tables.training_samples=levels.flatMap(level=>E.TRAININGS.flatMap(t=>[0,5,10,20,
 tables.blessings=E.BLESSINGS;
 tables.blessing_costs=E.BLESSINGS.flatMap(b=>seq(b.max,n=>({id:b.id,next_rank:n+1,crystals:E.blessingCost({bless:{[b.id]:n}},b.id),source:'dist/engine.js'})));
 tables.castle_tiers=E.CASTLE_TIERS;
-tables.world_rewards=seq(10,w=>({world:w+1,...E.worldShardReward(w),source:'dist/engine.js'}));
+tables.world_rewards=seq(10,w=>({world:w+1,...E.worldShardReward(w),world_shards:E.SHARDS_PER_WORLD,source:'dist/engine.js; dist/cosmetics.js'}));
+tables.cosmetic_pilot=E.COSMETIC_CATALOG.map(x=>({id:x.id,name:x.name,slot:x.slot,job:x.job,price_shards:x.price,collection:x.collection,status:x.status,source:'dist/cosmetics.js'}));
+tables.cosmetic_collections=E.COSMETIC_COLLECTIONS.map(x=>({...x,source:'dist/cosmetics.js'}));
 tables.guilds=T.names.map((name,i)=>({id:i,name,tool:T.tools[i],material:T.goods[i],project:T.projects[i],project_effect:T.effects[i],milestone_perk:T.perks[i],source:'dist/trades.js'}));
 tables.guild_levels=seq(99,i=>({level:i+1,total_xp:T.need(i+1),stage:T.gates.filter(n=>i+1>=n).length-1,source:'dist/trades.js'}));
 tables.guild_recipes=T.names.flatMap((name,i)=>['tool','project'].flatMap(type=>seq(15,n=>{
@@ -72,7 +74,7 @@ tables.constants=[
 ].map(([id,value,unit,source])=>({id,value,unit,source}));
 assert.equal(tables.jobs.length,17);assert.equal(tables.arts.length,51);assert.equal(tables.art_paths.length,117);assert.equal(tables.specializations.length,12);assert.equal(tables.specialization_nodes.length,84);assert.equal(tables.species.length,91);assert.equal(tables.dungeons.length,232);assert.equal(tables.guild_recipes.length,150);assert.equal(tables.building_costs.length,270);
 for(const rows of Object.values(tables))assert(rows.length>0&&rows.every(row=>row&&typeof row==='object'));
-const source_hashes=Object.fromEntries(['engine.js','jobs.js','paths.js','dominion.js','trades.js','smith.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'dist',f))).digest('hex')]));
-const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
+const source_hashes=Object.fromEntries(['engine.js','jobs.js','paths.js','dominion.js','trades.js','smith.js','cosmetics.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'dist',f))).digest('hex')]));
+const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'Private v0.46-dev COS-001 candidate; not published. Cosmetic pilot prices provisional; other gameplay values unchanged. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
 fs.writeFileSync(path.join(root,'docs/BALANCE.json'),JSON.stringify(db,null,2)+'\n');
 console.log(Object.entries(tables).map(([k,v])=>k+': '+v.length).join('\n'));
