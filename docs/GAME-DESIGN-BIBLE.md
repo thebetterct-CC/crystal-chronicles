@@ -196,3 +196,7 @@ TAL-004 constellation interface integrated atop CBT-003G; 17 jobs, 320 nodes, 25
 
 ## INT-001 Rest after battle (private)
 Player-initiated expedition hold after current battle (or immediately outside combat), preserving phase/timer, routes, rewards, and job restrictions. No free healing or expedition gains while held; Dominion continues; manually resume even after reload. See INT-001-REST-QA.md.
+
+## TRN-013A — private Ascension foundation (inactive)
+
+Owner approved TRN-012A–G and authorized only private TRN-013A. Against verified v0.50 `74949bea`, an inert catalog/validation module adds all 24 provisional Gift descriptors, canonical deed/Attunement/slot derivation, per-hero/per-job fixture contracts, tentative v2 discriminator and separately versioned encounter shape. Legacy v1 saves, all blessings and Attunement, economy, simulation, jobs, UI, and implemented numerical balance remain native and unchanged. No purchases, active conversion, Gift effects or UI; no B–F work or publication. 19 targeted foundation groups plus 17 existing native QA groups, three exact matched 8h legacy controls, all preexisting runtime assets identical except inert loader, regenerated 48 tables/2,260 rows byte-identical. See [TRN-013A QA](TRN-013A-QA.md). Proposed metadata is not implemented balance. Candidate is awaiting owner acceptance.

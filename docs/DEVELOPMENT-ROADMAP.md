@@ -130,3 +130,7 @@ Verified TAL-004 presentation + CBT-003G; 46/46 browser checks plus targeted and
 
 ## INT-001 Rest after battle (private follow-up)
 Approved owner feedback implemented and verified with targeted native and browser checks; device feedback pending. Not a live release.
+
+## TRN-012 / TRN-013 — Crystal Ascension (private v0.60 work)
+
+TRN-012A–G technical design owner-approved; TRN-013A foundation implemented privately and targeted QA passed against verified published v0.50 `74949bea`: 24-Gift immutable catalog, read-only deed/Attunement/slot/mastery derivation, strict prospective versioned fixture validators and actual MP-compatible inspection. No runtime effect, currency, save writer/format change or publish. [Implementation and QA evidence](TRN-013A-QA.md). Await owner acceptance before TRN-013B durable transactions and legacy conversion. C shared effects, D Sanctum, E economy/legacy calibration, F integrated QA remain gated. Keep release history and native Balance DB authoritative; no provisional numbers promoted.

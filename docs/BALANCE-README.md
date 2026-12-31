@@ -92,3 +92,7 @@ Regenerated exports match CBT-003G byte-for-byte (48 tables, 2,260 rows); no num
 
 ## INT-001 Rest
 Regenerated 48 tables / 2,260 rows; values identical to INT-001, engine source hash updated only. No balance tuning.
+
+## TRN-013A — inactive catalog, no implemented balance update
+
+Regenerated the published v0.50 native exports: both JSON and SQLite byte-identical, 48 tables / 2,260 rows, SQLite integrity ok. The 24 Gift curves, cost anchors and caps are provisional metadata in the detached Ascension catalog only, not implemented gameplay or tuning inputs. No numerical balance change, no legacy conversion, no release. See [TRN-013A QA](TRN-013A-QA.md).

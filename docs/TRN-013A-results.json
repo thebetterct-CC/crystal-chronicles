@@ -1,0 +1,69 @@
+{
+  "baseline": "74949bea9fb92800c12740b66b4eabfaa5b5cede",
+  "groups": [
+    "catalog: 24 canonical Gifts, 120 rank values and all approved curves",
+    "provisional price metadata, distinct crystal/gold totals and recursive immutability",
+    "fresh v1 saves, old blessing investments, and v2 downgrade isolation",
+    "canonical Touched: ignores totals, unlock, practice lookalikes and malformed clears",
+    "World 1 liberation gates require distinct true flags and all canonical clears",
+    "restoration thresholds corroborate full distinct worlds without world-generation side effects",
+    "every Aspect threshold below/at/above, five slots max and all-four-Radiant requirement",
+    "shared deed and personal rank and owned pattern gates are independent",
+    "four hero profiles, seventeen stable job loadouts, no duplicated ranks or automatic manifestations",
+    "ordinary MP eligibility including every v0.50 specialization, Phoenix Heat and Bloodreaver Blood",
+    "current-job inspection never activates a Gift, auto-equips or deletes other loadouts",
+    "mastery requires six rank-V Gifts plus Ascendant per Aspect; no cosmetic writes",
+    "candidate validators reject unknown versions, malformed IDs/ranks and owned-pattern violations",
+    "pending/converted contract, strict archive and safe money without active conversion",
+    "encounter snapshot, bound counters, barrier ownership, round and delayed recovery validation",
+    "pure read-only fixture calls and malformed JSON fail closed",
+    "browser UMD registration is inert and the module is loaded exactly once after the engine",
+    "every preexisting dist asset is byte-identical except one inert HTML script tag",
+    "native matched 8h simulations at legacy ranks 0/10/40, including Rest and 3-slot persistence"
+  ],
+  "passed": 19,
+  "failed": 0,
+  "activation": false,
+  "conversion": false,
+  "native_targeted": {
+    "test-int001-rest.cjs": 8,
+    "test-combat-clock.cjs": 1,
+    "test-cbt003g-lifecycle.cjs": 8
+  },
+  "native_log": [
+    "== test-int001-rest.cjs ==",
+    "PASS immediate hold and explicit resume in all 7 non-combat phases; no extra rewards, recovery, or RNG",
+    "PASS native victory matches exact unrequested outcome; 8h hold preserves expedition and rewards",
+    "PASS pending/held save roundtrip, slot isolation, offline/online exact parity",
+    "PASS cancel queued request restores exact ordinary simulation",
+    "PASS real native Harvest route and cleared room preserved; resume continues farming",
+    "PASS normal retreat/stall survives hold and recovery resumes",
+    "PASS actual specialization lock, contextual control, purchase and job book persistence while resting",
+    "PASS Explore control, common dispatcher and elapsed-time anchor",
+    "== test-combat-clock.cjs ==",
+    "PASS clock, partial round, migration, invalid clock, 8h parity, three slot backups",
+    "== test-cbt003g-lifecycle.cjs ==",
+    "PASS background transition retains pre-hide and fractional seconds",
+    "PASS repeated sub-second reload and save anchors",
+    "PASS visible pagehide persistence",
+    "PASS hidden pagehide does not double-credit",
+    "PASS long foreground timer catch-up preserves remainder",
+    "PASS 8h cap discards excess; exact native state before and after normal pagehide/reload",
+    "PASS abrupt process-loss recovery credits the unsaved second once",
+    "PASS backward wall-clock correction"
+  ],
+  "balance": {
+    "tables": 48,
+    "rows": 2260,
+    "json_sha256": "fec07c96d8d9b720cf741aa74f025490df4db9c4f09e4762bc0470d70219339f",
+    "sqlite_sha256": "260961dcf9259b7c2e9268890d85d611adf82da8a7c12ab9c2c79fc176a81967",
+    "exact_baseline_bytes": true,
+    "integrity": "ok"
+  },
+  "scope": {
+    "browser": "VM loader only; no visual/device interaction",
+    "full_campaign_regression": "not rerun; targeted scope and native byte equality",
+    "released": false,
+    "TRN-013B": "not started"
+  }
+}
