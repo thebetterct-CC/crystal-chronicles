@@ -1,4 +1,5 @@
 'use strict';
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const arts=Object.values(E.ARCANIST).map(x=>x.art);
@@ -32,23 +33,23 @@ for(const branch of Object.keys(E.ARCANIST)){
  const bad=E.initial();delete bad.arcanistVersion;bad.heroes[0].artPaths={starfire:[3,3,1]};E.migrate(bad);assert(bad.heroes[0].arcanistMigrationWarning);assert.deepEqual(bad.heroes[0].artPaths.starfire,[3,3,1]);
 }
 {
- const s=fight(setup('astralist'),6),h=s.heroes[0];mute(s);only(h,'starfire');v(s).resonance=100;const o=E.tick(s,()=>.5);assert(o.used.includes('Starfire'));assert.equal(v(s).capReady,13);assert(o.events.some(e=>e.skill==='Supernova'));assert(v(s).gained<=30);assert(v(s).resonance<=100);assert(E.valid(s));
- const solo=fight(setup('astralist'),1),a=solo.heroes[0];mute(solo);only(a,'starfire');v(solo).resonance=100;E.tick(solo,()=>.5);assert.equal(v(solo).resonance,100);assert.equal(v(solo).capReady,0);
+ const s=fight(setup('astralist'),6),h=s.heroes[0];mute(s);only(h,'starfire');v(s).resonance=100;const o=roundTick(s,()=>.5);assert(o.used.includes('Starfire'));assert.equal(v(s).capReady,13);assert(o.events.some(e=>e.skill==='Supernova'));assert(v(s).gained<=30);assert(v(s).resonance<=100);assert(E.valid(s));
+ const solo=fight(setup('astralist'),1),a=solo.heroes[0];mute(solo);only(a,'starfire');v(solo).resonance=100;roundTick(solo,()=>.5);assert.equal(v(solo).resonance,100);assert.equal(v(solo).capReady,0);
 }
 {
- const s=fight(setup('chronomancer'),3),h=s.heroes[0];mute(s);only(h,'frostbind');v(s).resonance=100;const o=E.tick(s,()=>.5);assert(o.used.includes('Frostbind'));assert.equal(v(s).capReady,13);assert.equal(s.combat.arcanistMetrics[h.id].delaysApplied,3);assert.equal(s.combat.arcanistMetrics[h.id].delaysTriggered,3);assert(s.combat.enemies.every(e=>e.temporalResist===9&&e.attackCount===0));assert(E.valid(s));
- const saved=clone(s);E.migrate(saved);assert.deepEqual(E.tick(s,rng(11)),E.tick(saved,rng(11)));assert.deepEqual(saved,s);
+ const s=fight(setup('chronomancer'),3),h=s.heroes[0];mute(s);only(h,'frostbind');v(s).resonance=100;const o=roundTick(s,()=>.5);assert(o.used.includes('Frostbind'));assert.equal(v(s).capReady,13);assert.equal(s.combat.arcanistMetrics[h.id].delaysApplied,3);assert.equal(s.combat.arcanistMetrics[h.id].delaysTriggered,3);assert(s.combat.enemies.every(e=>e.temporalResist===9&&e.attackCount===0));assert(E.valid(s));
+ const saved=clone(s);E.migrate(saved);assert.deepEqual(roundTick(s,rng(11)),roundTick(saved,rng(11)));assert.deepEqual(saved,s);
 }
 {
- const s=fight(setup('spellweaver')),h=s.heroes[0],a=s.combat.party[0];mute(s);only(h,'rift_bolt');v(s).resonance=100;v(s).threads={starfire:12,frostbind:12};const o=E.tick(s,()=>.5);assert(o.used.includes('Rift Bolt'));assert.equal(v(s).capReady,13);assert.equal(v(s).overflow,6);assert.deepEqual(v(s).threads,{});assert.equal(s.combat.arcanistMetrics[h.id].dualWeaves,1);assert(E.valid(s));assert.equal(E.mpCost(h,'starfire',a,s.round),E.MP_COST.starfire-6);
- only(h,'starfire');a.cooldowns.starfire=0;E.tick(s,()=>.5);assert(v(s).threads.starfire);const t=v(s).threads.starfire;assert.equal(E.mpCost(h,'starfire',a,s.round),E.MP_COST.starfire);a.cooldowns.starfire=0;E.tick(s,()=>.5);assert.equal(v(s).threads.starfire,t);assert(E.setAbilityAuto(s,h.id,'starfire',false));assert(!v(s).threads.starfire);
+ const s=fight(setup('spellweaver')),h=s.heroes[0],a=s.combat.party[0];mute(s);only(h,'rift_bolt');v(s).resonance=100;v(s).threads={starfire:12,frostbind:12};const o=roundTick(s,()=>.5);assert(o.used.includes('Rift Bolt'));assert.equal(v(s).capReady,13);assert.equal(v(s).overflow,6);assert.deepEqual(v(s).threads,{});assert.equal(s.combat.arcanistMetrics[h.id].dualWeaves,1);assert(E.valid(s));assert.equal(E.mpCost(h,'starfire',a,s.round),E.MP_COST.starfire-6);
+ only(h,'starfire');a.cooldowns.starfire=0;roundTick(s,()=>.5);assert(v(s).threads.starfire);const t=v(s).threads.starfire;assert.equal(E.mpCost(h,'starfire',a,s.round),E.MP_COST.starfire);a.cooldowns.starfire=0;roundTick(s,()=>.5);assert.equal(v(s).threads.starfire,t);assert(E.setAbilityAuto(s,h.id,'starfire',false));assert(!v(s).threads.starfire);
 }
 for(const branch of Object.keys(E.ARCANIST))for(const rank of [2,14,32,42,60,75,99])for(const gear of [false,true]){
  const s=setup(branch,rank),h=s.heroes[0],rand=rng(rank+314);
  if(gear)for(const slot of E.EQUIPMENT_SLOTS){const g=E.fieldGear(s,h,slot.id,30,'rare',rand);if(g)h.gear[slot.id]=g}
  fight(s,rank%2?4:1,{boss:rank%2===0,atk:20});
- for(let t=0;t<36;t++){E.tick(s,rand);assert(E.valid(s));const q=s.combat.party[0].arcanist;if(q){assert(q.resonance>=0&&q.resonance<=100);assert(q.gained<=30)}}
- const save=clone(s);E.migrate(save);assert.deepEqual(E.tick(s,rng(rank)),E.tick(save,rng(rank)));assert.deepEqual(s,save);
+ for(let t=0;t<36;t++){roundTick(s,rand);assert(E.valid(s));const q=s.combat.party[0].arcanist;if(q){assert(q.resonance>=0&&q.resonance<=100);assert(q.gained<=30)}}
+ const save=clone(s);E.migrate(save);assert.deepEqual(roundTick(s,rng(rank)),roundTick(save,rng(rank)));assert.deepEqual(s,save);
 }
 console.log('Arcanist: 21 nodes, 42 rank/gear scenarios, exclusivity, queues, active/archived migration, isolated Starfire, three-target delay, dual thread capstone, costs, toggle and deterministic replay passed.');
 
@@ -58,7 +59,7 @@ for(const branch of Object.keys(E.ARCANIST)){
  for(const slot of E.EQUIPMENT_SLOTS.slice(0,4))h.gear[slot.id]=E.generateGear(s.nextId++,h.id,slot.id,30,'rare','mage',random,1);
  fight(s,8);mute(s);only(h,'starfire');h.mp=E.MP_COST.starfire;v(s).resonance=100;
  for(const e of s.combat.enemies)e.mark=10;
- const o=E.tick(s,()=>.5);assert(o.used.includes('Starfire'));assert.equal(s.combat.arcanistMetrics[h.id].gearMP,6);assert(E.valid(s));
+ const o=roundTick(s,()=>.5);assert(o.used.includes('Starfire'));assert.equal(s.combat.arcanistMetrics[h.id].gearMP,6);assert(E.valid(s));
 }
 // Temporal lock is target-shared across four independent Chronomancers.
 {
@@ -70,14 +71,14 @@ for(const branch of Object.keys(E.ARCANIST)){
  }
  fight(s,1,{boss:true,atk:20});for(let i=0;i<4;i++){only(s.heroes[i],'frostbind');v(s,i).resonance=100}
  const e=s.combat.enemies[0];let last=-99,delays=0;
- for(let t=0;t<60;t++){const q=E.tick(s,()=>.5);for(const event of q.events.filter(x=>x.skill==='Delayed attack')){assert(s.round-last>=12);last=s.round;delays++;assert.equal(event.to,e.id)}assert(E.valid(s))}
+ for(let t=0;t<60;t++){const q=roundTick(s,()=>.5);for(const event of q.events.filter(x=>x.skill==='Delayed attack')){assert(s.round-last>=12);last=s.round;delays++;assert.equal(event.to,e.id)}assert(E.valid(s))}
  assert(delays>0&&delays<=5);
 }
 // True save-slot write/read and 8-hour offline parity; same seeded RNG and durable session state.
 {
  const Saves=require('./dist/saves'),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
  for(const [i,branch] of Object.keys(E.ARCANIST).entries()){
-  const s=fight(setup(branch),4,{atk:20});v(s).resonance=100;E.tick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
+  const s=fight(setup(branch),4,{atk:20});v(s).resonance=100;roundTick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
   const a=Saves.read(storage,i+1),b=Saves.read(storage,i+1);assert.deepEqual(a,b);
   const ra=rng(123+i),rb=rng(123+i),originalRandom=Math.random;Math.random=ra;const out=E.simulate(a,28800,ra);const before=b.totalKills;Math.random=rb;
   for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=originalRandom;

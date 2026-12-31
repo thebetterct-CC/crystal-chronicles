@@ -1,0 +1,207 @@
+/* TAL-002 — crystal chart, scoped to the Vanguard pilot. */
+.cc-constellation{min-width:0;--cc-muted:#aebacd;--cc-gold:#e6bc71;color:#e9e5df;overflow:visible}
+.cc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.cc-top h2{font-size:1.5rem;margin:0 0 3px;letter-spacing:.02em;color:#f2e3c5}
+.cc-top p{margin:0;color:var(--cc-muted);font-size:.84rem}
+.cc-points{padding:8px 14px;border:1px solid #a98d526b;border-radius:9px;background:linear-gradient(145deg,#322c27,#192239);text-align:center;white-space:nowrap}
+.cc-points strong{display:block;color:#f7d792;font-size:1.65rem;line-height:1.05}
+.cc-points span{font-size:.7rem;color:#e4d8bd}
+.cc-constellation .master19{margin:0 0 12px}
+.cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 9px}
+.cc-sectors,.cc-viewcontrols{display:flex;gap:5px;flex-wrap:wrap}
+.cc-sectors .cc-sector{border-color:color-mix(in srgb,var(--branch-color) 38%,transparent);color:var(--branch-color);font-size:.76rem}
+.cc-sectors .cc-sector.chosen{background:color-mix(in srgb,var(--branch-color) 16%,#122039);border-color:var(--branch-color)}
+.cc-viewcontrols button{min-width:34px;font-size:.8rem}
+.cc-viewcontrols [aria-pressed=true]{border-color:#dfc48b;color:#f5d998;background:#394052}
+.cc-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px, min(30%,300px));align-items:start;gap:10px;min-width:0}
+.cc-map{min-width:0;border:1px solid #887c5c6b;border-radius:12px;background:#0c1423;overflow:hidden}
+.cc-viewport{height:clamp(420px,60vh,680px);position:relative;overflow:hidden;touch-action:none;cursor:grab;isolation:isolate;background:radial-gradient(ellipse at 50% 50%,#263f55 0%,#152335 43%,#090f1d 86%)}
+.cc-viewport:active{cursor:grabbing}
+.cc-viewport:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#d3d2cf55 0 1px,transparent 1.4px),radial-gradient(circle,#abc9e645 0 .7px,transparent 1.2px);background-size:83px 79px,37px 43px;background-position:17px 9px,0 0;opacity:.42}
+.cc-viewport:after{content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid #c8aa6630;border-radius:8px}
+.cc-stage{position:absolute;width:900px;height:790px;transform-origin:0 0;will-change:transform;max-width:none}
+.cc-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cc-sector-label{font-size:23px;font-family:Georgia,serif;letter-spacing:1.5px;text-transform:uppercase;opacity:.87;paint-order:stroke;stroke:#0e1628;stroke-width:5px;stroke-linejoin:round}
+.cc-constellation button.cc-node{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;width:var(--node-size);height:var(--node-size);min-width:0;min-height:0;max-width:none;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid color-mix(in srgb,var(--node-color) 48%,#344456);background:radial-gradient(circle at 40% 30%,#303c4e,#141c2a 75%);color:#9da9be;box-shadow:0 2px 6px #0008,inset 0 0 0 4px #101b2599;cursor:pointer;overflow:visible;line-height:1;text-shadow:none}
+.cc-constellation button.cc-art{border-radius:20%;transform:translate(-50%,-50%) rotate(45deg);width:calc(var(--node-size)*.77);height:calc(var(--node-size)*.77)}
+.cc-art>span{transform:rotate(-45deg)}
+.cc-node-symbol{font-family:system-ui,sans-serif;font-size:24px;line-height:1}
+.cc-node-rank{font:600 11px/1.1 system-ui,sans-serif}
+.cc-art .cc-node-rank{font-size:12px}
+.cc-instinct .cc-node-symbol,.cc-capstone .cc-node-symbol{font-size:37px}
+.cc-root .cc-node-symbol{font-size:29px}
+.cc-constellation button.cc-root{border-width:3px}
+.cc-constellation button.cc-capstone{border:3px double color-mix(in srgb,var(--node-color) 66%,#556579);box-shadow:0 0 0 5px #141e31,0 0 0 6px color-mix(in srgb,var(--node-color) 22%,transparent)}
+.cc-constellation button.cc-invested,.cc-constellation button.cc-mastered{border-color:var(--node-color);background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--node-color) 48%,#2b344b),#172134 80%);color:#fff2d1;box-shadow:0 0 17px color-mix(in srgb,var(--node-color) 36%,transparent),inset 0 0 0 3px #f1dc9828}
+.cc-constellation button.cc-mastered{border-style:double;border-width:4px}
+.cc-constellation button.cc-available,.cc-constellation button.cc-actionable{border-color:var(--node-color)}
+.cc-constellation button.cc-available{color:var(--node-color);box-shadow:0 0 0 4px color-mix(in srgb,var(--node-color) 17%,transparent)}
+.cc-constellation button.cc-unfunded{border-style:dotted}
+.cc-constellation button.cc-locked{border-style:dashed}
+.cc-constellation button.cc-node:hover,.cc-constellation button.cc-node:focus-visible,.cc-constellation button.cc-node[aria-pressed=true]{outline:3px solid #f5e5c1;outline-offset:5px;z-index:2;color:#fff}
+.cc-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 10px;font-size:.7rem;color:var(--cc-muted);border-top:1px solid #8d80533a}
+.cc-legend>span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.cc-dot{width:10px;height:10px;border:1px solid #9b8b69;border-radius:50%;display:inline-block}
+.cc-dot.unlocked{background:#efc477}.cc-dot.ready{border:2px solid #efc477}.cc-dot.locked{border:1px dashed #8291a3}
+.cc-hint{margin-left:auto}
+.cc-inspector{min-width:0;padding:16px;border:1px solid #9b8b685c;border-radius:12px;background:linear-gradient(150deg,#24334a,#121c30 76%);min-height:230px}
+.cc-inspector-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.cc-inspector-symbol{font-size:29px;display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--node-color);border-radius:9px;color:var(--node-color);background:#0f1b2e}
+.cc-inspector .cc-dismiss{padding:0 10px;font-size:1.4rem}
+.cc-eyebrow{font-size:.72rem;color:#e2c087;letter-spacing:.05em;text-transform:uppercase}
+.cc-inspector h3{font-size:1.25rem;line-height:1.25;color:#f6e6c5;margin:7px 0 13px;overflow-wrap:break-word}
+.cc-rankline{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--cc-muted);font-size:.77rem;border-bottom:1px solid #9a8e6944;padding-bottom:9px}
+.cc-green{color:#a6e2bf}
+.cc-effect{font-size:.91rem;line-height:1.6;margin:12px 0;color:#eee8dc}
+.cc-trigger,.cc-art-meta{font-size:.78rem;line-height:1.5;color:var(--cc-muted);margin:8px 0}
+.cc-next{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.8rem;color:var(--cc-muted);border-top:1px solid #9a8e6933;padding:9px 0}
+.cc-next strong{color:#f1e0b9}
+.cc-purchase{margin-top:8px}
+.cc-live{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cc-mastered-note{color:#efd18d;padding:10px 0;font-weight:600}
+.cc-empty{text-align:center;padding:17px 4px;color:var(--cc-muted)}
+.cc-empty>span{font-size:3rem;color:#e5c48a}
+.cc-empty h3{font-size:1.02rem;margin:8px 0}.cc-empty p{font-size:.83rem;line-height:1.6}
+.cc-resolve{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:.77rem;color:var(--cc-muted);padding:9px 0}
+.cc-resolve [data-vanguard-resolve]{color:#f0d5a1;font-weight:600}
+.cc-manage{border-top:1px solid #a795714d;padding:9px 0;color:#dfd1af;font-size:.83rem}
+.cc-manage summary{cursor:pointer;min-height:32px}
+.cc-manage div{padding-top:6px;display:flex;gap:7px;flex-wrap:wrap}
+.cc-manage p{flex-basis:100%;margin:0;color:var(--cc-muted)}
+.cc-map.cc-list-mode .cc-viewport,.cc-map.cc-list-mode .cc-legend{display:none}
+.cc-list{padding:10px;max-height:650px;overflow:auto}
+.cc-list-group h4{margin:12px 0 6px;font-size:.86rem}
+.cc-constellation .cc-list-node{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;padding:7px 10px;margin-bottom:4px;border-radius:6px;border:1px solid #8595b33b;background:#18273d}
+.cc-list-node>span:nth-child(2){flex:1;min-width:0}
+.cc-list-node strong,.cc-list-node small{display:block;line-height:1.3}
+.cc-list-node small{font-size:.72rem;color:var(--cc-muted)}
+.cc-list-node b{color:#d9c59d;white-space:nowrap;font-size:.8rem}
+.cc-constellation .cc-list-node[aria-pressed=true]{border-color:#edcf93;background:#2f3b4b}
+@media(max-width:1000px){.cc-workspace{grid-template-columns:minmax(0,1fr) minmax(200px,30%)}.cc-inspector{padding:12px}.cc-viewport{height:clamp(420px,57vh,590px)}}
+@media(max-width:720px){.cc-workspace{grid-template-columns:minmax(0,1fr)}.cc-viewport{height:clamp(330px,54vh,510px)}.cc-inspector{min-height:unset}.cc-empty{padding:3px}.cc-empty>span{display:none}.cc-top h2{font-size:1.25rem}.cc-points{padding:7px 10px}.cc-toolbar{gap:5px}.cc-sectors{flex:1}.cc-sectors button{flex:1}.cc-viewcontrols{width:100%}.cc-viewcontrols button{flex:1}.cc-hint{margin-left:0}.cc-sector-label{font-size:24px}.cc-list{max-height:430px}.cc-resolve{font-size:.73rem}}
+@media(prefers-reduced-motion:reduce){.cc-constellation *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.cc-constellation.panel{padding:12px}
+@media(max-width:720px){.cc-constellation.panel{padding:8px}}
+.cc-is-list .cc-viewcontrols [data-cc-zoom],.cc-is-list .cc-viewcontrols [data-cc-fit]{display:none}
+
+/* TAL-003: responsive presentation, scoped to the private Vanguard pilot. */
+.cc-constellation{--cc-muted:#c0cad9;--cc-gold:#eac88b}
+.cc-toolbar{align-items:stretch;gap:8px}
+.cc-sectors .cc-sector{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;min-height:44px;padding:6px 10px;font-size:.84rem;font-weight:700;line-height:1.15;position:relative}
+.cc-sector small{font:600 .7rem/1.15 system-ui;color:#eee0c2}
+.cc-sectors .cc-sector[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--branch-color);background:color-mix(in srgb,var(--branch-color) 21%,#14243a)}
+.cc-sectors .cc-sector:focus-visible,.cc-constellation button:focus-visible{outline:2px solid #f3e4bc;outline-offset:2px}
+.cc-viewcontrols{align-items:center}
+.cc-viewcontrols button{min-width:44px;min-height:44px;white-space:nowrap}
+.cc-map{background:#0a1321;border-color:#a28b6477}
+.cc-map-hint{padding:9px 10px 7px;margin:0;font:.79rem/1.4 system-ui,sans-serif;color:#d1dbeb;text-align:center;background:#0c1726;border-top:1px solid #8d80533a}
+.cc-map.cc-list-mode .cc-map-hint{display:none}
+.cc-legend{justify-content:center;gap:12px;padding:7px 10px;font-size:.76rem;background:#0e1a2b}
+.cc-inspector-dock{min-width:0}
+.cc-viewport{overscroll-behavior:contain;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 48%,#284258 0%,#152637 43%,#080f1b 90%)}
+.cc-viewport:focus-visible{outline:2px solid #f3e4bc;outline-offset:-4px}
+.cc-viewport:before{opacity:.68}
+.cc-node-rank{font:700 13px/1.1 system-ui,sans-serif}
+.cc-node-symbol{font-family:system-ui,sans-serif}
+.cc-constellation button.cc-art{border-radius:24%;width:var(--node-size);height:var(--node-size);transform:translate(-50%,-50%)}
+.cc-art>span{transform:none}
+.cc-constellation button.cc-art:before{content:"";position:absolute;inset:7px;transform:rotate(45deg) scale(.78);border:1px solid currentColor;opacity:.35;pointer-events:none}
+.cc-constellation button.cc-node.cc-actionable:not(.cc-mastered){color:#f4e9cf}
+.cc-constellation button.cc-node.cc-available{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--node-color) 22%,#25364b),#121e30 80%)}
+.cc-constellation button.cc-node.cc-locked{color:#94a5be;border-color:color-mix(in srgb,var(--node-color) 52%,#536278)}
+.cc-constellation button.cc-node.cc-unfunded{color:#c2c8d5}
+.cc-constellation button.cc-node[aria-pressed=true]{outline:3px solid #fff0c4;outline-offset:4px}
+.cc-detail-header{display:flex;align-items:center;gap:9px;margin:0 0 10px}
+.cc-detail-heading{flex:1;min-width:0}
+.cc-inspector .cc-detail-heading h3{margin:4px 0 0;font-size:1.12rem;line-height:1.2;overflow-wrap:anywhere}
+.cc-inspector-symbol{flex:0 0 42px;width:42px;height:42px;font-size:25px}
+.cc-inspector .cc-dismiss{flex:0 0 44px;width:44px;min-height:44px;font-size:1.5rem;line-height:1}
+.cc-detail-scroll:focus-visible{outline:2px solid #f2e0b7;outline-offset:2px;border-radius:4px}
+.cc-detail-actions{padding-top:9px}
+.cc-detail-balance{display:flex;justify-content:space-between;align-items:center;color:var(--cc-muted);font-size:.8rem}
+.cc-detail-balance strong{color:#f9d997;font-size:1.11rem;font-variant-numeric:tabular-nums}
+.cc-detail-actions .cc-purchase{font-size:.94rem;min-height:48px;margin-top:6px}
+.cc-detail-actions .cc-purchase:disabled{opacity:.57}
+.cc-detail-actions .cc-mastered-note{padding:7px 0 0}
+.cc-manage summary{min-height:44px;display:flex;align-items:center;gap:7px}
+.cc-manage summary:before{content:"▸";color:#dcca9c}
+.cc-manage[open] summary:before{content:"▾"}
+.cc-list{overscroll-behavior:contain;scrollbar-gutter:stable}
+.cc-constellation .cc-list-node{min-height:52px}
+.cc-constellation .cc-list-node small{font-size:.79rem}
+.cc-constellation .cc-list-node strong{font-size:.89rem}
+.cc-constellation .cc-list-node b{font-size:.85rem}
+.cc-compact .cc-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.cc-compact .cc-sectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.cc-compact .cc-sector{min-width:0;min-height:46px;padding:5px 3px;font-size:.82rem;overflow-wrap:normal}
+.cc-compact .cc-viewcontrols{display:grid;grid-template-columns:44px 44px minmax(76px,1fr) minmax(60px,1fr);width:100%;gap:5px}
+.cc-compact.cc-is-list .cc-viewcontrols{display:flex;justify-content:flex-end}
+.cc-compact.cc-is-list .cc-viewcontrols [data-cc-list]{flex:0 0 auto;min-width:92px}
+.cc-compact .cc-workspace{grid-template-columns:minmax(0,1fr)}
+.cc-compact .cc-inspector-dock{display:none}
+.cc-compact .cc-viewport{height:clamp(265px,48dvh,470px)}
+.cc-compact.cc-overview .cc-node-rank{display:none}
+.cc-compact.cc-overview .cc-node{pointer-events:none}
+.cc-compact.cc-overview .cc-sector-label{font-size:27px;letter-spacing:.5px}
+.cc-compact.cc-overview .cc-viewport{cursor:default}
+.cc-compact .cc-map-hint{min-height:38px}
+.cc-compact .cc-list{max-height:clamp(260px,54dvh,560px)}
+.cc-compact .cc-top{gap:7px;margin-bottom:8px}
+.cc-compact .cc-top h2{font-size:1.23rem}
+.cc-compact .cc-top p{font-size:.81rem;line-height:1.3}
+.cc-compact .cc-points{padding:7px 10px}
+.cc-compact .cc-points strong{font-size:1.55rem}
+.cc-compact .cc-points span{font-size:.73rem}
+.cc-compact .master19{margin-bottom:8px;padding:9px}
+.cc-compact .master19 small,.cc-compact .master19 span{font-size:.76rem}
+.cc-compact .cc-manage button{min-height:44px}
+.cc-compact .cc-resolve{font-size:.78rem}
+.cc-constellation dialog.cc-sheet{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,580px);max-width:100%;max-height:min(88dvh,690px);padding:0;border:1px solid #b29969;border-bottom:0;border-radius:18px 18px 0 0;background:linear-gradient(150deg,#243650,#111e33 72%);color:#ece8df;overflow:hidden;box-shadow:0 -12px 45px #020611b3}
+.cc-constellation dialog.cc-sheet[open]{display:flex;flex-direction:column}
+.cc-constellation dialog.cc-sheet::backdrop{background:#030714a8;backdrop-filter:blur(2px)}
+.cc-sheet .cc-inspector{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:inherit;padding:0;border:0;border-radius:0;background:none;overflow:hidden}
+.cc-sheet .cc-detail-header{flex:0 0 auto;align-items:center;gap:10px;padding:14px 14px 10px;margin:0;border-bottom:1px solid #8e7b5a55}
+.cc-sheet .cc-inspector-symbol{width:48px;height:48px;flex-basis:48px}
+.cc-sheet .cc-detail-heading h3{font-size:1.2rem}
+.cc-sheet .cc-eyebrow{font-size:.74rem;line-height:1.25}
+.cc-sheet .cc-detail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 15px 12px;scrollbar-gutter:stable}
+.cc-sheet .cc-detail-scroll:focus-visible{outline-offset:-2px}
+.cc-sheet .cc-rankline{font-size:.86rem}
+.cc-sheet .cc-effect{font-size:1rem;line-height:1.5;margin:12px 0}
+.cc-sheet .cc-trigger,.cc-sheet .cc-art-meta{font-size:.88rem}
+.cc-sheet .cc-next{font-size:.88rem}
+.cc-sheet .cc-live .ability-toggle{min-height:44px}
+.cc-sheet .cc-detail-actions{flex:0 0 auto;padding:9px 14px calc(13px + env(safe-area-inset-bottom));background:#132137;border-top:1px solid #8e7b5a55}
+body:has(.cc-sheet[open]){overflow:hidden}
+@media(max-width:760px), (max-height:500px) and (max-width:1024px){
+  .cc-constellation.panel{padding:8px}
+  #heroDetail:has(.cc-constellation) .character-top{margin-bottom:7px}
+  #heroDetail:has(.cc-constellation) .character-header{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px}
+  #heroDetail:has(.cc-constellation) .character-info{gap:7px}
+  #heroDetail:has(.cc-constellation) .character-info .portrait{width:34px;height:34px}
+  #heroDetail:has(.cc-constellation) .character-info h2{font-size:1.05rem}
+  #heroDetail:has(.cc-constellation) .character-job{font-size:.75rem;margin-top:2px}
+  #heroDetail:has(.cc-constellation) .character-vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
+  #heroDetail:has(.cc-constellation) .character-vitals .vital-line{grid-row:1;display:flex;flex-wrap:wrap;column-gap:4px;row-gap:0;font-size:.68rem;line-height:1.3}
+  #heroDetail:has(.cc-constellation) .character-vitals .vital-line:nth-child(1),#heroDetail:has(.cc-constellation) #profileHPMeter{grid-column:1}
+  #heroDetail:has(.cc-constellation) .character-vitals .vital-line:nth-child(3),#heroDetail:has(.cc-constellation) #profileMPMeter{grid-column:2}
+  #heroDetail:has(.cc-constellation) .character-vitals .vital-line:nth-child(5),#heroDetail:has(.cc-constellation) #profileXPMeter{grid-column:3}
+  #heroDetail:has(.cc-constellation) .character-vitals .meter{margin:3px 0}
+  #heroDetail:has(.cc-constellation) .character-tabs{margin:7px 0}
+}
+@media(max-width:430px){.cc-compact .cc-sectors{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-compact .cc-sector{min-height:44px;flex-direction:row;font-size:.84rem}}
+@media(max-height:440px){.cc-constellation dialog.cc-sheet{max-height:calc(100dvh - 6px)}.cc-sheet .cc-detail-header{padding:6px 12px}.cc-sheet .cc-detail-actions{padding:6px 12px calc(7px + env(safe-area-inset-bottom))}.cc-sheet .cc-inspector-symbol{width:36px;height:36px;flex-basis:36px}.cc-sheet .cc-detail-heading h3{font-size:1.04rem}.cc-sheet .cc-detail-scroll{padding:6px 12px}}
+
+/* TAL-004: the same constellation grammar across all jobs and both progression types. */
+.cc-constellation button.cc-finisher{border:3px double color-mix(in srgb,var(--node-color) 66%,#556579);box-shadow:0 0 0 5px #141e31,0 0 0 6px color-mix(in srgb,var(--node-color) 22%,transparent)}
+.cc-finisher .cc-node-symbol{font-size:37px}
+.cc-sectors .cc-sector>span{min-width:0;overflow-wrap:anywhere;text-align:center}
+.cc-compact .cc-sector{white-space:normal}
+.cc-resolve [data-grave-status]{color:#f0d5a1;font-weight:600}
+.cc-resolve .arc-meter{flex:1 0 100%;width:100%;min-width:0}
+.cc-resolve .arc-hint{flex:1 0 100%;line-height:1.4}
+.cc-next strong{min-width:0;text-align:right;overflow-wrap:anywhere}
+@media(max-width:560px){.cc-compact .cc-sectors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Expedition hold: shared Explore and constellation controls. */
+.expedition-rest-control{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0;min-width:0}.expedition-rest-control span{font-size:.85rem;color:#dfd4bd;flex:1;min-width:0}.expedition-rest-control span:empty{display:none}.expedition-rest-control button{min-height:44px;max-width:100%;white-space:normal}.cc-detail-actions .expedition-rest-control{margin:8px 0 0;grid-column:1/-1;width:100%}

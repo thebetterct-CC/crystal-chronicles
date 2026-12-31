@@ -1,5 +1,33 @@
 # Crystal Chronicles — The Shattered Dawn
 
+## v0.50 Combat & Progression — owner-authorized release candidate (2026-12-31)
+
+Promote verified INT-001 Rest checkpoint ecfe531d376cd4004b3534440d9077e4eab49b85 (tree 3c15f723631ee668220acabbbe8d102db7544800) on the existing published v0.46 source e1e0dab80dd6e534cad9d80d5775241821650884. The cumulative Rest patch applied to the exact live baseline and reconstructed that tree. Only release labels, generated balance version metadata and documentation changed; 48 gameplay tables, 2,260 rows and runtime hashes identical to the private candidate. Scope CBT-003A–G, TAL-001–004, INT-001 and Rest. Owner explicitly approved live promotion after positive mobile/playtest feedback; remaining detailed G visual/physical lifecycle and early pacing QA are follow-up items, not claimed passed. COS/Ascension and CBT-004 excluded. Preserve same origin, access policy and save slots; export/import supported for separate private-site saves. Publication status is authoritative in verified deployment and HQ Release History. Next milestone design-only workshop follows release.
+
+
+## CBT-003G — integrated private QA candidate (visual/device signoff open)
+
+Verified F parent. Corrected browser lifecycle credited timestamp, one-second gaps, fractional remainder, throttled/hidden/pagehide/reload catch-up; eight-hour cap and same schema retained. Seven native-engine/saves lifecycle fixtures pass; full regression 382496s World1 unchanged; three full actual specialization-invested campaigns World1 106.88–150.72h, rank99 113.75–144.62h, rank32 8.77–10.14h across four profiles. 4 capstones bought naturally under SP-reserve policy; early dungeon/biome targets still faster, purchase-gap and route payoff reviewed. Six World2/10 native 2h cases exact replay/save round-trip, synthetic World100/1000/2000 finite; no balance changes (48 tables/2260 rows exact F). Actual browser visual/physical-device QA unavailable, so G not fully accepted; see CBT-003G-QA.md. Published v0.46 unchanged; no CBT-004.
+
+
+## CBT-003F — private lifetime records and Chronicle
+
+Private v0.50-dev.1: versioned compact per-slot records, canonical historic facts and observed-only route detail, 23 tiered deeds, 10 honorary titles, 9 seals and 4 archive unlocks. No power or economy changes; original saves backed up once. 18 targeted groups, exact native E/F and offline parity, full engine regression 382496s World1 identical to E, clock and static Chronicle renderer pass. Browser unavailable; integrated G QA deferred. 48 private tables/2260 rows; only chronicle_deeds added. See CBT-003F-QA.md. Published v0.46 unchanged.
+
+
+## CBT-003E — private reward and mastery pacing
+
+Private v0.50-dev.1: half-credit per victory before rank32; first frontier boss 3 mastery credits, Harvest 2, cleared recovery/repeat 1, uncleared practice 0. Existing rank/SP/thresholds and mastery markers preserved; one-time development gold on first conquest only. 36 fixtures, 8 matched campaign pairs, 12 matched route pairs, 8h parity, full engine regression passed; 121h46m rank99 single seed, World1 106h14m matched regression. Early timing targets remain provisional and missed; broader pacing and integrated visual QA deferred. 47 private balance tables/2237 rows. Published v0.46 unchanged; see CBT-003E-QA.md.
+
+
+## CBT-003D — private encounter and expedition adaptation
+
+Private CBT-003D: encounter tiers and selective Liberation durability, deterministic complementary existing roles, readable two-phase frontier bosses, Advance/Consolidate/Harvest and bounded readiness-based recovery retries. See CBT-003D-QA.md. No reward/mastery or specialization retuning; no publication.
+
+## CBT-003C — accepted private combat adaptation
+
+Private v0.50-dev.1 only. All 24 specializations audited; preserve existing identities, costs and gates. Retain productive Flourish, contextual Blood reserve, proactive Thornwarden, Harvest 8 Souls, marked Moonpiercer 10 Focus and Vigil 55% useful threat threshold. Actual payoff, missed opportunity and contextual priority fixtures verified; see CBT-003C-QA.md. Published v0.46 unchanged.
+
 ## v0.46 — Biome Jobs Playtest
 
 Owner approved a combined milestone playtest on v0.45.1: Grave Knight (Bloodreaver, Dreadwarden, Soulreaper), Pyromancer (Wildfire, Hellforger, Phoenix), Moonstalker and Grovekeeper, three exclusive branches each. Retains founding jobs, audio, existing save slots and ordinary progression. Blood and Heat replace MP in their respective branches. The title's Try Biome Jobs option creates an unsaved party across 81 possible branch combinations. Combined safety/functional gate passed; numerical balance, campaign and physical-device gates remain open. No Emporium, training or unrelated private branches. See BIOME-JOBS-PLAYTEST-QA.md for evidence; Development HQ records verified deployment.
@@ -162,3 +190,9 @@ Original pixel JRPG art and articulated battle sprites; blue/silver classic them
 **Next design decisions (not approved implementation):** Define each job's unique combat loop, core resource/status relationship, strengths, weaknesses, progression payoff, allies and counterplay. Should advanced jobs remain sidegrades instead of direct upgrades? How strong should specialization be versus flexible solo roles? Should active play gain new strategic choices without becoming mandatory? What are target time-to-unlock and mastery pacing at multiple account stages? What amount of world variation should be authored before scaling?
 
 **Change control:** The user owns design approval. Keep implemented baseline separate from proposals. Each accepted redesign updates this Bible, runtime data, balance export, roadmap, tests and release notes together. See `DEVELOPMENT-ROADMAP.md` for procedure.
+
+## INT-001 private candidate (2026-12-31)
+TAL-004 constellation interface integrated atop CBT-003G; 17 jobs, 320 nodes, 252 links. Combat, SP, saves, and balance unchanged; see INT-001-QA.md. Not published to the live game.
+
+## INT-001 Rest after battle (private)
+Player-initiated expedition hold after current battle (or immediately outside combat), preserving phase/timer, routes, rewards, and job restrictions. No free healing or expedition gains while held; Dominion continues; manually resume even after reload. See INT-001-REST-QA.md.

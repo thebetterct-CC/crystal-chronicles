@@ -1,4 +1,5 @@
 'use strict';
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine'),S=require('./dist/saves');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const arts=['moonpiercer','lunar_brand','eclipse_rain'];
@@ -8,7 +9,7 @@ function setup(branch,rank=99,ranks=[3,3,1]){const s=E.initial();select(s,0,bran
 function fight(s,n=1,mark=0){s.phase='fight';s.round=0;s.combat.guardian=-1;const e=s.combat.enemies[0];s.combat.enemies=Array.from({length:n},(_,i)=>({...e,id:'t'+i,hp:1e7,maxHP:1e7,boss:i===0,elite:false,atk:1,def:5,x:35+i*2,y:34+i,px:35+i*2,py:34+i,range:9,cd:99,attackCount:0,taunt:0,mark,blind:0,chill:0,weight:1/n,role:null,rewarded:false}));for(const [i,h] of s.heroes.entries()){const u=s.combat.party[i];Object.assign(u,{x:27-i*2,y:34+i,px:27-i*2,py:34+i,guard:0,ward:0,stun:0});h.hp=E.stats(s,h).maxHP;h.mp=E.maxMP(h);for(const a of E.activeAbilities(h))u.cooldowns[a.id]=0}return s}
 function only(h,id){for(const a of E.activeAbilities(h))h.abilityAuto[a.id]=a.id===id}
 function mute(s,from=1){for(const u of s.combat.party.slice(from))u.stun=999}
-function tick(s,r=.5){return E.tick(s,()=>r)}
+function tick(s,r=.5){return roundTick(s,()=>r)}
 const hits=(o,id)=>o.events.filter(x=>x.type==='attack'&&x.from===id).reduce((n,x)=>n+x.amount,0);
 for(const b of Object.keys(E.MOONSTALKER)){
  const s=setup(b),h=s.heroes[0];assert.equal(h.points,62);assert(E.valid(s));assert.deepEqual(h.specializations.moon.ranks,[3,3,1]);
@@ -31,7 +32,7 @@ for(const b of Object.keys(E.MOONSTALKER)){
 }
 {
  const q=fight(setup('moonfang'),1,20);mute(q);only(q.heroes[0],'moonpiercer');data(q).focus=50;const base=clone(q);data(base).focus=49;
- const hit=tick(q),normal=tick(base);assert.equal(data(q).focus,5);assert.equal(data(q).capReady,11);assert(hit.events.some(x=>x.skill==='Apex Predator'));assert(hits(hit,'sword')>hits(normal,'sword')*1.45);assert.equal(data(base).focus,54);assert.equal(data(base).capReady,0);
+ const hit=tick(q),normal=tick(base);assert.equal(data(q).focus,10);assert.equal(data(q).capReady,11);assert(hit.events.some(x=>x.skill==='Apex Predator'));assert(hits(hit,'sword')>hits(normal,'sword')*1.45);assert.equal(data(base).focus,59);assert.equal(data(base).capReady,0);
  // Locked or disabled does not spend Focus; unmarked shot does not empower.
  data(q).focus=100;q.combat.party[0].cooldowns.moonpiercer=0;tick(q);assert.equal(data(q).focus,100);assert.equal(data(q).capReady,11);
  const unmarked=fight(setup('moonfang'),1,0);mute(unmarked);only(unmarked.heroes[0],'moonpiercer');data(unmarked).focus=50;tick(unmarked);assert.equal(data(unmarked).focus,50);
@@ -58,14 +59,14 @@ for(const b of Object.keys(E.MOONSTALKER)){
 }
 {
  const s=fight(setup('silverwarden'),4,20);data(s).focus=75;only(s.heroes[0],'lunar_brand');tick(s);const copy=clone(s);assert(E.valid(copy));E.migrate(copy);
- for(let i=0;i<15;i++){E.tick(s,rng(i+1));E.tick(copy,rng(i+1))}assert.deepEqual(clone(copy),clone(s));
+ for(let i=0;i<15;i++){roundTick(s,rng(i+1));roundTick(copy,rng(i+1))}assert.deepEqual(clone(copy),clone(s));
  const corrupted=clone(s);data(corrupted).focus=101;assert(!E.valid(corrupted));
 }
 console.log('MON-001: three trees, seven-rank/13-SP gate and reset, active/archived migration, bounded Focus, capstone triggers/lock, movement/disabled fallback, marked/Blind coefficients, instinct, duplicate quarry, save/reload determinism passed.');
 {
  const storageMap=new Map(),storage={getItem:k=>storageMap.get(k)??null,setItem:(k,v)=>storageMap.set(k,v)};
  for(const [i,branch] of Object.keys(E.MOONSTALKER).entries()){
-  const s=fight(setup(branch),4,20);data(s).focus=55;E.tick(s,rng(5));assert(S.write(storage,i+1,s,12345));const a=S.read(storage,i+1),b=S.read(storage,i+1);assert.deepEqual(a,b);
+  const s=fight(setup(branch),4,20);data(s).focus=55;roundTick(s,rng(5));assert(S.write(storage,i+1,s,12345));const a=S.read(storage,i+1),b=S.read(storage,i+1);assert.deepEqual(a,b);
   const ra=rng(812+i),rb=rng(812+i),oldRandom=Math.random;Math.random=ra;const out=E.simulate(a,28800,ra);Math.random=rb;const before=b.totalKills;for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=oldRandom;
   assert.equal(out.seconds,28800);assert.equal(out.kills,b.totalKills-before);assert.deepEqual(clone(a),clone(b));assert(E.valid(a));assert(S.write(storage,i+1,a,12346));assert.deepEqual(clone(S.read(storage,i+1)),clone(a));
  }

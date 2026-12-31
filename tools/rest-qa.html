@@ -1,0 +1,33 @@
+<!doctype html><meta charset=utf-8><title>INT-001 Rest private QA</title><style>body{background:#142238;color:#f4e5d0;font:16px system-ui}iframe{display:block;border:1px solid #cdba83}pre{white-space:pre-wrap}</style><h1>Rest after battle — private browser QA</h1><p id="status">Running</p><pre id="results"></pre><div id="stage"></div>
+<script>
+(async()=>{
+const check=(x,msg)=>{if(!x)throw Error(msg)},wait=ms=>new Promise(r=>setTimeout(r,ms));let passed=0;
+for(const [width,height] of [[390,844],[568,320],[1366,768]]){
+ const f=document.createElement('iframe');f.width=width;f.height=height;f.src='index.html?rest-qa='+width;const loaded=new Promise(r=>f.onload=r);stage.replaceChildren(f);await loaded;
+ const w=f.contentWindow,d=f.contentDocument,E=w.EmberEngine,q=x=>d.querySelector(x),click=x=>{const b=q(x);check(b&&!b.disabled,'not clickable '+x);b.click()};
+ const label=width+'x'+height;
+ try{
+  const s=structuredClone(w.foundingTrial),h=s.heroes[0];s.phase='fight';s.combatElapsed=0;h.jobWins=E.rankCost(99);h.points=200;
+  const branch=Object.keys(E.VANGUARD)[0],art=E.VANGUARD[branch].art;
+  if(!E.abilityUnlocked(h,art))check(E.buyAbility(s,h.id,art),'learn signature');
+  s.heroes.forEach(a=>{a.level=150;a.hp=E.stats(s,a).maxHP});s.combat.enemies.forEach(e=>e.hp=1);
+  w.launchGame(s,null,false);
+  click('#expeditionRestBtn');check(s.restRequested,'Explore queued');check(q('#expeditionRestBtn').textContent==='Cancel rest','cancel label');click('#expeditionRestBtn');check(!s.restRequested,'cancel');
+  click('.nav [data-tab=party]');click('#partyList [data-hero]');click('[data-hero-panel=abilities]');
+  click('[data-cc-branch="'+branch+'"]');click('.cc-stage [data-cc-node="'+branch+':0"]');
+  check(q('.cc-purchase').disabled,'combat lock');
+  const box=q('.cc-detail-actions [data-expedition-rest]');check(box&&!box.disabled,'missing contextual rest');check(box.getBoundingClientRect().height>=43.9,'small target');
+  box.click();check(s.restRequested,'contextual queued');
+  let deadline=Date.now()+30000;while(!E.expeditionResting(s)&&Date.now()<deadline)await wait(100);
+  check(E.expeditionResting(s),'battle did not end');await wait(1200);
+  check(!q('.cc-purchase').disabled,'purchase not unlocked');const before=h.points;click('.cc-purchase');check(E.vgBranch(h)===branch&&h.points<before,'invest failed');
+  const foot=q('.cc-detail-actions'),dialog=q('.cc-sheet'),resume=q('.cc-detail-actions [data-expedition-rest]');check(resume.textContent==='Resume expedition','resume label');
+  if(dialog.open){const r=dialog.getBoundingClientRect();check(r.top>=-1&&r.bottom<=height+1&&foot.getBoundingClientRect().bottom<=r.bottom+1,'modal clipped')}
+  check(d.documentElement.scrollWidth<=d.documentElement.clientWidth+2,'horizontal overflow');
+  const frozen=[s.zone,s.floor,s.stage,s.phase,s.phaseLeft,s.totalKills];await wait(1300);check(JSON.stringify(frozen)===JSON.stringify([s.zone,s.floor,s.stage,s.phase,s.phaseLeft,s.totalKills]),'room advanced while resting');
+  resume.click();check(!s.restRequested,'resume not cleared');passed++;results.textContent+=label+' PASS: queue, cancel, modal, purchase, hold, resume\n';
+ }catch(e){results.textContent+=label+' FAIL '+e.message+'\n'}
+}
+status.textContent='Complete: '+passed+'/3 passed';document.querySelector('#status').textContent='Complete: '+passed+'/3 passed';
+})();
+</script>

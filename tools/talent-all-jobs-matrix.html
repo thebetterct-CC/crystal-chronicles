@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TAL-004 private all-job UI QA</title>
+<style>body{font:16px system-ui;background:#101b32;color:#f0e7d3;margin:16px}iframe{border:1px solid #d7b675;display:block;background:#101b32}pre{white-space:pre-wrap;line-height:1.5}#stage{max-width:100%;overflow:auto}#progress{font-weight:700}</style>
+<h1>TAL-004 private all-job UI QA</h1><p id="progress">Running…</p><pre id="results"></pre><div id="stage"></div>
+<script>
+(async()=>{
+ const sizes=[[390,844,'all'],[1366,768,'all'],[320,568,['mage','moon','star']],[568,320,['healer','grave','shade']],[768,1024,['ranger','ash','prism']],[1920,1080,['sword','grove','void']]];
+ const tables={sword:'VANGUARD',mage:'ARCANIST',ranger:'WAYFARER',healer:'LUMINARY',grove:'GROVEKEEPER',moon:'MOONSTALKER',grave:'GRAVE_KNIGHT',ash:'PYROMANCER'};
+ const preferred={moon:'silverwarden',grave:'bloodreaver',ash:'phoenix',grove:'lifebinder',mage:'spellweaver',healer:'aegis',ranger:'pathfinder'};
+ const results=document.querySelector('#results'),progress=document.querySelector('#progress'),stage=document.querySelector('#stage');
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)},log=x=>{results.textContent+=x+'\n'};
+ let pass=0,total=0;
+ for(const [width,height,which] of sizes){
+  const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.title=width+'×'+height;frame.src='index.html?private-talent-all-qa='+width+'x'+height;
+  const loaded=new Promise((resolve,reject)=>{frame.addEventListener('load',resolve,{once:true});setTimeout(()=>reject(Error('load timeout')),20000)});
+  stage.replaceChildren(frame);
+  try{await loaded}catch(e){log(width+'×'+height+' FAIL '+e.message);total+=which==='all'?17:which.length;continue}
+  const w=frame.contentWindow,d=frame.contentDocument,E=w.EmberEngine,C=w.CrystalConstellation,errors=[];
+  w.addEventListener('error',e=>errors.push(e.message));w.confirm=()=>true;
+  const q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],click=s=>{const el=q(s);check(el&&!el.disabled,'missing/disabled '+s);el.click();check(!errors.length,errors.join('; '))};
+  const verifyOverflow=()=>check(d.documentElement.scrollWidth<=d.documentElement.clientWidth+2,'horizontal page overflow');
+  const tick=()=>new Promise(r=>w.requestAnimationFrame(r));
+  const nav=name=>{const b=q('.nav [data-tab='+name+']');if(w.getComputedStyle(b).display==='none'){click('#moreNav');click('#moreDialog [data-tab='+name+']')}else b.click();check(q('#'+name).classList.contains('active'),'navigation '+name)};
+  const points=()=>Number(q('[data-cc-sp]').textContent),talent=id=>'.cc-stage [data-cc-node="'+id+'"]',list=id=>'.cc-list [data-cc-node="'+id+'"]';
+  const ids=which==='all'?E.JOBS.map(j=>j.id):which;
+  for(const id of ids){
+   total++;const label=width+'×'+height+' '+id;progress.textContent='Testing '+label;errors.length=0;
+   try{
+    const s=structuredClone(w.foundingTrial),h=s.heroes[0];s.phase='loot';s.jobCrystals=Object.fromEntries(E.JOBS.map(j=>[j.id,1]));
+    if(E.jobOf(h).id!==id)check(E.changeJob(s,h.id,id),'job change failed');
+    h.jobWins=E.rankCost(99);h.points=200;
+    for(const a of E.activeAbilities(h))if(!E.abilityUnlocked(h,a.id))check(E.buyAbility(s,h.id,a.id),'learn fixture');
+    // Pick a real specialization in the cloned fixture before launch, so combat-tick timing
+    // cannot change whether root investment is eligible. UI purchase tests use later nodes.
+    const table=tables[id],branch=table?(preferred[id]||Object.keys(E[table])[0]):E.activeAbilities(h)[0].id;
+    if(table){check(E.investSpecialization(s,h.id,branch,0),'fixture branch');if(E.specializationNodes(h,branch).length===3)check(E.investSpecialization(s,h.id,branch,0),'fixture root rank 2');}
+    const m=C.buildModel(E,s,h),initial=h.points,nodes=m.nodes.length;
+    w.launchGame(s,null,false);nav('party');click('#partyList [data-hero]');click('[data-hero-panel=abilities]');
+    check(q('[data-cc-title]').textContent===E.jobOf(h).name+' talents','wrong job heading');
+    check(qa('.cc-stage [data-cc-node]').length===nodes,'wrong map node count');check(qa('.cc-list [data-cc-node]').length===nodes,'wrong list node count');
+    check(points()===initial,'initial points drift');verifyOverflow();
+    const compact=q('.cc-constellation').classList.contains('cc-compact');
+    for(const btn of qa('[data-cc-branch], [data-cc-zoom], [data-cc-fit], [data-cc-list]'))check(btn.getBoundingClientRect().height>=43.9,'small toolbar target '+btn.textContent);
+    if(compact)check(q('.cc-stage').inert,'overview is interactive');
+    click('[data-cc-branch="'+branch+'"]');check(!q('.cc-stage').inert,'branch focus did not zoom');
+    if(compact){check(!q('.cc-sheet').open,'navigation opened modal');for(const n of qa('.cc-stage [data-cc-node]'))check(n.getBoundingClientRect().width>=43.9&&n.getBoundingClientRect().height>=43.9,'small focused node '+n.dataset.ccNode)}
+    const choose=branch+':'+(table?1:0),target=m.nodes.find(n=>n.id===choose);
+    click(talent(choose));check(q('#cc-detail-title').textContent===target.name,'wrong selected talent');check(points()===initial,'selection spent points');
+    check(qa('.cc-purchase').length===1,'duplicate purchase control');check(!q('.cc-purchase').disabled,'unexpected disabled purchase');
+    if(compact){const dialog=q('.cc-sheet'),rect=dialog.getBoundingClientRect(),footer=q('.cc-detail-actions').getBoundingClientRect();check(dialog.open,'modal absent');check(rect.top>=-1&&rect.bottom<=height+1&&footer.bottom<=rect.bottom+1,'sheet/action offscreen');check(q('.cc-purchase').getBoundingClientRect().height>=44,'small purchase target')}
+    else check(!q('.cc-sheet').open&&q('.cc-inspector-dock #cc-detail-title'),'desktop inspector not docked');
+    click('.cc-purchase');check(points()===initial-target.cost,'wrong SP spent');check(q('.cc-rankline').textContent.includes('Rank 1 / '+target.max),'wrong rank or selection lost');
+    if(compact)check(q('.cc-sheet').open,'sheet closed on rerender');
+    click('[data-cc-close]');check(!q('.cc-sheet').open,'sheet close failed');check(d.activeElement?.dataset.ccNode===choose,'close focus not restored');
+    click('[data-cc-list]');check(!q('.cc-list').hidden,'list missing');click('[data-cc-branch="shared"]');
+    const a=E.activeAbilities(h)[0];click(list('art:'+a.id));check(q('#cc-detail-title').textContent===a.name,'wrong art');
+    const auto=q('[data-ability-auto="'+a.id+'"]'),on=auto.getAttribute('aria-pressed');auto.click();check(q('[data-ability-auto="'+a.id+'"]').getAttribute('aria-pressed')!==on,'auto toggle failed');
+    check(q('[data-ability-cost="'+a.id+'"]').textContent.includes(E.resourceName(h)),'cost/resource readout incorrect');
+    if(id==='ash')check(q('[data-ability-cost="inferno"]').textContent.includes('Heat (base)'),'Phoenix generator label missing');
+    click('[data-cc-close]');check(d.activeElement?.dataset.ccNode==='art:'+a.id,'list focus not restored');
+    if(table){
+     const live=q(id==='grave'?'[data-grave-status]':'[data-vanguard-resolve]');check(live?.textContent.trim(),'resource readout absent');check(q('[data-vanguard-reset]'),'reset unavailable');
+     const blocked=Object.keys(E[table]).find(k=>k!==branch);click(list(blocked+':0'));check(q('.cc-purchase').disabled,'exclusive branch not blocked');click('[data-cc-close]');
+    }else{
+     check(!q('[data-vanguard-reset]'),'legacy path wrongly exclusive');
+     const independent=E.activeAbilities(h)[1].id;click(list(independent+':0'));check(!q('.cc-purchase').disabled,'independent path wrongly locked');click('.cc-purchase');check(points()===initial-target.cost-E.pathNodes(h,independent)[0].cost,'second path SP wrong');click('[data-cc-close]');
+    }
+    const spent=points();click('.character-switch [data-hero="mage"]');check(q('[data-cc-title]').textContent==='Arcanist talents','hero switch stale title');click('.character-switch [data-hero="sword"]');check(q('[data-cc-title]').textContent===E.jobOf(h).name+' talents'&&points()===spent,'return lost job or SP');verifyOverflow();
+    check(!errors.length,errors.join('; '));log(label+' PASS · '+(compact?'compact':'dock')+' · '+nodes+' nodes');pass++;
+   }catch(e){log(label+' FAIL: '+e.message)}
+   // Give the managed browser time to render the viewport and release disconnected observers.
+   await tick();
+  }
+ }
+ progress.textContent='Complete: '+pass+'/'+total+' job-viewport checks passed';stage.replaceChildren();
+})()
+</script></html>

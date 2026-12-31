@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "game_version": "0.46",
-  "purpose": "v0.46 integrated biome-job playtest candidate on published v0.45.1; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
+  "game_version": "0.50",
+  "purpose": "v0.50 Combat & Progression release: CBT-003A–G, TAL-004, INT-001 Rest; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
-    "engine.js": "239ccb8a93261f6a611cb8ff134f8faf9993116f32332c22bc81da72aebd06fb",
+    "engine.js": "c2dd844f3e2b8730ea36a5488eb2acea11f12fd770e18b4f00572d854a8dc0bd",
     "jobs.js": "420277342186837d5feb699ac106831a307c5fb31f29d32a6415baded16af8d3",
     "paths.js": "bade29f4d0bbcabbf11251258ec21760672e16e75da3f98e8183fe1c9e20e8ad",
     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",
@@ -3314,6 +3314,11 @@
         "source": "dist/engine.js"
       },
       {
+        "rule": "moonpiercerMarkedBonus",
+        "value": 5,
+        "source": "dist/engine.js"
+      },
+      {
         "rule": "capCost",
         "value": 50,
         "source": "dist/engine.js"
@@ -4712,7 +4717,7 @@
         "branch_id": "thornwarden",
         "node_order": 3,
         "name": "Wild Reprisal",
-        "description": "Spend 6 Flourish on Briar Covenant for an ally below 85% HP threatened by melee: double Living Thorns for 4 rounds, root the first eligible attacker each round. 10-round lock.",
+        "description": "Spend 6 Flourish on Briar Covenant for an ally threatened by melee: double Living Thorns for 4 rounds, root the first eligible attacker each round. 10-round lock.",
         "gate": 42,
         "max_rank": 1,
         "sp_per_rank": 4,
@@ -4724,7 +4729,7 @@
         "branch_id": "moonfang",
         "node_order": 1,
         "name": "Relentless Hunt",
-        "description": "Direct hits deal 4/8/12% more damage to marked foes.",
+        "description": "Direct hits deal 4/8/12% more damage to marked foes. Successful Moonpiercer against a pre-marked foe generates 10 Focus instead of 5.",
         "gate": 2,
         "max_rank": 3,
         "sp_per_rank": 1,
@@ -4748,7 +4753,7 @@
         "branch_id": "moonfang",
         "node_order": 3,
         "name": "Apex Predator",
-        "description": "Spend 50 Lunar Focus on Moonpiercer against a marked foe for 50% more damage. 10-round lock.",
+        "description": "Spend 50 Lunar Focus on Moonpiercer against a durable marked foe for 50% more damage. 10-round lock.",
         "gate": 42,
         "max_rank": 1,
         "sp_per_rank": 4,
@@ -4892,7 +4897,7 @@
         "branch_id": "dreadwarden",
         "node_order": 3,
         "name": "Eternal Vigil",
-        "description": "If another living ally is below 35% HP, Grave Oath instead grants all living other allies a 10% caster max HP barrier (same cap). 12-round lock.",
+        "description": "If another living ally is below 55% HP and threatened, Grave Oath instead grants all living other allies a 10% caster max HP barrier (same cap). 12-round lock.",
         "gate": 42,
         "max_rank": 1,
         "sp_per_rank": 4,
@@ -4928,7 +4933,7 @@
         "branch_id": "soulreaper",
         "node_order": 3,
         "name": "Final Harvest",
-        "description": "At 10 Souls, Sweep spends all 10 instead of 5: add 60 percentage points ATK to primary and 30 to second, heal 8% max HP. 12-round lock.",
+        "description": "At 8 or more Souls, Sweep spends 8 instead of 5: add 60 percentage points ATK to primary and 30 to second, heal 8% max HP. 12-round lock.",
         "gate": 42,
         "max_rank": 1,
         "sp_per_rank": 4,
@@ -5036,7 +5041,7 @@
         "branch_id": "phoenix",
         "node_order": 3,
         "name": "Phoenix Ascension",
-        "description": "At 80 Heat, Lance against a burning foe deals 300% ATK and heals 12% max HP; 16-round lock.",
+        "description": "At 80 Heat, Lance against a durable burning foe (or in a critical HP emergency) deals 300% ATK and heals 12% max HP; 16-round lock.",
         "gate": 42,
         "max_rank": 1,
         "sp_per_rank": 4,
@@ -5157,7 +5162,7 @@
       },
       {
         "rule": "vigilThreshold",
-        "value": 0.35,
+        "value": 0.55,
         "source": "dist/engine.js"
       },
       {
@@ -5207,7 +5212,7 @@
       },
       {
         "rule": "harvestCost",
-        "value": 10,
+        "value": 8,
         "source": "dist/engine.js"
       },
       {
@@ -5681,793 +5686,1085 @@
       {
         "rank": 1,
         "internal_threshold": 0,
-        "battles_required": 0,
-        "dungeons_required": 0,
+        "battle_credits_required": 0,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 2,
         "internal_threshold": 6,
-        "battles_required": 6,
-        "dungeons_required": 0,
+        "battle_credits_required": 6,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 3,
         "internal_threshold": 12,
-        "battles_required": 12,
-        "dungeons_required": 0,
+        "battle_credits_required": 12,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 4,
         "internal_threshold": 18,
-        "battles_required": 18,
-        "dungeons_required": 0,
+        "battle_credits_required": 18,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 5,
         "internal_threshold": 24,
-        "battles_required": 24,
-        "dungeons_required": 0,
+        "battle_credits_required": 24,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 6,
         "internal_threshold": 30,
-        "battles_required": 30,
-        "dungeons_required": 0,
+        "battle_credits_required": 30,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 7,
         "internal_threshold": 36,
-        "battles_required": 36,
-        "dungeons_required": 0,
+        "battle_credits_required": 36,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 8,
         "internal_threshold": 42,
-        "battles_required": 42,
-        "dungeons_required": 0,
+        "battle_credits_required": 42,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 9,
         "internal_threshold": 48,
-        "battles_required": 48,
-        "dungeons_required": 0,
+        "battle_credits_required": 48,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 10,
         "internal_threshold": 54,
-        "battles_required": 54,
-        "dungeons_required": 0,
+        "battle_credits_required": 54,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 11,
         "internal_threshold": 60,
-        "battles_required": 60,
-        "dungeons_required": 0,
+        "battle_credits_required": 60,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 12,
         "internal_threshold": 66,
-        "battles_required": 66,
-        "dungeons_required": 0,
+        "battle_credits_required": 66,
+        "mastery_credits_required": 0,
         "sp_granted": 3,
         "source": "dist/engine.js"
       },
       {
         "rank": 13,
         "internal_threshold": 72,
-        "battles_required": 72,
-        "dungeons_required": 0,
+        "battle_credits_required": 72,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 14,
         "internal_threshold": 78,
-        "battles_required": 78,
-        "dungeons_required": 0,
+        "battle_credits_required": 78,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 15,
         "internal_threshold": 84,
-        "battles_required": 84,
-        "dungeons_required": 0,
+        "battle_credits_required": 84,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 16,
         "internal_threshold": 90,
-        "battles_required": 90,
-        "dungeons_required": 0,
+        "battle_credits_required": 90,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 17,
         "internal_threshold": 96,
-        "battles_required": 96,
-        "dungeons_required": 0,
+        "battle_credits_required": 96,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 18,
         "internal_threshold": 102,
-        "battles_required": 102,
-        "dungeons_required": 0,
+        "battle_credits_required": 102,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 19,
         "internal_threshold": 108,
-        "battles_required": 108,
-        "dungeons_required": 0,
+        "battle_credits_required": 108,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 20,
         "internal_threshold": 114,
-        "battles_required": 114,
-        "dungeons_required": 0,
+        "battle_credits_required": 114,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 21,
         "internal_threshold": 120,
-        "battles_required": 120,
-        "dungeons_required": 0,
+        "battle_credits_required": 120,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 22,
         "internal_threshold": 126,
-        "battles_required": 126,
-        "dungeons_required": 0,
+        "battle_credits_required": 126,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 23,
         "internal_threshold": 132,
-        "battles_required": 132,
-        "dungeons_required": 0,
+        "battle_credits_required": 132,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 24,
         "internal_threshold": 138,
-        "battles_required": 138,
-        "dungeons_required": 0,
+        "battle_credits_required": 138,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 25,
         "internal_threshold": 144,
-        "battles_required": 144,
-        "dungeons_required": 0,
+        "battle_credits_required": 144,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 26,
         "internal_threshold": 150,
-        "battles_required": 150,
-        "dungeons_required": 0,
+        "battle_credits_required": 150,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 27,
         "internal_threshold": 156,
-        "battles_required": 156,
-        "dungeons_required": 0,
+        "battle_credits_required": 156,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 28,
         "internal_threshold": 162,
-        "battles_required": 162,
-        "dungeons_required": 0,
+        "battle_credits_required": 162,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 29,
         "internal_threshold": 168,
-        "battles_required": 168,
-        "dungeons_required": 0,
+        "battle_credits_required": 168,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 30,
         "internal_threshold": 174,
-        "battles_required": 174,
-        "dungeons_required": 0,
+        "battle_credits_required": 174,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 31,
         "internal_threshold": 180,
-        "battles_required": 180,
-        "dungeons_required": 0,
+        "battle_credits_required": 180,
+        "mastery_credits_required": 0,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 32,
         "internal_threshold": 186,
-        "battles_required": 186,
-        "dungeons_required": 0,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 0,
         "sp_granted": 5,
         "source": "dist/engine.js"
       },
       {
         "rank": 33,
         "internal_threshold": 188,
-        "battles_required": 186,
-        "dungeons_required": 2,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 2,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 34,
         "internal_threshold": 190,
-        "battles_required": 186,
-        "dungeons_required": 4,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 4,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 35,
         "internal_threshold": 193,
-        "battles_required": 186,
-        "dungeons_required": 7,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 7,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 36,
         "internal_threshold": 196,
-        "battles_required": 186,
-        "dungeons_required": 10,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 10,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 37,
         "internal_threshold": 199,
-        "battles_required": 186,
-        "dungeons_required": 13,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 13,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 38,
         "internal_threshold": 202,
-        "battles_required": 186,
-        "dungeons_required": 16,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 16,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 39,
         "internal_threshold": 206,
-        "battles_required": 186,
-        "dungeons_required": 20,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 20,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 40,
         "internal_threshold": 210,
-        "battles_required": 186,
-        "dungeons_required": 24,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 24,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 41,
         "internal_threshold": 214,
-        "battles_required": 186,
-        "dungeons_required": 28,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 28,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 42,
         "internal_threshold": 218,
-        "battles_required": 186,
-        "dungeons_required": 32,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 32,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 43,
         "internal_threshold": 223,
-        "battles_required": 186,
-        "dungeons_required": 37,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 37,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 44,
         "internal_threshold": 227,
-        "battles_required": 186,
-        "dungeons_required": 41,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 41,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 45,
         "internal_threshold": 232,
-        "battles_required": 186,
-        "dungeons_required": 46,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 46,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 46,
         "internal_threshold": 237,
-        "battles_required": 186,
-        "dungeons_required": 51,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 51,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 47,
         "internal_threshold": 243,
-        "battles_required": 186,
-        "dungeons_required": 57,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 57,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 48,
         "internal_threshold": 249,
-        "battles_required": 186,
-        "dungeons_required": 63,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 63,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 49,
         "internal_threshold": 255,
-        "battles_required": 186,
-        "dungeons_required": 69,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 69,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 50,
         "internal_threshold": 261,
-        "battles_required": 186,
-        "dungeons_required": 75,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 75,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 51,
         "internal_threshold": 267,
-        "battles_required": 186,
-        "dungeons_required": 81,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 81,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 52,
         "internal_threshold": 274,
-        "battles_required": 186,
-        "dungeons_required": 88,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 88,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 53,
         "internal_threshold": 281,
-        "battles_required": 186,
-        "dungeons_required": 95,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 95,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 54,
         "internal_threshold": 288,
-        "battles_required": 186,
-        "dungeons_required": 102,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 102,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 55,
         "internal_threshold": 295,
-        "battles_required": 186,
-        "dungeons_required": 109,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 109,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 56,
         "internal_threshold": 303,
-        "battles_required": 186,
-        "dungeons_required": 117,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 117,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 57,
         "internal_threshold": 311,
-        "battles_required": 186,
-        "dungeons_required": 125,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 125,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 58,
         "internal_threshold": 319,
-        "battles_required": 186,
-        "dungeons_required": 133,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 133,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 59,
         "internal_threshold": 327,
-        "battles_required": 186,
-        "dungeons_required": 141,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 141,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 60,
         "internal_threshold": 336,
-        "battles_required": 186,
-        "dungeons_required": 150,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 150,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 61,
         "internal_threshold": 345,
-        "battles_required": 186,
-        "dungeons_required": 159,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 159,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 62,
         "internal_threshold": 354,
-        "battles_required": 186,
-        "dungeons_required": 168,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 168,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 63,
         "internal_threshold": 363,
-        "battles_required": 186,
-        "dungeons_required": 177,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 177,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 64,
         "internal_threshold": 373,
-        "battles_required": 186,
-        "dungeons_required": 187,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 187,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 65,
         "internal_threshold": 383,
-        "battles_required": 186,
-        "dungeons_required": 197,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 197,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 66,
         "internal_threshold": 393,
-        "battles_required": 186,
-        "dungeons_required": 207,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 207,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 67,
         "internal_threshold": 403,
-        "battles_required": 186,
-        "dungeons_required": 217,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 217,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 68,
         "internal_threshold": 413,
-        "battles_required": 186,
-        "dungeons_required": 227,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 227,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 69,
         "internal_threshold": 424,
-        "battles_required": 186,
-        "dungeons_required": 238,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 238,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 70,
         "internal_threshold": 435,
-        "battles_required": 186,
-        "dungeons_required": 249,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 249,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 71,
         "internal_threshold": 446,
-        "battles_required": 186,
-        "dungeons_required": 260,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 260,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 72,
         "internal_threshold": 458,
-        "battles_required": 186,
-        "dungeons_required": 272,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 272,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 73,
         "internal_threshold": 469,
-        "battles_required": 186,
-        "dungeons_required": 283,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 283,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 74,
         "internal_threshold": 481,
-        "battles_required": 186,
-        "dungeons_required": 295,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 295,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 75,
         "internal_threshold": 494,
-        "battles_required": 186,
-        "dungeons_required": 308,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 308,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 76,
         "internal_threshold": 506,
-        "battles_required": 186,
-        "dungeons_required": 320,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 320,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 77,
         "internal_threshold": 519,
-        "battles_required": 186,
-        "dungeons_required": 333,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 333,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 78,
         "internal_threshold": 532,
-        "battles_required": 186,
-        "dungeons_required": 346,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 346,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 79,
         "internal_threshold": 545,
-        "battles_required": 186,
-        "dungeons_required": 359,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 359,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 80,
         "internal_threshold": 558,
-        "battles_required": 186,
-        "dungeons_required": 372,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 372,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 81,
         "internal_threshold": 572,
-        "battles_required": 186,
-        "dungeons_required": 386,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 386,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 82,
         "internal_threshold": 586,
-        "battles_required": 186,
-        "dungeons_required": 400,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 400,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 83,
         "internal_threshold": 600,
-        "battles_required": 186,
-        "dungeons_required": 414,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 414,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 84,
         "internal_threshold": 614,
-        "battles_required": 186,
-        "dungeons_required": 428,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 428,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 85,
         "internal_threshold": 629,
-        "battles_required": 186,
-        "dungeons_required": 443,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 443,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 86,
         "internal_threshold": 643,
-        "battles_required": 186,
-        "dungeons_required": 457,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 457,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 87,
         "internal_threshold": 659,
-        "battles_required": 186,
-        "dungeons_required": 473,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 473,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 88,
         "internal_threshold": 674,
-        "battles_required": 186,
-        "dungeons_required": 488,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 488,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 89,
         "internal_threshold": 689,
-        "battles_required": 186,
-        "dungeons_required": 503,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 503,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 90,
         "internal_threshold": 705,
-        "battles_required": 186,
-        "dungeons_required": 519,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 519,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 91,
         "internal_threshold": 721,
-        "battles_required": 186,
-        "dungeons_required": 535,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 535,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 92,
         "internal_threshold": 737,
-        "battles_required": 186,
-        "dungeons_required": 551,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 551,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 93,
         "internal_threshold": 754,
-        "battles_required": 186,
-        "dungeons_required": 568,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 568,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 94,
         "internal_threshold": 771,
-        "battles_required": 186,
-        "dungeons_required": 585,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 585,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 95,
         "internal_threshold": 788,
-        "battles_required": 186,
-        "dungeons_required": 602,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 602,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 96,
         "internal_threshold": 805,
-        "battles_required": 186,
-        "dungeons_required": 619,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 619,
         "sp_granted": 1,
         "source": "dist/engine.js"
       },
       {
         "rank": 97,
         "internal_threshold": 822,
-        "battles_required": 186,
-        "dungeons_required": 636,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 636,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 98,
         "internal_threshold": 840,
-        "battles_required": 186,
-        "dungeons_required": 654,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 654,
         "sp_granted": 0,
         "source": "dist/engine.js"
       },
       {
         "rank": 99,
         "internal_threshold": 858,
-        "battles_required": 186,
-        "dungeons_required": 672,
+        "battle_credits_required": 186,
+        "mastery_credits_required": 672,
         "sp_granted": 0,
+        "source": "dist/engine.js"
+      }
+    ],
+    "chronicle_deeds": [
+      {
+        "id": "first_enemy",
+        "name": "First Light",
+        "tier": "Deed",
+        "metric": "kills",
+        "need": 1,
+        "rewardType": "emblem",
+        "reward": "First Light seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "first_conquest",
+        "name": "The First Road",
+        "tier": "Deed",
+        "metric": "conquests",
+        "need": 1,
+        "rewardType": "archive",
+        "reward": "Expedition archive",
+        "feature": "expedition_archive",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "ten_conquests",
+        "name": "Roadmaker",
+        "tier": "Milestone",
+        "metric": "conquests",
+        "need": 10,
+        "rewardType": "title",
+        "reward": "Roadmaker",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "hundred_conquests",
+        "name": "Crystal Vanguard",
+        "tier": "Legacy",
+        "metric": "conquests",
+        "need": 100,
+        "rewardType": "title",
+        "reward": "Crystal Vanguard",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "first_biome",
+        "name": "Land Reclaimed",
+        "tier": "Milestone",
+        "metric": "biomes",
+        "need": 1,
+        "rewardType": "emblem",
+        "reward": "Restoration seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "thirteen_biomes",
+        "name": "Keeper of Lands",
+        "tier": "Legacy",
+        "metric": "biomes",
+        "need": 13,
+        "rewardType": "title",
+        "reward": "Keeper of Lands",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "first_world",
+        "name": "World Restored",
+        "tier": "Legacy",
+        "metric": "worlds",
+        "need": 1,
+        "rewardType": "archive",
+        "reward": "World archive",
+        "feature": "world_archive",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "three_worlds",
+        "name": "Shardwalker",
+        "tier": "Legacy",
+        "metric": "worlds",
+        "need": 3,
+        "rewardType": "title",
+        "reward": "Shardwalker",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "ten_worlds",
+        "name": "Beyond the Horizon",
+        "tier": "Eternal",
+        "metric": "worlds",
+        "need": 10,
+        "rewardType": "emblem",
+        "reward": "Horizon seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "seven_species",
+        "name": "Field Scholar",
+        "tier": "Deed",
+        "metric": "species",
+        "need": 7,
+        "rewardType": "emblem",
+        "reward": "Scholar seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "all_species",
+        "name": "Living Encyclopedia",
+        "tier": "Legacy",
+        "metric": "species",
+        "need": 91,
+        "rewardType": "title",
+        "reward": "Living Encyclopedia",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "first_mastery",
+        "name": "True Mastery",
+        "tier": "Milestone",
+        "metric": "masteries",
+        "need": 1,
+        "rewardType": "archive",
+        "reward": "Mastery hall",
+        "feature": "mastery_hall",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "four_masteries",
+        "name": "Fourfold Mastery",
+        "tier": "Legacy",
+        "metric": "masteries",
+        "need": 4,
+        "rewardType": "emblem",
+        "reward": "Fourfold seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "all_jobs_one",
+        "name": "Universal Champion",
+        "tier": "Eternal",
+        "metric": "maxHeroMasteries",
+        "need": 17,
+        "rewardType": "title",
+        "reward": "Universal Champion",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "all_jobs_party",
+        "name": "Crystal Pantheon",
+        "tier": "Eternal",
+        "metric": "masteries",
+        "need": 68,
+        "rewardType": "emblem",
+        "reward": "Pantheon seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "first_relic",
+        "name": "Unblemished",
+        "tier": "Milestone",
+        "metric": "relics",
+        "need": 1,
+        "rewardType": "archive",
+        "reward": "Relic archive",
+        "feature": "relic_archive",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "ten_relics",
+        "name": "Relic Keeper",
+        "tier": "Legacy",
+        "metric": "relics",
+        "need": 10,
+        "rewardType": "title",
+        "reward": "Relic Keeper",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "thousand_kills",
+        "name": "Unbroken Company",
+        "tier": "Milestone",
+        "metric": "kills",
+        "need": 1000,
+        "rewardType": "title",
+        "reward": "Unbroken Company",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "ten_thousand_kills",
+        "name": "Ever Vigilant",
+        "tier": "Legacy",
+        "metric": "kills",
+        "need": 10000,
+        "rewardType": "emblem",
+        "reward": "Vigilant seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "first_training",
+        "name": "Invested in Tomorrow",
+        "tier": "Deed",
+        "metric": "trainingGold",
+        "need": 1,
+        "rewardType": "emblem",
+        "reward": "Training seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "fortified_keep",
+        "name": "Fortified Dominion",
+        "tier": "Milestone",
+        "metric": "castleRanks",
+        "need": 6,
+        "rewardType": "title",
+        "reward": "Keepwarden",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "guild_expert",
+        "name": "Guild Artisan",
+        "tier": "Milestone",
+        "metric": "maxGuildRank",
+        "need": 35,
+        "rewardType": "title",
+        "reward": "Guild Artisan",
+        "feature": "",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "perfect_temper",
+        "name": "Perfect Temper",
+        "tier": "Milestone",
+        "metric": "perfectBatches",
+        "need": 1,
+        "rewardType": "emblem",
+        "reward": "Forge seal",
+        "feature": "",
+        "source": "dist/engine.js"
+      }
+    ],
+    "progression_rules": [
+      {
+        "rule": "earlyBattleHalf",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "creditHalves",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "frontierBoss",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "harvestBoss",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "recoveryBoss",
+        "value": 1,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "firstClearGoldBase",
+        "value": 30,
+        "source": "dist/engine.js"
+      },
+      {
+        "rule": "firstClearGoldPerLevel",
+        "value": 12,
         "source": "dist/engine.js"
       }
     ],
@@ -6664,6 +6961,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Introduction",
         "source": "dist/engine.js"
       },
       {
@@ -6700,6 +6998,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Introduction",
         "source": "dist/engine.js"
       },
       {
@@ -6736,6 +7035,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Introduction",
         "source": "dist/engine.js"
       },
       {
@@ -6772,6 +7072,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -6808,6 +7109,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -6844,6 +7146,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -6880,6 +7183,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -6916,6 +7220,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -6952,6 +7257,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -6988,6 +7294,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7024,6 +7331,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7060,6 +7368,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -7096,6 +7405,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7132,6 +7442,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -7168,6 +7479,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -7204,6 +7516,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7240,6 +7553,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7276,6 +7590,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -7312,6 +7627,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7348,6 +7664,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7384,6 +7701,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7420,6 +7738,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -7456,6 +7775,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7492,6 +7812,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7528,6 +7849,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7564,6 +7886,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -7600,6 +7923,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7636,6 +7960,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7672,6 +7997,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -7708,6 +8034,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -7744,6 +8071,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7780,6 +8108,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7816,6 +8145,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -7852,6 +8182,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7888,6 +8219,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7924,6 +8256,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -7960,6 +8293,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -7996,6 +8330,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8032,6 +8367,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8068,6 +8404,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8104,6 +8441,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -8140,6 +8478,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8176,6 +8515,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8212,6 +8552,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8248,6 +8589,7 @@
         "sector": 5,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -8284,6 +8626,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -8320,6 +8663,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8356,6 +8700,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8392,6 +8737,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -8428,6 +8774,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8464,6 +8811,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8500,6 +8848,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8536,6 +8885,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -8572,6 +8922,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8608,6 +8959,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8644,6 +8996,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8680,6 +9033,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -8716,6 +9070,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8752,6 +9107,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8788,6 +9144,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8824,6 +9181,7 @@
         "sector": 5,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -8860,6 +9218,7 @@
         "sector": 5,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -8896,6 +9255,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -8932,6 +9292,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -8968,6 +9329,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9004,6 +9366,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9040,6 +9403,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9076,6 +9440,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9112,6 +9477,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9148,6 +9514,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9184,6 +9551,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9220,6 +9588,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9256,6 +9625,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9292,6 +9662,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9328,6 +9699,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9364,6 +9736,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9400,6 +9773,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9436,6 +9810,7 @@
         "sector": 5,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9472,6 +9847,7 @@
         "sector": 5,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9508,6 +9884,7 @@
         "sector": 5,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -9544,6 +9921,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -9580,6 +9958,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9616,6 +9995,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9652,6 +10032,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9688,6 +10069,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9724,6 +10106,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9760,6 +10143,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9796,6 +10180,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9832,6 +10217,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9868,6 +10254,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9904,6 +10291,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -9940,6 +10328,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -9976,6 +10365,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10012,6 +10402,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10048,6 +10439,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10084,6 +10476,7 @@
         "sector": 5,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -10120,6 +10513,7 @@
         "sector": 5,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10156,6 +10550,7 @@
         "sector": 5,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -10192,6 +10587,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -10228,6 +10624,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10264,6 +10661,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10300,6 +10698,7 @@
         "sector": 0,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -10336,6 +10735,7 @@
         "sector": 0,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10372,6 +10772,7 @@
         "sector": 0,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10408,6 +10809,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10444,6 +10846,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -10480,6 +10883,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10516,6 +10920,7 @@
         "sector": 1,
         "sectorIndex": 3,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10552,6 +10957,7 @@
         "sector": 1,
         "sectorIndex": 4,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10588,6 +10994,7 @@
         "sector": 1,
         "sectorIndex": 5,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -10624,6 +11031,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10660,6 +11068,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10696,6 +11105,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10732,6 +11142,7 @@
         "sector": 2,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -10768,6 +11179,7 @@
         "sector": 2,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10804,6 +11216,7 @@
         "sector": 2,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -10840,6 +11253,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -10876,6 +11290,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10912,6 +11327,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -10948,6 +11364,7 @@
         "sector": 0,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -10984,6 +11401,7 @@
         "sector": 0,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11020,6 +11438,7 @@
         "sector": 0,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11056,6 +11475,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11092,6 +11512,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -11128,6 +11549,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11164,6 +11586,7 @@
         "sector": 1,
         "sectorIndex": 3,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11200,6 +11623,7 @@
         "sector": 1,
         "sectorIndex": 4,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11236,6 +11660,7 @@
         "sector": 1,
         "sectorIndex": 5,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -11272,6 +11697,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11308,6 +11734,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11344,6 +11771,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11380,6 +11808,7 @@
         "sector": 2,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -11416,6 +11845,7 @@
         "sector": 2,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11452,6 +11882,7 @@
         "sector": 2,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -11488,6 +11919,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -11524,6 +11956,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11560,6 +11993,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11596,6 +12030,7 @@
         "sector": 0,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -11632,6 +12067,7 @@
         "sector": 0,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11668,6 +12104,7 @@
         "sector": 0,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11704,6 +12141,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11740,6 +12178,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -11776,6 +12215,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11812,6 +12252,7 @@
         "sector": 1,
         "sectorIndex": 3,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11848,6 +12289,7 @@
         "sector": 1,
         "sectorIndex": 4,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11884,6 +12326,7 @@
         "sector": 1,
         "sectorIndex": 5,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -11920,6 +12363,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11956,6 +12400,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -11992,6 +12437,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12028,6 +12474,7 @@
         "sector": 2,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -12064,6 +12511,7 @@
         "sector": 2,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12100,6 +12548,7 @@
         "sector": 2,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12136,6 +12585,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -12172,6 +12622,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -12208,6 +12659,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12244,6 +12696,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12280,6 +12733,7 @@
         "sector": 0,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -12316,6 +12770,7 @@
         "sector": 0,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12352,6 +12807,7 @@
         "sector": 0,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12388,6 +12844,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12424,6 +12881,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -12460,6 +12918,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12496,6 +12955,7 @@
         "sector": 1,
         "sectorIndex": 3,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12532,6 +12992,7 @@
         "sector": 1,
         "sectorIndex": 4,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12568,6 +13029,7 @@
         "sector": 1,
         "sectorIndex": 5,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -12604,6 +13066,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12640,6 +13103,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12676,6 +13140,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12712,6 +13177,7 @@
         "sector": 2,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -12748,6 +13214,7 @@
         "sector": 2,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12784,6 +13251,7 @@
         "sector": 2,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12820,6 +13288,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -12856,6 +13325,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -12892,6 +13362,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12928,6 +13399,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -12964,6 +13436,7 @@
         "sector": 0,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -13000,6 +13473,7 @@
         "sector": 0,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13036,6 +13510,7 @@
         "sector": 0,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13072,6 +13547,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13108,6 +13584,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -13144,6 +13621,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13180,6 +13658,7 @@
         "sector": 1,
         "sectorIndex": 3,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13216,6 +13695,7 @@
         "sector": 1,
         "sectorIndex": 4,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13252,6 +13732,7 @@
         "sector": 1,
         "sectorIndex": 5,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -13288,6 +13769,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13324,6 +13806,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13360,6 +13843,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13396,6 +13880,7 @@
         "sector": 2,
         "sectorIndex": 3,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -13432,6 +13917,7 @@
         "sector": 2,
         "sectorIndex": 4,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13468,6 +13954,7 @@
         "sector": 2,
         "sectorIndex": 5,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13504,6 +13991,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13540,6 +14028,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -13576,6 +14065,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -13612,6 +14102,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13648,6 +14139,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13684,6 +14176,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -13720,6 +14213,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13756,6 +14250,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13792,6 +14287,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13828,6 +14324,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -13864,6 +14361,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13900,6 +14398,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13936,6 +14435,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -13972,6 +14472,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -14008,6 +14509,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14044,6 +14546,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14080,6 +14583,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14116,6 +14620,7 @@
         "sector": 5,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -14152,6 +14657,7 @@
         "sector": 5,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14188,6 +14694,7 @@
         "sector": 5,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14224,6 +14731,7 @@
         "sector": 6,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14260,6 +14768,7 @@
         "sector": 6,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       },
       {
@@ -14296,6 +14805,7 @@
         "sector": 0,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Foothold",
         "source": "dist/engine.js"
       },
       {
@@ -14332,6 +14842,7 @@
         "sector": 0,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14368,6 +14879,7 @@
         "sector": 0,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14404,6 +14916,7 @@
         "sector": 1,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -14440,6 +14953,7 @@
         "sector": 1,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14476,6 +14990,7 @@
         "sector": 1,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14512,6 +15027,7 @@
         "sector": 2,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14548,6 +15064,7 @@
         "sector": 2,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -14584,6 +15101,7 @@
         "sector": 2,
         "sectorIndex": 2,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14620,6 +15138,7 @@
         "sector": 3,
         "sectorIndex": 0,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14656,6 +15175,7 @@
         "sector": 3,
         "sectorIndex": 1,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14692,6 +15212,7 @@
         "sector": 3,
         "sectorIndex": 2,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -14728,6 +15249,7 @@
         "sector": 4,
         "sectorIndex": 0,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14764,6 +15286,7 @@
         "sector": 4,
         "sectorIndex": 1,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14800,6 +15323,7 @@
         "sector": 4,
         "sectorIndex": 2,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14836,6 +15360,7 @@
         "sector": 5,
         "sectorIndex": 0,
         "bossKind": 3,
+        "classification": "Stronghold",
         "source": "dist/engine.js"
       },
       {
@@ -14872,6 +15397,7 @@
         "sector": 5,
         "sectorIndex": 1,
         "bossKind": 0,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14908,6 +15434,7 @@
         "sector": 5,
         "sectorIndex": 2,
         "bossKind": 1,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14944,6 +15471,7 @@
         "sector": 6,
         "sectorIndex": 0,
         "bossKind": 2,
+        "classification": "Frontier",
         "source": "dist/engine.js"
       },
       {
@@ -14980,6 +15508,7 @@
         "sector": 6,
         "sectorIndex": 1,
         "bossKind": 3,
+        "classification": "Liberation",
         "source": "dist/engine.js"
       }
     ],
@@ -15968,6 +16497,73 @@
       {
         "name": "Cleave",
         "hint": "Every second strike cleaves allies near the target."
+      }
+    ],
+    "expedition_rules": [
+      {
+        "id": "retryClears",
+        "value": 3,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "retryImprovement",
+        "value": 1.15,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "maxAutoRetries",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "nearMissClears",
+        "value": 2,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "nearMissHP",
+        "value": 25,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "nearMissImprovement",
+        "value": 1.08,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "severeMissHP",
+        "value": 50,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "severeMissClears",
+        "value": 4,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "severeMissImprovement",
+        "value": 1.25,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "eliteHP",
+        "value": 1.03,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "bossHP",
+        "value": 1.04,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "bossPhaseHP",
+        "value": 0.5,
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "bossPhaseSpecial",
+        "value": 1.1,
+        "source": "dist/engine.js"
       }
     ],
     "gear_slots": [
@@ -28699,6 +29295,12 @@
         "id": "speed",
         "value": 1,
         "unit": "ticks per second",
+        "source": "dist/engine.js"
+      },
+      {
+        "id": "combat_round_seconds",
+        "value": 4,
+        "unit": "seconds per combat round",
         "source": "dist/engine.js"
       },
       {

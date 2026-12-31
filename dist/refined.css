@@ -241,3 +241,5 @@ body .title-shell{max-width:1360px;border:1px solid var(--rh-gold);box-shadow:in
  #dungeons .destination-list-item{min-height:44px}
 }
 @media(max-width:959px) and (orientation:landscape){.title-shell,.title-shell.creator-mode{min-height:0;grid-template-columns:1fr 1fr;grid-template-rows:auto;align-items:stretch}.title-art{grid-column:2;grid-row:1;min-height:100%}.title-content{grid-column:1;grid-row:1;padding:16px}.title-logo{font-size:clamp(1.55rem,4vw,2.55rem)}}
+.round-cadence{display:flex;align-items:center;gap:.75rem;padding:.45rem .7rem;color:var(--gold,#e5c68b);font-size:.78rem}.round-cadence[hidden]{display:none}.round-cadence progress{flex:1;min-width:0;height:.45rem;accent-color:#c8a36a}.round-cadence span{white-space:nowrap}@media(prefers-reduced-motion:reduce){.round-cadence *{transition:none!important}}
+.log-line.log-art{border-inline-start:2px solid #bda0ed;padding-inline-start:.45rem;color:#e4d4ff}.log-line.log-danger{border-inline-start:2px solid #e38d80;padding-inline-start:.45rem}.log-line.log-success{border-inline-start:2px solid #c9b77a;padding-inline-start:.45rem}.log-line{overflow-wrap:anywhere}

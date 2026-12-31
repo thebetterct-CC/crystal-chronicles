@@ -1,0 +1,14 @@
+'use strict';
+const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),E=require('./dist/engine');
+const html=fs.readFileSync('dist/index.html','utf8'),js=fs.readFileSync('dist/game.js','utf8');
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);for(const id of ['chronicle','chronicleSummary','chronicleTitle','chronicleDeeds','chronicleArchives'])A.equal(ids.filter(x=>x===id).length,1);
+A(html.includes('data-tab="chronicle"'));A(js.includes("chronicle:renderChronicle"));A(js.includes("if(d.chronicleFilter)"));A(js.includes("data-chronicle-filter"));
+const state=E.initial();delete state.chronicle;state.seconds=3600;for(let i=0;i<10;i++)state.clears[i]=1;E.migrate(state);
+const dom=new Map(),$=id=>{if(!dom.has(id))dom.set(id,{});return dom.get(id)},markup={};const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let refreshed=0;
+const sandbox={E,state,$,esc,fmt:n=>String(n),meter:(a,b)=>'<meter value="'+a+'" max="'+b+'"></meter>',updateMarkup:(id,content)=>{markup[id]=content},refresh:()=>{refreshed++}};
+vm.createContext(sandbox);vm.runInContext(js.slice(js.indexOf("let chronicleFilter='all';"),js.indexOf('function render(){if(!state)return;')),sandbox);
+vm.runInContext('renderChronicle()',sandbox);A(markup.chronicleSummary.includes('Unique dungeon conquests'));A(markup.chronicleDeeds.includes('Prior adventure; date unknown'));A(markup.chronicleArchives.includes('Successful battles'));A(markup.chronicleArchives.includes('Earlier route and battle detail was not tracked'));A(markup.chronicleArchives.includes('Unlock with True Mastery'));A(markup.chronicleTitle.includes('Roadmaker'));
+$('chronicleTitle').value='ten_conquests';$('chronicleTitle').onchange();A.equal(state.chronicle.title,'ten_conquests');A.equal(refreshed,1);
+vm.runInContext("chronicleFilter='earned';renderChronicle()",sandbox);A(markup.chronicleDeeds.includes('Roadmaker'));A(!markup.chronicleDeeds.includes('True Mastery'));
+vm.runInContext("chronicleFilter='remaining';renderChronicle()",sandbox);A(!markup.chronicleDeeds.includes('Roadmaker'));A(markup.chronicleDeeds.includes('True Mastery'));
+console.log('PASS static navigation, actual Chronicle renderer, legacy copy, unlocked title, locked archives and filters (DOM stub, not browser pixels)');

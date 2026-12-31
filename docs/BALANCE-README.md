@@ -1,5 +1,33 @@
 # Balance database | v0.46 Biome Jobs Playtest
 
+## v0.50 Combat & Progression — owner-authorized release candidate (2026-12-31)
+
+Promote verified INT-001 Rest checkpoint ecfe531d376cd4004b3534440d9077e4eab49b85 (tree 3c15f723631ee668220acabbbe8d102db7544800) on the existing published v0.46 source e1e0dab80dd6e534cad9d80d5775241821650884. The cumulative Rest patch applied to the exact live baseline and reconstructed that tree. Only release labels, generated balance version metadata and documentation changed; 48 gameplay tables, 2,260 rows and runtime hashes identical to the private candidate. Scope CBT-003A–G, TAL-001–004, INT-001 and Rest. Owner explicitly approved live promotion after positive mobile/playtest feedback; remaining detailed G visual/physical lifecycle and early pacing QA are follow-up items, not claimed passed. COS/Ascension and CBT-004 excluded. Preserve same origin, access policy and save slots; export/import supported for separate private-site saves. Publication status is authoritative in verified deployment and HQ Release History. Next milestone design-only workshop follows release.
+
+
+## CBT-003G — integrated private QA candidate (visual/device signoff open)
+
+Verified F parent. Corrected browser lifecycle credited timestamp, one-second gaps, fractional remainder, throttled/hidden/pagehide/reload catch-up; eight-hour cap and same schema retained. Seven native-engine/saves lifecycle fixtures pass; full regression 382496s World1 unchanged; three full actual specialization-invested campaigns World1 106.88–150.72h, rank99 113.75–144.62h, rank32 8.77–10.14h across four profiles. 4 capstones bought naturally under SP-reserve policy; early dungeon/biome targets still faster, purchase-gap and route payoff reviewed. Six World2/10 native 2h cases exact replay/save round-trip, synthetic World100/1000/2000 finite; no balance changes (48 tables/2260 rows exact F). Actual browser visual/physical-device QA unavailable, so G not fully accepted; see CBT-003G-QA.md. Published v0.46 unchanged; no CBT-004.
+
+
+## CBT-003F — private lifetime records and Chronicle
+
+Private v0.50-dev.1: versioned compact per-slot records, canonical historic facts and observed-only route detail, 23 tiered deeds, 10 honorary titles, 9 seals and 4 archive unlocks. No power or economy changes; original saves backed up once. 18 targeted groups, exact native E/F and offline parity, full engine regression 382496s World1 identical to E, clock and static Chronicle renderer pass. Browser unavailable; integrated G QA deferred. 48 private tables/2260 rows; only chronicle_deeds added. See CBT-003F-QA.md. Published v0.46 unchanged.
+
+
+## CBT-003E — private reward and mastery pacing
+
+Private v0.50-dev.1: half-credit per victory before rank32; first frontier boss 3 mastery credits, Harvest 2, cleared recovery/repeat 1, uncleared practice 0. Existing rank/SP/thresholds and mastery markers preserved; one-time development gold on first conquest only. 36 fixtures, 8 matched campaign pairs, 12 matched route pairs, 8h parity, full engine regression passed; 121h46m rank99 single seed, World1 106h14m matched regression. Early timing targets remain provisional and missed; broader pacing and integrated visual QA deferred. 47 private balance tables/2237 rows. Published v0.46 unchanged; see CBT-003E-QA.md.
+
+
+## CBT-003D — private encounter and expedition adaptation
+
+Private CBT-003D 46 tables/2230 records. New expedition_rules and dungeon classifications only; generated from runtime. Published values untouched; see CBT-003D-QA.md for numerical decisions and evidence.
+
+## CBT-003C — private balance export
+
+v0.50-dev.1 private candidate, 45 tables / 2217 gameplay rows; not published. Review the actual runtime and CBT-003C-QA.md before replacing published values. Combat rounds now four real seconds; world ticks remain one second. No unrelated numerical tuning.
+
 ## v0.46 — Biome Jobs Playtest
 
 Owner approved a combined milestone playtest on v0.45.1: Grave Knight (Bloodreaver, Dreadwarden, Soulreaper), Pyromancer (Wildfire, Hellforger, Phoenix), Moonstalker and Grovekeeper, three exclusive branches each. Retains founding jobs, audio, existing save slots and ordinary progression. Blood and Heat replace MP in their respective branches. The title's Try Biome Jobs option creates an unsaved party across 81 possible branch combinations. Combined safety/functional gate passed; numerical balance, campaign and physical-device gates remain open. No Emporium, training or unrelated private branches. See BIOME-JOBS-PLAYTEST-QA.md for evidence; Development HQ records verified deployment.
@@ -37,7 +65,7 @@ WHERE j.id='sword' ORDER BY a.kit_order;
 SELECT branch_id, name, gate, max_rank, sp_per_rank, description FROM specialization_nodes
 WHERE job_id='sword' ORDER BY branch_id, node_order;
 
-SELECT rank, battles_required, dungeons_required, sp_granted
+SELECT rank, battle_credits_required, mastery_credits_required, sp_granted
 FROM job_ranks WHERE rank IN (1,8,12,32,42,60,75,99);
 
 SELECT * FROM guild_recipes WHERE guild_id=2 AND type='tool';
@@ -58,3 +86,9 @@ From root: `node tools/export-balance.cjs && python3 tools/export-sqlite.py`. No
 ## Existing measured baseline
 - `REGRESSION-v0.35.txt` — complete existing regression stdout from the unchanged v0.34 runtime retained in v0.35. The invested World 1 fixture completed at 116,848 simulated seconds (~32.46 hours); eight uninvested seeds stop at dungeon 4. It is an automated instructed-investment fixture, not actual player completion time. One historical console label mentions 80 upgrades; the assertions actually cover 160 (4 tracks × 40). 
 - `DOMINION-BALANCE-v0.35.txt` — existing isolated city benchmark, 240 simulated hours, artificially supplied 1e12 gold and 10,000 initial raw resources per type, periodic upgrades, no active minigames. Under those assumptions all building levels reach 30 by hour 200; guilds 99 and all tools/projects 15 by hour 160. This is not a natural player campaign prediction.
+
+## INT-001
+Regenerated exports match CBT-003G byte-for-byte (48 tables, 2,260 rows); no numeric retuning. Resource display text reconciled with current engine.
+
+## INT-001 Rest
+Regenerated 48 tables / 2,260 rows; values identical to INT-001, engine source hash updated only. No balance tuning.

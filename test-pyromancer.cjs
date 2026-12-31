@@ -1,4 +1,5 @@
 'use strict';
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const arts=['inferno','cinder_seal','phoenix_lance'];
@@ -13,7 +14,7 @@ function fight(s,n=1,{boss=false,atk=1,def=5,hp=1e7}={}){
  s.enemy.hp=s.enemy.maxHP=hp*n;s.enemy.boss=boss;s.enemy.atk=atk;return s;
 }
 const only=(h,id)=>{for(const a of E.activeAbilities(h))h.abilityAuto[a.id]=a.id===id};
-const tick=s=>E.tick(s,()=>.5);
+const tick=s=>roundTick(s,()=>.5);
 if(require.main===module){
 for(const b of Object.keys(E.PYROMANCER)){
  const s=setup(b),h=s.heroes[0];assert.equal(h.points,62);assert(E.valid(s));assert.deepEqual(h.specializations.ash.ranks,[3,3,1]);assert(!E.investSpecialization(s,h.id,Object.keys(E.PYROMANCER).find(x=>x!==b),0));assert(E.resetSpecialization(s,h.id));assert.equal(h.points,75);
@@ -37,8 +38,8 @@ for(const b of Object.keys(E.PYROMANCER)){
 }
 for(const b of Object.keys(E.PYROMANCER))for(const rank of [2,14,42,99])for(const n of [1,4]){
  const s=fight(setup(b,rank),n,{boss:n===1}),h=s.heroes[0],r=rng(rank+n);
- for(let i=0;i<32;i++){E.tick(s,r);assert(E.valid(s));assert(E.resourceValue(s,h)>=0);assert(E.resourceValue(s,h)<=E.resourceMax(h))}
- const saved=clone(s);E.migrate(saved);assert.deepEqual(E.tick(s,rng(15)),E.tick(saved,rng(15)));assert.deepEqual(s,saved);
+ for(let i=0;i<32;i++){roundTick(s,r);assert(E.valid(s));assert(E.resourceValue(s,h)>=0);assert(E.resourceValue(s,h)<=E.resourceMax(h))}
+ const saved=clone(s);E.migrate(saved);assert.deepEqual(roundTick(s,rng(15)),roundTick(saved,rng(15)));assert.deepEqual(s,saved);
 }
 console.log('PYR: exclusive ranks, exact active/archived refunds and malformed prerequisites, queued reset, Heat generation and Ascension, Burn intensity/death, Furnace Heart, 24 rank/encounter cases and replay passed.');
 }

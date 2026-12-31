@@ -1,5 +1,10 @@
 # Crystal Chronicles v0.40 • Founding Jobs
 
+## v0.50 Combat & Progression — owner-authorized release candidate (2026-12-31)
+
+Promote verified INT-001 Rest checkpoint ecfe531d376cd4004b3534440d9077e4eab49b85 (tree 3c15f723631ee668220acabbbe8d102db7544800) on the existing published v0.46 source e1e0dab80dd6e534cad9d80d5775241821650884. The cumulative Rest patch applied to the exact live baseline and reconstructed that tree. Only release labels, generated balance version metadata and documentation changed; 48 gameplay tables, 2,260 rows and runtime hashes identical to the private candidate. Scope CBT-003A–G, TAL-001–004, INT-001 and Rest. Owner explicitly approved live promotion after positive mobile/playtest feedback; remaining detailed G visual/physical lifecycle and early pacing QA are follow-up items, not claimed passed. COS/Ascension and CBT-004 excluded. Preserve same origin, access policy and save slots; export/import supported for separate private-site saves. Publication status is authoritative in verified deployment and HQ Release History. Next milestone design-only workshop follows release.
+
+
 ## v0.45 Refined Horizons — release authorization (DEC-037)
 
 Owner authorized publication to the existing owner-only site. DEC-032–036 implement the desktop, mobile, Armory and title/visual updates. Gameplay balance, engine and save schema unchanged from v0.40; regenerate balance from this source. The following private candidate sections preserve their historical status. Remaining QA gates are not closed by release authorization; Development HQ records verified deployment.
@@ -25,3 +30,6 @@ Nine teams cover every pair of branches between different jobs. In three 90-minu
 
 ## Reproduction
 Run node test-founding.cjs for the synthetic matrix. For test-founding-save.cjs and balance-founding.cjs pass an absolute path to the v0.35 dist/engine.js from commit 5a7e4529ffe8e9c398c7cd508573a66e75aaffa8 as the first argument. The campaign script prints JSON. Set REGENERATE_TRIAL=1 only to rebuild the synthetic trial fixture. Raw combined results are in docs/FOUNDING-COMBAT.json and docs/FOUNDING-CAMPAIGN.json. Historical notes below the v0.40 sections describe earlier versions.
+
+## Private CBT-003G continuation
+This candidate is not published or release-approved. See docs/CBT-003G-QA.md for the integrated evidence, browser/device blockers and remaining acceptance-only checklist.

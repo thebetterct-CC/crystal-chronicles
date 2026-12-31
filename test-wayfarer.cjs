@@ -1,4 +1,5 @@
 'use strict';
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const arts=Object.values(E.WAYFARER).map(x=>x.art);
@@ -33,25 +34,25 @@ for(const branch of Object.keys(E.WAYFARER)){
  const bad=E.initial();delete bad.wayfarerVersion;bad.heroes[0].artPaths={volley:[3,3,1]};E.migrate(bad);assert(bad.heroes[0].wayfarerMigrationWarning);assert.deepEqual(bad.heroes[0].artPaths.volley,[3,3,1]);
 }
 {
- const s=fight(setup('deadeye'),1);mute(s);only(s.heroes[0],'twin_shot');v(s).focus=100;const o=E.tick(s,()=>.5);assert.equal(v(s).capReady,13);assert(o.events.some(e=>e.skill==='Perfect Shot'));assert.equal(v(s).focus,60);assert(E.valid(s));
- const q=fight(setup('deadeye'),2);mute(q);only(q.heroes[0],'twin_shot');v(q).focus=100;q.heroes[0].target='Weakest';q.combat.enemies[0].hp=1;const out=E.tick(q,()=>.5);assert.equal(q.combat.wayfarerMetrics[q.heroes[0].id].retargeted,1);assert(!q.combat.wayfarerMetrics[q.heroes[0].id].measuredDrawMP);assert(out.events.some(e=>e.to==='e1'&&e.skill==='Twin Shot'));
+ const s=fight(setup('deadeye'),1);mute(s);only(s.heroes[0],'twin_shot');v(s).focus=100;const o=roundTick(s,()=>.5);assert.equal(v(s).capReady,13);assert(o.events.some(e=>e.skill==='Perfect Shot'));assert.equal(v(s).focus,60);assert(E.valid(s));
+ const q=fight(setup('deadeye'),2);mute(q);only(q.heroes[0],'twin_shot');v(q).focus=100;q.heroes[0].target='Weakest';q.combat.enemies[0].hp=1;const out=roundTick(q,()=>.5);assert.equal(v(q).focus,100);assert.equal(v(q).capReady,0);assert(!q.combat.wayfarerMetrics?.[q.heroes[0].id]?.measuredDrawMP);assert(out.events.some(e=>e.to==='e1'&&e.skill==='Twin Shot'));
 }
 {
- const s=fight(setup('pathfinder'),1,{boss:true});only(s.heroes[0],'hunters_mark');v(s).focus=100;E.tick(s,()=>.5);
+ const s=fight(setup('pathfinder'),1,{boss:true});only(s.heroes[0],'hunters_mark');v(s).focus=100;roundTick(s,()=>.5);
  let q=s.combat.enemies[0].scout;assert(q&&q.until===3);assert.equal(s.combat.enemies[0].scoutReady,5);assert(Math.abs(q.bonus-.2)<1e-9);assert.equal(v(s).capReady,13);assert(s.combat.wayfarerMetrics[s.heroes[0].id].scoutHits>0);
- assert(E.valid(s));for(let i=0;i<3;i++)E.tick(s,()=>.5);assert(!s.combat.enemies[0].scout);
+ assert(E.valid(s));for(let i=0;i<3;i++)roundTick(s,()=>.5);assert(!s.combat.enemies[0].scout);
 }
 {
- const s=fight(setup('windrunner'),6);mute(s);only(s.heroes[0],'volley');v(s).focus=100;s.combat.enemies[0].hp=1;const out=E.tick(s,()=>.5);
+ const s=fight(setup('windrunner'),6);mute(s);only(s.heroes[0],'volley');v(s).focus=100;s.combat.enemies[0].hp=1;const out=roundTick(s,()=>.5);
  assert(out.events.some(e=>e.skill==='Arrow Tempest'));assert.equal(v(s).capReady,13);assert.equal(s.combat.wayfarerMetrics[s.heroes[0].id].tailwind,1);assert.equal(s.combat.wayfarerMetrics[s.heroes[0].id].relay,1);
- const solo=fight(setup('windrunner'),1);mute(solo);only(solo.heroes[0],'volley');v(solo).focus=100;E.tick(solo,()=>.5);assert.equal(v(solo).capReady,0);assert(!solo.combat.wayfarerMetrics[solo.heroes[0].id].empowered);
+ const solo=fight(setup('windrunner'),1);mute(solo);only(solo.heroes[0],'volley');v(solo).focus=100;roundTick(solo,()=>.5);assert.equal(v(solo).capReady,0);assert(!solo.combat.wayfarerMetrics[solo.heroes[0].id].empowered);
 }
 for(const branch of Object.keys(E.WAYFARER))for(const rank of [2,4,8,12,14,22,32,42,52,60,75,99])for(const gear of [false,true]){
  const s=setup(branch,rank),h=s.heroes[0],rand=rng(rank+314);
  if(gear)for(const slot of E.EQUIPMENT_SLOTS){const g=E.fieldGear(s,h,slot.id,30,'rare',rand);if(g)h.gear[slot.id]=g}
  fight(s,rank%2?4:2,{boss:rank%2===0,atk:20});
- for(let t=0;t<36;t++){E.tick(s,rand);assert(E.valid(s));const q=s.combat.party[0].wayfarer;if(q){assert(q.focus>=0&&q.focus<=100);assert(q.gained<=25)}}
- const save=clone(s);E.migrate(save);assert.deepEqual(E.tick(s,rng(rank)),E.tick(save,rng(rank)));assert.deepEqual(s,save);
+ for(let t=0;t<36;t++){roundTick(s,rand);assert(E.valid(s));const q=s.combat.party[0].wayfarer;if(q){assert(q.focus>=0&&q.focus<=100);assert(q.gained<=25)}}
+ const save=clone(s);E.migrate(save);assert.deepEqual(roundTick(s,rng(rank)),roundTick(save,rng(rank)));assert.deepEqual(s,save);
 }
 console.log('Wayfarer: 21 nodes, 72 rank/gear scenarios, gates, reset queues, active/archived legacy refunds, Deadeye retarget, Scout duration and lock, Tailwind/Relay, solo limits and saved replay passed.');
 // Selected branch Volley gear cap, multi-Pathfinder target lock, independent save slots.
@@ -60,7 +61,7 @@ for(const branch of Object.keys(E.WAYFARER)){
  for(const slot of E.EQUIPMENT_SLOTS.slice(0,4))h.gear[slot.id]=E.generateGear(s.nextId++,h.id,slot.id,30,'rare','ranger',random,1);
  fight(s,8);mute(s);only(h,'volley');h.mp=E.MP_COST.volley;v(s).focus=100;
  for(const e of s.combat.enemies)e.mark=10;
- E.tick(s,()=>.5);assert.equal(s.combat.wayfarerMetrics[h.id].volleyGearMP,6);assert(E.valid(s));
+ roundTick(s,()=>.5);assert.equal(s.combat.wayfarerMetrics[h.id].volleyGearMP,6);assert(E.valid(s));
 }
 {
  const s=setup('pathfinder');
@@ -71,13 +72,13 @@ for(const branch of Object.keys(E.WAYFARER)){
  }
  fight(s,1,{boss:true,atk:20});for(let i=0;i<4;i++){only(s.heroes[i],'hunters_mark');v(s,i).focus=100}
  const e=s.combat.enemies[0];let last=-99,lock=0;
- for(let t=0;t<60;t++){E.tick(s,()=>.5);if(e.scoutReady!==lock){assert(s.round-last>=4);last=s.round;lock=e.scoutReady;}assert(E.valid(s))}
+ for(let t=0;t<60;t++){roundTick(s,()=>.5);if(e.scoutReady!==lock){assert(s.round-last>=4);last=s.round;lock=e.scoutReady;}assert(E.valid(s))}
  assert(lock>0);
 }
 {
  const Saves=require('./dist/saves'),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
  for(const [i,branch] of Object.keys(E.WAYFARER).entries()){
-  const s=fight(setup(branch),4,{atk:20});v(s).focus=100;E.tick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
+  const s=fight(setup(branch),4,{atk:20});v(s).focus=100;roundTick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
   const a=Saves.read(storage,i+1),b=Saves.read(storage,i+1);assert.deepEqual(a,b);
   const ra=rng(123+i),rb=rng(123+i),originalRandom=Math.random;Math.random=ra;const out=E.simulate(a,28800,ra);const before=b.totalKills;Math.random=rb;
   for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=originalRandom;

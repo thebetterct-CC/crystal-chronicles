@@ -1,4 +1,5 @@
 'use strict';
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const arts=Object.values(E.VANGUARD).map(x=>x.art);
@@ -37,21 +38,21 @@ for(const key of Object.keys(E.VANGUARD)){
 }
 {
  const s=fight(setup('retaliator',2,false)),h=s.heroes[0],a=s.combat.party[0];muteOthers(s);h.abilityAuto.guard_break=false;h.abilityAuto.iron_aegis=false;v(s).resolve=25;
- const result=E.tick(s,()=>.5);assert(result.used.includes('Crescent Slash'));assert(a.guard);assert(result.events.some(x=>x.skill==='Vengeful Spirit'));assert.equal(v(s).counterCount,1);assert.equal(v(s).resolve,18);
+ const result=roundTick(s,()=>.5);assert(result.used.includes('Crescent Slash'));assert(a.guard);assert(result.events.some(x=>x.skill==='Vengeful Spirit'));assert.equal(v(s).counterCount,1);assert.equal(v(s).resolve,18);
 }
 {
  const s=fight(setup('retaliator'),4),h=s.heroes[0];muteOthers(s);h.abilityAuto.guard_break=false;h.abilityAuto.iron_aegis=false;v(s).resolve=100;
- const result=E.tick(s,()=>.5);assert(result.used.includes('Crescent Slash'));assert.equal(v(s).capReady,13);assert.equal(v(s).empoweredUntil,5);assert(v(s).counterCount<=2);assert(v(s).gained<=20);assert(result.events.some(x=>x.skill==='Eye of the Storm'));assert(E.valid(s));
- const saved=clone(s);assert(E.valid(saved));E.migrate(saved);const next=E.tick(s,rng(42)),replay=E.tick(saved,rng(42));assert.deepEqual(replay,next);assert.deepEqual(saved,s);
+ const result=roundTick(s,()=>.5);assert(result.used.includes('Crescent Slash'));assert.equal(v(s).capReady,13);assert.equal(v(s).empoweredUntil,5);assert(v(s).counterCount<=2);assert(v(s).gained<=20);assert(result.events.some(x=>x.skill==='Eye of the Storm'));assert(E.valid(s));
+ const saved=clone(s);assert(E.valid(saved));E.migrate(saved);const next=roundTick(s,rng(42)),replay=roundTick(saved,rng(42));assert.deepEqual(replay,next);assert.deepEqual(saved,s);
 }
 {
  const s=fight(setup('bastion',42)),h=s.heroes[0],a=s.combat.party[0],ally=s.heroes[1],b=s.combat.party[1];disable(h);a.guard=4;v(s).resolve=80;h.hp=E.stats(s,h).maxHP;ally.hp=Math.ceil(E.stats(s,ally).maxHP*.3);
  // No hero actions other than the tank; force enemy's primary target to the low-HP ally via position.
  for(const x of s.heroes.slice(1))disable(x);Object.assign(b,{x:39,y:34});Object.assign(s.combat.enemies[0],{x:39,y:34,px:39,py:34});const hp=ally.hp;
- const result=E.tick(s,()=>.5);assert(result.events.some(e=>e.skill==="Guardian's Oath"&&e.to===h.id));assert(result.events.some(e=>e.skill==='Oathkeeper'&&e.to===ally.id));assert.equal(ally.hp,hp);assert.equal(v(s).resolve,74);
+ const result=roundTick(s,()=>.5);assert(result.events.some(e=>e.skill==="Guardian's Oath"&&e.to===h.id));assert(result.events.some(e=>e.skill==='Oathkeeper'&&e.to===ally.id));assert.equal(ally.hp,hp);assert.equal(v(s).resolve,74);
 }
 {
- const s=fight(setup('commander')),h=s.heroes[0],a=s.combat.party[0];v(s).resolve=100;for(const x of s.heroes.slice(1)){x.level=30;x.mp=0;disable(x)};h.abilityAuto.iron_aegis=false;const res=E.tick(s,()=>.5);
+ const s=fight(setup('commander')),h=s.heroes[0],a=s.combat.party[0];v(s).resolve=100;for(const x of s.heroes.slice(1)){x.level=30;x.mp=0;disable(x)};h.abilityAuto.iron_aegis=false;const res=roundTick(s,()=>.5);
  assert(res.used.includes('Guard Break'));assert.equal(v(s).capReady,13);assert(s.combat.party.slice(1).every(u=>u.battleRally?.until===7));assert(s.combat.party.slice(1).every(u=>u.rallyManaReady===5));assert(s.combat.enemies[0].expose>0);assert(!a.battleRally);assert(E.valid(s));
 }
 {
@@ -61,25 +62,25 @@ for(const key of Object.keys(E.VANGUARD)){
 {
  const s=fight(setup('bastion')),h=s.heroes[0],a=s.combat.party[0],ally=s.heroes[1];h.abilityAuto.guard_break=false;h.abilityAuto.crescent_slash=false;v(s).resolve=100;
  ally.hp=Math.ceil(E.stats(s,ally).maxHP*.30);h.hp=Math.ceil(E.stats(s,h).maxHP*.5);
- const result=E.tick(s,()=>.5);assert(result.used.includes('Iron Aegis'));assert(result.events.some(e=>e.skill==='The Unbreakable Wall'));assert.equal(v(s).capReady,13);assert(result.events.some(e=>e.type==='heal'&&e.from===h.id&&e.to===h.id));assert.equal(v(s).empoweredUntil,5);
+ const result=roundTick(s,()=>.5);assert(result.used.includes('Iron Aegis'));assert(result.events.some(e=>e.skill==='The Unbreakable Wall'));assert.equal(v(s).capReady,13);assert(result.events.some(e=>e.type==='heal'&&e.from===h.id&&e.to===h.id));assert.equal(v(s).empoweredUntil,5);
 }
 {
  const s=fight(setup('bastion',75)),h=s.heroes[0],a=s.combat.party[0],ally=s.heroes[1],b=s.combat.party[1];disable(h);for(const x of s.heroes.slice(1))disable(x);v(s).resolve=0;ally.hp=1;Object.assign(b,{x:39,y:34});Object.assign(s.combat.enemies[0],{x:39,y:34,px:39,py:34});
- const result=E.tick(s,()=>.5);assert(result.events.some(e=>e.skill==='Last Rampart'&&e.to===h.id));assert.equal(ally.hp,1);assert.equal(v(s).lastRampartReady,17);assert.equal(v(s).resolve,12);
+ const result=roundTick(s,()=>.5);assert(result.events.some(e=>e.skill==='Last Rampart'&&e.to===h.id));assert.equal(ally.hp,1);assert.equal(v(s).lastRampartReady,17);assert.equal(v(s).resolve,12);
  assert(E.valid(s));
 }
 // Hit gain cap, per-round bookkeeping and no collateral Resolve.
 {
  const s=fight(setup('retaliator',2,false),4),h=s.heroes[0],a=s.combat.party[0];muteOthers(s);disable(h);a.guard=4;v(s).resolve=0;
- E.tick(s,()=>.5);assert(v(s).gained<=20);assert(v(s).resolve>=0&&v(s).resolve<=100);assert(v(s).counterCount<=1);
- const t=fight(setup('commander',2,false),1,{boss:true}),x=t.heroes[0],b=t.combat.party[0],enemy=t.combat.enemies[0];disable(x);b.x=30;b.y=34;Object.assign(t.combat.party[1],{x:40,y:34});Object.assign(enemy,{x:40,y:34,attackCount:1});E.tick(t,()=>.5);assert.equal(v(t).resolve,0);
+ roundTick(s,()=>.5);assert(v(s).gained<=20);assert(v(s).resolve>=0&&v(s).resolve<=100);assert(v(s).counterCount<=1);
+ const t=fight(setup('commander',2,false),1,{boss:true}),x=t.heroes[0],b=t.combat.party[0],enemy=t.combat.enemies[0];disable(x);b.x=30;b.y=34;Object.assign(t.combat.party[1],{x:40,y:34});Object.assign(enemy,{x:40,y:34,attackCount:1});roundTick(t,()=>.5);assert.equal(v(t).resolve,0);
 }
 // Duplicate Commander: strongest nonstacking rally; recipient MP cooldown shared.
 {
  const roster=[{name:'A',classId:'sword'},{name:'B',classId:'sword'},{name:'C',classId:'mage'},{name:'D',classId:'healer'}],s=E.initial(roster);
  for(const h of s.heroes.slice(0,2)){h.jobWins=E.rankCost(99);h.points=75;for(const id of arts)h.abilityRanks[id]=2;for(let k=0;k<7;k++)for(let i=0;i<E.VG_MAX[k];i++)assert(E.investSpecialization(s,h.id,'commander',k));h.abilityAuto.iron_aegis=false;h.abilityAuto.crescent_slash=false}
  fight(s);for(const x of s.heroes.slice(2)){disable(x);x.mp=0}v(s,0).resolve=v(s,1).resolve=100;
- E.tick(s,()=>.5);
+ roundTick(s,()=>.5);
  for(const i of [2,3]){const u=s.combat.party[i];assert(u.battleRally);assert(u.battleRally.base<=.28+1e-9);assert.equal(u.rallyManaReady,5);assert.equal(s.heroes[i].mp,4)} // 2 order + 2 basic
  assert(E.valid(s));
 }
@@ -94,8 +95,8 @@ for(const branch of Object.keys(E.VANGUARD))for(const rank of [2,14,32,42,60,75,
  const s=setup(branch,rank),h=s.heroes[0],rand=rng(rank+314);
  if(geared)for(const slot of E.EQUIPMENT_SLOTS){const g=E.fieldGear(s,h,slot.id,30,'rare',rand);if(g)h.gear[slot.id]=g}
  fight(s,4,{atk:50});h.instincts={sword:[8,22,52,75].filter(x=>rank>=x).length};
- for(let n=0;n<30;n++){E.tick(s,rand);const a=s.combat.party[0];assert(h.mp>=0&&h.mp<=E.maxMP(h));if(a.vanguard){assert(a.vanguard.resolve>=0&&a.vanguard.resolve<=100);assert(a.vanguard.gained<=20)}assert(E.valid(s))}
- const copy=E.migrate(clone(s));assert.deepEqual(E.tick(s,rng(555)),E.tick(copy,rng(555)));assert.deepEqual(s,copy);
+ for(let n=0;n<30;n++){roundTick(s,rand);const a=s.combat.party[0];assert(h.mp>=0&&h.mp<=E.maxMP(h));if(a.vanguard){assert(a.vanguard.resolve>=0&&a.vanguard.resolve<=100);assert(a.vanguard.gained<=20)}assert(E.valid(s))}
+ const copy=E.migrate(clone(s));assert.deepEqual(roundTick(s,rng(555)),roundTick(copy,rng(555)));assert.deepEqual(s,copy);
 }
 // Tuned costs cannot affect the founding Vanguard or other jobs.
 {

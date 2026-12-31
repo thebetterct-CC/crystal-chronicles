@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const html=fs.readFileSync('dist/index.html','utf8'), game=fs.readFileSync('dist/game.js','utf8'), constellation=fs.readFileSync('dist/constellation.js','utf8');
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+for(const file of ['engine.js','saves.js','combat-presentation.js','constellation.js','game.js']) assert.equal(scripts.filter(x=>x===file).length,1,file);
+for(const file of ['engine.js','saves.js','combat-presentation.js','constellation.js']) assert(scripts.indexOf(file)<scripts.indexOf('game.js'),file);
+assert(html.includes('href="constellation.css"'));
+assert(game.includes('E.GK_RULES.harvestCost'));
+assert(constellation.includes('productive branch actions'));
+assert(constellation.includes('+10 for Moonfang Moonpiercer'));
+assert(game.includes('CrystalConstellation.update'));
+console.log('INT-001 PASS — integrated script loading, combat presentation retained and corrected resource readouts');

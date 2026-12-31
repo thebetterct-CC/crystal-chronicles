@@ -8,12 +8,12 @@ const slotKey=n=>PREFIX+n;
 function inspect(storage,n){
  if(!validSlot(n))return {status:'invalid',state:null};
  try{const raw=storage.getItem(slotKey(n));if(raw===null)return {status:'empty',state:null};
-  const data=JSON.parse(raw);return E.valid(data)?{status:'saved',state:E.migrate(data)}:{status:'damaged',state:null};
+  const data=JSON.parse(raw);if(!E.valid(data))return {status:'damaged',state:null};const migrated=E.migrate(data);return E.valid(migrated)?{status:'saved',state:migrated}:{status:'damaged',state:null};
  }catch{return {status:'damaged',state:null}}
 }
 function write(storage,n,data,now=Date.now()){
  if(!validSlot(n)||!E.valid(data))return false;
- try{storage.setItem(slotKey(n),JSON.stringify({...data,savedAt:now}));data.savedAt=now;return true}catch{return false}
+ try{const old=storage.getItem(slotKey(n));if(old!==null){let previous;try{previous=JSON.parse(old)}catch{}if(previous&&E.valid(previous)&&previous.combatClockVersion===undefined&&data.combatClockVersion===1){const key=slotKey(n)+'.pre-combat-clock';if(storage.getItem(key)===null)storage.setItem(key,old)}if(previous&&E.valid(previous)&&previous.chronicle===undefined&&data.chronicle?.version===E.CHRONICLE_VERSION){const key=slotKey(n)+'.pre-chronicle';if(storage.getItem(key)===null)storage.setItem(key,old)}}storage.setItem(slotKey(n),JSON.stringify({...data,savedAt:now}));data.savedAt=now;return true}catch{return false}
 }
 function migrateLegacy(storage){
  try{

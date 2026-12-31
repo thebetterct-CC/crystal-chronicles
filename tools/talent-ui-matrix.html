@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TAL-003 private viewport QA</title>
+<style>body{font:16px system-ui;background:#101b32;color:#f0e7d3;margin:16px}iframe{border:1px solid #d7b675;display:block;background:#101b32}pre{white-space:pre-wrap;line-height:1.5}button{font:inherit;padding:8px 12px}#stage{max-width:100%;overflow:auto}#progress{font-weight:700}</style>
+<h1>TAL-003 private viewport QA</h1><p id="progress">Running…</p><pre id="results"></pre><div id="stage"></div>
+<script>
+(async()=>{
+const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[768,1024],[844,390],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1440]];
+const results=document.querySelector('#results'),progress=document.querySelector('#progress'),stage=document.querySelector('#stage');
+const check=(ok,msg)=>{if(!ok)throw Error(msg)}, log=x=>{results.textContent+=x+'\n'};
+let passed=0;
+for(const [width,height] of sizes){
+ const label=width+'×'+height;progress.textContent='Testing '+label;
+ const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.title=label;frame.src='index.html?private-talent-qa='+width+'x'+height;
+ try{
+  const loaded=new Promise((resolve,reject)=>{frame.addEventListener('load',resolve,{once:true});setTimeout(()=>reject(Error('load timeout')),15000)});
+  stage.replaceChildren(frame);await loaded;
+  const w=frame.contentWindow,d=frame.contentDocument,E=w.EmberEngine,errors=[];
+  w.addEventListener('error',e=>errors.push(e.message));w.confirm=()=>true;
+  const q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],click=s=>{const el=q(s);check(el&&!el.disabled,'missing/disabled '+s);el.click();check(!errors.length,errors.join('; '))};
+  const tick=()=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+  const overflow=name=>{const v=d.documentElement.clientWidth;check(d.documentElement.scrollWidth<=v+2,name+' overflow '+d.documentElement.scrollWidth+' > '+v);check(!errors.length,errors.join('; '))};
+  const points=()=>Number(q('[data-cc-sp]').textContent);
+  const talent=id=>'.cc-stage [data-cc-node="'+id+'"]', selected=()=>q('.cc-stage [aria-pressed=true]')?.dataset.ccNode||null;
+  const nav=name=>{const b=q('.nav [data-tab='+name+']');if(w.getComputedStyle(b).display==='none'){click('#moreNav');click('#moreDialog [data-tab='+name+']')}else b.click();check(q('#'+name).classList.contains('active'),'navigation '+name)};
+  const s=structuredClone(w.foundingTrial),h=s.heroes[0];check(E.investSpecialization(s,h.id,'bastion',0),'fixture branch failed');
+  w.launchGame(s,null,false);nav('party');click('#partyList [data-hero]');click('[data-hero-panel=abilities]');await tick();
+  check(w.innerWidth===width,'viewport width mismatch');overflow('initial talent tree');
+  const compact=q('.cc-constellation').classList.contains('cc-compact'), initial=points(),viewport=q('.cc-viewport'),graph=q('.cc-stage');
+  check(qa('.cc-stage [data-cc-node]').length===28,'missing map nodes');
+  for(const btn of qa('[data-cc-branch], [data-cc-zoom], [data-cc-fit], [data-cc-list]'))check(btn.getBoundingClientRect().height>=43.9,'small toolbar target: '+btn.textContent);
+  if(compact){
+   check(graph.inert&&graph.getAttribute('aria-hidden')==='true','tiny overview should be noninteractive');
+   check(qa('.cc-stage [tabindex="0"]').length===0,'tiny overview keyboard targets');
+  }
+  click('[data-cc-branch="bastion"]');await tick();
+  check(!graph.inert,'focused branch remains inert');check(points()===initial,'focus spent points');
+  if(compact)check(!q('.cc-sheet').open,'navigation opened a detail sheet');
+  if(compact)for(const el of qa('.cc-stage [data-cc-node]'))check(el.getBoundingClientRect().width>=43.9&&el.getBoundingClientRect().height>=43.9,'small talent target '+el.dataset.ccNode);
+  check(qa('.cc-stage [tabindex="0"]').length===1,'not roving keyboard focus');
+  // Keyboard traverses directional neighbours without allocating SP.
+  const root=q(talent('bastion:0'));root.focus({preventScroll:true});root.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));
+  check(d.activeElement?.dataset.ccNode&&d.activeElement.dataset.ccNode!=='bastion:0','arrow navigation failed');
+  check(points()===initial,'keyboard spent points');
+  // Simulated touch pinch uses realistic pointer IDs and centroid motion, not a trusted device gesture.
+  const r=viewport.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const pointer=(type,id,x,y)=>viewport.dispatchEvent(new w.PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,button:0}));
+  let transform=graph.style.transform;
+  pointer('pointerdown',1,cx-35,cy);pointer('pointerdown',2,cx+35,cy);pointer('pointermove',1,cx-57,cy);pointer('pointermove',2,cx+57,cy);pointer('pointerup',1,cx-57,cy);pointer('pointerup',2,cx+57,cy);
+  check(graph.style.transform!==transform,'pinch did not change camera');
+  const oldSelection=selected();transform=graph.style.transform;
+  pointer('pointerdown',3,cx,cy);pointer('pointermove',3,cx+35,cy+25);pointer('pointerup',3,cx+35,cy+25);
+  check(graph.style.transform!==transform,'drag did not change camera');
+  q(talent('bastion:1')).dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));check(selected()===oldSelection,'drag wrongly selected talent');check(points()===initial,'camera spent points');
+  click('[data-cc-branch="bastion"]');click(talent('bastion:1'));await tick();
+  check(points()===initial&&q('#cc-detail-title').textContent==='Castle Rations','selection altered points or wrong inspector');
+  check(qa('.cc-purchase').length===1,'duplicate purchase controls');
+  if(compact){
+   const dialog=q('.cc-sheet'),footer=q('.cc-detail-actions'),rect=dialog.getBoundingClientRect(),fr=footer.getBoundingClientRect();
+   check(dialog.open,'bottom sheet did not open');check(rect.top>=-1&&rect.bottom<=height+1&&rect.left>=-1&&rect.right<=width+1,'sheet off screen');
+   check(fr.top>=rect.top&&fr.bottom<=rect.bottom+1&&q('.cc-purchase').getBoundingClientRect().height>=44,'upgrade action off screen');
+  }else check(!q('.cc-sheet').open&&q('.cc-inspector-dock #cc-detail-title'),'desktop inspector not docked');
+  click('.cc-purchase');await tick();check(points()===initial-1,'upgrade cost not exactly 1 SP');
+  check(q('#cc-detail-title')?.textContent==='Castle Rations'&&q('.cc-rankline').textContent.includes('Rank 1 / 3'),'rank changed incorrectly or inspector lost');
+  if(compact)check(q('.cc-sheet').open,'sheet closed on SP rerender');
+  overflow('talent purchase');click('[data-cc-close]');await tick();check(!q('.cc-sheet').open,'sheet did not close');
+  check(d.activeElement?.dataset.ccNode==='bastion:1','close did not restore focus');
+  click('[data-cc-fit]');await tick();if(compact)check(q('.cc-stage').inert,'overview did not restore');
+  click('[data-cc-list]');await tick();check(!q('.cc-list').hidden&&qa('.cc-list [data-cc-node]').length===28,'accessible list missing');
+  click('[data-cc-branch="shared"]');check(!q('.cc-list').hidden,'list branch jump changed mode');click('.cc-list [data-cc-node="art:iron_aegis"]');await tick();
+  check(q('#cc-detail-title')?.textContent==='Iron Aegis','shared art not inspectable');
+  const auto=q('[data-ability-auto="iron_aegis"]'),before=auto.getAttribute('aria-pressed');auto.click();await tick();check(q('[data-ability-auto="iron_aegis"]').getAttribute('aria-pressed')!==before,'automation not toggled');
+  if(compact){q('.cc-sheet').dispatchEvent(new w.Event('cancel',{cancelable:true}));await tick();check(!q('.cc-sheet').open,'Escape/cancel failed');check(d.activeElement?.dataset.ccNode==='art:iron_aegis','list focus not restored')}else click('[data-cc-close]');
+  check(points()===initial-1,'navigation/automation spent SP');
+  click('[data-cc-list]');click('[data-cc-branch="commander"]');await tick();
+  click(talent('commander:0'));check(q('.cc-purchase').disabled,'other branch unlocked');click('[data-cc-close]');
+  click('.character-switch [data-hero="mage"]');check(q('.cc-constellation')&&q('[data-cc-title]').textContent==='Arcanist talents','other job constellation missing');
+  click('.character-switch [data-hero="sword"]');await tick();check(q('.cc-constellation')&&points()===initial-1,'return lost points');
+  overflow('return');log(label+' PASS · '+(compact?'compact sheet & 44px map':'desktop dock'));passed++;
+ }catch(e){log(label+' FAIL: '+e.message)}
+}
+progress.textContent='Complete: '+passed+'/'+sizes.length+' viewport checks passed';stage.replaceChildren();
+})()
+</script></html>

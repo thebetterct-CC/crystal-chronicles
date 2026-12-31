@@ -1,4 +1,5 @@
 'use strict';
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const arts=Object.values(E.LUMINARY).map(x=>x.art);
@@ -34,27 +35,27 @@ for(const branch of Object.keys(E.LUMINARY)){
 }
 
 {
- const s=fight(setup('seraph'),1,{atk:1}),h=s.heroes[0];only(h,'dawnlight');v(s).radiance=100;h.hp=Math.floor(E.stats(s,h).maxHP*.2);const o=E.tick(s,()=>.5);assert(o.events.some(e=>e.skill==='Greater Miracle'));assert.equal(v(s).capReady,13);assert.equal(v(s).radiance,55);assert.equal(v(s).miracleReady,7);assert(E.valid(s));
+ const s=fight(setup('seraph'),1,{atk:1}),h=s.heroes[0];only(h,'dawnlight');v(s).radiance=100;h.hp=Math.floor(E.stats(s,h).maxHP*.2);const o=roundTick(s,()=>.5);assert(o.events.some(e=>e.skill==='Greater Miracle'));assert.equal(v(s).capReady,13);assert.equal(v(s).radiance,55);assert.equal(v(s).miracleReady,7);assert(E.valid(s));
 }
 {
- const s=fight(setup('aegis'),2,{atk:2}),h=s.heroes[0];only(h,'radiant_ward');v(s).radiance=100;const o=E.tick(s,()=>.5);assert(o.events.some(e=>e.skill==='Divine Barrier'||e.skill==='Citadel of Light'));assert(s.combat.party.some(a=>a.divineBarrier));assert(E.valid(s));
+ const s=fight(setup('aegis'),2,{atk:2}),h=s.heroes[0];only(h,'radiant_ward');v(s).radiance=100;const o=roundTick(s,()=>.5);assert(o.events.some(e=>e.skill==='Divine Barrier'||e.skill==='Citadel of Light'));assert(s.combat.party.some(a=>a.divineBarrier));assert(E.valid(s));
 }
 {
- const s=fight(setup('inquisitor'),3,{atk:1}),h=s.heroes[0];only(h,'sanctuary');v(s).radiance=25;const o=E.tick(s,()=>.5);assert(o.events.some(e=>e.skill==='Sacred Judgment'));assert(!o.events.some(e=>e.skill==='Day of Reckoning'));assert.equal(v(s).radiance,7);
- const cap=fight(setup('inquisitor'),3,{atk:1});only(cap.heroes[0],'sanctuary');v(cap).radiance=100;const out=E.tick(cap,()=>.5);assert(out.events.some(e=>e.skill==='Day of Reckoning'));assert.equal(v(cap).capReady,13);
+ const s=fight(setup('inquisitor'),3,{atk:1}),h=s.heroes[0];only(h,'sanctuary');v(s).radiance=25;const o=roundTick(s,()=>.5);assert(o.events.some(e=>e.skill==='Sacred Judgment'));assert(!o.events.some(e=>e.skill==='Day of Reckoning'));assert.equal(v(s).radiance,7);
+ const cap=fight(setup('inquisitor'),3,{atk:1});only(cap.heroes[0],'sanctuary');v(cap).radiance=100;const out=roundTick(cap,()=>.5);assert(out.events.some(e=>e.skill==='Day of Reckoning'));assert.equal(v(cap).capReady,13);
 }
 for(const branch of Object.keys(E.LUMINARY))for(const rank of [2,4,8,12,14,22,32,42,52,60,75,99])for(const gear of [false,true]){
  const s=setup(branch,rank),h=s.heroes[0],rand=rng(rank+314);if(gear)for(const slot of E.EQUIPMENT_SLOTS){const g=E.fieldGear(s,h,slot.id,30,'rare',rand);if(g)h.gear[slot.id]=g}
  fight(s,rank%2?4:2,{boss:rank%2===0,atk:20});
- for(let t=0;t<36;t++){E.tick(s,rand);assert(E.valid(s));const q=s.combat.party[0].luminary;if(q){assert(q.radiance>=0&&q.radiance<=100);assert(q.gained<=25)}}
- const save=clone(s);E.migrate(save);assert.deepEqual(E.tick(s,rng(rank)),E.tick(save,rng(rank)));assert.deepEqual(s,save);
+ for(let t=0;t<36;t++){roundTick(s,rand);assert(E.valid(s));const q=s.combat.party[0].luminary;if(q){assert(q.radiance>=0&&q.radiance<=100);assert(q.gained<=25)}}
+ const save=clone(s);E.migrate(save);assert.deepEqual(roundTick(s,rng(rank)),roundTick(save,rng(rank)));assert.deepEqual(s,save);
 }
 console.log('Luminary: 21 nodes, 72 rank/gear scenarios, gates, resets, legacy refunds, signature/capstone and saved replay passed.');
 
 {
  const Saves=require('./dist/saves'),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
  for(const [i,branch] of Object.keys(E.LUMINARY).entries()){
-  const s=fight(setup(branch),4,{atk:20});v(s).radiance=100;E.tick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
+  const s=fight(setup(branch),4,{atk:20});v(s).radiance=100;roundTick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
   const a=Saves.read(storage,i+1),b=Saves.read(storage,i+1);assert.deepEqual(a,b);
   const ra=rng(123+i),rb=rng(123+i),originalRandom=Math.random;Math.random=ra;const out=E.simulate(a,28800,ra);const before=b.totalKills;Math.random=rb;
   for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=originalRandom;

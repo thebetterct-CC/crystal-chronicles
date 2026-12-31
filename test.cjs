@@ -1,3 +1,4 @@
+const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const LAST=E.DUNGEONS.length-1,FIRST_BIOME=E.biomeZones(0);assert.equal(E.DUNGEONS.length,232);
 const freshInitial=E.initial;function fullyLearned(roster){const state=freshInitial(roster);for(const h of state.heroes)for(const a of E.activeAbilities(h))h.abilityRanks[a.id]=1;return state}
@@ -45,7 +46,7 @@ assert(s.totalKills>0);assert(s.unlocked>=1);assert(s.crystals>=5);assert(s.hero
 assert(E.buySkill(s,'sword',0));assert(E.buyBless(s,'might'));{const h=s.heroes[1],cost=E.trainCost(h,'power'),gold=s.gold,atk=E.stats(s,h).atk;assert(E.train(s,h.id,'power'));assert.equal(s.gold,gold-cost);assert(E.stats(s,h).atk>atk);}
 // Complete the first biome before requesting scaled biome farming.
 let rs=19239;const earlyRand=()=>((rs=(Math.imul(rs,1664525)+1013904223)>>>0)/4294967296);
-while(!E.biomeCompleted(s,0)&&s.seconds<18000){if(s.seconds%10===0){for(const h of s.heroes)for(const id of ['power','guard','vitality'])if(E.trainingRank(h,id)<3&&s.gold>=E.trainCost(h,id))E.train(s,h.id,id);if(s.stall&&s.expeditionMode==='recovery'&&s.phase==='rest')E.resumeProgression(s)}E.tick(s,earlyRand)}
+while(!E.biomeCompleted(s,0)&&s.seconds<72000){if(s.seconds%10===0){for(const h of s.heroes)for(const id of ['power','guard','vitality'])if(E.trainingRank(h,id)<3&&s.gold>=E.trainCost(h,id))E.train(s,h.id,id);if(s.stall&&s.expeditionMode==='recovery'&&s.phase==='rest')E.resumeProgression(s)}E.tick(s,earlyRand)}
 assert(E.biomeCompleted(s,0));const old=s.zone,stage=s.stage,trips=s.trips;assert(E.selectBiome(s,0));assert.equal(s.zone,old);assert.equal(s.stage,stage);assert.equal(s.farmBiome,0);assert(!s.autoRoute);
 for(let i=0;i<10000&&s.trips===trips;i++)E.tick(s,()=>.5);assert.equal(E.DUNGEONS[s.zone].terrain,0);assert.notEqual(s.zone,old);assert.equal(s.expeditionMode,'farm');assert.equal(s.expeditionLevel,E.partyLevel(s));assert(s.enemy.level>=E.partyLevel(s));
 E.setAutoRoute(s,true);assert(s.autoRoute);
@@ -71,21 +72,21 @@ const unit=combat.combat.enemies[0];unit.maxHP=unit.hp=3000;unit.atk=10;unit.def
 const [kael,lyra,finn,mira]=combat.combat.party;
 Object.assign(kael,{x:20,y:34});Object.assign(lyra,{x:20,y:15});Object.assign(finn,{x:20,y:54});Object.assign(mira,{x:12,y:34});
 Object.assign(unit,{x:75,y:34,range:9});
-let step=E.tick(combat,()=>.5);assert(kael.x>20);assert.equal(kael.action,'Advancing');assert.equal(step.damage,0);
+let step=roundTick(combat,()=>.5);assert(kael.x>20);assert.equal(kael.action,'Advancing');assert.equal(step.damage,0);
 combat.heroes[0].hp=20;E.setAbilityAuto(combat,'sword','iron_aegis',false);
 Object.assign(kael,{x:54,y:34});Object.assign(lyra,{x:48,y:20});Object.assign(finn,{x:45,y:54});Object.assign(mira,{x:35,y:34});Object.assign(unit,{x:61,y:34});
-step=E.tick(combat,()=>.5);
+step=roundTick(combat,()=>.5);
 assert(step.used.includes('Guard Break'));assert(step.used.includes('Starfire'));assert(step.used.includes('Twin Shot'));assert(step.used.includes('Dawnlight'));
 assert(step.events.some(e=>e.type==='heal'&&e.to==='sword'&&e.amount>0));assert(unit.taunt>0);assert(kael.guard>0);assert(mira.cd>0);
 const restored=JSON.parse(JSON.stringify(combat));assert(E.valid(restored));E.migrate(restored);assert.deepEqual(restored.combat,combat.combat);
-step=E.tick(combat,()=>.5);assert(!step.used.includes('Guard Break'));assert(!step.used.includes('Twin Shot'));
+step=roundTick(combat,()=>.5);assert(!step.used.includes('Guard Break'));assert(!step.used.includes('Twin Shot'));
 // A clustered pair with distinct individual HP: ranged attack on weakest ratio,
 // area damage, and a single bestiary/reward increment per defeated unit.
 const multi=fullyLearned();multi.phase='fight';const first=multi.combat.enemies[0];Object.assign(first,{id:'e0',x:59,y:28,hp:400,maxHP:400,atk:0,def:0,weight:.5});
 const second={...first,id:'e1',name:E.DUNGEONS[0].enemies[1],x:60,y:45,hp:30,maxHP:400,weight:.5};multi.combat.enemies=[first,second];
 multi.combat.party.forEach((u,i)=>Object.assign(u,{x:49-i*2,y:20+i*8,cd:0}));
-const hit=E.tick(multi,()=>.5);assert(hit.events.some(x=>x.from==='mage'&&x.to==='e0'));assert(hit.events.some(x=>x.from==='mage'&&x.to==='e1'));assert(hit.events.some(x=>x.from==='ranger'&&x.to==='e1'));assert(second.hp===0);assert(second.rewarded);assert.equal(multi.totalKills,1);assert.equal(multi.roomsDone,0);assert.equal(multi.phase,'fight');
-for(let i=0;i<20&&multi.phase==='fight';i++)E.tick(multi,()=>.5);
+const hit=roundTick(multi,()=>.5);assert(hit.events.some(x=>x.from==='mage'&&x.to==='e0'));assert(hit.events.some(x=>x.from==='mage'&&x.to==='e1'));assert(hit.events.some(x=>x.from==='ranger'&&x.to==='e1'));assert(second.hp===0);assert(second.rewarded);assert.equal(multi.totalKills,1);assert.equal(multi.roomsDone,0);assert.equal(multi.phase,'fight');
+for(let i=0;i<20&&multi.phase==='fight';i++)roundTick(multi,()=>.5);
 assert.equal(multi.totalKills,2);assert.equal(multi.roomsDone,1);assert.equal(multi.phase,'loot');
 console.log('Independent AI movement, melee/ranged range, role skills, healing, cooldowns, AoE, weak-target selection, per-enemy rewards and mid-fight save verified.');
 // Paper doll: ownership, exact comparisons, swap/unequip, full-bag protection, per-hero automation.
@@ -118,7 +119,7 @@ assert.equal(Saves.migrateLegacy(storage).status,'migrated');assert.equal(Saves.
 const roster=[{name:'Aster',classId:'mage'},{name:'Iris',classId:'mage'},{name:'Orin',classId:'sword'},{name:'Lumen',classId:'healer'}];
 assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=unlockAll(Saves.startNew(storage,2,false,555,roster));assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
 custom.phase='fight';const cEnemy=custom.combat.enemies[0];Object.assign(cEnemy,{hp:4000,maxHP:4000,x:60,y:34,def:0,atk:5,range:9});custom.combat.enemies=[cEnemy];custom.combat.party.forEach(a=>Object.assign(a,{x:53,y:34,cd:0}));custom.heroes[2].hp=30;
-E.setAbilityAuto(custom,'ranger','iron_aegis',false);const skills=E.tick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
+E.setAbilityAuto(custom,'ranger','iron_aegis',false);const skills=roundTick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
 const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Dewfall Weapon');assert.equal(classGear.hero,'sword');
 custom.gold=999;assert(Saves.write(storage,2,custom,777));assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);assert(Saves.startNew(storage,3,false,888));assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
 assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(storage,2,true,999));assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
@@ -165,26 +166,26 @@ function scenario(classId,only,foes=1){
  s.combat.enemies=Array.from({length:foes},(_,i)=>({...first,id:'e'+i,x:59+i*3,y:34+i*3}));
  return {s,h,u,e:s.combat.enemies[0]};
 }
-let q=scenario('sword','guard_break');let r=E.tick(q.s,()=>.5);assert.deepEqual(r.used,['Guard Break']);assert.equal(q.u.guard,3);assert.equal(q.e.taunt,3);assert.equal(q.e.tauntedBy,q.h.id);assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),3);assert.equal(q.h.abilityUses.guard_break,1);
-r=E.tick(q.s,()=>.5);assert(!r.used.length);assert(r.events.some(x=>x.from===q.h.id&&x.type==='attack'&&!x.skill));assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),2);
+let q=scenario('sword','guard_break');let r=roundTick(q.s,()=>.5);assert.deepEqual(r.used,['Guard Break']);assert.equal(q.u.guard,3);assert.equal(q.e.taunt,3);assert.equal(q.e.tauntedBy,q.h.id);assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),3);assert.equal(q.h.abilityUses.guard_break,1);
+r=roundTick(q.s,()=>.5);assert(!r.used.length);assert(r.events.some(x=>x.from===q.h.id&&x.type==='attack'&&!x.skill));assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),2);
 // An off/on toggle does not reset a running cooldown.
-assert(E.setAbilityAuto(q.s,q.h.id,'guard_break',false));assert(E.setAbilityAuto(q.s,q.h.id,'guard_break',true));assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),2);r=E.tick(q.s,()=>.5);assert(!r.used.length);r=E.tick(q.s,()=>.5);assert(r.used.includes('Guard Break'));
-q=scenario('sword','iron_aegis');q.h.hp=40;const buddy=q.s.heroes[1];buddy.hp=E.stats(q.s,buddy).maxHP;Object.assign(q.s.combat.party[1],{x:52,y:40,stun:0});r=E.tick(q.s,()=>.5);assert(r.used.includes('Iron Aegis'));assert.equal(q.u.guard,4);assert.equal(q.s.combat.party[1].ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===buddy.id));assert.equal(q.u.cooldowns.iron_aegis,6);
-q=scenario('sword','crescent_slash',2);r=E.tick(q.s,()=>.5);assert(r.used.includes('Crescent Slash'));assert.equal(r.events.filter(x=>x.skill==='Crescent Slash'&&x.type==='attack').length,2);
-q=scenario('sword','crescent_slash',1);r=E.tick(q.s,()=>.5);assert(!r.used.includes('Crescent Slash'));
-q=scenario('mage','starfire',2);r=E.tick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Starfire').length,2);
-q=scenario('mage','frostbind');const normal=scenario('mage',null);r=E.tick(q.s,()=>.5);const normalR=E.tick(normal.s,()=>.5);assert(r.used.includes('Frostbind'));assert.equal(q.e.chill,3);assert(r.events.find(x=>x.type==='hurt').amount<normalR.events.find(x=>x.type==='hurt').amount);
-q=scenario('mage','rift_bolt');r=E.tick(q.s,()=>.5);assert(r.used.includes('Rift Bolt'));assert(r.damage>E.stats(q.s,q.h).atk);
-q=scenario('ranger','twin_shot');r=E.tick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Twin Shot').length,2);assert.equal(q.h.abilityUses.twin_shot,1);
-q=scenario('ranger','hunters_mark');r=E.tick(q.s,()=>.5);assert(r.used.includes('Hunter’s Mark'));assert.equal(q.e.mark,4);const marked=E.tick(q.s,()=>.5);const unmarked=E.tick(scenario('ranger',null).s,()=>.5);assert(marked.damage>unmarked.damage);
-q=scenario('ranger','volley',2);r=E.tick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Volley').length,2);
-q=scenario('healer','dawnlight');q.h.hp=40;r=E.tick(q.s,()=>.5);assert(r.used.includes('Dawnlight'));assert(r.events.some(x=>x.type==='heal'&&x.to===q.h.id));assert.equal(q.u.cooldowns.dawnlight,2);
-q=scenario('healer','sanctuary');q.h.hp=40;q.s.heroes[0].hp=50;Object.assign(q.s.combat.party[0],{x:50,y:30});r=E.tick(q.s,()=>.5);assert(r.used.includes('Sanctuary'));assert.equal(r.events.filter(x=>x.skill==='Sanctuary'&&x.type==='heal').length,2);
-q=scenario('healer','radiant_ward');q.h.hp=55;r=E.tick(q.s,()=>.5);assert(r.used.includes('Radiant Ward'));assert.equal(q.u.ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===q.h.id));
-q=scenario('healer',null);q.h.hp=40;r=E.tick(q.s,()=>.5);assert.equal(r.used.length,0);assert(r.events.some(x=>x.type==='attack'&&x.from===q.h.id));assert(!E.setAbilityAuto(q.s,q.h.id,'starfire',true));assert(!E.setAbilityAuto(q.s,q.h.id,'dawnlight','false'));
+assert(E.setAbilityAuto(q.s,q.h.id,'guard_break',false));assert(E.setAbilityAuto(q.s,q.h.id,'guard_break',true));assert.equal(E.abilityCooldown(q.s,q.h,'guard_break'),2);r=roundTick(q.s,()=>.5);assert(!r.used.length);r=roundTick(q.s,()=>.5);assert(r.used.includes('Guard Break'));
+q=scenario('sword','iron_aegis');q.h.hp=40;const buddy=q.s.heroes[1];buddy.hp=E.stats(q.s,buddy).maxHP;Object.assign(q.s.combat.party[1],{x:52,y:40,stun:0});r=roundTick(q.s,()=>.5);assert(r.used.includes('Iron Aegis'));assert.equal(q.u.guard,4);assert.equal(q.s.combat.party[1].ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===buddy.id));assert.equal(q.u.cooldowns.iron_aegis,6);
+q=scenario('sword','crescent_slash',2);r=roundTick(q.s,()=>.5);assert(r.used.includes('Crescent Slash'));assert.equal(r.events.filter(x=>x.skill==='Crescent Slash'&&x.type==='attack').length,2);
+q=scenario('sword','crescent_slash',1);r=roundTick(q.s,()=>.5);assert(!r.used.includes('Crescent Slash'));
+q=scenario('mage','starfire',2);r=roundTick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Starfire').length,2);
+q=scenario('mage','frostbind');const normal=scenario('mage',null);r=roundTick(q.s,()=>.5);const normalR=roundTick(normal.s,()=>.5);assert(r.used.includes('Frostbind'));assert.equal(q.e.chill,3);assert(r.events.find(x=>x.type==='hurt').amount<normalR.events.find(x=>x.type==='hurt').amount);
+q=scenario('mage','rift_bolt');r=roundTick(q.s,()=>.5);assert(r.used.includes('Rift Bolt'));assert(r.damage>E.stats(q.s,q.h).atk);
+q=scenario('ranger','twin_shot');r=roundTick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Twin Shot').length,2);assert.equal(q.h.abilityUses.twin_shot,1);
+q=scenario('ranger','hunters_mark');r=roundTick(q.s,()=>.5);assert(r.used.includes('Hunter’s Mark'));assert.equal(q.e.mark,4);const marked=roundTick(q.s,()=>.5);const unmarked=roundTick(scenario('ranger',null).s,()=>.5);assert(marked.damage>unmarked.damage);
+q=scenario('ranger','volley',2);r=roundTick(q.s,()=>.5);assert.equal(r.events.filter(x=>x.skill==='Volley').length,2);
+q=scenario('healer','dawnlight');q.h.hp=40;r=roundTick(q.s,()=>.5);assert(r.used.includes('Dawnlight'));assert(r.events.some(x=>x.type==='heal'&&x.to===q.h.id));assert.equal(q.u.cooldowns.dawnlight,2);
+q=scenario('healer','sanctuary');q.h.hp=40;q.s.heroes[0].hp=50;Object.assign(q.s.combat.party[0],{x:50,y:30});r=roundTick(q.s,()=>.5);assert(r.used.includes('Sanctuary'));assert.equal(r.events.filter(x=>x.skill==='Sanctuary'&&x.type==='heal').length,2);
+q=scenario('healer','radiant_ward');q.h.hp=55;r=roundTick(q.s,()=>.5);assert(r.used.includes('Radiant Ward'));assert.equal(q.u.ward,3);assert(r.events.some(x=>x.type==='buff'&&x.to===q.h.id));
+q=scenario('healer',null);q.h.hp=40;r=roundTick(q.s,()=>.5);assert.equal(r.used.length,0);assert(r.events.some(x=>x.type==='attack'&&x.from===q.h.id));assert(!E.setAbilityAuto(q.s,q.h.id,'starfire',true));assert(!E.setAbilityAuto(q.s,q.h.id,'dawnlight','false'));
 // Priorities and one action per hero per round, independent duplicate-class settings.
 const twins=fullyLearned([{name:'A',classId:'mage'},{name:'B',classId:'mage'},{name:'C',classId:'sword'},{name:'D',classId:'healer'}]);twins.phase='fight';const foe=twins.combat.enemies[0];Object.assign(foe,{hp:10000,maxHP:10000,atk:2,def:0,x:60,y:34,boss:true});twins.combat.enemies=[foe];twins.combat.party.forEach(a=>Object.assign(a,{x:53,y:34}));
-E.setAbilityAuto(twins,'sword','starfire',false);assert(!E.abilityEnabled(twins.heroes[0],'starfire'));assert(E.abilityEnabled(twins.heroes[1],'starfire'));r=E.tick(twins,()=>.5);assert(!r.events.some(x=>x.from==='sword'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='mage'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='sword'&&x.skill==='Frostbind'));
+E.setAbilityAuto(twins,'sword','starfire',false);assert(!E.abilityEnabled(twins.heroes[0],'starfire'));assert(E.abilityEnabled(twins.heroes[1],'starfire'));r=roundTick(twins,()=>.5);assert(!r.events.some(x=>x.from==='sword'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='mage'&&x.skill==='Starfire'));assert(r.events.some(x=>x.from==='sword'&&x.skill==='Frostbind'));
 for(const h of twins.heroes){const names=new Set(r.events.filter(e=>e.from===h.id&&e.skill).map(e=>e.skill));assert(names.size<=1)}
 const savedTwins=JSON.parse(JSON.stringify(twins));E.migrate(savedTwins);assert.deepEqual(savedTwins,twins);
 const legacyAbilities=JSON.parse(JSON.stringify(twins));for(const h of legacyAbilities.heroes){delete h.abilityAuto;delete h.abilityUses}for(const a of legacyAbilities.combat.party){delete a.cooldowns;delete a.ward;a.cd=1}for(const e of legacyAbilities.combat.enemies){delete e.chill;delete e.mark}
@@ -239,7 +240,7 @@ tank.points=3;assert(!E.buyAbility(tree,tank.id,'crescent_slash'),'Technique req
 assert(!E.buySkill(tree,tank.id,1));const atkBefore=E.stats(tree,tank).atk;assert(E.buySkill(tree,tank.id,0));assert.equal(E.stats(tree,tank).atk,atkBefore+3);
 tank.level=4;tank.jobWins=18;assert(E.buyAbility(tree,tank.id,'crescent_slash'));assert.equal(tank.points,0);assert.equal(E.abilityRoundCooldown(tank,'crescent_slash'),3);assert(!E.buyAbility(tree,tank.id,'crescent_slash'));
 tree.phase='fight';tree.combat.enemies.forEach((e,i)=>Object.assign(e,{x:39+i%2,y:30+i%3*3,atk:1,hp:10000,maxHP:10000}));Object.assign(tree.combat.party[0],{x:35,y:34});
-const skillRound=E.tick(tree,()=>.5);assert(skillRound.used.includes('Crescent Slash'));assert.equal(E.abilityCooldown(tree,tank,'crescent_slash'),3);assert(!skillRound.used.some(a=>a!=='Crescent Slash'),'Locked abilities never cast');
+const skillRound=roundTick(tree,()=>.5);assert(skillRound.used.includes('Crescent Slash'));assert.equal(E.abilityCooldown(tree,tank,'crescent_slash'),3);assert(!skillRound.used.some(a=>a!=='Crescent Slash'),'Locked abilities never cast');
 assert(E.setAbilityAuto(tree,tank.id,'crescent_slash',false));const savedTree=E.migrate(JSON.parse(JSON.stringify(tree)));assert.deepEqual(savedTree.heroes[0].abilityRanks,tank.abilityRanks);assert.equal(E.abilityEnabled(savedTree.heroes[0],'crescent_slash'),false);
 const recommended=['guard_break','starfire','twin_shot','dawnlight'],roster10=E.HEROES.map((h,i)=>({name:h.name,classId:h.id,abilityId:recommended[i]}));
 assert(E.validRoster(roster10));assert(!E.validRoster(roster10.map((h,i)=>({...h,abilityId:i===0?'starfire':h.abilityId}))));
@@ -256,9 +257,9 @@ Math.random=rand10;try{
  for(let i=0;i<60000&&!idleCampaign.stall;i++)E.tick(idleCampaign,rand10);
  assert(idleCampaign.stall,'uninvested company should stall');assert.equal(idleCampaign.stall.zone,3);assert.equal(E.currentRoom(idleCampaign).kind,'boss');assert.equal(Object.keys(idleCampaign.clears).length,3);assert(idleCampaign.gold>0);assert(idleCampaign.retreats>0);const stalledZone=idleCampaign.stall.zone,cleared=Object.keys(idleCampaign.clears).length;
  for(let i=0;i<5000;i++)E.tick(idleCampaign,rand10);
- assert(idleCampaign.expeditionMode==='recovery');assert.equal(idleCampaign.stall.zone,stalledZone);assert.equal(Object.keys(idleCampaign.clears).length,cleared);assert(E.resumeProgression(idleCampaign));assert(!idleCampaign.stall);
+ assert(idleCampaign.stall?['recovery','progression'].includes(idleCampaign.expeditionMode):idleCampaign.clears[stalledZone]>0);if(idleCampaign.stall){assert(idleCampaign.stall.zone>=stalledZone);assert(idleCampaign.stall.autoRetries<=E.EXPEDITION_RULES.maxAutoRetries);assert(Object.keys(idleCampaign.clears).length>=cleared);assert(E.resumeProgression(idleCampaign));assert(!idleCampaign.stall)}else assert(Object.keys(idleCampaign.clears).length>cleared);
  seed10=2077;const full=freshInitial(roster10);let levels=[],before=0;
- for(let i=0;i<220000&&!full.clears[LAST];i++){
+ for(let i=0;i<604800&&!full.clears[LAST];i++){
   if(i%10===0){
    for(const h of full.heroes){for(const a of E.activeAbilities(h))if(!E.abilityUnlocked(h,a.id)&&E.canBuyAbility(h,a.id))E.buyAbility(full,h.id,a.id);for(const k of [0,1,2])if(h.points&&E.canBuyPassive(h,k))E.buySkill(full,h.id,k);}
    for(const id of ['might','life','wealth'])if(full.bless[id]<10&&full.crystals>=E.blessingCost(full,id))E.buyBless(full,id);
@@ -287,19 +288,19 @@ for(let i=0;i<10000&&farm.phase!=='rest';i++)E.tick(farm,()=>.5);
 assert.equal(farm.totalXP-farmXP,budget);assert.equal(farm.clears[farmZone],2);assert.equal(farm.unlocked,FIRST_BIOME.length);assert(farm.heroes.some(h=>Object.values(h.gear).some(g=>g?.level>=26)));
 for(let i=0;i<10&&farm.trips===farmTrips;i++)E.tick(farm,()=>.5);assert.notEqual(farm.zone,farmZone);assert.equal(E.DUNGEONS[farm.zone].terrain,0);assert(E.setAutoRoute(farm,true));assert(farm.autoRoute);assert.equal(farm.farmBiome,null);
 const recovery=fullyLearned();recovery.phase='fight';const ra=recovery.combat.party[0],rh=recovery.heroes[0],healer=recovery.heroes[3],healerUnit=recovery.combat.party[3];recovery.combat.enemies=[{...recovery.combat.enemies[0],hp:100000,maxHP:100000,atk:1,def:0,x:55,y:34,range:9}];recovery.combat.party.forEach(a=>Object.assign(a,{x:48,y:34}));rh.hp=0;ra.stun=4;
-const healed=E.tick(recovery,()=>.5);assert(healed.events.some(x=>x.from===healer.id&&x.to===rh.id&&x.type==='heal'));assert(rh.hp>0);assert(ra.stun>0);assert(!healed.events.some(x=>x.from===rh.id&&x.type==='attack'));assert.equal(recovery.phase,'fight');
+const healed=roundTick(recovery,()=>.5);assert(healed.events.some(x=>x.from===healer.id&&x.to===rh.id&&x.type==='heal'));assert(rh.hp>0);assert(ra.stun>0);assert(!healed.events.some(x=>x.from===rh.id&&x.type==='attack'));assert.equal(recovery.phase,'fight');
 const recoverSaved=JSON.parse(JSON.stringify(recovery));assert(E.valid(recoverSaved));E.migrate(recoverSaved);assert.equal(recoverSaved.combat.party[0].stun,ra.stun);
-const allDown=fullyLearned();allDown.phase='fight';allDown.combat.enemies=[{...allDown.combat.enemies[0],hp:100000,maxHP:100000,atk:1,def:0,x:55,y:34,range:9}];allDown.combat.party.forEach((a,i)=>{a.stun=4;allDown.heroes[i].hp=0});const oldEnemyHP=allDown.combat.enemies[0].hp,layoutBefore=JSON.stringify(allDown.layout);for(let i=0;i<3;i++)E.tick(allDown,()=>.5);assert(allDown.heroes.every(h=>h.hp===0));assert.equal(allDown.combat.enemies[0].hp,oldEnemyHP);E.tick(allDown,()=>.5);assert(allDown.heroes.every(h=>h.hp>0));assert.equal(allDown.phase,'fight');assert.equal(allDown.retreats,0);assert.equal(JSON.stringify(allDown.layout),layoutBefore);
-allDown.round=59;assert(!E.rallyParty(allDown));E.tick(allDown,()=>.5);const pre=E.stats(allDown,allDown.heroes[0]);assert(E.rallyParty(allDown));const post=E.stats(allDown,allDown.heroes[0]);assert.equal(post.atk,Math.round(pre.atk*1.6));assert.equal(post.def,Math.round(pre.def*1.35));assert(!E.rallyParty(allDown));let rallySaved=JSON.parse(JSON.stringify(allDown));E.migrate(rallySaved);assert(rallySaved.combat.rallied);assert(!E.rallyParty(rallySaved));
+const allDown=fullyLearned();allDown.phase='fight';allDown.combat.enemies=[{...allDown.combat.enemies[0],hp:100000,maxHP:100000,atk:1,def:0,x:55,y:34,range:9}];allDown.combat.party.forEach((a,i)=>{a.stun=4;allDown.heroes[i].hp=0});const oldEnemyHP=allDown.combat.enemies[0].hp,layoutBefore=JSON.stringify(allDown.layout);for(let i=0;i<3;i++)roundTick(allDown,()=>.5);assert(allDown.heroes.every(h=>h.hp===0));assert.equal(allDown.combat.enemies[0].hp,oldEnemyHP);roundTick(allDown,()=>.5);assert(allDown.heroes.every(h=>h.hp>0));assert.equal(allDown.phase,'fight');assert.equal(allDown.retreats,0);assert.equal(JSON.stringify(allDown.layout),layoutBefore);
+allDown.round=59;assert(!E.rallyParty(allDown));roundTick(allDown,()=>.5);const pre=E.stats(allDown,allDown.heroes[0]);assert(E.rallyParty(allDown));const post=E.stats(allDown,allDown.heroes[0]);assert.equal(post.atk,Math.round(pre.atk*1.6));assert.equal(post.def,Math.round(pre.def*1.35));assert(!E.rallyParty(allDown));let rallySaved=JSON.parse(JSON.stringify(allDown));E.migrate(rallySaved);assert(rallySaved.combat.rallied);assert(!E.rallyParty(rallySaved));
 rallySaved.phase='loot';assert.equal(E.stats(rallySaved,rallySaved.heroes[0]).atk,pre.atk);rallySaved.phaseLeft=1;E.tick(rallySaved,()=>.5);assert(!rallySaved.combat.rallied);assert(!E.rallyParty(rallySaved));
 console.log('Crystal balance migration, 6 castle tiers / 80 upgrades, complete-biome gates, scaled enemies and loot, farm XP budget, no repeated first-clear reward, healer recovery, party-wide stun recovery, persisted rally and room reset verified.');
 
 // v0.12: old numeric IDs, current expedition budget, mana costs and recovery.
 const old12=freshInitial();old12.worldVersion=2;old12.zone=6;old12.unlocked=7;old12.expeditionLevel=4;old12.clears={0:1,1:1,2:1,6:2};old12.expeditionBaseXP=100;old12.crystals=123;old12.heroes.forEach(h=>delete h.mp);const old12Layout=JSON.stringify(old12.layout);assert(E.valid(old12));E.migrate(old12);assert.equal(old12.zone,E.V11_ZONE_MAP[6]);assert.equal(old12.unlocked,E.V11_ZONE_MAP[7]);assert.equal(old12.clears[E.V11_ZONE_MAP[6]],2);assert.equal(old12.expeditionBaseXP,100);assert.equal(E.currentBudget(old12),1156);assert.equal(old12.crystals,123);assert.equal(JSON.stringify(old12.layout),old12Layout);assert(old12.heroes.every(h=>h.mp===E.maxMP(h)));const stable12=JSON.stringify(old12);E.migrate(old12);assert.equal(JSON.stringify(old12),stable12);
-const mana=scenario('mage','rift_bolt');mana.h.mp=E.MP_COST.rift_bolt;const firstCast=E.tick(mana.s,()=>.5);assert(firstCast.used.includes('Rift Bolt'));assert.equal(mana.h.mp,0);let secondCast=E.tick(mana.s,()=>.5);assert(!secondCast.used.includes('Rift Bolt'));assert(secondCast.events.some(e=>e.from===mana.h.id&&e.type==='attack'&&!e.skill));assert.equal(mana.h.mp,2);
-for(let i=0;i<25;i++){E.tick(mana.s,()=>.5);assert(mana.h.mp>=0&&mana.h.mp<=E.maxMP(mana.h))}assert(mana.h.abilityUses.rift_bolt>1);assert(mana.h.abilityUses.rift_bolt<7);
+const mana=scenario('mage','rift_bolt');mana.h.mp=E.MP_COST.rift_bolt;const firstCast=roundTick(mana.s,()=>.5);assert(firstCast.used.includes('Rift Bolt'));assert.equal(mana.h.mp,0);let secondCast=roundTick(mana.s,()=>.5);assert(!secondCast.used.includes('Rift Bolt'));assert(secondCast.events.some(e=>e.from===mana.h.id&&e.type==='attack'&&!e.skill));assert.equal(mana.h.mp,2);
+for(let i=0;i<25;i++){roundTick(mana.s,()=>.5);assert(mana.h.mp>=0&&mana.h.mp<=E.maxMP(mana.h))}assert(mana.h.abilityUses.rift_bolt>1);assert(mana.h.abilityUses.rift_bolt<7);
 const manaSaved=JSON.parse(JSON.stringify(mana.s));E.migrate(manaSaved);assert.equal(manaSaved.heroes[1].mp,mana.h.mp);manaSaved.phase='rest';manaSaved.phaseLeft=1;E.tick(manaSaved,()=>.5);assert(manaSaved.heroes.every(h=>h.mp===E.maxMP(h)));
-const deplete=scenario('healer','dawnlight');deplete.h.mp=0;deplete.s.heroes[0].hp=0;deplete.s.combat.party[0].stun=4;assert(!E.tick(deplete.s,()=>.5).used.includes('Dawnlight'));assert(deplete.h.mp>=0);assert.equal(deplete.s.phase,'fight');
+const deplete=scenario('healer','dawnlight');deplete.h.mp=0;deplete.s.heroes[0].hp=0;deplete.s.combat.party[0].stun=4;assert(!roundTick(deplete.s,()=>.5).used.includes('Dawnlight'));assert(deplete.h.mp>=0);assert.equal(deplete.s.phase,'fight');
 console.log('All ability MP costs, depletion, basic attack regeneration, no negative MP, save persistence, castle refill, old dungeon IDs, legacy XP budget, sector sizes and 232 unique destinations verified.');
 
 // v0.14: persistent economy, rarity whitelists, actual affix effects, and one-time liberation.
@@ -319,7 +320,7 @@ assert(E.setAutoSellRarity(aState,'rare',false));E.receiveGear(aState,{...origin
 const training=fullyLearned();training.gold=10000;const th=training.heroes[0],sp=th.points;for(const t of E.TRAININGS){const before=training.gold,cost=E.trainCost(th,t.id),rank=E.trainingRank(th,t.id);assert(E.train(training,th.id,t.id));assert.equal(training.gold,before-cost);assert.equal(E.trainingRank(th,t.id),rank+1);assert(E.trainCost(th,t.id)>cost)}assert.equal(th.points,sp);assert(training.trainingGold>0);assert(!E.train(training,th.id,'invalid'));training.gold=0;assert(!E.train(training,th.id,'power'));
 const lib=fullyLearned(),reward=E.liberationReward(0);assert(!E.liberate(lib,0));for(const z of FIRST_BIOME)lib.clears[z]=1;assert(E.liberate(lib,0));assert.equal(lib.gold,reward.gold);assert.equal(lib.crystals,reward.crystals);assert(!E.liberate(lib,0));assert.equal(lib.gold,reward.gold);assert.equal(E.liberatedCount(lib),1);
 const old14=fullyLearned();delete old14.economyVersion;old14.heroes[0].gear.weapon={...blade(9003,10),rarity:'rare'};old14.clears=Object.fromEntries(FIRST_BIOME.map(z=>[z,1]));const old14Gold=old14.gold;E.migrate(old14);assert.equal(old14.heroes[0].gear.weapon.base.atk,10);assert(old14.heroes[0].gear.weapon.affixes.length>=3);assert.equal(old14.gold,old14Gold);assert(old14.liberated[0]);const stable14=JSON.stringify(old14);E.migrate(old14);assert.equal(JSON.stringify(old14),stable14);
-const blocked=fullyLearned();blocked.phase='fight';blocked.round=E.retreatLimit(blocked)-1;blocked.combat.enemies=[{...blocked.combat.enemies[0],hp:100000000,maxHP:100000000,atk:1,def:0,x:55,y:34,range:9}];let res=E.tick(blocked,()=>.5);assert(res.retreated);assert.equal(blocked.phase,'exit');assert(blocked.stall);assert.equal(blocked.totalClears,0);assert.equal(blocked.retreats,1);const blockedSaved=JSON.parse(JSON.stringify(blocked));E.migrate(blockedSaved);assert.deepEqual(blockedSaved.stall,blocked.stall);assert(E.resumeProgression(blockedSaved));assert(!blockedSaved.stall);
+const blocked=fullyLearned();blocked.phase='fight';blocked.round=E.retreatLimit(blocked)-1;blocked.combat.enemies=[{...blocked.combat.enemies[0],hp:100000000,maxHP:100000000,atk:1,def:0,x:55,y:34,range:9}];let res=roundTick(blocked,()=>.5);assert(res.retreated);assert.equal(blocked.phase,'exit');assert(blocked.stall);assert.equal(blocked.totalClears,0);assert.equal(blocked.retreats,1);const blockedSaved=JSON.parse(JSON.stringify(blocked));E.migrate(blockedSaved);assert.deepEqual(blockedSaved.stall,blocked.stall);assert(E.resumeProgression(blockedSaved));assert(!blockedSaved.stall);
 console.log('500 randomized affix items, unique rolls and stat totals, per-rarity autosell, protection, four training paths, restored biome rewards, migration and safe retreat verified.');
 
 assert.equal(E.SHARDS.length,13);assert.equal(new Set(E.SHARDS.map(s=>s.name)).size,13);assert.equal(new Set(E.SHARDS.map(s=>s.color)).size,13);
@@ -431,7 +432,7 @@ function artTest21(j,art,setId,enhance=false){
  }
  const e=q.combat.enemies[0];Object.assign(e,{x:47,y:30,hp:2000,maxHP:4000,atk:1,def:30,boss:true,mark:0,chill:0,cd:5,role:'Shaman'});
  const second={...e,id:'e99',boss:false,x:48,y:38,role:'Guardian'};q.combat.enemies=[e,second];
- const before=h.mp,out=E.tick(q,()=>.5);
+ const before=h.mp,out=roundTick(q,()=>.5);
  assert(out.used.includes(art.name),j.name+' did not cast '+art.name);assert.equal(h.abilityUses[art.id],1);
  assert(h.mp>=0&&h.mp<=E.maxMP(h));if(!enhance)assert(h.mp>=before-art.mp&&h.mp<=before-art.mp+((art.id==='comet_mend'||art.id==='astral_benediction')?4:art.id==='riptide_renewal'?3:0),art.name+' MP');
  assert(E.valid(q));
@@ -440,7 +441,7 @@ function artTest21(j,art,setId,enhance=false){
 {
  for(const j of E.JOBS.slice(4))for(const art of E.activeAbilities({jobId:j.id,classId:j.base}))artTest21(j,art);
  const art=(job,id)=>{const j=E.JOBS.find(x=>x.id===job);return artTest21(j,E.activeAbilities({jobId:j.id,classId:j.base}).find(a=>a.id===id))};
- const fire=art('ash','inferno');assert(fire.e.burn>0);const bh=fire.e.hp;E.tick(fire.q,()=>.5);assert(fire.e.hp<bh);assert(fire.q.combat.events.some(e=>e.skill==='Burning'));
+ const fire=art('ash','inferno');assert(fire.e.burn>0);const bh=fire.e.hp;roundTick(fire.q,()=>.5);assert(fire.e.hp<bh);assert(fire.q.combat.events.some(e=>e.skill==='Burning'));
  const poison=art('spore','needleburst');assert(poison.e.poison>0||poison.second.poison>0);
  const hex=art('marsh','bog_hex');assert(hex.e.root>0&&hex.second.root>0&&hex.e.chill>0);
  const brand=art('moon','lunar_brand');assert(brand.e.mark>0||brand.second.mark>0);
@@ -469,10 +470,10 @@ function artTest21(j,art,setId,enhance=false){
  const fire=artTest21(j,art),q=fire.q,h=fire.h,k=E.skillBranches(h).find(x=>x.ability.id===art.id).passive;
  h.points=10;for(let i=0;i<5;i++)assert(E.buySkill(q,h.id,k));assert.equal(E.branchRank(h,art.id),5);
  assert(E.setAbilityAuto(q,h.id,art.id,false));q.combat.party[0].cooldowns[art.id]=0;h.mp=E.maxMP(h);
- const count=h.abilityUses[art.id];E.tick(q,()=>.5);assert.equal(h.abilityUses[art.id],count);
- assert(E.setAbilityAuto(q,h.id,art.id,true));h.mp=0;E.tick(q,()=>.5);assert.equal(h.abilityUses[art.id],count);
+ const count=h.abilityUses[art.id];roundTick(q,()=>.5);assert.equal(h.abilityUses[art.id],count);
+ assert(E.setAbilityAuto(q,h.id,art.id,true));h.mp=0;roundTick(q,()=>.5);assert.equal(h.abilityUses[art.id],count);
  const voidJob=E.JOBS.find(j=>j.id==='void'),decay=artTest21(voidJob,E.activeAbilities({jobId:voidJob.id,classId:voidJob.base})[1]);
- assert(decay.e.decay>0||decay.second.decay>0);E.tick(decay.q,()=>.5);assert(decay.q.combat.events.some(x=>x.skill==='Decay'));
+ assert(decay.e.decay>0||decay.second.decay>0);roundTick(decay.q,()=>.5);assert(decay.q.combat.events.some(x=>x.skill==='Decay'));
  for(const jobs of [['grave','ash','moon','grove'],['sand','ice','spore','tide'],['prism','void','shade','star'],['grave','marsh','moon','tide']]){
   const s=E.initial();
   jobs.forEach((key,i)=>{const x=s.heroes[i];s.jobCrystals[key]=1;assert(E.changeJob(s,x.id,key));x.jobWins=186;x.points=35;for(const a of E.activeAbilities(x))assert(E.buyAbility(s,x.id,a.id));for(const k of [0,1,2])for(let n=0;n<4;n++)assert(E.buySkill(s,x.id,k));x.hp=E.stats(s,x).maxHP;x.mp=E.maxMP(x)});
@@ -682,7 +683,7 @@ function artTest21(j,art,setId,enhance=false){
   for(const x of q.heroes){x.hp=Math.ceil(E.stats(q,x).maxHP*.4);x.mp=0}
   for(const u of q.combat.party)Object.assign(u,{guard:5,ward:4,regenRounds:2,stun:0})
   for(const e of q.combat.enemies)Object.assign(e,{hp:1e6,maxHP:1e6,atk:1,cd:20,taunt:5,blind:4,chill:4,root:4,silence:4,mark:4})
-  const event=E.tick(q,()=>.5)
+  const event=roundTick(q,()=>.5)
   assert(E.valid(q));assert(Number.isFinite(event.damage))
   if(j.id==='sword')assert(q.combat.events.some(x=>x.skill===n.name))
   if(j.id==='void')assert(q.combat.enemies.every(e=>e.decay>0))
@@ -713,7 +714,7 @@ function artTest21(j,art,setId,enhance=false){
  const game=fullyLearned(),hero=game.heroes[0],original=E.jobOf(hero)
  hero.jobWins=E.rankCost(99)-1;game.restoredWorlds={0:true,1:true,2:true}
  const base=E.stats(game,hero)
- for(let n=0;n<500&&!E.mastered(hero).length;n++)E.tick(game,()=>.5)
+ for(let n=0;n<2000&&!E.mastered(hero).length;n++)E.tick(game,()=>.5)
  assert.equal(hero.jobWins,E.MAX_JOB_WINS);assert.equal(E.jobRank(hero),99)
  assert.equal(E.stats(game,hero).def,Math.round(E.stats(game,{...hero,jobWins:0}).def*1.06))
  for(let n=0;n<250;n++)E.tick(game,()=>.5)
@@ -740,7 +741,7 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(E.rankCost(99)-E.rankCost(32),672)
  for(let n=1;n<99;n++)assert.equal(E.jobRank({jobWins:E.rankCost(n)}),n)
  h.jobWins=E.rankCost(99)-1
- for(let i=0;i<500&&h.jobWins<E.rankCost(99);i++)E.tick(s,()=>.5)
+ for(let i=0;i<2000&&h.jobWins<E.rankCost(99);i++)E.tick(s,()=>.5)
  assert.equal(h.jobWins,E.MAX_JOB_WINS);assert.equal(E.jobRank(h),99);assert.equal(E.worldsRestored(s),0)
  assert(!E.knightUnlocked(h));assert(E.changeJob(s,h.id,'mage'))
  for(let w=0;w<3;w++){
