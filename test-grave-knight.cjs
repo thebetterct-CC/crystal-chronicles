@@ -1,4 +1,6 @@
 'use strict';
+(async()=>{
+const H=require('./test-save-harness.cjs');
 const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine'),Saves=require('./dist/saves');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -38,7 +40,7 @@ for(const branch of Object.keys(E.GRAVE_KNIGHT)){
 for(const branch of Object.keys(E.GRAVE_KNIGHT))for(const rank of [2,14,42])for(const n of [1,4]){
  const s=fight(setup(branch,rank),n,{boss:n===1,atk:25,activeAllies:true});const rand=rng(rank+n);for(let t=0;t<40;t++){roundTick(s,rand);assert(E.valid(s));const q=s.combat.party[0].grave;if(q){assert(q.blood>=0&&q.blood<=100&&q.souls>=0&&q.souls<=10);assert(q.gained<=(branch==='soulreaper'?3:22))}}
  const copy=clone(s);assert.deepEqual(roundTick(s,rng(rank)),roundTick(copy,rng(rank)));assert.deepEqual(s,copy);
- const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,val)=>map.set(k,val)};assert(Saves.write(storage,1,s,12345));assert(E.valid(Saves.read(storage,1)));
+ const {storage:storage}=H.memoryStorage();s.savedAt=12345;const x=await H.seedLegacy(storage,1,s);assert(E.valid(Saves.read(storage,1)));await H.close(x.session);
 }
 console.log('GRK-001: 3 exclusive 13-SP branches; gate/respec/exchange, legacy active/archive refunds, Blood cap/low-HP/emergency/mana drain, Dread/Vigil, Souls/Final Harvest, 18 rank/encounter replay/save scenarios passed.');
 {
@@ -51,3 +53,5 @@ console.log('GRK-001: 3 exclusive 13-SP branches; gate/respec/exchange, legacy a
  }
 }
 console.log('GRK-001: three native-route 1,800-second offline/online parity runs and combat-unit resource reset passed.');
+
+})().catch(e=>{console.error(e);process.exitCode=1});

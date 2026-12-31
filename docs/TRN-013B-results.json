@@ -1,0 +1,98 @@
+{
+  "baseline": "1c07c12ffec785664ab3cf5d8e80482fdf346322",
+  "groups": [
+    "immutable exact credit formula: all 0/10/40, mixed, every rank per legacy track",
+    "read-only slot inspection, single-slot legacy discovery, unsupported/malformed raw export",
+    "nonfight conversion all seven native non-fight phases, ranks 0/10/40, HP and Rest continuity",
+    "fresh independent v2 slots and exact legacy archive attestation, invalid v2 rejected",
+    "pending partial battle exact native victory; archived credit only at first safe boundary",
+    "native terminal retreat and queued Rest preserved; no extra rewards or second",
+    "offline 8h cap, partial boundary timestamp, rank 10 native rewards separately from conversion credit",
+    "pending offline ends mid-round and resumes without credit or bonus reset",
+    "backup failure and slot quota failure leave the original bytes; identical input reuses activation backup",
+    "failed terminal conversion write rolls back native terminal tick and timestamp, no leaked rewards",
+    "deleted or altered required backup blocks pending replay; no reconstructed or fabricated raw backup",
+    "unsafe legacy crystal credit blocks conversion, large gold preserved and zero-credit unsafe crystals preserved",
+    "exclusive browser lock semantics, stale external write detection, no unguarded v2 write",
+    "shared pattern once, pure quotes, personal rank bulk exact costs and no native training counter edits",
+    "prerequisites, duplicate/stale rank, wallet overflow, price version and exact boundary checks",
+    "all 24 Revelation prices sum 7220 and all four heroes can pay independent rank totals",
+    "manifest ordered per-job ownership, free changes, no automatic equip, no Gift effects",
+    "transactions recheck authoritative phase after crediting elapsed and retain elapsed on rejection",
+    "transaction write failure retains credited state and prior durable wallet and ownership",
+    "ambiguous post-write failure fails closed; no replay from stale memory, durable marker survives reload",
+    "manual import source and destination exact backups, pending/converted import and stale replay guard",
+    "explicit restore exact raw legacy bytes, replacement backup, distinct reactivation identity",
+    "late pending wallet overflow blocks terminal conversion without a partial archive",
+    "no Gift combat effect, full 8h rank-zero match to native v1 including manifested ranks"
+  ],
+  "conversionCases": [
+    {
+      "ranks": {
+        "might": 0,
+        "life": 0,
+        "wealth": 0,
+        "wisdom": 0
+      },
+      "credit": 0
+    },
+    {
+      "ranks": {
+        "might": 10,
+        "life": 10,
+        "wealth": 10,
+        "wisdom": 10
+      },
+      "credit": 428
+    },
+    {
+      "ranks": {
+        "might": 40,
+        "life": 40,
+        "wealth": 40,
+        "wisdom": 40
+      },
+      "credit": 17512
+    },
+    {
+      "ranks": {
+        "might": 1,
+        "life": 20,
+        "wealth": 31,
+        "wisdom": 39
+      },
+      "credit": 5734
+    }
+  ],
+  "boundaryCases": [
+    {
+      "kind": "victory",
+      "seconds": 6,
+      "credit": 428,
+      "nativeGold": 36,
+      "nativeXP": 240
+    },
+    {
+      "kind": "retreat",
+      "seconds": 1,
+      "credit": 17512
+    },
+    {
+      "kind": "offline",
+      "elapsed": 43200,
+      "credited": 28800,
+      "boundary": 6,
+      "credit": 428
+    }
+  ],
+  "transactionCases": [
+    {
+      "pattern": 5,
+      "bulk": 21000,
+      "secondHero": 3000
+    }
+  ],
+  "passed": 24,
+  "failed": 0,
+  "giftCombatEffects": false
+}

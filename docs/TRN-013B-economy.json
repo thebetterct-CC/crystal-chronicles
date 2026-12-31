@@ -1,0 +1,338 @@
+{
+  "scope": "TRN-013B private executable economy; provisional and unpublished; no combat effects",
+  "priceVersion": 1,
+  "gifts": [
+    {
+      "id": "crystals_guidance",
+      "aspect": "might",
+      "tier": "touched",
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ]
+    },
+    {
+      "id": "shattering_light",
+      "aspect": "might",
+      "tier": "awakened",
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ]
+    },
+    {
+      "id": "dawnstrike",
+      "aspect": "might",
+      "tier": "resonant",
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ]
+    },
+    {
+      "id": "revealing_light",
+      "aspect": "might",
+      "tier": "exalted",
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ]
+    },
+    {
+      "id": "unrelenting_radiance",
+      "aspect": "might",
+      "tier": "radiant",
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ]
+    },
+    {
+      "id": "final_judgment",
+      "aspect": "might",
+      "tier": "ascendant",
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ]
+    },
+    {
+      "id": "heart_of_crystal",
+      "aspect": "life",
+      "tier": "touched",
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ]
+    },
+    {
+      "id": "living_light",
+      "aspect": "life",
+      "tier": "awakened",
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ]
+    },
+    {
+      "id": "renewing_dawn",
+      "aspect": "life",
+      "tier": "resonant",
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ]
+    },
+    {
+      "id": "purifying_radiance",
+      "aspect": "life",
+      "tier": "exalted",
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ]
+    },
+    {
+      "id": "everlasting_bloom",
+      "aspect": "life",
+      "tier": "radiant",
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ]
+    },
+    {
+      "id": "undying_light",
+      "aspect": "life",
+      "tier": "ascendant",
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ]
+    },
+    {
+      "id": "crystal_ward",
+      "aspect": "aegis",
+      "tier": "touched",
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ]
+    },
+    {
+      "id": "guardians_grace",
+      "aspect": "aegis",
+      "tier": "awakened",
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ]
+    },
+    {
+      "id": "bastion_of_light",
+      "aspect": "aegis",
+      "tier": "resonant",
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ]
+    },
+    {
+      "id": "immutable_will",
+      "aspect": "aegis",
+      "tier": "exalted",
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ]
+    },
+    {
+      "id": "unyielding_resolve",
+      "aspect": "aegis",
+      "tier": "radiant",
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ]
+    },
+    {
+      "id": "divine_intervention",
+      "aspect": "aegis",
+      "tier": "ascendant",
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ]
+    },
+    {
+      "id": "aetherflow",
+      "aspect": "aether",
+      "tier": "touched",
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ]
+    },
+    {
+      "id": "harmonic_casting",
+      "aspect": "aether",
+      "tier": "awakened",
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ]
+    },
+    {
+      "id": "resonant_strikes",
+      "aspect": "aether",
+      "tier": "resonant",
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ]
+    },
+    {
+      "id": "arcane_conduit",
+      "aspect": "aether",
+      "tier": "exalted",
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ]
+    },
+    {
+      "id": "wellspring",
+      "aspect": "aether",
+      "tier": "radiant",
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ]
+    },
+    {
+      "id": "crystal_convergence",
+      "aspect": "aether",
+      "tier": "ascendant",
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ]
+    }
+  ],
+  "totals": {
+    "companyCrystals": 7220,
+    "perHeroGold": 8060000,
+    "fourHeroGold": 32240000
+  },
+  "rankWeights": [
+    0.5,
+    1,
+    2,
+    4,
+    8
+  ],
+  "legacyReferences": {
+    "ranks0": 0,
+    "ranks10": 428,
+    "ranks40": 17512,
+    "formula": "Sum of current v0.50 native cost for all acquired ranks, each rank r=0..n-1: base + floor(1.8*r) + max(0,r-19)^2"
+  },
+  "manifestCrystals": 0,
+  "manifestGold": 0
+}

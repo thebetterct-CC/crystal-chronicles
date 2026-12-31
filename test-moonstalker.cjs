@@ -1,4 +1,6 @@
 'use strict';
+(async()=>{
+const H=require('./test-save-harness.cjs');
 const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine'),S=require('./dist/saves');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -64,11 +66,13 @@ for(const b of Object.keys(E.MOONSTALKER)){
 }
 console.log('MON-001: three trees, seven-rank/13-SP gate and reset, active/archived migration, bounded Focus, capstone triggers/lock, movement/disabled fallback, marked/Blind coefficients, instinct, duplicate quarry, save/reload determinism passed.');
 {
- const storageMap=new Map(),storage={getItem:k=>storageMap.get(k)??null,setItem:(k,v)=>storageMap.set(k,v)};
+ const {storage:storage}=H.memoryStorage();
  for(const [i,branch] of Object.keys(E.MOONSTALKER).entries()){
-  const s=fight(setup(branch),4,20);data(s).focus=55;roundTick(s,rng(5));assert(S.write(storage,i+1,s,12345));const a=S.read(storage,i+1),b=S.read(storage,i+1);assert.deepEqual(a,b);
-  const ra=rng(812+i),rb=rng(812+i),oldRandom=Math.random;Math.random=ra;const out=E.simulate(a,28800,ra);Math.random=rb;const before=b.totalKills;for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=oldRandom;
-  assert.equal(out.seconds,28800);assert.equal(out.kills,b.totalKills-before);assert.deepEqual(clone(a),clone(b));assert(E.valid(a));assert(S.write(storage,i+1,a,12346));assert.deepEqual(clone(S.read(storage,i+1)),clone(a));
+  const s=fight(setup(branch),4,20);data(s).focus=55;roundTick(s,rng(5));s.savedAt=12345;const opened=await H.seedLegacy(storage,i+1,s),session=opened.session;const a=opened.state,b=E.migrate(clone(s));assert.deepEqual(a,S.read(storage,i+1));
+  const ra=rng(812+i),rb=rng(812+i),oldRandom=Math.random;Math.random=ra;const out=S.simulate(session,a,28800,12345,ra);Math.random=rb;const before=b.totalKills;for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=oldRandom;
+  assert.equal(out.seconds,28800);assert.equal(out.kills,b.totalKills-before);assert.deepEqual(H.native(a),H.native(b));assert(E.valid(a));assert(S.write(session,a,28812345).ok);assert.deepEqual(clone(S.read(storage,i+1)),clone(a));await H.close(session);
  }
- assert.equal(storageMap.size,3);console.log('Independent save slots and three 8-hour deterministic offline/online parity runs passed.');
+ assert.equal(S.slots(storage).filter(x=>x.status==="saved").length,3);console.log('Independent save slots and three 8-hour deterministic offline/online parity runs passed.');
 }
+
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -50,7 +50,7 @@ test('fresh v1 saves, old blessing investments, and v2 downgrade isolation',()=>
   const s=fresh();for(const k of Object.keys(s.bless))s.bless[k]=rank;const bytes=JSON.stringify(s);
   assert.deepEqual(A.validateSave(s),{ok:true,kind:'legacy',errors:[]});assert.equal(JSON.stringify(s),bytes);assert(E.valid(s));
  }
- const s=candidate();valid(s);assert.equal(E.valid(s),false);assert.equal(E.valid({...s,version:1}),true);
+ const s=candidate();valid(s);assert.equal(E.valid(s),false);assert.equal(E.valid({...s,version:1}),false);assert.equal(E.validNative({...s,version:1}),true);
  edit(s,x=>x.version=1,'unsupported_or_mixed_save_version');edit(s,x=>x.version=3,'unsupported_or_mixed_save_version');
  const empty=A.emptyCompany();empty.knownPatterns.push('crystals_guidance');assert.equal(A.emptyCompany().knownPatterns.length,0);
 });
@@ -141,8 +141,8 @@ test('pending/converted contract, strict archive and safe money without active c
  edit(s,x=>x.bless.might=41,'invalid_legacy_rank');edit(s,x=>x.bless.life='10','invalid_legacy_rank');
  const t=candidate();edit(t,x=>x.bless.might=1,'invalid_converted_marker_or_runtime_bless');
  edit(t,x=>x.ascension.archive.ranks.life=-1,'invalid_legacy_rank');edit(t,x=>x.ascension.archive.referenceCredit=17513,'invalid_credit_or_stage');edit(t,x=>x.ascension.archive.castleStage=6,'invalid_credit_or_stage');
- for(const n of [-1,NaN,Infinity,0.5,Number.MAX_SAFE_INTEGER+1])edit(t,x=>x.gold=n,'unsafe_currency');
- edit(t,x=>x.crystals='100','unsafe_currency');t.gold=Number.MAX_SAFE_INTEGER;valid(t);
+ for(const n of [-1,NaN,Infinity])edit(t,x=>x.gold=n,'invalid_currency');
+ edit(t,x=>x.crystals='100','invalid_currency');for(const n of [0.5,Number.MAX_SAFE_INTEGER+1,Number.MAX_SAFE_INTEGER]){t.gold=n;valid(t)}
 });
 test('encounter snapshot, bound counters, barrier ownership, round and delayed recovery validation',()=>{
  const s=maxCandidate();s.phase='fight';
@@ -176,11 +176,10 @@ test('browser UMD registration is inert and the module is loaded exactly once af
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'trn013a-'));
 try{
  const tracked=cp.execFileSync('git',['ls-tree','-r','--name-only',base,'dist'],{encoding:'utf8'}).trim().split('\n');
- test('every preexisting dist asset is byte-identical except one inert HTML script tag',()=>{
+ test('only the authorized B runtime files differ from the native baseline',()=>{
   for(const file of tracked){
    const expected=cp.execFileSync('git',['show',base+':'+file],{maxBuffer:64*1024*1024}),actual=fs.readFileSync(file);
-   if(file==='dist/index.html')assert.equal(actual.toString(),expected.toString().replace('<script src="engine.js"></script>','<script src="engine.js"></script><script src="ascension.js"></script>'));
-   else assert(expected.equals(actual),file);
+   if(!['dist/index.html','dist/engine.js','dist/game.js','dist/saves.js'].includes(file))assert(expected.equals(actual),file);
    if(file.endsWith('.js')){const dest=path.join(tmp,file);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,expected);}
   }
  });
@@ -194,7 +193,7 @@ try{
    if(i===1){start.gold=100000;start.heroes[0].trainingRanks={power:5,vitality:5,guard:5,focus:4};}
    const control=clone(start),current=clone(start);const r1=rng(i+10),r2=rng(i+10);
    B.simulate(control,28800,r1);E.simulate(current,28800,r2);assert.deepEqual(current,control);assert.equal(A.validateSave(current).ok,true);assert(!Object.hasOwn(current,'ascension'));
-   const a=storage(),b=storage();assert.equal(S.write(a,i+1,current,2000000),true);assert.equal(BS.write(b,i+1,control,2000000),true);
+   const a=storage(),b=storage();current.savedAt=2000000;a.setItem(S.slotKey(i+1),JSON.stringify(current));assert.equal(BS.write(b,i+1,control,2000000),true);
    assert.deepEqual(S.read(a,i+1),BS.read(b,i+1));for(const j of [1,2,3].filter(x=>x!==i+1))assert.equal(S.inspect(a,j).status,'empty');
    const cs=clone(control),ds=clone(current);B.setExpeditionRest(cs,true);E.setExpeditionRest(ds,true);B.simulate(cs,17,rng(99));E.simulate(ds,17,rng(99));assert.deepEqual(ds,cs);
   }

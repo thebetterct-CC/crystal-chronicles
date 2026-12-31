@@ -1,5 +1,8 @@
 # Crystal Chronicles — Development roadmap
 
+## TRN-013B — private implementation / targeted QA passed, acceptance pending (2026-12-31)
+TRN-013A owner accepted. Verified A checkpoint; 24 B + 19 A + 17 clock/Rest/lifecycle test groups, full native regression and selected native job/late-route save suites. Exact 48 native reference tables/2,260 rows; new private executable provisional economy separate from published. Durable cumulative patch verified from v0.50; actual browser/device signoff and C combat effects, D Sanctum, E balance, F integrated verification gated. No release, further implementation or unrelated merges.
+
 ## v0.50 Combat & Progression — owner-authorized release candidate (2026-12-31)
 
 Promote verified INT-001 Rest checkpoint ecfe531d376cd4004b3534440d9077e4eab49b85 (tree 3c15f723631ee668220acabbbe8d102db7544800) on the existing published v0.46 source e1e0dab80dd6e534cad9d80d5775241821650884. The cumulative Rest patch applied to the exact live baseline and reconstructed that tree. Only release labels, generated balance version metadata and documentation changed; 48 gameplay tables, 2,260 rows and runtime hashes identical to the private candidate. Scope CBT-003A–G, TAL-001–004, INT-001 and Rest. Owner explicitly approved live promotion after positive mobile/playtest feedback; remaining detailed G visual/physical lifecycle and early pacing QA are follow-up items, not claimed passed. COS/Ascension and CBT-004 excluded. Preserve same origin, access policy and save slots; export/import supported for separate private-site saves. Publication status is authoritative in verified deployment and HQ Release History. Next milestone design-only workshop follows release.

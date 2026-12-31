@@ -1,4 +1,6 @@
 'use strict';
+(async()=>{
+const H=require('./test-save-harness.cjs');
 const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -86,9 +88,9 @@ for(const key of Object.keys(E.VANGUARD)){
 }
 // Actual slot read/write with independent slots and imported old investment.
 {
- const Saves=require('./dist/saves'),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
- for(let i=1;i<=3;i++){const s=E.initial();delete s.vanguardVersion;s.heroes[0].artPaths={guard_break:[3,3,1]};s.heroes[0].points=i;assert(Saves.write(storage,i,s,12345))}
- for(let i=1;i<=3;i++){const state=Saves.read(storage,i);assert.equal(state.heroes[0].points,13+i);assert.equal(state.savedAt,12345);assert(Saves.write(storage,i,state,12345));assert.equal(Saves.read(storage,i).heroes[0].points,13+i)}
+ const Saves=require('./dist/saves'),{storage:storage}=H.memoryStorage();
+ for(let i=1;i<=3;i++){const s=E.initial();delete s.vanguardVersion;s.heroes[0].artPaths={guard_break:[3,3,1]};s.heroes[0].points=i;s.savedAt=12345;const x=await H.seedLegacy(storage,i,s);await H.close(x.session)}
+ for(let i=1;i<=3;i++){const state=Saves.read(storage,i);assert.equal(state.heroes[0].points,13+i);assert.equal(state.savedAt,12345);const x=await H.activate(storage,i);assert(Saves.write(x.session,x.state,12345).ok);await H.close(x.session);assert.equal(Saves.read(storage,i).heroes[0].points,13+i)}
 }
 // Rank/gear smoke matrix: actual generated items, saved encounter parity, bounds.
 for(const branch of Object.keys(E.VANGUARD))for(const rank of [2,14,32,42,60,75,99])for(const geared of [false,true]){
@@ -113,3 +115,5 @@ for(const branch of Object.keys(E.VANGUARD))for(const rank of [2,14,32,42,60,75,
 }
 console.log('42 rank/gear scenarios, tuned MP scoping, saved replay, specialization markup and queued controls passed.');
 console.log('Vanguard: all 21 nodes, costs/gates, exclusivity, reset queue, explicit art swap, active/archived migration, missing record, validation, single-target counter, capstones, interception, Rally and serialized parity passed.');
+
+})().catch(e=>{console.error(e);process.exitCode=1});

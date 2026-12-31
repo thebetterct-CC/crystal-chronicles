@@ -1,4 +1,6 @@
 'use strict';
+(async()=>{
+const H=require('./test-save-harness.cjs');
 const A=require('node:assert/strict'),fs=require('node:fs'),Module=require('node:module'),path=require('node:path');
 const filename=path.join(__dirname,'dist/engine.js');
 const load=source=>{const m=new Module(filename,module);m.filename=filename;m.paths=module.paths;m._compile(source.replace('const API={','const API={victory,rewardEnemy,completeMastery,'),filename);return m.exports};
@@ -25,9 +27,9 @@ let master=fresh();master.seconds=100;for(const h of master.heroes){for(const j 
 A.equal(E.chronicleSummary(master).metrics.masteries,68);for(const id of ['first_mastery','four_masteries','all_jobs_one','all_jobs_party'])A(by(master,id).earned);A.equal(by(master,'all_jobs_party').at,100);pass('all 68 hero/job mastery records including inactive jobs');
 let t=fresh(B);t.t0Found=undefined;let g=B.generateGear(999,t.heroes[0].id,'weapon',10,'legendary',B.jobOf(t.heroes[0]).base,rng(9));g.affixes[0].tier=0;t.bag.push(g);let q=E.migrate(t);A.equal(E.chronicleSummary(q).metrics.relics,1);A(by(q,'first_relic').earned);A.equal(by(q,'first_relic').at,null);A.equal(q.chronicle.relicExtra,1);pass('legacy owned relic known minimum');
 let noncombat=fresh();noncombat.gold=1e6;noncombat.crystals=1e6;A(E.train(noncombat,noncombat.heroes[0].id,'power'));A(by(noncombat,'first_training').earned);for(let i=0;i<6;i++)A(E.buyBless(noncombat,'might'));A(by(noncombat,'fortified_keep').earned);noncombat.dominion.trades[0].xp=50*34*35;noncombat.forge={xp:0,bars:0,perfect:1};for(let i=0;i<60;i++)E.tick(noncombat,()=>.5);A(by(noncombat,'guild_expert').earned);A(by(noncombat,'perfect_temper').earned);A.equal(by(noncombat,'guild_expert').at,60);A(E.valid(noncombat));pass('development deeds training, Castle, guild and forge recognition');
-const storage={m:new Map(),getItem(k){return this.m.get(k)??null},setItem(k,v){this.m.set(k,v)}};
-for(let i=1;i<=3;i++){const old=fresh(B,i);old.seconds=i*100;storage.setItem(S.slotKey(i),JSON.stringify(old));const loaded=S.read(storage,i);A(loaded&&loaded.chronicle.legacy);A(S.write(storage,i,loaded,1000+i));A.equal(JSON.parse(storage.getItem(S.slotKey(i)+'.pre-chronicle')).seconds,i*100);A.equal(S.read(storage,i).chronicle.since,i*100);A(S.write(storage,i,loaded,2000+i));A.equal(JSON.parse(storage.getItem(S.slotKey(i)+'.pre-chronicle')).seconds,i*100)}
-const bad=copy(S.read(storage,2));bad.chronicle.version=4;A(!S.write(storage,2,bad));storage.setItem(S.slotKey(2),JSON.stringify(bad));A.equal(S.inspect(storage,2).status,'damaged');A.equal(S.inspect(storage,1).status,'saved');A.equal(S.inspect(storage,3).status,'saved');pass('independent slots and original pre-Chronicle backup');
+const {storage}=H.memoryStorage();
+for(let i=1;i<=3;i++){const old=fresh(B,i);old.seconds=i*100;old.savedAt=1000+i;storage.setItem(S.slotKey(i),JSON.stringify(old));const loaded=S.read(storage,i);A(loaded&&loaded.chronicle.legacy);const x=await H.activate(storage,i);A.equal(JSON.parse(storage.getItem(S.slotKey(i)+'.pre-chronicle')).seconds,i*100);A.equal(S.read(storage,i).chronicle.since,i*100);A(S.write(x.session,x.state,2000+i).ok);A.equal(JSON.parse(storage.getItem(S.slotKey(i)+'.pre-chronicle')).seconds,i*100);await H.close(x.session)}
+const x=await H.activate(storage,2),bad=copy(x.state);bad.chronicle.version=4;A(!S.write(x.session,bad).ok);await H.close(x.session);storage.setItem(S.slotKey(2),JSON.stringify(bad));A.equal(S.inspect(storage,2).status,'damaged');A.equal(S.inspect(storage,1).status,'saved');A.equal(S.inspect(storage,3).status,'saved');pass('independent slots and original pre-Chronicle backup');
 for(const [seed,seconds] of [[41,28800],[82,7200],[123,7200]]){
  const old=fresh(B,seed),online=fresh(E,seed),offline=copy(online);const r=rng(seed),u=rng(seed),v=rng(seed);let combat=0;
  for(let i=0;i<seconds;i++){if(online.phase==='fight')combat++;B.tick(old,r);E.tick(online,u)}
@@ -36,3 +38,5 @@ for(const [seed,seconds] of [[41,28800],[82,7200],[123,7200]]){
 // Synthetic multi-year save: preserve exact old cumulative totals and bounded metadata.
 let high=fresh(B);high.seconds=5*365*86400;high.totalGold=1e16;high.totalKills=1e7;high.totalClears=1e5;high.totalXP=1e10;high.unlocked=2320;for(let w=0;w<10;w++)high.restoredWorlds[w]=true;for(let z=0;z<2320;z++)high.clears[z]=1;high=E.migrate(high);A(E.valid(high));A.equal(E.chronicleSummary(high).seconds,5*365*86400);A(by(high,'ten_worlds').earned);A.equal(high.totalGold,1e16);A.equal(E.chronicleSummary(high).gold,1e16);A(Buffer.byteLength(JSON.stringify(high.chronicle))<3000);A(E.chronicleSummary(high).metrics.conquests===2320);pass('five-year synthetic records remain compact',{bytes:Buffer.byteLength(JSON.stringify(high.chronicle))});
 fs.writeFileSync(process.argv[3],JSON.stringify(results,null,2));
+
+})().catch(e=>{console.error(e);process.exitCode=1});

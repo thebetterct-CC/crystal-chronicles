@@ -1,5 +1,6 @@
-/* TRN-013A: Ascension catalog and read-only contracts. No save writer, purchases,
-   migration, combat effects, RNG, UI, or changes to native v0.50 behavior. */
+/* TRN-013A/B: immutable catalog, pure validation, quotes and detached candidates.
+   Persistent writes and elapsed-time ownership are exclusively in saves.js.
+   Gift combat effects remain disabled until TRN-013C. */
 (function(root){
 'use strict';
 const E=typeof module!=='undefined'?require('./engine.js'):root.EmberEngine;
@@ -211,23 +212,26 @@ function validateEncounter(s,enc){
  }
  return v.finish('encounter');
 }
-function nativeValid(s){try{return E.valid(s)}catch{return false}}
-function validateSave(s){
- // A prospective v2 envelope is deliberately NOT accepted by native v0.50.
- // This function does not migrate, read storage, persist, change balances or
- // certify that a legacy archive was actually credited; B owns those checks.
+function nativeValid(s){try{return (E.validNative||E.valid)(s)}catch{return false}}
+function validateSave(s,{playable=false}={}){
+ // A structural fixture can omit the storage identity; a playable save cannot.
+ // Native v0.50 rejects every v2 envelope. Exact wallet arithmetic is checked
+ // only at debit/credit boundaries, not as a reason to discard native wealth.
  const v=validation(),f=v.fail;
  if(!record(s)){f('save','expected_object');return v.finish('invalid')}
  if(s.version===1&&!own(s,'ascension')){
   if(!nativeValid(s))f('save','invalid_native_save');
+  if(playable)f('save','legacy_requires_activation');
   return v.finish('legacy');
  }
  if(s.version!==SAVE_VERSION){f('version','unsupported_or_mixed_save_version');return v.finish('invalid')}
  if(!nativeValid({...s,version:1}))f('save','invalid_native_payload');
- if(!int(s.gold)||!int(s.crystals))f('currency','unsafe_currency');
+ if(!finite(s.gold)||!finite(s.crystals))f('currency','invalid_currency');
  const n=s.ascension;
- if(!fields(n,['version','status','knownPatterns','heroes','archive','conversionMarker','encounter'],'ascension',f))return v.finish('candidate');
+ if(!fields(n,['version','status','knownPatterns','heroes','archive','conversionMarker','encounter',...(playable||record(n)&&own(n,'identity')?['identity']:[])],'ascension',f))return v.finish('candidate');
  if(n.version!==VERSION)f('ascension.version','unsupported_version');
+ if((playable||own(n,'identity'))&&!validIdentity(n.identity))f('ascension.identity','invalid_identity');
+ if(playable&&n.status==='pending'&&!n.identity?.backupDigest)f('ascension.identity','pending_backup_required');
  if(!Array.isArray(s.heroes)||s.heroes.length!==HERO_IDS.length||!HERO_IDS.every(id=>s.heroes.filter(h=>h?.id===id).length===1))f('heroes','invalid_roster');
  else validateCompany(s,n,f);
  legacyRanks(s.bless,'bless',f);
@@ -239,14 +243,141 @@ function validateSave(s){
   if(fields(n.archive,['ranks','referenceCredit','castleStage'],'ascension.archive',f)){
    legacyRanks(n.archive.ranks,'ascension.archive.ranks',f);
    if(!int(n.archive.referenceCredit,0,17512)||!int(n.archive.castleStage,0,E.CASTLE_TIERS.length-1))f('ascension.archive','invalid_credit_or_stage');
-   // Exact recomputation, backup identity and one-time application are B, not A.
+   if(referenceCredit(n.archive.ranks)!==n.archive.referenceCredit||legacyCastleStage(n.archive.ranks)!==n.archive.castleStage)f('ascension.archive','archive_reference_mismatch');
   }
   // Empty is supported for foundation fixtures; C will require live fight snapshots.
   const result=validateEncounter(s,n.encounter);v.errors.push(...result.errors);
+  if(playable&&n.archive?.referenceCredit>0&&!n.identity?.backupDigest)f('ascension.identity','legacy_backup_reference_required');
+  if(playable&&n.encounter!==null)f('ascension.encounter','combat_effects_not_enabled');
  }else f('ascension.status','unknown_status');
  return v.finish('candidate');
 }
+const ID_RE=/^[a-f0-9]{32}$/;
+const DIGEST_RE=/^[a-f0-9]{64}$/;
+function validIdentity(v){
+ return record(v)&&Object.keys(v).length===3&&own(v,'adventureId')&&own(v,'revision')&&own(v,'backupDigest')&&typeof v.adventureId==='string'&&ID_RE.test(v.adventureId)&&int(v.revision)&&
+ (v.backupDigest===null||typeof v.backupDigest==='string'&&DIGEST_RE.test(v.backupDigest));
+}
+const failure=reason=>({ok:false,reason});
+const copy=v=>structuredClone(v);
+const zeroRanks=()=>Object.fromEntries(LEGACY_IDS.map(id=>[id,0]));
+function strictRanks(ranks){return record(ranks)&&Object.keys(ranks).length===LEGACY_IDS.length&&LEGACY_IDS.every(id=>own(ranks,id)&&int(ranks[id],0,40))}
+function referenceCredit(ranks){
+ if(!strictRanks(ranks))return null;
+ let total=0;
+ for(const b of E.BLESSINGS)for(let rank=0;rank<ranks[b.id];rank++)total+=b.cost+Math.floor(rank*1.8)+Math.max(0,rank-19)**2;
+ return total;
+}
+function legacyCastleStage(ranks){
+ if(!strictRanks(ranks))return null;
+ const sum=LEGACY_IDS.reduce((t,id)=>t+ranks[id],0);
+ return E.CASTLE_TIERS.reduce((i,t,k)=>sum>=t.min?k:i,0);
+}
+function exactCredit(wallet,credit){
+ if(!finite(wallet)||!int(credit))return null;
+ // No arithmetic is required for a zero investment. Never clamp large wallets.
+ if(credit===0)return wallet;
+ if(!int(wallet)||wallet>Number.MAX_SAFE_INTEGER-credit)return null;
+ return wallet+credit;
+}
+function validateRawLegacy(s){
+ if(!record(s)||s.version!==1||own(s,'ascension')||!nativeValid(s))return failure('invalid_legacy_save');
+ if(!strictRanks(s.bless))return failure('invalid_legacy_rank');
+ const wallet=own(s,'crystals')?s.crystals:s.ember;
+ if(!finite(s.gold)||!finite(wallet))return failure('invalid_currency');
+ if(exactCredit(wallet,referenceCredit(s.bless))===null)return failure('unsafe_crystal_credit');
+ return {ok:true};
+}
+// Called only on a detached, native-migrated v1 payload after the storage
+// gateway has established the original raw backup (or a brand-new adventure).
+function stageLegacy(s,identity){
+ if(!validIdentity(identity)||!validateRawLegacy(s).ok)return failure('invalid_legacy_activation');
+ const candidate=copy(s);
+ candidate.version=SAVE_VERSION;
+ candidate.ascension={version:VERSION,status:'pending',...emptyCompany(),archive:null,conversionMarker:0,encounter:null,identity:copy(identity)};
+ if(candidate.phase!=='fight')return convertBoundary(candidate);
+ const v=validateSave(candidate,{playable:true});
+ return v.ok?{ok:true,state:candidate,credit:0}:failure('invalid_pending_candidate');
+}
+// Pure conversion. The caller must hold the adventure's durable activation
+// context and write the returned candidate atomically before replacing state.
+function convertBoundary(s){
+ if(!record(s)||s.version!==SAVE_VERSION||s.ascension?.version!==VERSION||s.ascension?.status!=='pending'||s.ascension.conversionMarker!==0||
+    s.phase==='fight'||s.ascension.archive!==null||s.ascension.encounter!==null||!validIdentity(s.ascension.identity)||!strictRanks(s.bless)||
+    !Array.isArray(s.ascension.knownPatterns)||s.ascension.knownPatterns.length||!record(s.ascension.heroes)||
+    Object.values(s.ascension.heroes).some(h=>!record(h?.awakened)||Object.keys(h.awakened).length||!record(h?.manifests)||Object.keys(h.manifests).length))
+  return failure('not_safe_conversion_boundary');
+ const ranks=copy(s.bless),credit=referenceCredit(ranks),wallet=exactCredit(s.crystals,credit);
+ if(wallet===null)return failure('unsafe_crystal_credit');
+ const candidate=copy(s),before=s.heroes.map(h=>E.stats(s,h).maxHP);
+ candidate.crystals=wallet;candidate.bless=zeroRanks();
+ candidate.ascension.status='converted';candidate.ascension.conversionMarker=1;
+ candidate.ascension.archive={ranks,referenceCredit:credit,castleStage:legacyCastleStage(ranks)};
+ for(let i=0;i<candidate.heroes.length;i++){
+  const h=candidate.heroes[i],max=E.stats(candidate,h).maxHP,old=before[i];
+  if(!Number.isFinite(old)||old<1||!Number.isFinite(max)||max<1||!finite(h.hp))return failure('invalid_hp_conversion');
+  if(h.hp>0)h.hp=Math.max(1,Math.min(max,old===max?h.hp:Math.round(Math.min(1,h.hp/old)*max)));
+  // Blessings never alter max ordinary MP, Heat or Blood; preserve their
+  // existing values, native stun flags and all other combat/route state.
+ }
+ const v=validateSave(candidate,{playable:true});
+ return v.ok?{ok:true,state:candidate,credit}:failure('invalid_converted_candidate');
+}
+function token(s){
+ const i=s?.ascension?.identity;
+ return validIdentity(i)?{adventureId:i.adventureId,revision:i.revision}:null;
+}
+function sameToken(a,b){return !!(a&&b&&a.adventureId===b.adventureId&&a.revision===b.revision)}
+function sameArray(a,b){return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>x===b[i])}
+function quote(s,q){
+ if(!record(q)||!validateSave(s,{playable:true}).ok)return failure('invalid_command_or_save');
+ if(!sameToken(q,token(s)))return failure('stale_adventure_revision');
+ if(s.ascension.status!=='converted'||s.phase==='fight')return failure('safe_phase_required');
+ if(q.priceVersion!==PRICE_VERSION)return failure('stale_price_version');
+ const n=s.ascension,g=IS_GIFT(q.giftId)?GIFTS[q.giftId]:null;
+ if(q.kind==='reveal'){
+  if(!g)return failure('unknown_gift');
+  if(q.expectedKnown!==false||n.knownPatterns.includes(g.id))return failure('pattern_already_known_or_stale');
+  if(!deriveDeeds(s).achieved[g.tierIndex])return failure('deed_required');
+  if(!int(s.crystals))return failure('unsafe_crystal_wallet');
+  if(s.crystals<g.patternCrystals)return {ok:false,reason:'insufficient_crystals',currency:'crystals',cost:g.patternCrystals,steps:[g.patternCrystals]};
+  return {ok:true,kind:q.kind,cost:g.patternCrystals,currency:'crystals',steps:[g.patternCrystals],provisional:true};
+ }
+ const h=HERO_IDS.includes(q.heroId)?s.heroes.find(x=>x.id===q.heroId):null;
+ if(!h||!JOB_IDS.includes(q.jobId)||E.jobOf(h).id!==q.jobId)return failure('unknown_hero_or_stale_job');
+ const profile=n.heroes[h.id];
+ if(q.kind==='awaken'){
+  if(!g)return failure('unknown_gift');
+  const old=profile.awakened[g.id]||0;
+  if(!int(q.expectedRank,0,4)||old!==q.expectedRank||!int(q.targetRank,old+1,5))return failure('stale_or_invalid_rank');
+  const eligibility=giftEligibility(s,h.id,g.id);if(!eligibility.eligible)return failure(eligibility.reason);
+  if(!int(s.gold))return failure('unsafe_gold_wallet');
+  const steps=g.goldRankPrices.slice(old,q.targetRank);
+  let cost=0;for(const price of steps){if(!int(price)||cost>Number.MAX_SAFE_INTEGER-price)return failure('unsafe_price');cost+=price}
+  let affordable=old,remaining=s.gold;
+  for(let i=old;i<5;i++){const price=g.goldRankPrices[i];if(!int(price)||remaining<price)break;remaining-=price;affordable=i+1}
+  if(s.gold<cost)return {ok:false,reason:'insufficient_gold',cost,steps,maxAffordableRank:affordable};
+  return {ok:true,kind:q.kind,currency:'gold',cost,steps,maxAffordableRank:affordable,provisional:true};
+ }
+ if(q.kind==='manifest'){
+  const old=profile.manifests[q.jobId]||[];
+  if(!sameArray(old,q.expectedManifest))return failure('stale_manifest');
+  if(!Array.isArray(q.manifest)||q.manifest.length>deriveHero(s,h).slotCount||new Set(q.manifest).size!==q.manifest.length||
+     q.manifest.some(id=>!IS_GIFT(id)||!own(profile.awakened,id)||!giftEligibility(s,h.id,id).eligible))return failure('invalid_manifest');
+  if(sameArray(old,q.manifest))return failure('unchanged_manifest');
+  return {ok:true,kind:q.kind,currency:null,cost:0,steps:[],provisional:true};
+ }
+ return failure('unknown_command');
+}
+function planCommand(s,q){
+ const priced=quote(s,q);if(!priced.ok)return priced;
+ const candidate=copy(s),n=candidate.ascension;
+ if(q.kind==='reveal'){candidate.crystals-=priced.cost;n.knownPatterns.push(q.giftId)}
+ else if(q.kind==='awaken'){candidate.gold-=priced.cost;n.heroes[q.heroId].awakened[q.giftId]=q.targetRank}
+ else if(q.kind==='manifest'){n.heroes[q.heroId].manifests[q.jobId]=q.manifest.slice()}
+ return validateSave(candidate,{playable:true}).ok?{...priced,state:candidate}:failure('invalid_transaction_candidate');
+}
 function valuesOf(o){return record(o)?Object.values(o):[]}
-const api=freeze({VERSION,SAVE_VERSION,ENCOUNTER_VERSION,PRICE_VERSION,ASPECTS,TIERS,PROVISIONAL,CATALOG,GIFTS,HERO_IDS,JOB_IDS,deriveDeeds,deriveHero,giftEligibility,resourceCompatibility,manifestationView,mastery,emptyCompany,validateEncounter,validateSave});
+const api=freeze({VERSION,SAVE_VERSION,ENCOUNTER_VERSION,PRICE_VERSION,ASPECTS,TIERS,PROVISIONAL,CATALOG,GIFTS,HERO_IDS,JOB_IDS,deriveDeeds,deriveHero,giftEligibility,resourceCompatibility,manifestationView,mastery,emptyCompany,validateEncounter,validateSave,validIdentity,referenceCredit,legacyCastleStage,exactCredit,validateRawLegacy,stageLegacy,convertBoundary,token,sameToken,quote,planCommand});
 if(typeof module!=='undefined')module.exports=api;else root.CrystalAscension=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

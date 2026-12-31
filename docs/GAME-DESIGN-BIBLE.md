@@ -1,5 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
 
+## TRN-013B — implemented privately (2026-12-31)
+A accepted by owner. The v2 save writer/activation and explicit durable Revelations, Awakening and Manifestation commands now exist privately. Native v1 battle finishes unchanged before exact reference-credit archive and living HP fraction conversion; v2 old crystal percentage bonuses disabled only after boundary. Native Attunement, skills, SP, gear and timing unchanged. Castle discovery appearance has separate milestones; historical Chronicle remains. Raw backup, lock, replay and failure recovery required. No Gift combat effect or Sanctum UI; no publication. See TRN-013B-QA.md and TRN-013B-economy.json.
+
 ## v0.50 Combat & Progression — owner-authorized release candidate (2026-12-31)
 
 Promote verified INT-001 Rest checkpoint ecfe531d376cd4004b3534440d9077e4eab49b85 (tree 3c15f723631ee668220acabbbe8d102db7544800) on the existing published v0.46 source e1e0dab80dd6e534cad9d80d5775241821650884. The cumulative Rest patch applied to the exact live baseline and reconstructed that tree. Only release labels, generated balance version metadata and documentation changed; 48 gameplay tables, 2,260 rows and runtime hashes identical to the private candidate. Scope CBT-003A–G, TAL-001–004, INT-001 and Rest. Owner explicitly approved live promotion after positive mobile/playtest feedback; remaining detailed G visual/physical lifecycle and early pacing QA are follow-up items, not claimed passed. COS/Ascension and CBT-004 excluded. Preserve same origin, access policy and save slots; export/import supported for separate private-site saves. Publication status is authoritative in verified deployment and HQ Release History. Next milestone design-only workshop follows release.

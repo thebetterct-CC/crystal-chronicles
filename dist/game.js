@@ -1,11 +1,24 @@
 'use strict';
-const E=window.EmberEngine,S=window.CrystalSaves,A=window.CrystalAtlas,$=id=>document.getElementById(id),fmt=n=>Math.abs(n)>=1e12?Number(n).toExponential(2):Math.round(n).toLocaleString(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const E=window.EmberEngine,S=window.CrystalSaves,Asc=window.CrystalAscension,A=window.CrystalAtlas,$=id=>document.getElementById(id),fmt=n=>Math.abs(n)>=1e12?Number(n).toExponential(2):Math.round(n).toLocaleString(),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let state=null,activeSlot=null,activeTab='adventure',lastTick=Date.now(),lastSave=Date.now(),toastTimer,hiddenAt=0,animAt=0,lastResult=null,followParty=true,floorView=false,selectedHero=null,heroPanel='gear',setFilter='',gearFilter='all',partySignature='',mapWorld=0,mapRegion=0,mapSelected=0,overviewOpen=false,codexBiome=0,titleMode='home',pendingSlot=null;
+let saveSession=null,saveBlocked=null,slotBusy=false;
 const screenScroll={};
 let storage;try{storage=window.localStorage}catch{storage={getItem(){throw Error('Storage unavailable')},setItem(){throw Error('Storage unavailable')}}}
 const migration=S.migrateLegacy(storage);
 function notify(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),2800)}
-function save(){if(!state||activeSlot===null)return true;if(S.write(storage,activeSlot,state,lastTick)){lastSave=Date.now();return true}notify('Unable to save in this browser. Export a manual backup.');return false}
+function failMessage(reason){
+ const messages={exclusive_lock_unavailable:'Exclusive save access is unavailable in this browser.',slot_in_use:'This save is open in another tab. Close that tab first.',stale_slot:'Another client changed this save.',stale_legacy_source:'The original legacy save changed.',unsafe_crystal_credit:'The legacy crystal wallet cannot accept its credit exactly. Export the raw save; no conversion was applied.',backup_write_failed:'Unable to store the original backup. No conversion was applied.',backup_missing_or_changed:'The required original backup is missing or changed.',save_commit_uncertain:'Save write could not be verified. Return to title and inspect the raw save.',slot_write_failed:'The browser could not write the save.',safe_phase_required:'Finish this encounter or use Rest after battle.',stale_adventure_revision:'This action is stale. Review the current adventure and try again.',pending_backup_missing_use_import:'This pending backup needs its original source. Export it and import into an adventure to create a new verified backup.'};
+ return messages[reason]||String(reason||'Unable to save').replaceAll('_',' ')+'.';
+}
+function blockSave(reason){
+ saveBlocked=reason||'slot_write_failed';
+ $('saveBlockedNotice').hidden=false;$('saveBlockedNotice').textContent=failMessage(saveBlocked)+' Progress is paused. Export the save or return to title to recover.';
+ notify(failMessage(saveBlocked));
+}
+function save(){if(!state||activeSlot===null)return true;if(saveBlocked)return false;
+ const result=S.write(saveSession,state,lastTick);
+ if(result.ok){lastSave=Date.now();return true}blockSave(result.reason);return false;
+}
 function offlineSnapshot(s){
  const d=s.dominion
  return {stock:d.stock.map(Math.floor),xp:d.trades.reduce((n,t)=>n+t.xp,0),
@@ -29,7 +42,7 @@ function offlineReport(r,b,a,elapsed){
  $('offlineText').innerHTML=group('Expedition',row('Enemies defeated',fmt(r.kills))+row('Dungeons cleared',fmt(r.clears))+row('Party XP','+'+fmt(r.xp))+
   (E.expeditionResting(state)?row('Expedition status','Resting · Resume manually'):'')+(state.stall?row('Frontier stalled','Recovery farming'):'') )+
   group('Rewards',row('Gold earned','+'+fmt(r.gold))+row('Items found',fmt(r.loot))+
-  (r.sold?row('Items auto-sold',fmt(r.sold))+row('Sale gold included',fmt(r.saleGold)):'')+amounts([['Crystals',r.crystals]]))+
+  (r.sold?row('Items auto-sold',fmt(r.sold))+row('Sale gold included',fmt(r.saleGold)):'')+amounts([['Crystals from expedition',r.crystals],['Legacy crystal conversion credit',r.conversionCredit||0]]))+
   group('Codex',amounts([['Species discovered',a.discovered-b.discovered],['Biomes catalogued',a.guideGold-b.guideGold]]))+group('Company',growth+unlocks)+group('Dominion',amounts([['Profession XP',a.xp-b.xp],['Specialty materials',a.goods-b.goods],['Insight',a.insight-b.insight],['Ink',a.ink-b.ink],...a.stock.map((v,i)=>[Dominion.resources[i],v-b.stock[i]])]))
  const dialog=$('offlineDialog')
  if(!dialog.open)dialog.showModal()
@@ -41,33 +54,41 @@ const combatReduced=matchMedia("(prefers-reduced-motion: reduce)");
 // Preserve fractional remainder across backgrounding and persistence. Excess
 // past the offline cap is intentionally discarded, not carried into another catch-up.
 function backendElapsed(now,report=true){
- if(!state)return;
+ if(!state||saveBlocked)return false;
  combatPresentation.clear();
- if(!Number.isFinite(lastTick)||now<lastTick){lastTick=now;return}
+ if(!Number.isFinite(lastTick)||now<lastTick){lastTick=now;return true}
  const seconds=Math.floor((now-lastTick)/1000);
- if(seconds<1)return;
- const before=report&&seconds>=30&&offlineSnapshot(state),r=E.simulate(state,seconds);
- lastTick+=seconds*1000;
- if(before)offlineReport(r,before,offlineSnapshot(state),seconds);
- save()
+ if(seconds<1)return true;
+ const before=report&&seconds>=30&&offlineSnapshot(state);
+ if(activeSlot===null){
+  const r=E.simulate(state,seconds);lastTick+=seconds*1000;if(before)offlineReport(r,before,offlineSnapshot(state),seconds);return true;
+ }
+ const result=S.creditElapsed(saveSession,state,lastTick,now);
+ lastTick=result.anchor;
+ if(!result.ok){blockSave(result.reason);return false}
+ lastSave=Date.now();if(before&&result.report)offlineReport(result.report,before,offlineSnapshot(state),seconds);
+ else if(result.report?.converted)notify('Legacy investment archived · +'+fmt(result.report.conversionCredit)+' crystals.');
+ return true;
 }
 function renderTitle(mode='home'){
  titleMode=mode;titleDirty=true;window.CrystalAudio?.scene(mode==='closed'?null:'sanctuary');const slots=S.slots(storage),saved=slots.filter(a=>a.status==='saved').length;
  $('titleHome').hidden=mode!=='home';$('titleSlots').hidden=!['new','continue'].includes(mode);$('titleClosed').hidden=mode!=='closed';$('titleCreator').hidden=mode!=='creator';document.querySelector('.title-shell').classList.toggle('creator-mode',mode==='creator');
- $('savedCount').textContent=saved===0?'No saved adventures':saved+' saved adventure'+(saved===1?'':'s');$('continueChoice').disabled=saved===0;
- const notice=migration.status==='migrated'?'Your previous adventure has been moved into Save 1.':migration.status==='damaged'?'The old save could not be read. Your original data has been kept.':migration.status==='unavailable'?'Local storage is unavailable. Enable browser storage to save progress.':'';
+ $('savedCount').textContent=saved===0?'No saved adventures':saved+' saved adventure'+(saved===1?'':'s');$('continueChoice').disabled=slots.every(a=>a.status==='empty')&&[1,2,3].every(n=>S.backups(storage,n).length===0);
+ const notice=migration.status==='available'?'Your previous adventure is available in Save 1; it will be backed up before activation.':migration.status==='unavailable'?'Local storage is unavailable. Enable browser storage to save progress.':'';
  $('titleNotice').textContent=notice;$('titleNotice').hidden=!notice;
  if(mode==='new'||mode==='continue'){
   $('slotHeading').textContent=mode==='new'?'Start a new adventure':'Continue adventure';
   $('slotHelp').textContent=mode==='new'?'Choose an empty slot, or confirm before replacing an existing adventure.':'Each save has its own characters, loot and offline progress.';
   $('slotCards').innerHTML=slots.map(a=>{const s=a.state,available=mode==='new'||a.status==='saved';
    return '<button class="save-card '+(a.status==='saved'?'filled':'')+'" data-save-slot="'+a.slot+'" '+(available?'':'disabled')+'><div class="save-number">SAVE '+a.slot+'</div><div class="save-content">'+(s?'<strong>'+esc(E.dungeonAt(s.zone).name)+'</strong><span>Party Lv. '+Math.min(...s.heroes.map(h=>h.level))+' · '+esc(E.worldName(E.worldIndex(s.zone)))+'</span><span class="save-party">'+esc(s.heroes.map(h=>E.def(h).name).join(' · '))+'</span><span class="save-date">'+esc(new Date(s.savedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))+'</span>':a.status==='damaged'?'<strong>Unreadable save</strong><span>Replace only if you want a new adventure.</span>':'<strong>Empty slot</strong><span>Ready for a new adventure</span>')+'</div><span class="save-slot-action">'+(a.status==='saved'?(mode==='new'?'Replace':'Continue'):a.status==='damaged'?'Replace':'New')+'</span></button>'
-  }).join('')
+  }).join('');refreshRecovery();
  }
  window.scrollTo({top:0,behavior:'instant'});
 }
 function leaveGame(mode='home'){
- if(state&&!save())return;
+ if(slotBusy)return;
+ if(state&&!save()&&!confirm('Return to title without saving the unsaved progress? The last durable save and backups are retained.'))return;
+ if(saveSession)S.closeSession(saveSession);saveSession=null;saveBlocked=null;$('saveBlockedNotice').hidden=true;
  if($('settingsDialog').open)$('settingsDialog').close();if($('offlineDialog').open)$('offlineDialog').close();
  combatPresentation.clear();state=null;activeSlot=null;hiddenAt=0;lastResult=null;document.body.classList.add('at-title');renderTitle(mode);
  if(mode==='closed'&&window.opener){try{window.close()}catch{}}
@@ -91,17 +112,30 @@ $('trialDialog').onclose=()=>{
  launchGame(trial,null,false);
  notify('Unsaved trial · Use Settings to return and try another party.');
 };
-function launchGame(data,slot,continuing){
+function launchGame(data,slot,continuing,session=null){
+ if(slot!==null&&(!session||data.version!==2)){notify('This adventure requires verified activation.');return}
+ saveSession=session;saveBlocked=null;$('saveBlockedNotice').hidden=true;
  for(const id of ['exportBtn','importBtn','resetBtn'])$(id).hidden=slot===null;
  $('returnTitleBtn').textContent=slot===null?'End trial & return to title':'Save & return to title';
 
  combatPresentation.clear();state=E.migrate(data);for(const k of Object.keys(screenScroll))delete screenScroll[k];activeTab='adventure';resetArmory();activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';gearPage=0;setFilter='';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
  document.body.classList.remove('at-title');$('gameSubtitle').textContent=slot===null?(trialMode==='biome'?'BIOME JOBS · UNSAVED TRIAL':'FOUNDING JOBS · UNSAVED TRIAL'):'THE SHATTERED DAWN · SAVE '+slot;
- const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline){lastTick=state.savedAt;backendElapsed(Date.now())}save();showTab('adventure',true)
+ const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline){lastTick=state.savedAt;backendElapsed(Date.now())}if(!saveBlocked)save();showTab('adventure',true)
 }
-function chooseSave(slot){
- const entry=S.inspect(storage,slot);
- if(titleMode==='continue'){const data=S.read(storage,slot);if(data)launchGame(data,slot,true);else{notify('This save could not be loaded.');renderTitle('continue')}return}
+async function chooseSave(slot){
+ if(slotBusy)return;
+ if(titleMode==='continue'){
+  slotBusy=true;let opened=null;
+  try{opened=await S.openSession(storage,slot);if(!opened.ok){notify(failMessage(opened.reason));return}
+   const activated=await S.activate(opened.session);
+   if(!activated.ok){S.closeSession(opened.session);notify(failMessage(activated.reason)+' Use Save recovery and backups.');renderTitle('continue');return}
+   if(titleMode!=='continue'){S.closeSession(opened.session);return}
+   launchGame(activated.state,slot,true,opened.session);
+   if(activated.conversionCredit)notify('Legacy investment archived · +'+fmt(activated.conversionCredit)+' crystals.');
+  }catch{if(opened?.ok)S.closeSession(opened.session);notify('Unable to activate this save; original data retained.')}
+  finally{slotBusy=false}
+  return
+ }
  if(titleMode==='new'){pendingSlot=slot;showCreator(slot)}
 }
 function showCreator(slot){
@@ -115,7 +149,21 @@ function updateCreation(){
  for(let i=0;i<4;i++){const c=E.HEROES.find(h=>h.id===$('createClass'+i).value),cv=$('createPortrait'+i),ctx=cv.getContext('2d');classes.push(c.id);const select=$('createSkill'+i);if(select.dataset.classId!==c.id){select.dataset.classId=c.id;select.innerHTML=E.ABILITIES[c.id].map(a=>'<option value="'+a.id+'" '+(a.id===recommended[c.id]?'selected':'')+'>'+esc(a.name)+(a.id===recommended[c.id]?' (recommended)':'')+'</option>').join('')+'<option value="">Save point for later</option>'}ctx.clearRect(0,0,66,78);ctx.imageSmoothingEnabled=false;heroSprite(ctx,c.id,33,65,1.65);$('createRole'+i).textContent=c.job;$('createAbility'+i).textContent=E.ABILITIES[c.id].length+' learnable abilities';$('createStats'+i).textContent=c.hp+' HP · '+E.maxMP({classId:c.id,level:1})+' MP · '+c.atk+' ATK · '+c.def+' DEF';$('createDesc'+i).textContent=E.AI[c.id].description+' '+E.ABILITIES[c.id].map(a=>a.name).join(' · ')}
  const needs=[];if(!classes.includes('sword'))needs.push('no Vanguard');if(!classes.includes('healer'))needs.push('no Luminary');$('compositionNote').textContent=needs.length?'Party note: '+needs.join(' and ')+'. This is allowed, but survival may be harder.':'Choose a starting ability for each hero, or save the point for later. Each level earns 1 SP.';
 }
-$('creationForm').addEventListener('submit',e=>{e.preventDefault();if(titleMode!=='creator'||pendingSlot===null)return;const roster=Array.from({length:4},(_,i)=>({name:$('createName'+i).value.trim(),classId:$('createClass'+i).value,abilityId:$('createSkill'+i).value}));if(!E.validRoster(roster)){notify('Enter four valid names (1–24 characters; no angle brackets or ampersands).');return}const entry=S.inspect(storage,pendingSlot);if(entry.status!=='empty'&&!confirm('Replace Save '+pendingSlot+' with this new party? Its current progress will be lost.'))return;const data=S.startNew(storage,pendingSlot,entry.status!=='empty',Date.now(),roster);if(!data){notify('Unable to create this save. Check browser storage.');return}const slot=pendingSlot;pendingSlot=null;launchGame(data,slot,false)});
+$('creationForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(slotBusy||titleMode!=='creator'||pendingSlot===null)return;
+ const slot=pendingSlot,roster=Array.from({length:4},(_,i)=>({name:$('createName'+i).value.trim(),classId:$('createClass'+i).value,abilityId:$('createSkill'+i).value}));
+ if(!E.validRoster(roster)){notify('Enter four valid names (1–24 characters; no angle brackets or ampersands).');return}
+ const entry=S.inspect(storage,slot),replace=entry.status!=='empty';
+ if(replace&&!confirm('Replace Save '+slot+' with this new party? Its previous progress will be backed up.'))return;
+ slotBusy=true;let opened=null;
+ try{
+  opened=await S.openSession(storage,slot);if(!opened.ok){notify(failMessage(opened.reason));return}
+  const created=await S.startNew(opened.session,replace,Date.now(),roster);
+  if(!created.ok){S.closeSession(opened.session);notify(failMessage(created.reason));return}
+  pendingSlot=null;launchGame(created.state,slot,false,opened.session);
+ }catch{if(opened?.ok)S.closeSession(opened.session);notify('Unable to create this save.')}
+ finally{slotBusy=false}
+});
 function ratio(a,b){return Math.max(0,Math.min(100,b?a/b*100:0))}
 const pct=(a,b)=>ratio(a,b)+'%';
 function meter(a,b,cls=''){return '<div class="meter '+cls+'"><i style="width:'+pct(a,b)+'"></i></div>'}
@@ -362,8 +410,15 @@ function drawCastle(){
 function renderCamp(){if(!renderRealm())return;
  updateMarkup('trainingHallList',state.heroes.map(h=>'<button class="training-hall-row" data-train-hero="'+h.id+'">'+portrait(h,48)+'<div><strong>'+esc(E.def(h).name)+'</strong><small>'+E.def(h).job+' · '+E.TRAININGS.reduce((n,t)=>n+E.trainingRank(h,t.id),0)+' ranks trained</small></div><span>Train ›</span></button>').join(''));
 
- const tier=E.castleStage(state);$('castleTier').textContent='CASTLE TIER '+(tier.index+1);$('castleName').textContent=tier.name;$('castleRanks').textContent=tier.ranks+' upgrades';$('castleNext').textContent=tier.next?'Next: '+tier.next.name:'Citadel fully built';$('castleTotal').textContent=tier.next?(tier.next.min-tier.ranks)+' upgrades to next tier':'Complete';$('castleMeter').style.width=tier.next?pct(tier.ranks-tier.min,tier.next.min-tier.min):'100%';drawCastle();
- const markup=E.BLESSINGS.map(b=>{let r=state.bless[b.id],cost=E.blessingCost(state,b.id);return '<article class="panel card facility-card"><div class="card-heading"><div class="item-icon facility-icon '+b.id+'">'+b.icon+'</div><div><h3>'+FACILITIES[b.id]+'</h3><span class="tag">'+b.name+' · RANK '+r+'</span></div></div><div class="desc">'+b.desc+'</div>'+meter(r,b.max)+'<button class="primary" data-bless="'+b.id+'" '+(r>=b.max||state.crystals<cost?'disabled':'')+'>'+(r>=b.max?'Max rank':'Upgrade · '+cost+' crystals')+'</button></article>'}).join('');
+ const tier=E.castleStage(state),converted=state.ascension?.status==='converted',pending=state.ascension?.status==='pending';
+ $('castleTier').textContent='CASTLE TIER '+(tier.index+1);$('castleName').textContent=tier.name;
+ $('castleRanks').textContent=converted?tier.revelationCount+' Revelations':tier.ranks+' upgrades';
+ $('castleNext').textContent=converted?(tier.nextDiscovery===null?'Citadel fully built':'Next: '+tier.nextDiscovery+' Revelations'):(tier.next?'Next: '+tier.next.name:'Citadel fully built');
+ $('castleTotal').textContent=converted?'Legacy stage preserved · '+tier.ranks+' archived ranks':tier.next?(tier.next.min-tier.ranks)+' upgrades to next tier':'Complete';
+ $('castleMeter').style.width=converted?(tier.nextDiscovery===null?'100%':pct(tier.revelationCount,tier.nextDiscovery)):(tier.next?pct(tier.ranks-tier.min,tier.next.min-tier.min):'100%');drawCastle();
+ const markup=converted?'<article class="panel card"><h3>Legacy investment archived</h3><p>'+fmt(state.ascension.archive.referenceCredit)+' crystals credited once at the v0.50 reference cost. Former facilities are preserved as history, not active bonuses. Revelations and personal Gifts are separate from the archived investment.</p>'+E.BLESSINGS.map(b=>'<div class="stat-row"><span>'+esc(b.name)+'</span><strong>Archived rank '+state.ascension.archive.ranks[b.id]+'</strong></div>').join('')+'</article>':
+ pending?'<article class="panel card"><h3>Legacy encounter in progress</h3><p>Existing castle bonuses remain for this battle only. Conversion will occur at its first safe boundary; upgrades are disabled.</p></article>':
+ E.BLESSINGS.map(b=>{let r=state.bless[b.id],cost=E.blessingCost(state,b.id);return '<article class="panel card facility-card"><div class="card-heading"><div class="item-icon facility-icon '+b.id+'">'+b.icon+'</div><div><h3>'+FACILITIES[b.id]+'</h3><span class="tag">'+b.name+' · RANK '+r+'</span></div></div><div class="desc">'+b.desc+'</div>'+meter(r,b.max)+'<button class="primary" data-bless="'+b.id+'" '+(r>=b.max||state.crystals<cost?'disabled':'')+'>'+(r>=b.max?'Max rank':'Upgrade · '+cost+' crystals')+'</button></article>'}).join('');
  if($('campList').dataset.markup!==markup){$('campList').innerHTML=markup;$('campList').dataset.markup=markup}
  $('stats').innerHTML=[['Monsters defeated',state.totalKills],['Dungeons cleared',state.totalClears],['Expeditions departed',state.trips],['Gold earned',state.totalGold],['Gold invested in training',state.trainingGold||0],['World-shards restored',E.worldsRestored(state)],['Worlds discovered',E.frontierWorld(state)+1],['Biomes liberated',Object.keys(state.liberated||{}).length],['Safe retreats',state.retreats],['Items recovered',state.lootCount],['Items sold automatically',state.autoSellCount],['Gold from automatic sales',state.autoSellGold],['Experience earned per hero',state.totalXP],['Simulated adventure time',Math.floor(state.seconds/60)+'m '+state.seconds%60+'s']].map(([a,b])=>'<div class="stat-row"><span>'+a+'</span><strong>'+ (typeof b==='number'?fmt(b):b)+'</strong></div>').join('')}
 function completionBar(label,current,total){const percent=Math.floor(ratio(current,total));return '<div class="codex-completion-row"><div><strong>'+esc(label)+'</strong><span>'+percent+'%</span></div><div role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100">'+meter(current,total)+'</div></div>'}
@@ -522,10 +577,10 @@ $('customBody').addEventListener('change',ev=>{
 });
 
 function refresh(message){if(message)notify(message);save();render()}
-document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.titleChoice){if(d.titleChoice==='closed')leaveGame('closed');else renderTitle(d.titleChoice);return}
+document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(d.titleChoice){if(slotBusy)return;if(d.titleChoice==='closed')leaveGame('closed');else renderTitle(d.titleChoice);return}
  if(d.saveSlot){chooseSave(+d.saveSlot);return}
  if(!state)return;
- if(d.expeditionRest){backendElapsed(Date.now(),false);const requested=state.restRequested!==true;E.setExpeditionRest(state,requested);refresh(requested?(E.expeditionResting(state)?'Expedition resting.':'Rest queued after this battle.'):'Expedition resumed.');return}
+ if(d.expeditionRest){if(!backendElapsed(Date.now(),false))return;const requested=state.restRequested!==true;E.setExpeditionRest(state,requested);refresh(requested?(E.expeditionResting(state)?'Expedition resting.':'Rest queued after this battle.'):'Expedition resumed.');return}
  if(d.chronicleFilter){chronicleFilter=d.chronicleFilter;document.querySelectorAll('[data-chronicle-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.chronicleFilter===chronicleFilter)));renderChronicle();return}if(d.tab){showTab(d.tab);return}
  if(d.openArmory){openArmory(d.openArmory,d.armorySlot||'');return}
  if(d.trainHero){showTab('party');selectedHero=d.trainHero;heroPanel='training';partySignature='';render();return}
@@ -561,7 +616,7 @@ document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b||b.
  if(d.sell){const g=E.inventory(state).find(x=>x.id===+d.sell)
   if(E.t0Count(g)&&!confirm('Permanently sell '+g.name+' with '+E.t0Count(g)+' drop-only T0 affixes?'))return
   if(E.sell(state,+d.sell,true))refresh('Equipment sold.');return}
- if(d.bless){if(E.buyBless(state,d.bless))refresh('Castle facility upgraded.');return}
+ if(d.bless){if(activeSlot===null&&E.buyBless(state,d.bless))refresh('Castle facility upgraded.');return}
 });
 $('worldBack').onclick=()=>setMapWorld(mapWorld-1);$('worldNext').onclick=()=>setMapWorld(mapWorld+1);$('worldLive').onclick=()=>setMapWorld(E.travelPosition(state).world);$('worldJump').onchange=()=>{const n=Math.round(Number($('worldJump').value));if(Number.isFinite(n)&&n>=1)setMapWorld(n-1);else $('worldJump').value=mapWorld+1};$('mapBiome').onchange=()=>setMapRegion(Number($('mapBiome').value));$('biomeBack').onclick=()=>setMapRegion(biomeOrder(mapWorld)[biomeOrder(mapWorld).indexOf(mapRegion)-1]);$('biomeNext').onclick=()=>setMapRegion(biomeOrder(mapWorld)[biomeOrder(mapWorld).indexOf(mapRegion)+1]);$('worldOverviewBtn').onclick=()=>{overviewOpen=!overviewOpen;render();window.scrollTo({top:0,behavior:'instant'})};$('overviewLive').onclick=()=>showTab('adventure');$('codexBiome').onchange=()=>{codexBiome=Number($('codexBiome').value);render()};
 function toggleFollow(){floorView=false;delete screenScroll.adventure;showTab('adventure')}
@@ -575,23 +630,77 @@ $('autoSellBtn').onclick=()=>{const before=state.autoSellCount;E.setAutoSell(sta
 $('settings').onclick=()=>{$('settingsDialog').showModal()};$('returnTitleBtn').onclick=()=>leaveGame('home');
 $('closeSettings').onclick=()=>$('settingsDialog').close();
 $('offlineClose').onclick=()=>$('offlineDialog').close();
-$('exportBtn').onclick=()=>{if(activeSlot===null)return;save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='crystal-chronicles-slot-'+activeSlot+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('Save exported.')};
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=async()=>{try{let f=$('importFile').files[0];if(!f)return;let s=JSON.parse(await f.text());if(!E.valid(s))throw Error('Invalid file');if(!confirm('Replace Save '+activeSlot+' with this imported adventure?'))return;s=E.migrate(s);if(!S.write(storage,activeSlot,s)){notify('Unable to save the imported adventure.');return}const slot=activeSlot;$('settingsDialog').close();launchGame(s,slot,false);notify('Save imported.')}catch(e){notify('Invalid or incompatible save file.')}finally{$('importFile').value=''}};
-$('resetBtn').onclick=()=>{if(activeSlot===null)return;const slot=activeSlot;if(!save())return;leaveGame('new');pendingSlot=slot;showCreator(slot)};
-document.addEventListener('visibilitychange',()=>{if(!state){hiddenAt=0;return}const now=Date.now();if(document.hidden){backendElapsed(now,false);save();hiddenAt=now}else{if(hiddenAt)backendElapsed(now);hiddenAt=0;render()}});
-window.addEventListener('pagehide',()=>{if(state&&!document.hidden){backendElapsed(Date.now(),false);save()}});
+function downloadSave(raw,name){if(raw===null)return false;const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);return true}
+function refreshRecovery(){
+ const n=Number($('recoverySlot').value),items=S.backups(storage,n);
+ $('recoveryBackup').innerHTML=items.map(x=>'<option value="'+esc(x.key)+'">'+esc(x.kind==='pre-ascension'?'Original input':'Replaced adventure')+' · '+esc(x.savedAt?new Date(x.savedAt).toLocaleString():'Unknown date')+' · '+esc(x.adventureId.slice(0,8))+'</option>').join('');
+ $('backupExportBtn').disabled=$('backupRestoreBtn').disabled=!items.length;
+ $('rawExportBtn').disabled=S.rawExport(storage,n)===null;
+}
+$('recoverySlot').onchange=refreshRecovery;
+$('rawExportBtn').onclick=()=>{const n=Number($('recoverySlot').value);if(downloadSave(S.rawExport(storage,n),'crystal-chronicles-slot-'+n+'-raw.json'))notify('Original raw save exported.')};
+$('backupExportBtn').onclick=()=>{const n=Number($('recoverySlot').value);if(downloadSave(S.backupExport(storage,n,$('recoveryBackup').value),'crystal-chronicles-slot-'+n+'-backup.json'))notify('Raw backup exported.')};
+$('backupRestoreBtn').onclick=async()=>{
+ if(slotBusy)return;const n=Number($('recoverySlot').value),key=$('recoveryBackup').value;
+ if(!key||!confirm('Restore the selected exact backup into Save '+n+'? The current slot will be backed up and replaced.'))return;
+ slotBusy=true;let opened;
+ try{opened=await S.openSession(storage,n);if(!opened.ok){notify(failMessage(opened.reason));return}
+  const restored=await S.restoreBackup(opened.session,key,{confirmed:true});notify(restored.ok?'Original bytes restored. Continue to activate the save, or use its v1 backup with v0.50.':failMessage(restored.reason));
+  renderTitle(titleMode);
+ }finally{if(opened?.ok)S.closeSession(opened.session);slotBusy=false}
+};
+$('exportBtn').onclick=()=>{if(activeSlot===null||slotBusy)return;if(!saveBlocked)save();if(downloadSave(JSON.stringify(state,null,2),'crystal-chronicles-slot-'+activeSlot+'.json'))notify('Save exported.')};
+$('importBtn').onclick=()=>{if(!slotBusy&&!saveBlocked)$('importFile').click()};
+$('importFile').onchange=async()=>{
+ const f=$('importFile').files[0];if(!f||slotBusy||saveBlocked||activeSlot===null)return;
+ if(!backendElapsed(Date.now(),false)||!save()){$('importFile').value='';return}
+ const slot=activeSlot,session=saveSession,adventure=state,expected=Asc.token(state);slotBusy=true;
+ try{
+  const raw=await f.text();
+  if(slot!==activeSlot||session!==saveSession||adventure!==state||!Asc.sameToken(Asc.token(state),expected)){notify('Save changed before import.');return}
+  if(!confirm('Replace Save '+slot+' with this imported adventure? Both original inputs will be backed up.'))return;
+  const imported=await S.importSave(session,adventure,raw,expected);
+  if(!imported.ok){notify(failMessage(imported.reason));if(['save_commit_uncertain','stale_slot','storage_unavailable'].includes(imported.reason))blockSave(imported.reason);return}
+  $('settingsDialog').close();launchGame(imported.state,slot,true,session);notify('Save imported.');
+ }catch{notify('Invalid or incompatible save file.')}
+ finally{slotBusy=false;$('importFile').value=''}
+};
+$('resetBtn').onclick=()=>{if(activeSlot===null||slotBusy)return;const slot=activeSlot;if(!save())return;leaveGame('new');pendingSlot=slot;showCreator(slot)};
+// Only the small recovery controls remain active after a failed durable save;
+// no background tick or native mutation can proceed while a slot is blocked.
+const recoveryControls=new Set(['moreNav','moreSettings','moreClose','closeSettings','offlineClose','exportBtn','returnTitleBtn']);
+for(const type of ['click','change','submit'])document.addEventListener(type,event=>{
+ if(state&&(slotBusy||(saveBlocked&&!recoveryControls.has(event.target.closest('button')?.id||event.target.id)))){event.preventDefault();event.stopImmediatePropagation()}
+},true);
+// Future Sanctum uses this exact quote/command gateway; no new purchase UI in B.
+window.CrystalAscensionCommands=Object.freeze({
+ token:()=>state&&activeSlot!==null&&!saveBlocked?Asc.token(state):null,
+ quote:request=>state&&activeSlot!==null&&!saveBlocked?Asc.quote(state,request):{ok:false,reason:'adventure_unavailable'},
+ execute:request=>{
+  if(!state||activeSlot===null||saveBlocked||slotBusy)return {ok:false,reason:'adventure_unavailable'};
+  const result=S.transact(saveSession,state,request,lastTick,Date.now());
+  lastTick=result.anchor;
+  if(result.ok){state=result.state;lastSave=Date.now();notify('Ascension selection saved.');render()}
+  else{notify(failMessage(result.reason));if(result.report?.blocked||['slot_write_failed','save_commit_uncertain','stale_slot','backup_missing_or_changed','backup_verification_failed','unsafe_crystal_credit','storage_unavailable'].includes(result.reason))blockSave(result.reason);render()}
+  return {ok:result.ok,reason:result.reason,cost:result.cost,currency:result.currency};
+ }
+});
+document.addEventListener('visibilitychange',()=>{if(!state||slotBusy||saveBlocked){hiddenAt=0;return}const now=Date.now();if(document.hidden){backendElapsed(now,false);save();hiddenAt=now}else{if(hiddenAt)backendElapsed(now);hiddenAt=0;render()}});
+window.addEventListener('pagehide',()=>{if(state&&!document.hidden&&!slotBusy&&!saveBlocked){backendElapsed(Date.now(),false);save()}});
 // One simulation second per real elapsed second; offline catch-up uses elapsed wall time.
-setInterval(()=>{if(!state||document.hidden)return;const now=Date.now(),elapsed=now-lastTick,quantum=1000;
+setInterval(()=>{if(!state||document.hidden||slotBusy||saveBlocked)return;const now=Date.now(),elapsed=now-lastTick,quantum=1000;
  if(elapsed<0){lastTick=now;return}
  if(elapsed>20000){backendElapsed(now);animAt=0;render();return}
  const steps=Math.floor(elapsed/quantum);if(steps<1)return;
- lastTick+=steps*quantum;
  const audioBefore=activeTab==='adventure'?{levels:state.heroes.map(h=>h.level),loot:state.lootCount}:null;
  const beforeResources=steps===1&&activeTab==='adventure'?state.heroes.map(h=>E.resourceValue(state,h)):null;
  const beforeCaps=beforeResources?CrystalCombatPresentation.capstoneState(state):[];
  const beforeCombat=state.combat;
- for(let i=0;i<steps;i++)lastResult=E.tick(state);
+ for(let i=0;i<steps;i++){
+  lastResult=activeSlot===null?E.tick(state):S.step(saveSession,state,lastTick+quantum);
+  if(lastResult?.blocked){blockSave(lastResult.reason);return}
+  lastTick+=quantum;if(lastResult?.converted){lastSave=now;notify('Legacy investment archived · +'+fmt(lastResult.conversionCredit)+' crystals.')}
+ }
  if(steps!==1||activeTab!=='adventure'||floorView)combatPresentation.clear();
  else if(Array.isArray(lastResult?.events))combatPresentation.capture(state,lastResult,now,state.heroes.map((h,i)=>({id:h.id,delta:E.resourceValue(state,h)-beforeResources[i],name:E.resourceName(h)})),beforeCombat===state.combat?CrystalCombatPresentation.capstoneChanges(beforeCaps,state):[]);
  if(audioBefore)window.CrystalAudio?.tick(audioBefore,state);

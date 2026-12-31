@@ -1,4 +1,6 @@
 'use strict';
+(async()=>{
+const H=require('./test-save-harness.cjs');
 const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const clone=x=>JSON.parse(JSON.stringify(x)),rng=seed=>()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -76,14 +78,16 @@ for(const branch of Object.keys(E.WAYFARER)){
  assert(lock>0);
 }
 {
- const Saves=require('./dist/saves'),map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+ const Saves=require('./dist/saves'),{storage:storage}=H.memoryStorage();
  for(const [i,branch] of Object.keys(E.WAYFARER).entries()){
-  const s=fight(setup(branch),4,{atk:20});v(s).focus=100;roundTick(s,rng(5));assert(Saves.write(storage,i+1,s,12345));
-  const a=Saves.read(storage,i+1),b=Saves.read(storage,i+1);assert.deepEqual(a,b);
-  const ra=rng(123+i),rb=rng(123+i),originalRandom=Math.random;Math.random=ra;const out=E.simulate(a,28800,ra);const before=b.totalKills;Math.random=rb;
+  const s=fight(setup(branch),4,{atk:20});v(s).focus=100;roundTick(s,rng(5));s.savedAt=12345;const opened=await H.seedLegacy(storage,i+1,s),session=opened.session;
+  const a=opened.state,b=E.migrate(clone(s));assert.deepEqual(a,Saves.read(storage,i+1));
+  const ra=rng(123+i),rb=rng(123+i),originalRandom=Math.random;Math.random=ra;const out=Saves.simulate(session,a,28800,12345,ra);const before=b.totalKills;Math.random=rb;
   for(let t=0;t<28800;t++)E.tick(b,rb);Math.random=originalRandom;
-  assert.equal(out.seconds,28800);assert.equal(out.kills,b.totalKills-before);assert.deepEqual(a,b);assert(E.valid(a));
-  assert(Saves.write(storage,i+1,a,12346));assert.deepEqual(Saves.read(storage,i+1),a);
+  assert.equal(out.seconds,28800);assert.equal(out.kills,b.totalKills-before);assert.deepEqual(H.native(a),H.native(b));assert(E.valid(a));
+  assert(Saves.write(session,a,28812345).ok);assert.deepEqual(Saves.read(storage,i+1),a);await H.close(session);
  }
 }
 console.log('Extended RC: three selected Volley gear caps, four-Pathfinder shared target lock, independent save slots and three 8-hour seeded offline/online parity runs passed.');
+
+})().catch(e=>{console.error(e);process.exitCode=1});

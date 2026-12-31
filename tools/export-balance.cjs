@@ -55,7 +55,7 @@ tables.level_curve=levels.map(level=>({level,xp_to_next:E.xpNeed({level}),stat_g
 tables.training=E.TRAININGS;
 tables.training_samples=levels.flatMap(level=>E.TRAININGS.flatMap(t=>[0,5,10,20,29].filter(rank=>rank<E.trainingCap({level},t.id)).map(rank=>({id:t.id,level,current_rank:rank,cap:E.trainingCap({level},t.id),per_rank_value:E.trainingValue({level},t.id),next_cost:E.trainCost({level,trainingRanks:{[t.id]:rank}},t.id),source:'dist/engine.js'}))));
 tables.blessings=E.BLESSINGS;
-tables.blessing_costs=E.BLESSINGS.flatMap(b=>seq(b.max,n=>({id:b.id,next_rank:n+1,crystals:E.blessingCost({bless:{[b.id]:n}},b.id),source:'dist/engine.js'})));
+tables.blessing_costs=E.BLESSINGS.flatMap(b=>seq(b.max,n=>({id:b.id,next_rank:n+1,crystals:E.blessingCost({version:1,bless:{[b.id]:n}},b.id),source:'dist/engine.js'})));
 tables.castle_tiers=E.CASTLE_TIERS;
 tables.world_rewards=seq(10,w=>({world:w+1,...E.worldShardReward(w),source:'dist/engine.js'}));
 tables.guilds=T.names.map((name,i)=>({id:i,name,tool:T.tools[i],material:T.goods[i],project:T.projects[i],project_effect:T.effects[i],milestone_perk:T.perks[i],source:'dist/trades.js'}));
@@ -80,6 +80,6 @@ tables.constants=[
 assert.equal(tables.jobs.length,17);assert.equal(tables.arts.length,51);assert.equal(tables.art_paths.length,81);assert.equal(tables.specializations.length,24);assert.equal(tables.specialization_nodes.length,120);assert.equal(tables.species.length,91);assert.equal(tables.dungeons.length,232);assert.equal(tables.guild_recipes.length,150);assert.equal(tables.building_costs.length,270);
 for(const rows of Object.values(tables))assert(rows.length>0&&rows.every(row=>row&&typeof row==='object'));
 const source_hashes=Object.fromEntries(['engine.js','jobs.js','paths.js','dominion.js','trades.js','smith.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'dist',f))).digest('hex')]));
-const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'v0.50 Combat & Progression release: CBT-003A–G, TAL-004, INT-001 Rest; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
+const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'Private TRN-013AB candidate: v0.50 native reference tables; legacy blessings/costs/castle tiers are historical v1 references (not v2 live purchases). Private Ascension economy is separate; Gift effects inactive. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
 fs.writeFileSync(path.join(root,'docs/BALANCE.json'),JSON.stringify(db,null,2)+'\n');
 console.log(Object.entries(tables).map(([k,v])=>k+': '+v.length).join('\n'));

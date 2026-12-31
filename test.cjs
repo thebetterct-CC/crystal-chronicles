@@ -1,3 +1,4 @@
+(async()=>{
 const {roundTick}=require('./test-round-helper.cjs');
 const assert=require('node:assert/strict'),E=require('./dist/engine');
 const LAST=E.DUNGEONS.length-1,FIRST_BIOME=E.biomeZones(0);assert.equal(E.DUNGEONS.length,232);
@@ -113,16 +114,18 @@ const gearState=fullyLearned(),gHero=gearState.heroes[0],baseStats=E.stats(gearS
 assert(E.stats(gearState,gHero).atk>baseStats.atk);assert(E.stats(gearState,gHero).def>baseStats.def);assert(E.stats(gearState,gHero).maxHP>baseStats.maxHP);assert(E.unequip(gearState,gHero.id,'head'));assert.equal(gHero.gear.head,null);
 const lootState=fullyLearned();lootState.autoEquip=false;lootState.autoSell=false;E.simulate(lootState,28800);assert(lootState.bag.length<=E.BAG_CAPACITY);assert(lootState.lootCount>200);assert(new Set(lootState.bag.map(g=>g.slot)).size===7);
 const allTypes=new Set(Array.from({length:100},(_,i)=>E.chooseGearSlot(()=>i/100)));assert.equal(allTypes.size,7);
-const Saves=require('./dist/saves');const memory=new Map();const storage={getItem:k=>memory.has(k)?memory.get(k):null,setItem:(k,v)=>memory.set(k,v)};
+const Saves=require('./dist/saves'),SH=require('./test-save-harness.cjs'),{storage,data:memory}=SH.memoryStorage(),locks=SH.lockManager();
 const legacy=fullyLearned();legacy.gold=4321;legacy.savedAt=123456789;legacy.heroes[0].gear={weapon:oldWeapon,armor:null};delete legacy.heroes[0].name;delete legacy.heroes[0].classId;storage.setItem(E.SAVE_KEY,JSON.stringify(legacy));
-assert.equal(Saves.migrateLegacy(storage).status,'migrated');assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,1).savedAt,123456789);assert.equal(Saves.read(storage,1).heroes[0].gear.weapon.id,oldWeapon.id);assert.equal(Saves.inspect(storage,2).status,'empty');assert.equal(Saves.inspect(storage,3).status,'empty');assert.equal(Saves.startNew(storage,1),null);
+assert.equal(Saves.migrateLegacy(storage).status,'available');assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,1).savedAt,123456789);assert.equal(Saves.read(storage,1).heroes[0].gear.weapon.id,oldWeapon.id);assert.equal(Saves.inspect(storage,2).status,'empty');assert.equal(Saves.inspect(storage,3).status,'empty');
+const slot1=await SH.open(storage,1,locks);assert.equal((await Saves.startNew(slot1)).reason,'replacement_confirmation_required');const activated=await Saves.activate(slot1);assert(activated.ok);assert.equal(activated.state.version,2);assert.equal(activated.state.gold,4321);await SH.close(slot1);
+const slot2=await SH.open(storage,2,locks);
 const roster=[{name:'Aster',classId:'mage'},{name:'Iris',classId:'mage'},{name:'Orin',classId:'sword'},{name:'Lumen',classId:'healer'}];
-assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const custom=unlockAll(Saves.startNew(storage,2,false,555,roster));assert(custom);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
+assert(E.validRoster(roster));assert(!E.validRoster([{name:'X',classId:'bad'}]));const created=await Saves.startNew(slot2,false,555,roster);assert(created.ok,created.reason);const custom=unlockAll(created.state);assert.equal(custom.heroes[0].hp,70);assert.equal(E.def(custom.heroes[0]).job,'Arcanist');assert.equal(E.def(custom.heroes[2]).job,'Vanguard');assert.equal(E.def(custom.heroes[0]).name,'Aster');assert.equal(new Set(custom.heroes.map(h=>h.id)).size,4);
 custom.phase='fight';const cEnemy=custom.combat.enemies[0];Object.assign(cEnemy,{hp:4000,maxHP:4000,x:60,y:34,def:0,atk:5,range:9});custom.combat.enemies=[cEnemy];custom.combat.party.forEach(a=>Object.assign(a,{x:53,y:34,cd:0}));custom.heroes[2].hp=30;
 E.setAbilityAuto(custom,'ranger','iron_aegis',false);const skills=roundTick(custom,()=>.5);assert(skills.events.some(e=>e.from==='sword'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='mage'&&e.skill==='Starfire'));assert(skills.events.some(e=>e.from==='ranger'&&e.skill==='Guard Break'));assert(skills.events.some(e=>e.from==='healer'&&e.skill==='Dawnlight'));assert.equal(cEnemy.tauntedBy,'ranger');
 const classGear=E.generateGear(4444,custom.heroes[0].id,'weapon',10,'rare',custom.heroes[0].classId);assert.equal(classGear.name,'Dewfall Weapon');assert.equal(classGear.hero,'sword');
-custom.gold=999;assert(Saves.write(storage,2,custom,777));assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);assert(Saves.startNew(storage,3,false,888));assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
-assert.equal(Saves.startNew(storage,2,false,999),null);assert(Saves.startNew(storage,2,true,999));assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
+custom.gold=999;assert(Saves.write(slot2,custom,777).ok);assert.equal(Saves.read(storage,2).heroes[0].name,'Aster');assert.equal(Saves.read(storage,2).gold,999);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.read(storage,2).savedAt,777);const slot3=await SH.open(storage,3,locks);assert((await Saves.startNew(slot3,false,888)).ok);await SH.close(slot3);assert.equal(Saves.slots(storage).filter(s=>s.status==='saved').length,3);
+assert.equal((await Saves.startNew(slot2,false,999)).reason,'replacement_confirmation_required');assert((await Saves.startNew(slot2,true,999)).ok);await SH.close(slot2);assert.equal(Saves.read(storage,2).gold,0);assert.equal(Saves.read(storage,1).gold,4321);assert.equal(Saves.migrateLegacy(storage).status,'already');assert(memory.has(E.SAVE_KEY));
 console.log('Seven gear types, 700-item limit, duplicate-class combat, biome loot, legacy migration, custom party persistence, three independent save slots and overwrite protection verified.');
 
 // Auto-sell uses each owner's slot and the established gear score, not item level.
@@ -952,3 +955,5 @@ function artTest21(j,art,setId,enhance=false){
  assert.equal(F.level(f),50);assert(E.valid(s))
  console.log('Four guild difficulties, crew rates, rank caps, building gates, engraving, research, larger circuits, smithing and late saves passed')
 }
+
+})().catch(e=>{console.error(e);process.exitCode=1});
