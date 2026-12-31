@@ -1,5 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
 
+## TRN-013D — private Crystal Sanctum UI (2026-12-31)
+C accepted by owner. Existing Castle/Party shortcuts lead to one Sanctum (no separate Rest menu or permanent navigation). Replaces crystal-funded facility purchasing; historical stage/ranks/credit read-only. Native gold Attunement and TAL preserved; existing Rest action reused with non-fight Gift eligibility. Shared Revelations, individual Awakening, current-job Manifestation, exact quote/commit, deeds, slots, compatibility and encounter snapshots read from existing source. 11 targeted DOM-double/durable UI groups and eight scoped regressions passed. No runtime kernel/economy changes; browser binary missing, actual browser/Android visual signoff remains open. See TRN-013D-QA.md.
+
 ## TRN-013C — private combat effects implemented (2026-12-31)
 B accepted by owner. All 24 approved provisional Crystal Gift effects run only from converted-v2 encounter-entry manifestations, with owner/rank/job/resource snapshots, direct original-action provenance, typed incoming attacks, bounded counters, native then Crystal barriers, MP-only quotes/commit and victory/retreat cleanup. B saves already mid-fight finish deferred after exact original backup; no retroactive Gifts or repeated migration. No change to prices, native Attunement, job numerical tuning or published version. See TRN-013C-QA.md, TRN-013C-effects.json and TRN-013C-results.json. Next D Sanctum/Rest UI only upon owner approval; E balance and F integrated QA pending.
 

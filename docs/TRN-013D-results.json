@@ -1,0 +1,58 @@
+{
+  "passed": 11,
+  "failed": 0,
+  "groups": [
+    {
+      "name": "Desktop inline render + real durable reveal/atomic ranks/manifest/reorder/remove + shared ownership and deeds"
+    },
+    {
+      "name": "Mobile focused-dialog render + real durable reveal/atomic ranks/manifest/reorder/remove + shared ownership and deeds"
+    },
+    {
+      "name": "Pending legacy battle read-only, same existing Rest control and no premature credit"
+    },
+    {
+      "name": "Durable storage failure blocks purchase; exact prior currency/ownership retained"
+    },
+    {
+      "name": "Insufficient crystals explicit and disabled"
+    },
+    {
+      "name": "Unsaved trial cannot spend Gift currency"
+    },
+    {
+      "name": "Attunement gate does not prevent shared Revelation but prevents personal Awakening"
+    },
+    {
+      "name": "Aether pattern/rank and current-job manifest use existing MP catalog"
+    },
+    {
+      "name": "All 24 max-rank views, five-slot cap, other-job preservation, actual Phoenix Heat dormancy and Convergence refund warning"
+    },
+    {
+      "name": "Actual live fight snapshot, manifested Gift locked and immutable"
+    },
+    {
+      "name": "Static responsive/keyboard sizing, no old crystal purchase or new nav, native training/rest and offline credit unchanged"
+    }
+  ],
+  "browser": "not run: Chromium binary unavailable",
+  "baseline": "8713bf6d379821192b5d16f569142ce83461f1bf",
+  "regressions": {
+    "test-constellation-mobile.cjs": "pass",
+    "test-cbt003f-ui.cjs": "pass",
+    "test-int001-rest.cjs": "pass",
+    "test-constellation.cjs": "pass",
+    "test-cbt003g-lifecycle.cjs": "pass",
+    "test-trn013c.cjs": "pass",
+    "test-constellation-all-jobs.cjs": "pass",
+    "test-trn013b.cjs": "pass"
+  },
+  "nativeBalance": {
+    "tables": 48,
+    "rows": 2260,
+    "jsonAndSqliteByteIdentical": true,
+    "sqliteIntegrity": "ok",
+    "engineAscensionSavesByteIdentical": true
+  }
+}

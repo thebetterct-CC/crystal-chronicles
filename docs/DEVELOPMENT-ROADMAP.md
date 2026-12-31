@@ -1,5 +1,8 @@
 # Crystal Chronicles — Development roadmap
 
+## TRN-013D — private implementation / targeted functional QA passed; review pending (2026-12-31)
+C owner accepted; one Crystal Sanctum replaces old crystal-purchase interface, with native Attunement, existing Rest and TAL preserved. 11 targeted UI/render/save groups, eight native regressions incl B/C and TAL passed; no numerical changes. Actual browser/device QA remains open because Chromium binary was unavailable. Cumulative patch and complete portable checkpoint required. E calibration and F integrated QA gated; no publication.
+
 ## TRN-013C — private implementation / targeted QA passed; acceptance pending (2026-12-31)
 B owner accepted. Verified B parent, all 24 Gift combat effects with encounter snapshots and provenance. 120 rank fixtures, 13 integration groups (including all 24 specializations with live Gifts), 24 B transaction/migration groups, eight native job suites, 24 native capstone + 12 edge checks passed. 48 native tables/2,260 rows unchanged. Durable cumulative private checkpoint; no publication. D UI not started; E paired balance and F integrated/browser QA remain gated. See TRN-013C-QA.md.
 
