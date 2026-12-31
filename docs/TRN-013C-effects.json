@@ -1,0 +1,1075 @@
+{
+  "status": "Private TRN-013C implementation; approved working curves, provisional pending TRN-013E paired balance; not published",
+  "combatVersion": 1,
+  "sharedCaps": {
+    "priceVersion": 1,
+    "rankWeights": [
+      0.5,
+      1,
+      2,
+      4,
+      8
+    ],
+    "directDamageCapPct": 35,
+    "directHealingCapPct": 35,
+    "mitigationCapPct": 35,
+    "critChanceCapPct": 55,
+    "critPowerCapPct": 150,
+    "penetrationCapPct": 75,
+    "visualDiscoveryStages": [
+      1,
+      4,
+      8,
+      16,
+      24
+    ]
+  },
+  "gifts": [
+    {
+      "id": "crystals_guidance",
+      "name": "Crystal's Guidance",
+      "aspect": "might",
+      "tier": "touched",
+      "tierIndex": 0,
+      "training": "power",
+      "attunement": 1,
+      "ranks": [
+        {
+          "critChancePp": 2,
+          "critPowerPp": 0
+        },
+        {
+          "critChancePp": 3,
+          "critPowerPp": 0
+        },
+        {
+          "critChancePp": 4,
+          "critPowerPp": 0
+        },
+        {
+          "critChancePp": 5,
+          "critPowerPp": 0
+        },
+        {
+          "critChancePp": 6,
+          "critPowerPp": 5
+        }
+      ],
+      "rule": "Original direct hits; native crit and Moonfang marked-crit ceilings.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "shattering_light",
+      "name": "Shattering Light",
+      "aspect": "might",
+      "tier": "awakened",
+      "tierIndex": 1,
+      "training": "power",
+      "attunement": 5,
+      "ranks": [
+        {
+          "penetrationPp": 3
+        },
+        {
+          "penetrationPp": 5
+        },
+        {
+          "penetrationPp": 7
+        },
+        {
+          "penetrationPp": 9
+        },
+        {
+          "penetrationPp": 12
+        }
+      ],
+      "rule": "Native stat, exposure/action and Guardian shield limits.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "dawnstrike",
+      "name": "Dawnstrike",
+      "aspect": "might",
+      "tier": "resonant",
+      "tierIndex": 2,
+      "training": "power",
+      "attunement": 10,
+      "ranks": [
+        {
+          "damagePct": 10,
+          "retainOnZeroHpDamage": false
+        },
+        {
+          "damagePct": 15,
+          "retainOnZeroHpDamage": false
+        },
+        {
+          "damagePct": 20,
+          "retainOnZeroHpDamage": false
+        },
+        {
+          "damagePct": 25,
+          "retainOnZeroHpDamage": false
+        },
+        {
+          "damagePct": 30,
+          "retainOnZeroHpDamage": true
+        }
+      ],
+      "rule": "First committed damaging original action, all direct targets, no proc packets.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "revealing_light",
+      "name": "Revealing Light",
+      "aspect": "might",
+      "tier": "exalted",
+      "tierIndex": 3,
+      "training": "power",
+      "attunement": 15,
+      "ranks": [
+        {
+          "damagePct": 3
+        },
+        {
+          "damagePct": 5
+        },
+        {
+          "damagePct": 7
+        },
+        {
+          "damagePct": 9
+        },
+        {
+          "damagePct": 12
+        }
+      ],
+      "rule": "Pre-action mark/chill/burn/poison/decay/root/blind/silence/expose, not taunt.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "unrelenting_radiance",
+      "name": "Unrelenting Radiance",
+      "aspect": "might",
+      "tier": "radiant",
+      "tierIndex": 4,
+      "training": "power",
+      "attunement": 20,
+      "ranks": [
+        {
+          "damagePctPerStack": 1,
+          "actionsPerStack": 3,
+          "maxStacks": 3
+        },
+        {
+          "damagePctPerStack": 1.5,
+          "actionsPerStack": 3,
+          "maxStacks": 3
+        },
+        {
+          "damagePctPerStack": 2,
+          "actionsPerStack": 3,
+          "maxStacks": 3
+        },
+        {
+          "damagePctPerStack": 2.5,
+          "actionsPerStack": 3,
+          "maxStacks": 3
+        },
+        {
+          "damagePctPerStack": 3,
+          "actionsPerStack": 3,
+          "maxStacks": 4
+        }
+      ],
+      "rule": "Count productive original damaging actions once each; no incapacitated gain.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "final_judgment",
+      "name": "Final Judgment",
+      "aspect": "might",
+      "tier": "ascendant",
+      "tierIndex": 5,
+      "training": "power",
+      "attunement": 30,
+      "ranks": [
+        {
+          "damagePct": 8,
+          "belowHpPct": 20
+        },
+        {
+          "damagePct": 12,
+          "belowHpPct": 20
+        },
+        {
+          "damagePct": 16,
+          "belowHpPct": 20
+        },
+        {
+          "damagePct": 20,
+          "belowHpPct": 20
+        },
+        {
+          "damagePct": 25,
+          "belowHpPct": 25
+        }
+      ],
+      "rule": "Pre-action target HP; no execute or barrier bypass.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "heart_of_crystal",
+      "name": "Heart of Crystal",
+      "aspect": "life",
+      "tier": "touched",
+      "tierIndex": 0,
+      "training": "vitality",
+      "attunement": 1,
+      "ranks": [
+        {
+          "incomingHealingPct": 4
+        },
+        {
+          "incomingHealingPct": 6
+        },
+        {
+          "incomingHealingPct": 8
+        },
+        {
+          "incomingHealingPct": 10
+        },
+        {
+          "incomingHealingPct": 15
+        }
+      ],
+      "rule": "Allied direct ability healing, not self/fixed/passive/lifesteal/Gift.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "living_light",
+      "name": "Living Light",
+      "aspect": "life",
+      "tier": "awakened",
+      "tierIndex": 1,
+      "training": "vitality",
+      "attunement": 5,
+      "ranks": [
+        {
+          "maxHpPct": 0.5,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxHpPct": 0.75,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxHpPct": 1,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxHpPct": 1.25,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxHpPct": 1.5,
+          "completedConsciousRounds": 5
+        }
+      ],
+      "rule": "Separate regeneration; no native resource/proc reward.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "renewing_dawn",
+      "name": "Renewing Dawn",
+      "aspect": "life",
+      "tier": "resonant",
+      "tierIndex": 2,
+      "training": "vitality",
+      "attunement": 10,
+      "ranks": [
+        {
+          "maxHpPct": 2
+        },
+        {
+          "maxHpPct": 3
+        },
+        {
+          "maxHpPct": 4
+        },
+        {
+          "maxHpPct": 5
+        },
+        {
+          "maxHpPct": 7
+        }
+      ],
+      "rule": "Once on victory; conscious before native victory healing; never retreat.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "purifying_radiance",
+      "name": "Purifying Radiance",
+      "aspect": "life",
+      "tier": "exalted",
+      "tierIndex": 3,
+      "training": "vitality",
+      "attunement": 15,
+      "ranks": [
+        {
+          "mitigationPct": 5
+        },
+        {
+          "mitigationPct": 8
+        },
+        {
+          "mitigationPct": 12
+        },
+        {
+          "mitigationPct": 16
+        },
+        {
+          "mitigationPct": 20
+        }
+      ],
+      "rule": "Direct hostile attack with active unsilenced Nullifier/Hexer rider; no drain/dispel change, standalone drain or Grave toll.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "everlasting_bloom",
+      "name": "Everlasting Bloom",
+      "aspect": "life",
+      "tier": "radiant",
+      "tierIndex": 4,
+      "training": "vitality",
+      "attunement": 20,
+      "ranks": [
+        {
+          "outgoingHealingPct": 3
+        },
+        {
+          "outgoingHealingPct": 5
+        },
+        {
+          "outgoingHealingPct": 7
+        },
+        {
+          "outgoingHealingPct": 9
+        },
+        {
+          "outgoingHealingPct": 12
+        }
+      ],
+      "rule": "Direct allied ability healing, not self/fixed/recovery/lifesteal/Gift.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "undying_light",
+      "name": "Undying Light",
+      "aspect": "life",
+      "tier": "ascendant",
+      "tierIndex": 5,
+      "training": "vitality",
+      "attunement": 30,
+      "ranks": [
+        {
+          "maxHpPct": 5,
+          "belowHpPct": 25,
+          "delayedMaxHpPct": 0,
+          "delayRounds": 0
+        },
+        {
+          "maxHpPct": 7,
+          "belowHpPct": 25,
+          "delayedMaxHpPct": 0,
+          "delayRounds": 0
+        },
+        {
+          "maxHpPct": 9,
+          "belowHpPct": 25,
+          "delayedMaxHpPct": 0,
+          "delayRounds": 0
+        },
+        {
+          "maxHpPct": 12,
+          "belowHpPct": 25,
+          "delayedMaxHpPct": 0,
+          "delayRounds": 0
+        },
+        {
+          "maxHpPct": 15,
+          "belowHpPct": 25,
+          "delayedMaxHpPct": 5,
+          "delayRounds": 5
+        }
+      ],
+      "rule": "Once on surviving enemy HP loss below threshold; no revival/zero damage/self cost.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "crystal_ward",
+      "name": "Crystal Ward",
+      "aspect": "aegis",
+      "tier": "touched",
+      "tierIndex": 0,
+      "training": "guard",
+      "attunement": 1,
+      "ranks": [
+        {
+          "barrierMaxHpPct": 3
+        },
+        {
+          "barrierMaxHpPct": 5
+        },
+        {
+          "barrierMaxHpPct": 7
+        },
+        {
+          "barrierMaxHpPct": 9
+        },
+        {
+          "barrierMaxHpPct": 12
+        }
+      ],
+      "rule": "Opening wearer-owned independent Crystal barrier; no native absorb/depletion credit.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "guardians_grace",
+      "name": "Guardian's Grace",
+      "aspect": "aegis",
+      "tier": "awakened",
+      "tierIndex": 1,
+      "training": "guard",
+      "attunement": 5,
+      "ranks": [
+        {
+          "mitigationPct": 5,
+          "minHitMaxHpPct": 20,
+          "cooldownRounds": 3
+        },
+        {
+          "mitigationPct": 8,
+          "minHitMaxHpPct": 20,
+          "cooldownRounds": 3
+        },
+        {
+          "mitigationPct": 12,
+          "minHitMaxHpPct": 20,
+          "cooldownRounds": 3
+        },
+        {
+          "mitigationPct": 16,
+          "minHitMaxHpPct": 20,
+          "cooldownRounds": 3
+        },
+        {
+          "mitigationPct": 20,
+          "minHitMaxHpPct": 20,
+          "cooldownRounds": 3
+        }
+      ],
+      "rule": "Committed post-native-mitigation pre-barrier damage; no preview consumption.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "bastion_of_light",
+      "name": "Bastion of Light",
+      "aspect": "aegis",
+      "tier": "resonant",
+      "tierIndex": 2,
+      "training": "guard",
+      "attunement": 10,
+      "ranks": [
+        {
+          "mitigationPct": 4
+        },
+        {
+          "mitigationPct": 6
+        },
+        {
+          "mitigationPct": 9
+        },
+        {
+          "mitigationPct": 12
+        },
+        {
+          "mitigationPct": 15
+        }
+      ],
+      "rule": "Tagged multi-target enemy special, not far single-target attack.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "immutable_will",
+      "name": "Immutable Will",
+      "aspect": "aegis",
+      "tier": "exalted",
+      "tierIndex": 3,
+      "training": "guard",
+      "attunement": 15,
+      "ranks": [
+        {
+          "recoveryMaxHpPct": 22,
+          "stunRounds": 4
+        },
+        {
+          "recoveryMaxHpPct": 24,
+          "stunRounds": 4
+        },
+        {
+          "recoveryMaxHpPct": 26,
+          "stunRounds": 4
+        },
+        {
+          "recoveryMaxHpPct": 28,
+          "stunRounds": 4
+        },
+        {
+          "recoveryMaxHpPct": 30,
+          "stunRounds": 4
+        }
+      ],
+      "rule": "First natural incapacitation recovery only; subsequent recovery remains native 20%.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "unyielding_resolve",
+      "name": "Unyielding Resolve",
+      "aspect": "aegis",
+      "tier": "radiant",
+      "tierIndex": 4,
+      "training": "guard",
+      "attunement": 20,
+      "ranks": [
+        {
+          "mitigationPctPerStack": 1,
+          "completedConsciousRounds": 3,
+          "maxStacks": 3
+        },
+        {
+          "mitigationPctPerStack": 1.5,
+          "completedConsciousRounds": 3,
+          "maxStacks": 3
+        },
+        {
+          "mitigationPctPerStack": 2,
+          "completedConsciousRounds": 3,
+          "maxStacks": 3
+        },
+        {
+          "mitigationPctPerStack": 2.5,
+          "completedConsciousRounds": 3,
+          "maxStacks": 3
+        },
+        {
+          "mitigationPctPerStack": 3,
+          "completedConsciousRounds": 3,
+          "maxStacks": 4
+        }
+      ],
+      "rule": "Conscious completed rounds; keep stacks through stun, reset encounter.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "divine_intervention",
+      "name": "Divine Intervention",
+      "aspect": "aegis",
+      "tier": "ascendant",
+      "tierIndex": 5,
+      "training": "guard",
+      "attunement": 30,
+      "ranks": [
+        {
+          "barrierMaxHpPct": 0,
+          "surviveHp": 1,
+          "barrierRounds": 2
+        },
+        {
+          "barrierMaxHpPct": 3,
+          "surviveHp": 1,
+          "barrierRounds": 2
+        },
+        {
+          "barrierMaxHpPct": 5,
+          "surviveHp": 1,
+          "barrierRounds": 2
+        },
+        {
+          "barrierMaxHpPct": 8,
+          "surviveHp": 1,
+          "barrierRounds": 2
+        },
+        {
+          "barrierMaxHpPct": 12,
+          "surviveHp": 1,
+          "barrierRounds": 2
+        }
+      ],
+      "rule": "Once on lethal enemy hit after native lethal preference; stronger independent barrier max, not sum.",
+      "resource": "any",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "aetherflow",
+      "name": "Aetherflow",
+      "aspect": "aether",
+      "tier": "touched",
+      "tierIndex": 0,
+      "training": "focus",
+      "attunement": 1,
+      "ranks": [
+        {
+          "maxMpPct": 1,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxMpPct": 1.5,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxMpPct": 2,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxMpPct": 2.5,
+          "completedConsciousRounds": 5
+        },
+        {
+          "maxMpPct": 3,
+          "completedConsciousRounds": 5
+        }
+      ],
+      "rule": "Ordinary MP restoration after five conscious completed rounds.",
+      "resource": "mp_only",
+      "disabledReason": "ordinary_mp_required",
+      "priceVersion": 1,
+      "patternCrystals": 5,
+      "goldRankPrices": [
+        3000,
+        6000,
+        12000,
+        24000,
+        48000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "harmonic_casting",
+      "name": "Harmonic Casting",
+      "aspect": "aether",
+      "tier": "awakened",
+      "tierIndex": 1,
+      "training": "focus",
+      "attunement": 4,
+      "ranks": [
+        {
+          "costReductionPct": 3,
+          "minPositiveCost": 1,
+          "carryDenominator": 100
+        },
+        {
+          "costReductionPct": 5,
+          "minPositiveCost": 1,
+          "carryDenominator": 100
+        },
+        {
+          "costReductionPct": 7,
+          "minPositiveCost": 1,
+          "carryDenominator": 100
+        },
+        {
+          "costReductionPct": 9,
+          "minPositiveCost": 1,
+          "carryDenominator": 100
+        },
+        {
+          "costReductionPct": 12,
+          "minPositiveCost": 1,
+          "carryDenominator": 100
+        }
+      ],
+      "rule": "Actual ordinary MP payment only; bounded hundredths carry, pure preview.",
+      "resource": "mp_only",
+      "disabledReason": "ordinary_mp_required",
+      "priceVersion": 1,
+      "patternCrystals": 25,
+      "goldRankPrices": [
+        4500,
+        9000,
+        18000,
+        36000,
+        72000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "resonant_strikes",
+      "name": "Resonant Strikes",
+      "aspect": "aether",
+      "tier": "resonant",
+      "tierIndex": 2,
+      "training": "focus",
+      "attunement": 7,
+      "ranks": [
+        {
+          "maxMpPct": 0.5
+        },
+        {
+          "maxMpPct": 0.75
+        },
+        {
+          "maxMpPct": 1
+        },
+        {
+          "maxMpPct": 1.25
+        },
+        {
+          "maxMpPct": 1.5
+        }
+      ],
+      "rule": "Successful original basic once per round.",
+      "resource": "mp_only",
+      "disabledReason": "ordinary_mp_required",
+      "priceVersion": 1,
+      "patternCrystals": 75,
+      "goldRankPrices": [
+        6500,
+        13000,
+        26000,
+        52000,
+        104000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "arcane_conduit",
+      "name": "Arcane Conduit",
+      "aspect": "aether",
+      "tier": "exalted",
+      "tierIndex": 3,
+      "training": "focus",
+      "attunement": 10,
+      "ranks": [
+        {
+          "maxMpPct": 2
+        },
+        {
+          "maxMpPct": 3
+        },
+        {
+          "maxMpPct": 4
+        },
+        {
+          "maxMpPct": 5
+        },
+        {
+          "maxMpPct": 7
+        }
+      ],
+      "rule": "Once victorious, conscious before native victory recovery.",
+      "resource": "mp_only",
+      "disabledReason": "ordinary_mp_required",
+      "priceVersion": 1,
+      "patternCrystals": 200,
+      "goldRankPrices": [
+        9000,
+        18000,
+        36000,
+        72000,
+        144000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "wellspring",
+      "name": "Wellspring",
+      "aspect": "aether",
+      "tier": "radiant",
+      "tierIndex": 4,
+      "training": "focus",
+      "attunement": 14,
+      "ranks": [
+        {
+          "maxMpPct": 8,
+          "belowMpPct": 20
+        },
+        {
+          "maxMpPct": 12,
+          "belowMpPct": 20
+        },
+        {
+          "maxMpPct": 16,
+          "belowMpPct": 20
+        },
+        {
+          "maxMpPct": 20,
+          "belowMpPct": 20
+        },
+        {
+          "maxMpPct": 25,
+          "belowMpPct": 20
+        }
+      ],
+      "rule": "Once after positive ordinary MP payment below threshold; not drain/free/preview.",
+      "resource": "mp_only",
+      "disabledReason": "ordinary_mp_required",
+      "priceVersion": 1,
+      "patternCrystals": 500,
+      "goldRankPrices": [
+        12000,
+        24000,
+        48000,
+        96000,
+        192000
+      ],
+      "provisional": true
+    },
+    {
+      "id": "crystal_convergence",
+      "name": "Crystal Convergence",
+      "aspect": "aether",
+      "tier": "ascendant",
+      "tierIndex": 5,
+      "training": "focus",
+      "attunement": 20,
+      "ranks": [
+        {
+          "directPayloadPct": 8,
+          "qualifyingArts": 5,
+          "mpRefundPct": 0
+        },
+        {
+          "directPayloadPct": 12,
+          "qualifyingArts": 5,
+          "mpRefundPct": 0
+        },
+        {
+          "directPayloadPct": 16,
+          "qualifyingArts": 5,
+          "mpRefundPct": 0
+        },
+        {
+          "directPayloadPct": 20,
+          "qualifyingArts": 5,
+          "mpRefundPct": 0
+        },
+        {
+          "directPayloadPct": 25,
+          "qualifyingArts": 5,
+          "mpRefundPct": 20
+        }
+      ],
+      "rule": "One successful qualifying original art/round; next productive original damage/heal/barrier empowered, no self-charge; rank V refund actual MP paid only.",
+      "resource": "any_art_mp_refund_only",
+      "disabledReason": null,
+      "priceVersion": 1,
+      "patternCrystals": 1000,
+      "goldRankPrices": [
+        30000,
+        60000,
+        120000,
+        240000,
+        480000
+      ],
+      "provisional": true
+    }
+  ]
+}

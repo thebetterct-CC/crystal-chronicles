@@ -1,0 +1,1002 @@
+{
+  "baseline": "3da0f814f10c8648457e62ffa21193b7313e685e",
+  "rankCases": [
+    {
+      "gift": "crystals_guidance",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "crystals_guidance",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "crystals_guidance",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "crystals_guidance",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "crystals_guidance",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "shattering_light",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "shattering_light",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "shattering_light",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "shattering_light",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "shattering_light",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "dawnstrike",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "dawnstrike",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "dawnstrike",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "dawnstrike",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "dawnstrike",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "revealing_light",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "revealing_light",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "revealing_light",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "revealing_light",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "revealing_light",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "unrelenting_radiance",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "unrelenting_radiance",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "unrelenting_radiance",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "unrelenting_radiance",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "unrelenting_radiance",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "final_judgment",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "final_judgment",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "final_judgment",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "final_judgment",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "final_judgment",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "heart_of_crystal",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "heart_of_crystal",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "heart_of_crystal",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "heart_of_crystal",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "heart_of_crystal",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "living_light",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "living_light",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "living_light",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "living_light",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "living_light",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "renewing_dawn",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "renewing_dawn",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "renewing_dawn",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "renewing_dawn",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "renewing_dawn",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "purifying_radiance",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "purifying_radiance",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "purifying_radiance",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "purifying_radiance",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "purifying_radiance",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "everlasting_bloom",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "everlasting_bloom",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "everlasting_bloom",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "everlasting_bloom",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "everlasting_bloom",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "undying_light",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "undying_light",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "undying_light",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "undying_light",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "undying_light",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "crystal_ward",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "crystal_ward",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "crystal_ward",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "crystal_ward",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "crystal_ward",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "guardians_grace",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "guardians_grace",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "guardians_grace",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "guardians_grace",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "guardians_grace",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "bastion_of_light",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "bastion_of_light",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "bastion_of_light",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "bastion_of_light",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "bastion_of_light",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "immutable_will",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "immutable_will",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "immutable_will",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "immutable_will",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "immutable_will",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "unyielding_resolve",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "unyielding_resolve",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "unyielding_resolve",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "unyielding_resolve",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "unyielding_resolve",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "divine_intervention",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "divine_intervention",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "divine_intervention",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "divine_intervention",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "divine_intervention",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "aetherflow",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "aetherflow",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "aetherflow",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "aetherflow",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "aetherflow",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "harmonic_casting",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "harmonic_casting",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "harmonic_casting",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "harmonic_casting",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "harmonic_casting",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "resonant_strikes",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "resonant_strikes",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "resonant_strikes",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "resonant_strikes",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "resonant_strikes",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "arcane_conduit",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "arcane_conduit",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "arcane_conduit",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "arcane_conduit",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "arcane_conduit",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "wellspring",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "wellspring",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "wellspring",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "wellspring",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "wellspring",
+      "rank": 5,
+      "passed": true
+    },
+    {
+      "gift": "crystal_convergence",
+      "rank": 1,
+      "passed": true
+    },
+    {
+      "gift": "crystal_convergence",
+      "rank": 2,
+      "passed": true
+    },
+    {
+      "gift": "crystal_convergence",
+      "rank": 3,
+      "passed": true
+    },
+    {
+      "gift": "crystal_convergence",
+      "rank": 4,
+      "passed": true
+    },
+    {
+      "gift": "crystal_convergence",
+      "rank": 5,
+      "passed": true
+    }
+  ],
+  "integration": [
+    "actual action ownership and pre-action AoE snapshots; additive caps",
+    "native Astral Echo remains secondary and cannot claim Gift damage or charge provenance",
+    "actual allied heal modifier, nonrecursive fixed recovery and ordinary MP cost commit",
+    "real hostile tags, native barrier before crystal, Intervention and Undying ownership",
+    "actual first natural four-round recovery, no early revival",
+    "live job switching preserves original snapshot; Blood/Heat never gains ordinary MP Gifts",
+    "completed-round versus partial, terminal victory conscious snapshot, retreat cleanup",
+    "strict snapshot, ordering, owner, capacity, expiry, delayed and malformed counter validation",
+    "old B converted in-fight saves migrate read-only then durable deferred, no opening refresh",
+    "B combat-schema upgrade failure preserves exact original slot and retries once",
+    "8h manifested deterministic online/offline and exact save reload at partial round",
+    "all 24 native specializations with manifested combat Gifts and real engine rounds",
+    "rank-zero/no-manifest native parity and no RNG additions"
+  ],
+  "branchResults": [
+    {
+      "job": "sword",
+      "branch": "bastion",
+      "rounds": 40,
+      "ownedEvents": 108,
+      "taggedArtPackets": 30,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_ward",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "sword",
+      "branch": "commander",
+      "rounds": 40,
+      "ownedEvents": 110,
+      "taggedArtPackets": 30,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_ward",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "sword",
+      "branch": "retaliator",
+      "rounds": 40,
+      "ownedEvents": 107,
+      "taggedArtPackets": 28,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_ward",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "mage",
+      "branch": "astralist",
+      "rounds": 40,
+      "ownedEvents": 62,
+      "taggedArtPackets": 34,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "mage",
+      "branch": "chronomancer",
+      "rounds": 40,
+      "ownedEvents": 50,
+      "taggedArtPackets": 24,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "mage",
+      "branch": "spellweaver",
+      "rounds": 40,
+      "ownedEvents": 53,
+      "taggedArtPackets": 29,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "ranger",
+      "branch": "deadeye",
+      "rounds": 40,
+      "ownedEvents": 61,
+      "taggedArtPackets": 37,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "ranger",
+      "branch": "pathfinder",
+      "rounds": 40,
+      "ownedEvents": 53,
+      "taggedArtPackets": 28,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "ranger",
+      "branch": "windrunner",
+      "rounds": 40,
+      "ownedEvents": 66,
+      "taggedArtPackets": 40,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "healer",
+      "branch": "seraph",
+      "rounds": 40,
+      "ownedEvents": 40,
+      "taggedArtPackets": 0,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "healer",
+      "branch": "aegis",
+      "rounds": 40,
+      "ownedEvents": 28,
+      "taggedArtPackets": 1,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "healer",
+      "branch": "inquisitor",
+      "rounds": 40,
+      "ownedEvents": 52,
+      "taggedArtPackets": 21,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "grove",
+      "branch": "wildbloom",
+      "rounds": 40,
+      "ownedEvents": 40,
+      "taggedArtPackets": 0,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "grove",
+      "branch": "lifebinder",
+      "rounds": 40,
+      "ownedEvents": 39,
+      "taggedArtPackets": 0,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "grove",
+      "branch": "thornwarden",
+      "rounds": 40,
+      "ownedEvents": 30,
+      "taggedArtPackets": 0,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "moon",
+      "branch": "moonfang",
+      "rounds": 40,
+      "ownedEvents": 46,
+      "taggedArtPackets": 21,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "moon",
+      "branch": "eclipse",
+      "rounds": 40,
+      "ownedEvents": 50,
+      "taggedArtPackets": 25,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "moon",
+      "branch": "silverwarden",
+      "rounds": 40,
+      "ownedEvents": 50,
+      "taggedArtPackets": 24,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "grave",
+      "branch": "bloodreaver",
+      "rounds": 40,
+      "ownedEvents": 110,
+      "taggedArtPackets": 25,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_ward",
+        "crystal_convergence"
+      ],
+      "entryResource": "Blood"
+    },
+    {
+      "job": "grave",
+      "branch": "dreadwarden",
+      "rounds": 40,
+      "ownedEvents": 109,
+      "taggedArtPackets": 27,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_ward",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "grave",
+      "branch": "soulreaper",
+      "rounds": 40,
+      "ownedEvents": 109,
+      "taggedArtPackets": 27,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_ward",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "ash",
+      "branch": "wildfire",
+      "rounds": 40,
+      "ownedEvents": 50,
+      "taggedArtPackets": 22,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "ash",
+      "branch": "hellforger",
+      "rounds": 40,
+      "ownedEvents": 50,
+      "taggedArtPackets": 22,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "MP"
+    },
+    {
+      "job": "ash",
+      "branch": "phoenix",
+      "rounds": 40,
+      "ownedEvents": 54,
+      "taggedArtPackets": 31,
+      "gifts": [
+        "crystals_guidance",
+        "dawnstrike",
+        "crystal_convergence"
+      ],
+      "entryResource": "Heat"
+    }
+  ],
+  "passed": 133,
+  "failed": 0,
+  "economyRegression": {
+    "passed": 24,
+    "failed": 0,
+    "note": "B fixture adapted for C; unmanifested purchased ranks retain native 8h parity"
+  },
+  "nativeJobSuites": {
+    "grovekeeper": "pass",
+    "pyromancer": "pass",
+    "grave-knight": "pass",
+    "vanguard": "pass",
+    "wayfarer": "pass",
+    "moonstalker": "pass",
+    "arcanist": "pass",
+    "luminary": "pass"
+  },
+  "nativeCapstoneRegression": {
+    "branches": [
+      "bastion",
+      "commander",
+      "retaliator",
+      "astralist",
+      "chronomancer",
+      "spellweaver",
+      "deadeye",
+      "pathfinder",
+      "windrunner",
+      "seraph",
+      "aegis",
+      "inquisitor",
+      "wildbloom",
+      "lifebinder",
+      "thornwarden",
+      "moonfang",
+      "eclipse",
+      "silverwarden",
+      "bloodreaver",
+      "dreadwarden",
+      "soulreaper",
+      "wildfire",
+      "hellforger",
+      "phoenix"
+    ],
+    "edgeCases": [
+      "deadeyeFirstArrowKill",
+      "soulreaperDurableNonboss",
+      "moonfangDurableMarked",
+      "phoenixDurableBurn",
+      "pathfinderNoFollowup",
+      "phoenixEmergencyHeal",
+      "phoenixExplicitWeak",
+      "moonfangExplicitWeak",
+      "inquisitorEmergency",
+      "thornwardenEmergency",
+      "bloodreaverEmergency",
+      "aegisEmergency"
+    ],
+    "passed": true
+  },
+  "nativeBalanceTables": {
+    "unchanged": true,
+    "tables": 48,
+    "rows": 2260,
+    "sqliteIntegrity": "ok"
+  }
+}

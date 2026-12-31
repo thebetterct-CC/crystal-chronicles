@@ -1,6 +1,5 @@
-/* TRN-013A/B: immutable catalog, pure validation, quotes and detached candidates.
-   Persistent writes and elapsed-time ownership are exclusively in saves.js.
-   Gift combat effects remain disabled until TRN-013C. */
+/* TRN-013A–C: immutable catalog, save validation, durable-command candidates
+   and encounter-scoped combat kernel; saves.js exclusively owns persistence. */
 (function(root){
 'use strict';
 const E=typeof module!=='undefined'?require('./engine.js'):root.EmberEngine;
@@ -113,7 +112,7 @@ function manifestationView(s,heroId){
  const entry=s?.version===SAVE_VERSION&&n?.version===VERSION&&n.status==='converted'&&n.conversionMarker===1&&record(n.heroes)&&own(n.heroes,heroId)?n.heroes[heroId]:null;
  const ids=record(entry?.manifests)&&own(entry.manifests,jobId)&&Array.isArray(entry.manifests[jobId])?entry.manifests[jobId]:[];
  const stored=ids.map(id=>({id,rank:record(entry?.awakened)&&own(entry.awakened,id)?entry.awakened[id]:0,...resourceCompatibility(h,id)}));
- return {jobId,slotCount,stored,combatEffectsEnabled:false};
+ return {jobId,slotCount,stored,combatEffectsEnabled:converted(s)&&s.ascension.combatVersion===COMBAT_VERSION};
 }
 function mastery(s,heroId){
  const h=Array.isArray(s?.heroes)?s.heroes.find(x=>x?.id===heroId):null,view=deriveHero(s,h),n=s?.ascension;
@@ -213,7 +212,7 @@ function validateEncounter(s,enc){
  return v.finish('encounter');
 }
 function nativeValid(s){try{return (E.validNative||E.valid)(s)}catch{return false}}
-function validateSave(s,{playable=false}={}){
+function validateSave(s,{playable=false,allowB=false}={}){
  // A structural fixture can omit the storage identity; a playable save cannot.
  // Native v0.50 rejects every v2 envelope. Exact wallet arithmetic is checked
  // only at debit/credit boundaries, not as a reason to discard native wealth.
@@ -228,8 +227,9 @@ function validateSave(s,{playable=false}={}){
  if(!nativeValid({...s,version:1}))f('save','invalid_native_payload');
  if(!finite(s.gold)||!finite(s.crystals))f('currency','invalid_currency');
  const n=s.ascension;
- if(!fields(n,['version','status','knownPatterns','heroes','archive','conversionMarker','encounter',...(playable||record(n)&&own(n,'identity')?['identity']:[])],'ascension',f))return v.finish('candidate');
+ if(!fields(n,['version','status','knownPatterns','heroes','archive','conversionMarker','encounter',...(playable||record(n)&&own(n,'identity')?['identity']:[]),...(record(n)&&own(n,'combatVersion')?['combatVersion']:[])],'ascension',f))return v.finish('candidate');
  if(n.version!==VERSION)f('ascension.version','unsupported_version');
+ if(own(n,'combatVersion')&&n.combatVersion!==COMBAT_VERSION||playable&&!allowB&&!own(n,'combatVersion'))f('ascension.combatVersion','unsupported_or_missing_combat_version');
  if((playable||own(n,'identity'))&&!validIdentity(n.identity))f('ascension.identity','invalid_identity');
  if(playable&&n.status==='pending'&&!n.identity?.backupDigest)f('ascension.identity','pending_backup_required');
  if(!Array.isArray(s.heroes)||s.heroes.length!==HERO_IDS.length||!HERO_IDS.every(id=>s.heroes.filter(h=>h?.id===id).length===1))f('heroes','invalid_roster');
@@ -246,9 +246,9 @@ function validateSave(s,{playable=false}={}){
    if(referenceCredit(n.archive.ranks)!==n.archive.referenceCredit||legacyCastleStage(n.archive.ranks)!==n.archive.castleStage)f('ascension.archive','archive_reference_mismatch');
   }
   // Empty is supported for foundation fixtures; C will require live fight snapshots.
-  const result=validateEncounter(s,n.encounter);v.errors.push(...result.errors);
+  const result=n.combatVersion===COMBAT_VERSION?validateLiveEncounter(s,n.encounter):validateEncounter(s,n.encounter);v.errors.push(...result.errors);
   if(playable&&n.archive?.referenceCredit>0&&!n.identity?.backupDigest)f('ascension.identity','legacy_backup_reference_required');
-  if(playable&&n.encounter!==null)f('ascension.encounter','combat_effects_not_enabled');
+  if(playable&&!own(n,'combatVersion')&&n.encounter!==null)f('ascension.encounter','pre_combat_save_cannot_have_encounter');
  }else f('ascension.status','unknown_status');
  return v.finish('candidate');
 }
@@ -294,7 +294,7 @@ function stageLegacy(s,identity){
  if(!validIdentity(identity)||!validateRawLegacy(s).ok)return failure('invalid_legacy_activation');
  const candidate=copy(s);
  candidate.version=SAVE_VERSION;
- candidate.ascension={version:VERSION,status:'pending',...emptyCompany(),archive:null,conversionMarker:0,encounter:null,identity:copy(identity)};
+ candidate.ascension={version:VERSION,combatVersion:COMBAT_VERSION,status:'pending',...emptyCompany(),archive:null,conversionMarker:0,encounter:null,identity:copy(identity)};
  if(candidate.phase!=='fight')return convertBoundary(candidate);
  const v=validateSave(candidate,{playable:true});
  return v.ok?{ok:true,state:candidate,credit:0}:failure('invalid_pending_candidate');
@@ -378,6 +378,264 @@ function planCommand(s,q){
  return validateSave(candidate,{playable:true}).ok?{...priced,state:candidate}:failure('invalid_transaction_candidate');
 }
 function valuesOf(o){return record(o)?Object.values(o):[]}
-const api=freeze({VERSION,SAVE_VERSION,ENCOUNTER_VERSION,PRICE_VERSION,ASPECTS,TIERS,PROVISIONAL,CATALOG,GIFTS,HERO_IDS,JOB_IDS,deriveDeeds,deriveHero,giftEligibility,resourceCompatibility,manifestationView,mastery,emptyCompany,validateEncounter,validateSave,validIdentity,referenceCredit,legacyCastleStage,exactCredit,validateRawLegacy,stageLegacy,convertBoundary,token,sameToken,quote,planCommand});
+// TRN-013C. An encounter snapshot is separate from the paid, durable company
+// profile. Only the actual explore -> fight boundary can initialize live Gifts.
+const COMBAT_VERSION=1;
+const ONCE=new Set(['dawnstrike','undying_light','immutable_will','divine_intervention','wellspring','renewing_dawn','arcane_conduit']);
+const STACKS=new Set(['unrelenting_radiance','unyielding_resolve']);
+const CLOCKS=new Set(['living_light','aetherflow']);
+const LAST=new Set(['guardians_grace','resonant_strikes']);
+const STATEFUL=g=>ONCE.has(g)||STACKS.has(g)||CLOCKS.has(g)||LAST.has(g)||g==='harmonic_casting'||g==='crystal_convergence';
+const defaultState=g=>ONCE.has(g)?{used:false}:STACKS.has(g)?{stacks:0,progress:0}:CLOCKS.has(g)?{progress:0}:LAST.has(g)?{lastRound:null}:g==='harmonic_casting'?{remainder:0}:g==='crystal_convergence'?{charges:0,lastChargeRound:null}:null;
+const STATUS_KEYS=['mark','chill','burn','poison','decay','root','blind','silence','expose'];
+const converted=s=>s?.version===SAVE_VERSION&&s.ascension?.version===VERSION&&s.ascension.combatVersion===COMBAT_VERSION&&s.ascension.status==='converted';
+const roomIdentity=s=>({zone:s.zone,floor:s.floor,stage:s.stage,seed:s.layout?.seed,trips:s.trips});
+const unit=(s,h)=>s.combat?.party?.find(u=>u.id===h.id);
+const conscious=(s,h)=>h.hp>0&&!!unit(s,h)&&!unit(s,h).stun;
+const heroState=(s,h)=>s.ascension?.encounter?.mode==='live'?s.ascension.encounter.heroes[h.id]:null;
+const entryEffect=(u,g)=>u&&IS_GIFT(g)&&own(u.snapshot||{},g)&&int(u.snapshot[g],1,5)?GIFTS[g].ranks[u.snapshot[g]-1]:null;
+function effect(s,h,g){
+ const u=heroState(s,h),e=entryEffect(u,g);
+ return e&&conscious(s,h)&&(GIFTS[g].resource!=='mp_only'||u.entryResource==='MP'&&E.resourceName(h)==='MP')?e:null;
+}
+const pct=(max,p)=>max*(p/100);
+const hpAmount=(max,p)=>Math.ceil(pct(max,p));
+const barrierAmount=(max,p)=>p>0?Math.max(1,Math.floor(pct(max,p))):0;
+function crystalBarrier(s,h,g,e,round){
+ const basis=E.stats(s,h).maxHP,capacity=barrierAmount(basis,e.barrierMaxHpPct);
+ return capacity>0?{source:g,ownerId:h.id,amount:capacity,capacity,basisMaxHP:basis,grantedRound:round,expiresRound:g==='crystal_ward'?null:round+e.barrierRounds-1}:null;
+}
+function startEncounter(s){
+ if(!converted(s))return false;
+ if(s.phase!=='fight'||s.round!==0||s.ascension.encounter!==null)throw Error('Invalid Ascension fight entry');
+ const heroes={};
+ for(const h of s.heroes){
+  const jobId=E.jobOf(h).id,profile=s.ascension.heroes[h.id],ids=profile.manifests[jobId]||[];
+  const snapshot=Object.fromEntries(ids.map(g=>[g,profile.awakened[g]]));
+  const u=heroes[h.id]={jobId,entryResource:E.resourceName(h),entryMaxHP:E.stats(s,h).maxHP,snapshot,state:Object.fromEntries(ids.filter(STATEFUL).map(g=>[g,defaultState(g)])),barrier:null,delayedRecovery:null};
+  const e=entryEffect(u,'crystal_ward');
+  if(e&&conscious(s,h))u.barrier=crystalBarrier(s,h,'crystal_ward',e,0);
+ }
+ s.ascension.encounter={version:ENCOUNTER_VERSION,mode:'live',round:0,room:roomIdentity(s),heroes};
+ return true;
+}
+// B had no live combat effects. An existing B fight cannot reconstruct its
+// historical encounter-entry job, so it finishes exactly as B, with no Gift.
+function upgradeBSave(s){
+ if(s?.version!==SAVE_VERSION||own(s.ascension||{},'combatVersion')||!validateSave(s,{playable:true,allowB:true}).ok)return failure('invalid_pre_combat_save');
+ const candidate=copy(s),n=candidate.ascension;n.combatVersion=COMBAT_VERSION;
+ if(n.status==='converted'&&candidate.phase==='fight')n.encounter={version:ENCOUNTER_VERSION,mode:'deferred',round:candidate.round,room:roomIdentity(candidate),heroes:null};
+ return validateSave(candidate,{playable:true}).ok?{ok:true,state:candidate}:failure('invalid_combat_upgrade');
+}
+function validateLiveEncounter(s,enc){
+ const v=validation(),f=v.fail,p='ascension.encounter';
+ if(enc===null){if(s.phase==='fight')f(p,'missing_fight_snapshot');return v.finish('absent')}
+ if(!fields(enc,['version','mode','round','room','heroes'],p,f))return v.finish('encounter');
+ if(enc.version!==ENCOUNTER_VERSION||!int(enc.round)||enc.round!==s.round||s.phase!=='fight'||s.ascension.status!=='converted')f(p,'invalid_round_or_phase');
+ if(!fields(enc.room,['zone','floor','stage','seed','trips'],p+'.room',f)||Object.entries(roomIdentity(s)).some(([k,x])=>enc.room?.[k]!==x))f(p+'.room','wrong_encounter');
+ if(enc.mode==='deferred'){if(enc.heroes!==null)f(p,'deferred_has_effects');return v.finish('deferred')}
+ if(enc.mode!=='live'||!fields(enc.heroes,HERO_IDS,p+'.heroes',f))return v.finish('encounter');
+ const round=enc.round;
+ for(const id of HERO_IDS){
+  const u=enc.heroes[id],q=p+'.heroes.'+id,profile=s.ascension.heroes?.[id];
+  if(!fields(u,['jobId','entryResource','entryMaxHP','snapshot','state','barrier','delayedRecovery'],q,f))continue;
+  const manifest=profile?.manifests?.[u.jobId]||[];
+  if(!JOB_IDS.includes(u.jobId)||!['MP','Heat','Blood'].includes(u.entryResource)||u.entryResource==='Heat'&&u.jobId!=='ash'||u.entryResource==='Blood'&&u.jobId!=='grave'||!finite(u.entryMaxHP)||u.entryMaxHP<=0)f(q,'invalid_entry');
+  const keys=keysOf(u.snapshot);
+  if(!record(u.snapshot)||!sameArray(keys,manifest)||keys.length>5)f(q+'.snapshot','invalid_snapshot_order');
+  for(const [g,r] of entriesOf(u.snapshot))if(!IS_GIFT(g)||!int(r,1,5)||profile?.awakened?.[g]!==r)f(q+'.snapshot','invalid_rank');
+  if(!fields(u.state,keys.filter(STATEFUL),q+'.state',f))continue;
+  for(const [g,d] of entriesOf(u.state)){
+   const e=entryEffect(u,g);if(!e||!STATEFUL(g))continue;
+   let spec;
+   if(ONCE.has(g))spec={used:x=>typeof x==='boolean'};
+   else if(STACKS.has(g))spec={stacks:x=>int(x,0,e.maxStacks),progress:x=>int(x,0,2)};
+   else if(CLOCKS.has(g))spec={progress:x=>int(x,0,4)};
+   else if(LAST.has(g))spec={lastRound:x=>x===null||int(x,1,round)};
+   else if(g==='harmonic_casting')spec={remainder:x=>int(x,0,99)};
+   else spec={charges:x=>int(x,0,5),lastChargeRound:x=>x===null||int(x,1,round)};
+   if(!fields(d,Object.keys(spec),q+'.state.'+g,f))continue;for(const [k,fn] of Object.entries(spec))if(!fn(d[k]))f(q+'.state.'+g+'.'+k,'out_of_bounds');
+   if(g==='crystal_convergence'&&d.charges>0&&d.lastChargeRound===null)f(q+'.state.'+g,'missing_charge_origin');
+   if(['renewing_dawn','arcane_conduit'].includes(g)&&d.used!==false)f(q+'.state.'+g,'victory_only');
+  }
+  if(u.barrier!==null&&fields(u.barrier,['source','ownerId','amount','capacity','basisMaxHP','grantedRound','expiresRound'],q+'.barrier',f)){
+   const b=u.barrier,e=entryEffect(u,b.source),opening=b.source==='crystal_ward',intervention=b.source==='divine_intervention';
+   if(!e||!(opening||intervention)||b.ownerId!==id||!finite(b.basisMaxHP)||b.basisMaxHP<=0||!finite(b.amount)||b.amount<=0||!finite(b.capacity)||b.amount>b.capacity||b.capacity!==barrierAmount(b.basisMaxHP,e?.barrierMaxHpPct)||!int(b.grantedRound,0,round)||
+     opening&&(b.grantedRound!==0||b.expiresRound!==null||b.basisMaxHP!==u.entryMaxHP)||
+     intervention&&(u.state.divine_intervention?.used!==true||b.grantedRound<1||!int(b.expiresRound,round,round+1)||b.expiresRound!==b.grantedRound+e.barrierRounds-1))f(q+'.barrier','invalid_barrier_provenance');
+  }
+  if(u.delayedRecovery!==null&&fields(u.delayedRecovery,['startRound','remainingRounds','remainingHp','basisMaxHP'],q+'.delayedRecovery',f)){
+   const d=u.delayedRecovery,e=entryEffect(u,'undying_light');
+   const steps=round-d.startRound;
+   let remaining=hpAmount(d.basisMaxHP,e?.delayedMaxHpPct||0);
+   if(int(steps,0,4))for(let i=0;i<steps;i++)remaining-=Math.ceil(remaining/(5-i));
+   if(u.snapshot.undying_light!==5||u.state.undying_light?.used!==true||!int(d.startRound,1,round)||!int(steps,0,4)||d.remainingRounds!==5-steps||!finite(d.basisMaxHP)||d.basisMaxHP<=0||d.remainingHp!==remaining)f(q+'.delayedRecovery','invalid_recovery_provenance');
+  }
+ }
+ return v.finish('encounter');
+}
+// No event is inferred from a presentation string. The engine explicitly opens
+// one original basic/art context; all subsequent qualifying target packets
+// use the same before-action view, then commit use/counters once.
+function hasEffects(s){const e=s.ascension?.encounter;return converted(s)&&e?.mode==='live'&&Object.values(e.heroes).some(u=>Object.keys(u.snapshot).length)}
+function beginRound(s){
+ const enc=s.ascension?.encounter;if(!converted(s)||!enc)return;
+ enc.round=s.round;
+ if(enc.mode!=='live')return;
+ for(const u of Object.values(enc.heroes))if(u.barrier?.expiresRound!==null&&u.barrier?.expiresRound<s.round)u.barrier=null;
+}
+function beginAction(s,h,origin,artId=null,paidMP=0){
+ if(!hasEffects(s)||!conscious(s,h))return null;
+ const u=heroState(s,h);
+ // A caster with no Gifts can still receive an allied target's Heart bonus.
+ if(origin==='basic'&&!Object.keys(u.snapshot).length)return null;
+ const dawn=effect(s,h,'dawnstrike'),cc=effect(s,h,'crystal_convergence');
+ const armed=origin==='art'&&cc&&u.state.crystal_convergence.charges===5;
+ const targets=new Map(s.combat.enemies.map(e=>[e.id,{hp:e.hp,maxHP:e.maxHP,afflicted:STATUS_KEYS.some(k=>e[k]>0)}]));
+ return {ownerId:h.id,id:s.round+':'+h.id+':'+(artId||'basic'),origin,artId,targets,paidMP,damaging:false,damage:0,productive:false,empowered:!!armed,dawn:!!(dawn&&!u.state.dawnstrike.used),convergencePct:armed?cc.directPayloadPct:0};
+}
+function directDamage(s,h,e,ctx,baseCrit,baseCritPower,basePierce,markedCap,options={}){
+ const neutral={crit:baseCrit,critPower:baseCritPower,pierce:basePierce,damagePct:0,gifts:[]};
+ if(!ctx||ctx.ownerId!==h.id||options.reaction)return neutral;
+ const u=heroState(s,h),view=ctx.targets.get(e.id),gifts=[];
+ const guidance=effect(s,h,'crystals_guidance'),shatter=effect(s,h,'shattering_light');
+ let crit=baseCrit,critPower=baseCritPower,pierce=basePierce,damagePct=0;
+ if(guidance&&!options.noCrit){crit=Math.min(markedCap,baseCrit+guidance.critChancePp);critPower=Math.min(PROVISIONAL.critPowerCapPct,baseCritPower+guidance.critPowerPp);gifts.push('crystals_guidance')}
+ if(shatter){pierce=Math.min(PROVISIONAL.penetrationCapPct,basePierce+shatter.penetrationPp);gifts.push('shattering_light')}
+ const add=(g,n)=>{if(n>0){damagePct+=n;gifts.push(g)}};
+ if(ctx.dawn)add('dawnstrike',effect(s,h,'dawnstrike')?.damagePct||0);
+ if(view?.hp>0&&view.afflicted)add('revealing_light',effect(s,h,'revealing_light')?.damagePct||0);
+ const radiance=effect(s,h,'unrelenting_radiance');if(radiance)add('unrelenting_radiance',radiance.damagePctPerStack*u.state.unrelenting_radiance.stacks);
+ const final=effect(s,h,'final_judgment');if(final&&view?.hp>0&&view.hp/view.maxHP<final.belowHpPct/100)add('final_judgment',final.damagePct);
+ if(ctx.empowered)add('crystal_convergence',ctx.convergencePct);
+ return {crit,critPower,pierce,damagePct:Math.min(PROVISIONAL.directDamageCapPct,damagePct),gifts};
+}
+function noteDamage(ctx,dealt){if(ctx){ctx.damaging=true;ctx.damage+=dealt;if(dealt>0)ctx.productive=true}}
+function directHealing(s,h,target,ctx){
+ if(!ctx||ctx.ownerId!==h.id||ctx.origin!=='art')return {pct:0,gifts:[]};
+ let n=0,gifts=[];
+ const add=(g,e)=>{if(e>0){n+=e;gifts.push(g)}};
+ if(h!==target){add('heart_of_crystal',entryEffect(heroState(s,target),'heart_of_crystal')?.incomingHealingPct||0);add('everlasting_bloom',effect(s,h,'everlasting_bloom')?.outgoingHealingPct||0)}
+ if(ctx.empowered)add('crystal_convergence',ctx.convergencePct);
+ return {pct:Math.min(PROVISIONAL.directHealingCapPct,n),gifts};
+}
+function noteProductive(ctx,amount){if(ctx&&amount>0)ctx.productive=true}
+function convergenceBarrier(s,h,base,cap){
+ const u=heroState(s,h),e=effect(s,h,'crystal_convergence');return e&&u.state.crystal_convergence.charges===5?Math.min(cap,Math.floor(base*(1+e.directPayloadPct/100))):base;
+}
+function provenance(event,ctx,gifts){
+ if(event&&ctx&&gifts?.length)event.ascension={actionId:ctx.id,origin:ctx.origin,ownerId:ctx.ownerId,gifts:[...new Set(gifts)]};
+}
+function giftEvent(events,h,g,type,n){if(n>0&&events)events.push({type,from:h.id,to:h.id,amount:n,skill:GIFTS[g].name,ascension:{origin:'gift',ownerId:h.id,gifts:[g]}})}
+function grantHP(s,h,g,amount,events){
+ if(!conscious(s,h))return 0;
+ const n=Math.min(Math.max(0,E.stats(s,h).maxHP-h.hp),amount);if(n>0){h.hp+=n;if(s.combat?.metrics)s.combat.metrics.healed+=n;giftEvent(events,h,g,'heal',n)}return n;
+}
+function grantMP(s,h,g,amount,events){
+ if(!conscious(s,h)||E.resourceName(h)!=='MP')return 0;
+ const n=Math.min(Math.max(0,E.maxMP(h)-h.mp),amount);if(n>0){h.mp+=n;giftEvent(events,h,g,'buff',n)}return n;
+}
+// Same pure ordinary MP quote used by readiness, AI reserve and commit.
+// Preserve fractional percentage carry; do not bank whole unusable discounts.
+function costQuote(s,h,base,priorOverride=null){
+ const e=effect(s,h,'harmonic_casting');
+ if(!e||!Number.isSafeInteger(base)||base<=0)return {cost:base,remainder:null};
+ const prior=priorOverride??heroState(s,h).state.harmonic_casting.remainder,weighted=base*e.costReductionPct+prior;
+ return {cost:Math.max(e.minPositiveCost,base-Math.floor(weighted/100)),remainder:weighted%100};
+}
+function paid(s,h,quote,actualMP,events){
+ const u=heroState(s,h);if(!u||E.resourceName(h)!=='MP'||actualMP<=0)return;
+ if(quote.remainder!==null)u.state.harmonic_casting.remainder=quote.remainder;
+ const e=effect(s,h,'wellspring');
+ if(e&&!u.state.wellspring.used&&h.mp<E.maxMP(h)*e.belowMpPct/100){u.state.wellspring.used=true;grantMP(s,h,'wellspring',pct(E.maxMP(h),e.maxMpPct),events)}
+}
+function incrementStack(d,e,key){if(d.stacks>=e.maxStacks){d.progress=0;return}if(++d.progress>=e[key]){d.progress=0;d.stacks++}}
+function finishAction(s,h,ctx,events){
+ if(!ctx||ctx.ownerId!==h.id)return;
+ const u=heroState(s,h);
+ const dawn=effect(s,h,'dawnstrike');
+ if(dawn&&ctx.dawn&&ctx.damaging&&(ctx.damage>0||!dawn.retainOnZeroHpDamage))u.state.dawnstrike.used=true;
+ const rad=effect(s,h,'unrelenting_radiance');if(rad&&ctx.damage>0)incrementStack(u.state.unrelenting_radiance,rad,'actionsPerStack');
+ const resonant=effect(s,h,'resonant_strikes');
+ if(resonant&&ctx.origin==='basic'&&ctx.damage>0&&u.state.resonant_strikes.lastRound!==s.round){u.state.resonant_strikes.lastRound=s.round;grantMP(s,h,'resonant_strikes',pct(E.maxMP(h),resonant.maxMpPct),events)}
+ const cc=effect(s,h,'crystal_convergence');
+ if(cc&&ctx.origin==='art'&&ctx.productive){
+  const d=u.state.crystal_convergence;
+  if(ctx.empowered){d.charges=0;d.lastChargeRound=s.round;if(cc.mpRefundPct&&ctx.paidMP>0)grantMP(s,h,'crystal_convergence',pct(ctx.paidMP,cc.mpRefundPct),events)}
+  else if(d.lastChargeRound!==s.round){d.lastChargeRound=s.round;d.charges=Math.min(cc.qualifyingArts,d.charges+1)}
+ }
+}
+function mitigation(s,h,nativeDamage,kind){
+ const u=heroState(s,h),gifts=[];let reduction=0,grace=false;
+ if(!u||!conscious(s,h))return {amount:nativeDamage,grace,gifts};
+ const add=(g,n)=>{if(n>0){reduction+=n;gifts.push(g)}};
+ const p=effect(s,h,'purifying_radiance');if(p&&kind.roleRider)add('purifying_radiance',p.mitigationPct);
+ const b=effect(s,h,'bastion_of_light');if(b&&kind.multiTarget)add('bastion_of_light',b.mitigationPct);
+ const r=effect(s,h,'unyielding_resolve');if(r)add('unyielding_resolve',r.mitigationPctPerStack*u.state.unyielding_resolve.stacks);
+ const e=effect(s,h,'guardians_grace'),last=u.state.guardians_grace?.lastRound;
+ if(e&&nativeDamage>=pct(E.stats(s,h).maxHP,e.minHitMaxHpPct)&&(last===null||s.round-last>=e.cooldownRounds)){grace=true;add('guardians_grace',e.mitigationPct)}
+ return {amount:reduction?Math.max(1,Math.round(nativeDamage*(1-Math.min(PROVISIONAL.mitigationCapPct,reduction)/100))):nativeDamage,grace,gifts};
+}
+function activeBarrier(s,h){const b=heroState(s,h)?.barrier;return b&&(b.expiresRound===null||b.expiresRound>=s.round)?b:null}
+function wouldIntervene(s,h,damage){const u=heroState(s,h);return damage>=h.hp&&h.hp>0&&!!effect(s,h,'divine_intervention')&&!u.state.divine_intervention.used}
+function projectHurt(s,h,nativeDamage,kind,nativeBarrier){
+ const m=mitigation(s,h,nativeDamage,kind),nativeAbsorb=Math.min(m.amount,nativeBarrier?.until>=s.round?nativeBarrier.capacity:0),crystal=activeBarrier(s,h),crystalAbsorb=Math.min(m.amount-nativeAbsorb,crystal?.amount||0),after=m.amount-nativeAbsorb-crystalAbsorb;
+ const intervention=wouldIntervene(s,h,after);
+ const lethalBeforeIntervention=after>=h.hp;return {...m,nativeAbsorb,crystalAbsorb,after,intervention,lethalBeforeIntervention,lethal:lethalBeforeIntervention&&!intervention};
+}
+function commitMitigation(s,h,m){if(m.grace)heroState(s,h).state.guardians_grace.lastRound=s.round}
+function absorbCrystal(s,h,amount,events){
+ const b=activeBarrier(s,h);if(!b)return amount;
+ const n=Math.min(amount,b.amount);if(n>0){b.amount-=n;giftEvent(events,h,b.source,'buff',n);if(b.amount<=0)heroState(s,h).barrier=null}return amount-n;
+}
+function intervene(s,h,damage,events){
+ if(!wouldIntervene(s,h,damage))return damage;
+ const u=heroState(s,h),e=effect(s,h,'divine_intervention');u.state.divine_intervention.used=true;
+ const b=crystalBarrier(s,h,'divine_intervention',e,s.round),old=activeBarrier(s,h);
+ if(b&&(!old||b.amount>old.amount)){u.barrier=b;giftEvent(events,h,'divine_intervention','buff',b.amount)}
+ return Math.max(0,h.hp-e.surviveHp);
+}
+function afterEnemyLoss(s,h,dealt,events){
+ const e=effect(s,h,'undying_light'),u=heroState(s,h);
+ if(!e||u.state.undying_light.used||dealt<=0||h.hp<=0||h.hp/E.stats(s,h).maxHP>=e.belowHpPct/100)return;
+ const basis=E.stats(s,h).maxHP;u.state.undying_light.used=true;
+ grantHP(s,h,'undying_light',hpAmount(basis,e.maxHpPct),events);
+ if(e.delayRounds)u.delayedRecovery={startRound:s.round,remainingRounds:e.delayRounds,remainingHp:hpAmount(basis,e.delayedMaxHpPct),basisMaxHP:basis};
+}
+function recoveryPct(s,h){
+ const u=heroState(s,h),e=entryEffect(u,'immutable_will');
+ if(!e||unit(s,h)?.stun!==0||u.state.immutable_will.used)return .20;
+ u.state.immutable_will.used=true;return e.recoveryMaxHpPct/100;
+}
+function completedRound(s,events){
+ if(!hasEffects(s))return;
+ for(const h of s.heroes){
+  const u=heroState(s,h),live=conscious(s,h);
+  const l=effect(s,h,'living_light');if(l&&++u.state.living_light.progress===l.completedConsciousRounds){u.state.living_light.progress=0;grantHP(s,h,'living_light',hpAmount(E.stats(s,h).maxHP,l.maxHpPct),events)}
+  const a=effect(s,h,'aetherflow');if(a&&++u.state.aetherflow.progress===a.completedConsciousRounds){u.state.aetherflow.progress=0;grantMP(s,h,'aetherflow',pct(E.maxMP(h),a.maxMpPct),events)}
+  const r=effect(s,h,'unyielding_resolve');if(r)incrementStack(u.state.unyielding_resolve,r,'completedConsciousRounds');
+  const d=u.delayedRecovery;if(d&&s.round>d.startRound){const n=Math.ceil(d.remainingHp/d.remainingRounds);if(live)grantHP(s,h,'undying_light',n,events);d.remainingHp-=n;if(--d.remainingRounds===0)u.delayedRecovery=null}
+ }
+}
+function victoryEligible(s){return hasEffects(s)?s.heroes.filter(h=>conscious(s,h)).map(h=>h.id):[]}
+function victoryRecovery(s,ids,events){
+ // Native victory can heal stunned heroes. Only the captured conscious owners
+ // receive additional restoration, and only before the snapshot is discarded.
+ for(const h of s.heroes)if(ids.includes(h.id)){
+  const u=heroState(s,h);if(!u)continue;
+  const life=effect(s,h,'renewing_dawn');if(life&&!u.state.renewing_dawn.used){u.state.renewing_dawn.used=true;grantHP(s,h,'renewing_dawn',hpAmount(E.stats(s,h).maxHP,life.maxHpPct),events)}
+  const mp=effect(s,h,'arcane_conduit');if(mp&&!u.state.arcane_conduit.used){u.state.arcane_conduit.used=true;grantMP(s,h,'arcane_conduit',pct(E.maxMP(h),mp.maxMpPct),events)}
+ }
+}
+function runtimeReady(s){
+ if(!converted(s))return false;
+ const e=s.ascension.encounter;
+ if(s.phase!=='fight')return e===null;
+ return !!(e&&e.version===ENCOUNTER_VERSION&&e.round===s.round&&['live','deferred'].includes(e.mode)&&Object.entries(roomIdentity(s)).every(([k,x])=>e.room?.[k]===x)&&(e.mode==='deferred'?e.heroes===null:record(e.heroes)));
+}
+function endEncounter(s){if(converted(s))s.ascension.encounter=null}
+const COMBAT=freeze({startEncounter,runtimeReady,hasEffects,beginRound,beginAction,directDamage,noteDamage,directHealing,noteProductive,convergenceBarrier,provenance,costQuote,paid,finishAction,mitigation,projectHurt,commitMitigation,absorbCrystal,intervene,afterEnemyLoss,recoveryPct,completedRound,victoryEligible,victoryRecovery,endEncounter});
+
+const api=freeze({VERSION,SAVE_VERSION,ENCOUNTER_VERSION,PRICE_VERSION,COMBAT_VERSION,COMBAT,upgradeBSave,validateLiveEncounter,ASPECTS,TIERS,PROVISIONAL,CATALOG,GIFTS,HERO_IDS,JOB_IDS,deriveDeeds,deriveHero,giftEligibility,resourceCompatibility,manifestationView,mastery,emptyCompany,validateEncounter,validateSave,validIdentity,referenceCredit,legacyCastleStage,exactCredit,validateRawLegacy,stageLegacy,convertBoundary,token,sameToken,quote,planCommand});
 if(typeof module!=='undefined')module.exports=api;else root.CrystalAscension=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

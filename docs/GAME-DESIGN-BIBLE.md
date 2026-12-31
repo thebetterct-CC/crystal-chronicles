@@ -1,5 +1,8 @@
 # Crystal Chronicles — The Shattered Dawn
 
+## TRN-013C — private combat effects implemented (2026-12-31)
+B accepted by owner. All 24 approved provisional Crystal Gift effects run only from converted-v2 encounter-entry manifestations, with owner/rank/job/resource snapshots, direct original-action provenance, typed incoming attacks, bounded counters, native then Crystal barriers, MP-only quotes/commit and victory/retreat cleanup. B saves already mid-fight finish deferred after exact original backup; no retroactive Gifts or repeated migration. No change to prices, native Attunement, job numerical tuning or published version. See TRN-013C-QA.md, TRN-013C-effects.json and TRN-013C-results.json. Next D Sanctum/Rest UI only upon owner approval; E balance and F integrated QA pending.
+
 ## TRN-013B — implemented privately (2026-12-31)
 A accepted by owner. The v2 save writer/activation and explicit durable Revelations, Awakening and Manifestation commands now exist privately. Native v1 battle finishes unchanged before exact reference-credit archive and living HP fraction conversion; v2 old crystal percentage bonuses disabled only after boundary. Native Attunement, skills, SP, gear and timing unchanged. Castle discovery appearance has separate milestones; historical Chronicle remains. Raw backup, lock, replay and failure recovery required. No Gift combat effect or Sanctum UI; no publication. See TRN-013B-QA.md and TRN-013B-economy.json.
 

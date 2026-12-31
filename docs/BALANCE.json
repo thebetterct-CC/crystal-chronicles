@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "game_version": "0.50",
-  "purpose": "Private TRN-013AB candidate: v0.50 native reference tables; legacy blessings/costs/castle tiers are historical v1 references (not v2 live purchases). Private Ascension economy is separate; Gift effects inactive. Code is authoritative; tables are generated, not tuning inputs.",
+  "purpose": "Private TRN-013ABC candidate: v0.50 native reference tables; legacy blessings/costs/castle tiers are historical v1 references (not v2 live purchases). Private Ascension economy and implemented Gift combat curves are separate and provisional; no published balance change. Code is authoritative; tables are generated, not tuning inputs.",
   "source_hashes": {
-    "engine.js": "7d5df3974c268ff488c380bdfa36573faa84519263a316905e60c3a36871b910",
+    "engine.js": "c3da7e3c1cf27b6b0757f662c2bcb2f32f3eb7a7d2084cfe826614eca84322fe",
     "jobs.js": "420277342186837d5feb699ac106831a307c5fb31f29d32a6415baded16af8d3",
     "paths.js": "bade29f4d0bbcabbf11251258ec21760672e16e75da3f98e8183fe1c9e20e8ad",
     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",

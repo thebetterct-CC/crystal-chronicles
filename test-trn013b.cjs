@@ -145,12 +145,12 @@ async function ready({gold=100000,crystals=100,all=false}={}){
   assert.equal(s.gold,0);assert.equal(s.trainingGold,0);assert.equal(s.totalGold,0);assert(s.heroes.every(h=>A.mastery(s,h.id).crystalIncarnate));assert(s.heroes.every(h=>Object.keys(s.ascension.heroes[h.id].manifests).length===0));
   assert.equal(E.castleStage(s).ranks,0);assert.deepEqual(s.chronicle,x.state.chronicle);await H.close(x.session);
  });
- await test('manifest ordered per-job ownership, free changes, no automatic equip, no Gift effects',async()=>{
+ await test('manifest ordered per-job ownership, free changes, no automatic equip',async()=>{
   const x=await ready({all:true,gold:1e7,crystals:10000});let s=x.state;const at=s.savedAt,ids=A.CATALOG.slice(0,6).map(g=>g.id);
   for(const id of ids){s=A.planCommand(s,cmd(s,{kind:'reveal',giftId:id,expectedKnown:false})).state;s=A.planCommand(s,cmd(s,{kind:'awaken',heroId:'sword',jobId:'sword',giftId:id,expectedRank:0,targetRank:1})).state}
   const base=clone(s);assert.equal(A.quote(s,cmd(s,{kind:'manifest',heroId:'sword',jobId:'sword',expectedManifest:[],manifest:ids})).reason,'invalid_manifest');
   assert.equal(A.quote(s,cmd(s,{kind:'manifest',heroId:'sword',jobId:'sword',expectedManifest:[],manifest:[ids[0],ids[0]]})).reason,'invalid_manifest');
-  const r=A.planCommand(s,cmd(s,{kind:'manifest',heroId:'sword',jobId:'sword',expectedManifest:[],manifest:ids.slice(0,5)}));assert(r.ok);s=r.state;assert.equal(s.gold,base.gold);assert.equal(s.crystals,base.crystals);assert.equal(A.manifestationView(s,'sword').combatEffectsEnabled,false);
+  const r=A.planCommand(s,cmd(s,{kind:'manifest',heroId:'sword',jobId:'sword',expectedManifest:[],manifest:ids.slice(0,5)}));assert(r.ok);s=r.state;assert.equal(s.gold,base.gold);assert.equal(s.crystals,base.crystals);assert.equal(A.manifestationView(s,'sword').combatEffectsEnabled,true);
   s.jobCrystals.mage=1;assert(E.changeJob(s,'sword','mage'));assert.equal(A.quote(s,cmd(s,{kind:'manifest',heroId:'sword',jobId:'sword',expectedManifest:ids.slice(0,5),manifest:[]})).reason,'unknown_hero_or_stale_job');
   assert.deepEqual(s.ascension.heroes.sword.manifests.sword,ids.slice(0,5));assert.deepEqual(A.manifestationView(s,'sword').stored,[]);
   const t=A.planCommand(s,cmd(s,{kind:'manifest',heroId:'sword',jobId:'mage',expectedManifest:[],manifest:[ids[0]]}));assert(t.ok);assert.deepEqual(t.state.ascension.heroes.sword.manifests.sword,ids.slice(0,5));await H.close(x.session);
@@ -196,13 +196,12 @@ async function ready({gold=100000,crystals=100,all=false}={}){
   assert(q.blocked);assert.equal(q.reason,'unsafe_crystal_credit');assert.deepEqual(x.state,before);assert.equal(m.storage.getItem(S.slotKey(1)),raw);
   await H.close(x.session);
  });
- await test('no Gift combat effect, full 8h rank-zero match to native v1 including manifested ranks',async()=>{
+ await test('no Gift combat effect, full 8h match to native v1 including unmanifested paid ranks',async()=>{
   const x=await ready({all:true,gold:1e8,crystals:10000}),s=x.state,control=native(s);control.savedAt=s.savedAt;
   let v=s;for(const id of ['crystals_guidance','heart_of_crystal','crystal_ward','aetherflow','dawnstrike']){v=A.planCommand(v,cmd(v,{kind:'reveal',giftId:id,expectedKnown:false})).state;v=A.planCommand(v,cmd(v,{kind:'awaken',heroId:'sword',jobId:'sword',giftId:id,expectedRank:0,targetRank:5})).state}
-  v=A.planCommand(v,cmd(v,{kind:'manifest',heroId:'sword',jobId:'sword',expectedManifest:[],manifest:['crystals_guidance','heart_of_crystal','crystal_ward','aetherflow','dawnstrike']})).state;
   const before=v.gold;control.gold=v.gold;control.crystals=v.crystals;
   E.simulate(control,28800,rng(332));E.simulate(v,28800,rng(332));stateEquals(v,control);assert(v.gold>=before);await H.close(x.session);
  });
  console.log('TRN-013B targeted groups passed: '+groups.length);
- if(process.env.TRN_B_QA_JSON)fs.writeFileSync(process.env.TRN_B_QA_JSON,JSON.stringify({...evidence,passed:groups.length,failed:0,giftCombatEffects:false},null,2)+'\n');
+ if(process.env.TRN_B_QA_JSON)fs.writeFileSync(process.env.TRN_B_QA_JSON,JSON.stringify({...evidence,passed:groups.length,failed:0,giftCombatEffects:true},null,2)+'\n');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1500,7 +1500,7 @@ function clearRoom(s,rand){const r=currentRoom(s);if(r.kind==='cache'){const coi
 function ELevel(s){return (s.expeditionLevel||dungeonAt(s.zone).lvl)+Math.min(3,s.floor+Math.floor(s.stage/3))}
 function advancePhase(s,rand){switch(s.phase){
 case 'travel':phase(s,'explore',moveTime(s));log(s,'The party enters '+dungeonAt(s.zone).name+'.','good');break;
-case 'explore':{const r=currentRoom(s);if(r.kind==='cache'||r.kind==='shrine'){clearRoom(s,rand);break}phase(s,'fight',0);log(s,'Floor '+(s.floor+1)+' · Room '+(s.stage+1)+': '+(s.enemy.elite?'Elite ':'')+s.enemy.name+'.');break;}
+case 'explore':{const r=currentRoom(s);if(r.kind==='cache'||r.kind==='shrine'){clearRoom(s,rand);break}phase(s,'fight',0);if(s.version===2&&s.ascension?.status==='converted')ascension().COMBAT.startEncounter(s);log(s,'Floor '+(s.floor+1)+' · Room '+(s.stage+1)+': '+(s.enemy.elite?'Elite ':'')+s.enemy.name+'.');break;}
 case 'loot': if(s.stage===floorPlan(s).order.length-1){if(s.floor===s.layout.floors.length-1){phase(s,'exit',exitTime(s));log(s,'Dungeon cleared. Retracing the route to the entrance.','good')}else{phase(s,'descend',3);log(s,'Floor cleared. Taking the stairs down.','good')}}else{s.stage++;spawn(s);phase(s,'explore',moveTime(s));}break;
 case 'descend':s.floor++;s.stage=0;spawn(s);phase(s,'explore',moveTime(s));log(s,'Discovered a deeper level. Floor '+(s.floor+1)+'.','good');break;
 case 'exit':if(s.floor>0){s.floor--;s.stage=floorPlan(s).order.length-1;phase(s,'exit',exitTime(s));log(s,'Ascending to floor '+(s.floor+1)+'.')}else{phase(s,'rest',4);log(s,'The party makes camp outside '+dungeonAt(s.zone).name+'.','good')}break;
@@ -1729,37 +1729,52 @@ function tickNative(s,rand=Math.random){migrate(s);
 s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.tick(s);if(s.seconds%60===0)chronicleRecognize(s,['maxGuildRank','perfectBatches']);if(expeditionResting(s))return {damage:0,resting:true};if(s.phase!=='fight'){if(s.seconds%3===0)for(const h of s.heroes)restoreMP(h,1);s.phaseLeft--;if(s.phaseLeft<=0)advancePhase(s,rand);return {damage:0}}
  if(++s.combatElapsed<COMBAT_ROUND_SECONDS){s.combat.events=[];s.combat.casts=[];return {damage:0,waiting:true}}
  s.combatElapsed=0;
- const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];c.casts=[];s.round++;if(s.round%3===0)for(const h of s.heroes)if(pyrBranch(h)!=='phoenix')restoreMP(h,1);let total=0,used=[];
+ const Gift=s.version===2&&s.ascension?.status==='converted'?ascension().COMBAT:null;
+ const c=s.combat,p=c.party,es=c.enemies,events=c.events=[];c.casts=[];s.round++;Gift?.beginRound(s);const G=Gift?.hasEffects(s)?Gift:null;if(s.round%3===0)for(const h of s.heroes)if(pyrBranch(h)!=='phoenix')restoreMP(h,1);let total=0,used=[];
  for(const a of [...p,...es]){a.px=a.x;a.py=a.y;a.cd=Math.max(0,a.cd-1);for(const status of ['guard','ward','taunt','chill','mark','root','blind','silence','expose','inspired'])if(a[status]>0)a[status]--;a.action='Waiting'}
  for(const a of p)if(a.divineBarrier&&a.divineBarrier.until<s.round){const owner=s.heroes.find(h=>h.id===a.divineBarrier.source);if(owner&&a.divineBarrier.kind!=='grave')luMetric(owner,'barrierWasted',a.divineBarrier.capacity);delete a.divineBarrier}
  for(const e of es)if(e.temporalPending&&e.temporalPending.until<s.round){const owner=s.heroes.find(h=>h.id===e.temporalPending.source);if(owner)arcMetric(owner,'delaysExpired');delete e.temporalPending}
  for(const e of es)if(e.dread&&e.dread.until<s.round)delete e.dread;
  for(const e of es)if(e.scout)wfScout(e);
  for(const a of p){for(const id of Object.keys(a.cooldowns))a.cooldowns[id]=Math.max(0,a.cooldowns[id]-1);
-  if(a.stun>0){a.stun--;const h=s.heroes.find(h=>h.id===a.id);if(a.stun===0){const recovered=Math.min(stats(s,h).maxHP,Math.max(h.hp,Math.ceil(stats(s,h).maxHP*.20))),amount=recovered-h.hp;h.hp=recovered;if(amount>0)events.push({type:'heal',from:a.id,to:a.id,amount,skill:'Recovery'});log(s,def(h).name+' recovered from stun.','good')}}
+  if(a.stun>0){a.stun--;const h=s.heroes.find(h=>h.id===a.id);if(a.stun===0){const fraction=G?G.recoveryPct(s,h):.20,recovered=Math.min(stats(s,h).maxHP,Math.max(h.hp,Math.ceil(stats(s,h).maxHP*fraction))),amount=recovered-h.hp;h.hp=recovered;if(amount>0)events.push({type:'heal',from:a.id,to:a.id,amount,skill:'Recovery',...(fraction>.20?{ascension:{origin:'gift',ownerId:h.id,gifts:['immutable_will']}}:{})});log(s,def(h).name+' recovered from stun.','good')}}
  }
  const liveEnemies=()=>es.filter(e=>e.hp>0),liveHeroes=()=>s.heroes.filter(h=>h.hp>0&&!p.find(a=>a.id===h.id).stun);
  const unit=h=>p.find(a=>a.id===h.id),hpRatio=h=>h.hp/stats(s,h).maxHP;
  const act=(a,type,target,amount,skill,critical=false)=>{a.action=skill||({attack:'Attacking',hurt:'Attacking',heal:'Healing',buff:'Protecting'}[type]||type);events.push({type,from:a.id,to:target.id,amount,skill,...(critical?{critical:true}:{})})};
- const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&resourceValue(s,h)>=resourceCost(h,id,a,s.round);
- let paidOriginal=false,temporalAttack=null,wayfarerVolleyHits=0;
- function cast(a,h,id,apply,cost=resourceCost(h,id,a,s.round)){const ability=activeAbilities(h).find(q=>q.id===id);if(pyrBranch(h)==='phoenix')pyrState(a).heat-=cost;else if(usesMana(h))h.mp-=cost;else gkState(a).blood-=cost;a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');const start=events.length;wayfarerVolleyHits=0;paidOriginal=true;apply(ability.name);paidOriginal=false;
+ const quoted=(h,base)=>G?G.costQuote(s,h,base).cost:base;
+ const quotedAfter=(h,base,first)=>G?G.costQuote(s,h,base,G.costQuote(s,h,first).remainder).cost:base;
+ const ready=(a,h,id)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&resourceValue(s,h)>=quoted(h,resourceCost(h,id,a,s.round));
+ let paidOriginal=false,temporalAttack=null,wayfarerVolleyHits=0,original=null,enemyKind={roleRider:false,multiTarget:false};
+ function cast(a,h,id,apply,cost=resourceCost(h,id,a,s.round)){const ability=activeAbilities(h).find(q=>q.id===id),q=G?G.costQuote(s,h,cost):{cost,remainder:null};
+  const actualMP=resourceName(h)==='MP'?q.cost:0;
+  // An original action snapshots once, before payment or any status/payload.
+  original=G?.beginAction(s,h,'art',id,actualMP)||null;
+  if(pyrBranch(h)==='phoenix')pyrState(a).heat-=q.cost;else if(usesMana(h))h.mp-=q.cost;else gkState(a).blood-=q.cost;
+  if(G&&actualMP>0)G.paid(s,h,q,actualMP,events);a.cooldowns[id]=abilityRoundCooldown(h,id);if(id===SIGNATURE[def(h).id])a.cd=a.cooldowns[id];h.abilityUses[id]++;used.push(ability.name);log(s,def(h).name+' uses '+ability.name+'.','good');const start=events.length;wayfarerVolleyHits=0;paidOriginal=true;apply(ability.name);paidOriginal=false;G?.finishAction(s,h,original,events);original=null;
   if((!['sword','mage','ranger','healer','grave','grove','moon','ash'].includes(jobOf(h).id)||jobOf(h).id==='grave'&&h.graveMigrationWarning||jobOf(h).id==='mage'&&h.arcanistMigrationWarning||jobOf(h).id==='ash'&&h.pyromancerMigrationWarning)&&h.artPaths?.[id]){
    const index=activeAbilities(h).findIndex(b=>b.id===id);
    Paths.apply(Paths.paths[jobOf(h).id][index],h.artPaths[id],{a,h,unit,hit,heal,ward,status,dot,restoreMP,stats,s,liveEnemies,dist,id,setCount});
   }
   c.casts.push({id,from:a.id,start,end:events.length,targets:[...new Set(events.slice(start).map(ev=>ev.to))]});
   a.action=ability.name;}
+ function basicHit(a,h,e,mult=1){
+  original=G?.beginAction(s,h,'basic')||null;
+  const n=hit(a,h,e,mult,'');
+  G?.finishAction(s,h,original,events);original=null;return n;
+ }
  function hit(a,h,e,mult,skill,options={}){
   if(e.hp<=0)return 0;
   const scout=wfScout(e),owner=scout&&s.heroes.find(x=>x.id===scout.source),scouted=!!(owner&&owner!==h&&!options.reaction&&(paidOriginal||!skill)),ownerUnit=scouted?unit(owner):null,exploit=!!(scouted&&paidOriginal&&!ownerUnit.stun&&abilityEnabled(owner,"hunters_mark")&&wfRanks(owner)[5]&&wfState(ownerUnit).focus>=55&&wfState(ownerUnit).exploitRound!==s.round);
   const direct=!options.reaction&&(paidOriginal||!skill),mb=direct?moBranch(h):null,mr=mb?moRanks(h):[0,0,0],quarryBonus=direct&&e.mark?moAllyBonus(h,e):0;
-  const st=stats(s,h),j=jobOf(h).id,crit=mb==='moonfang'&&e.mark?Math.min(MO_RULES.critCap,st.crit+MO_RULES.moonfangCritPerRank*mr[1]):st.crit,baseExposure=e.expose?(setCount(h,7)>=4?.55:.20):0,molten=pyrExposure(e),normalPen=Math.min(options.pierceCap??1,st.pierce/100+baseExposure+(options.pierce||0)),penetration=Math.min(options.pierceCap??1,st.pierce/100+Math.max(baseExposure,molten)+(options.pierce||0)),roll=st.atk*(.85+rand()*.3),raw=roll-e.def*.55*(1-normalPen),rawWithMolten=roll-e.def*.55*(1-penetration),critical=!options.noCrit&&rand()<crit/100,damage=Math.max(1,Math.round((molten>baseExposure?Math.min(rawWithMolten,raw+PYR_RULES.moltenDamageCap*Math.max(1,raw)):rawWithMolten)*mult*(critical?1+st.critPower/100:1)*(e.mark>0?1.2+(scouted?scout.bonus:0)+(exploit?.02*wfRanks(owner)[5]:0)+quarryBonus:1)));
+  const st=stats(s,h),j=jobOf(h).id,markedCap=mb==='moonfang'&&e.mark?MO_RULES.critCap:55,nativeCrit=mb==='moonfang'&&e.mark?Math.min(MO_RULES.critCap,st.crit+MO_RULES.moonfangCritPerRank*mr[1]):st.crit,
+   gc=G&&original&&!options.reaction?G.directDamage(s,h,e,original,nativeCrit,st.critPower,st.pierce,markedCap,options):null,
+   crit=gc?.crit??nativeCrit,critPower=gc?.critPower??st.critPower,pierce=gc?.pierce??st.pierce,baseExposure=e.expose?(setCount(h,7)>=4?.55:.20):0,molten=pyrExposure(e),normalPen=Math.min(options.pierceCap??1,pierce/100+baseExposure+(options.pierce||0)),penetration=Math.min(options.pierceCap??1,pierce/100+Math.max(baseExposure,molten)+(options.pierce||0)),roll=st.atk*(.85+rand()*.3),raw=roll-e.def*.55*(1-normalPen),rawWithMolten=roll-e.def*.55*(1-penetration),critical=!options.noCrit&&rand()<crit/100,damage=Math.max(1,Math.round((molten>baseExposure?Math.min(rawWithMolten,raw+PYR_RULES.moltenDamageCap*Math.max(1,raw)):rawWithMolten)*mult*(critical?1+critPower/100:1)*(e.mark>0?1.2+(scouted?scout.bonus:0)+(exploit?.02*wfRanks(owner)[5]:0)+quarryBonus:1)));
   const shield=liveEnemies().some(x=>x!==e&&x.role==='Guardian'&&!x.silence&&dist(x,e)<30),barrier=e.boss&&c.guardian===1&&liveEnemies().length>1;
   const boost=j==='moon'&&e.mark?1.30:j==='ash'&&skill?1.16:j==='shade'&&e.hp<e.maxHP*.5?1.35:j==='ice'&&e.chill?1.32:1;
   const rally=!options.noRally&&!options.reaction&&a.battleRally?.until>s.round?a.battleRally.base+(e.expose?a.battleRally.exposed:0):0;
   const moBonus=mb==='moonfang'&&e.mark?1+MO_RULES.moonfangDamagePerRank*mr[0]:mb==='eclipse'&&e.blind?1+MO_RULES.eclipseDamagePerRank*mr[1]:1;
-  const base=Math.round(damage*boost*moBonus*(pyrBranch(h)==='hellforger'&&pyrSeal(a,e)?1+PYR_RULES.moltenFracturePerRank*pyrRanks(h)[1]:1)*(1+Math.min(VG_RULES.rallyInspireCap,(a.inspired&&!options.wfBonus?.2:0)+rally))*(gearTotals(h).hasSet&&!options.wfBonus?setHit(h,a,e,skill):1)),opening=paidOriginal&&!options.reaction&&e.temporalOpening?.until>=s.round&&e.temporalOpening.source!==h.id?e.temporalOpening:null,dealt=Math.min(e.hp,Math.max(1,Math.round(Math.round(base*(barrier?.48:shield?.78:1))*(1+(opening?.bonus||0)))));
+  const base=Math.round(damage*boost*moBonus*(pyrBranch(h)==='hellforger'&&pyrSeal(a,e)?1+PYR_RULES.moltenFracturePerRank*pyrRanks(h)[1]:1)*(1+Math.min(VG_RULES.rallyInspireCap,(a.inspired&&!options.wfBonus?.2:0)+rally))*(gearTotals(h).hasSet&&!options.wfBonus?setHit(h,a,e,skill):1)*(1+(gc?.damagePct||0)/100)),opening=paidOriginal&&!options.reaction&&e.temporalOpening?.until>=s.round&&e.temporalOpening.source!==h.id?e.temporalOpening:null,dealt=Math.min(e.hp,Math.max(1,Math.round(Math.round(base*(barrier?.48:shield?.78:1))*(1+(opening?.bonus||0)))));
   if(opening){delete e.temporalOpening;const owner=s.heroes.find(x=>x.id===opening.source);if(owner)arcMetric(owner,'openingsConsumed')}
   if(barrier||shield)c.metrics.blocked+=Math.max(0,Math.min(e.hp,base)-dealt);
   const drain=setCount(h,2);
@@ -1769,18 +1784,22 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
   if(scouted&&dealt>0){wfMetric(owner,'scoutHits');if(exploit){const v=wfState(ownerUnit);v.focus-=10;v.exploitRound=s.round;wfMetric(owner,'focusSpent',10);wfMetric(owner,'exploitOrders')}if(!ownerUnit.stun&&owner.hp>0){const r=wfRanks(owner),v=wfState(ownerUnit);if(scout.refund){wfMana(owner,scout.refund,'fieldRationsMP');scout.refund=0}if(abilityEnabled(owner,'hunters_mark')&&v.coordinatedRound!==s.round&&r[1]){v.coordinatedRound=s.round;wfGain(ownerUnit,owner,r[1])}}}
   if(!skill&&j==='marsh')e.chill=Math.max(e.chill,3);
   if(!skill&&j==='spore')e.mark=Math.max(e.mark,3);
-  e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill,critical);if(e.hp<=0){rewardEnemy(s,e,rand);if(!options.pyrExplosion)pyrDeath(e)}return dealt
+  e.hp-=dealt;total+=dealt;act(a,'attack',e,dealt,skill,critical);if(gc){G.noteDamage(original,dealt);G.provenance(events.at(-1),original,gc.gifts)}if(e.hp<=0){rewardEnemy(s,e,rand);if(!options.pyrExplosion)pyrDeath(e)}return dealt
  }
  function heal(a,h,target,mult,flat,skill,factor=1){
-  const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round((stats(s,h).atk*mult+flat)*(1+stats(s,h).heal/100)*(setCount(h,0)>=2?1.2:1)*(a.inspired?1.2:1)*factor));
-  if(amount>0){target.hp+=amount;c.metrics.healed+=amount;if(h.jobId==='tide')unit(target).ward=Math.max(2,unit(target).ward);act(a,'heal',unit(target),amount,skill)}return amount;
+  const gc=G&&original?G.directHealing(s,h,target,original):null;
+  const amount=Math.min(Math.max(0,stats(s,target).maxHP-target.hp),Math.round((stats(s,h).atk*mult+flat)*(1+stats(s,h).heal/100)*(setCount(h,0)>=2?1.2:1)*(a.inspired?1.2:1)*factor*(1+(gc?.pct||0)/100)));
+  if(amount>0){target.hp+=amount;c.metrics.healed+=amount;if(h.jobId==='tide')unit(target).ward=Math.max(2,unit(target).ward);act(a,'heal',unit(target),amount,skill);if(gc){G.noteProductive(original,amount);G.provenance(events.at(-1),original,gc.gifts)}}return amount;
  }
  function hurtAmount(e,h,harm,extra=1){const a=unit(h),reduction=a.guard&&jobOf(h).id==='sand'?.25:0;
  const shelter=Math.max(0,...liveHeroes().filter(x=>x!==h&&vgBranch(x)==='bastion'&&unit(x).guard&&dist(unit(x),a)<=VG_RULES.interceptRadius).map(x=>vgRanks(x)[3]*((a.ward?.10:.04)+(hpRatio(h)<.35?.02:0))));
  const commander=e.taunt&&liveHeroes().find(x=>x.id===e.tauntedBy&&x!==h&&vgBranch(x)==='commander');
  const b=gkBranch(h),d=e.dread,dread=d?.until>=s.round&&d.source!==h.id?1-d.pct/100*(e.boss?.5:1):1,graveMitigation=b==='bloodreaver'&&hpRatio(h)<.5?1-.04*gkRanks(h)[1]:b==='soulreaper'?1+GK_RULES.harvestVulnerability:1;
  return Math.max(1,Math.round(harm*dread*graveMitigation*(1-reduction)*(a.guard&&setCount(h,11)>=2?.8:1)*(a.ward&&setCount(h,9)>=2?.85:1)*(commander?1-.04*vgRanks(commander)[3]:1)*(1-shelter)*(a.hedgeWall?.until>=s.round?1-.03*a.hedgeWall.rank:1)*extra*(temporalAttack?.enemy===e?temporalAttack.factor:1)))}
- function hurtHero(e,h,harm,skill,extra=1){const a=unit(h);if(a.stun||h.hp<=0)return 0;let actual=hurtAmount(e,h,harm,extra),depletion=null;const q=a.divineBarrier;if(q&&q.until>=s.round){const absorbed=Math.min(actual,q.capacity);actual-=absorbed;q.capacity-=absorbed;const owner=s.heroes.find(x=>x.id===q.source);if(owner&&q.kind!=='grave')luMetric(owner,'absorbed',absorbed);if(absorbed>0){a.luThreatRound=s.round;act(e,'hurt',a,0,'Barrier absorbs '+absorbed)}if(!q.capacity){depletion=q;delete a.divineBarrier}}const dealt=Math.min(h.hp,actual);if(dealt&&s.heroes.some(x=>luBranch(x)==='aegis'))a.luThreatRound=s.round;c.metrics.taken+=dealt;h.hp-=dealt;if(dealt>0&&h.hp>0&&gkBranch(h)==='bloodreaver'){const v=gkState(a);if(v.hitRound!==s.round){v.hitRound=s.round;gkGain(s,a,h,GK_RULES.bloodHit+(hpRatio(h)<.4?GK_RULES.bloodLowHit:0))}}act(e,'hurt',a,dealt,skill);if(h.hp>0&&depletion?.healing>0){const owner=s.heroes.find(x=>x.id===depletion.source);if(owner){const ou=unit(owner),old=ou.action;luFixed(ou,owner,h,depletion.healing,'Unbroken Faith');ou.action=old}}if(h.hp===0){c.metrics.stuns++;a.stun=4;a.action='Stunned · 4r';log(s,def(h).name+' is stunned for 4 rounds.','bad')}return dealt}
+ function hurtHero(e,h,harm,skill,extra=1,kind=enemyKind){const a=unit(h);if(a.stun||h.hp<=0)return 0;
+ const nativeDamage=hurtAmount(e,h,harm,extra),projection=G?G.projectHurt(s,h,nativeDamage,kind,a.divineBarrier):null;
+ let actual=projection?.amount??nativeDamage,depletion=null;
+ if(projection)G.commitMitigation(s,h,projection);const q=a.divineBarrier;if(q&&q.until>=s.round){const absorbed=Math.min(actual,q.capacity);actual-=absorbed;q.capacity-=absorbed;const owner=s.heroes.find(x=>x.id===q.source);if(owner&&q.kind!=='grave')luMetric(owner,'absorbed',absorbed);if(absorbed>0){a.luThreatRound=s.round;act(e,'hurt',a,0,'Barrier absorbs '+absorbed)}if(!q.capacity){depletion=q;delete a.divineBarrier}}if(G){actual=G.absorbCrystal(s,h,actual,events);actual=G.intervene(s,h,actual,events)}const dealt=Math.min(h.hp,actual);if(dealt&&s.heroes.some(x=>luBranch(x)==='aegis'))a.luThreatRound=s.round;c.metrics.taken+=dealt;h.hp-=dealt;if(dealt>0&&h.hp>0&&gkBranch(h)==='bloodreaver'){const v=gkState(a);if(v.hitRound!==s.round){v.hitRound=s.round;gkGain(s,a,h,GK_RULES.bloodHit+(hpRatio(h)<.4?GK_RULES.bloodLowHit:0))}}act(e,'hurt',a,dealt,skill);if(projection&&(projection.gifts.length||projection.intervention))events.at(-1).ascension={origin:'hostile',ownerId:h.id,gifts:[...projection.gifts,...(projection.intervention?['divine_intervention']:[])]};if(G)G.afterEnemyLoss(s,h,dealt,events);if(h.hp>0&&depletion?.healing>0){const owner=s.heroes.find(x=>x.id===depletion.source);if(owner){const ou=unit(owner),old=ou.action;luFixed(ou,owner,h,depletion.healing,'Unbroken Faith');ou.action=old}}if(h.hp===0){c.metrics.stuns++;a.stun=4;a.action='Stunned · 4r';log(s,def(h).name+' is stunned for 4 rounds.','bad')}return dealt}
  function ward(a,target,duration,skill){target.ward=Math.max(target.ward||0,duration+(setCount(s.heroes.find(x=>x.id===a.id),9)>=4?2:0));act(a,'buff',target,0,skill)}
  function status(e,key,duration){if(e.hp>0)e[key]=Math.max(e[key]||0,duration)}
  function dot(a,h,e,key,mult,duration,name){
@@ -1798,7 +1817,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  function taunt(a,h,e,d){if(e.hp<=0)return;const v=vanguardState(a);if(!ownTaunt(a,e)&&(v.taunts[e.id]??-99)+VG_RULES.tauntLock<=s.round){v.taunts[e.id]=s.round;gain(a,h,VG_RULES.tauntGain)}e.taunt=ownTaunt(a,e)?Math.max(e.taunt,d):d;e.tauntedBy=a.id}
  function defMult(h,m,c){const st=stats(s,h);return m+c*Math.min(st.def,st.atk)/Math.max(1,st.atk)}
  function activePower(v){return v.empoweredUntil>s.round}
- function capContext(a,h,branch,casting=false){const v=vanguardState(a),r=vgRanks(h),id=VANGUARD[branch].art;if(!r[6]||v.capReady>s.round||activePower(v)||!abilityEnabled(h,id)||!casting&&h.mp+3*(2+stats(s,h).regen)+1<mpCost(h,id))return false;
+ function capContext(a,h,branch,casting=false){const v=vanguardState(a),r=vgRanks(h),id=VANGUARD[branch].art;if(!r[6]||v.capReady>s.round||activePower(v)||!abilityEnabled(h,id)||!casting&&h.mp+3*(2+stats(s,h).regen)+1<quoted(h,mpCost(h,id)))return false;
  const foes=liveEnemies(),allies=liveHeroes().filter(x=>x!==h);
  if(branch==='bastion')return foes.some(e=>dist(a,e)<=35)&&allies.some(x=>dist(a,unit(x))<=30&&(!unit(x).ward||hpRatio(x)<.65+.05*r[4]||hpRatio(h)<.45));
  if(branch==='commander')return foes.some(e=>dist(a,e)<=AI.sword.range)&&allies.length>0&&rallyUseful(a,h,true);
@@ -1828,12 +1847,12 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  if(has('crescent_slash')&&near.length>=(branch==='retaliator'?1:2)){slash();return}
  if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';return}
  if(has('guard_break')&&(missing||order||branch==='commander'&&r[1]&&!target.expose||a.guard<=1||target.taunt<=1)){gb();return}
- hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen);
+ basicHit(a,h,target);restoreMP(h,2+stats(s,h).regen);
  }
  function intercept(e,target,original,against){
  const candidates=liveHeroes().filter(h=>h!==target&&vgBranch(h)==='bastion'&&dist(unit(h),unit(target))<=VG_RULES.interceptRadius).sort((x,y)=>hpRatio(y)-hpRatio(x));
  for(const h of candidates){const a=unit(h),v=vanguardState(a),r=vgRanks(h);if(v.interceptedRound===s.round)continue;
- const lethal=hurtAmount(e,target,original)-(unit(target).divineBarrier?.capacity||0)>=target.hp,wall=activePower(v),cost=wall?VG_RULES.wallInterceptCost:VG_RULES.ordinaryInterceptCost;
+ const lethal=G?G.projectHurt(s,target,hurtAmount(e,target,original),enemyKind,unit(target).divineBarrier).lethalBeforeIntervention:hurtAmount(e,target,original)-(unit(target).divineBarrier?.capacity||0)>=target.hp,wall=activePower(v),cost=wall?VG_RULES.wallInterceptCost:VG_RULES.ordinaryInterceptCost;
  const ordinary=a.guard&&hpRatio(h)>.20&&(hpRatio(target)<.65+.05*r[4]||lethal)&&v.resolve>=cost;
  const rampart=!ordinary&&lethal&&r[5]&&hpRatio(h)>.30&&v.lastRampartReady<=s.round;
  if(!ordinary&&!rampart)continue;
@@ -1873,14 +1892,14 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  e.action='Temporal Delay';events.push({type:'buff',from:m.source,to:e.id,amount:0,skill:'Delayed attack'});return true
  }
  function arcTurn(a,h,alive,ai){
- const b=arcBranch(h),r=arcRanks(h),v=arcState(a),t=s.round,pool=alive.filter(e=>dist(a,e)<=ai.range),preferred=priority(a,h,alive),target=preferred&&pool.includes(preferred)?preferred:arcTarget(a,h,pool,b==='astralist'),has=id=>ready(a,h,id),armed=r[6]&&v.capReady<=t,threads=()=>arcThreads(a,t),cost=id=>mpCost(h,id,a,t);
+ const b=arcBranch(h),r=arcRanks(h),v=arcState(a),t=s.round,pool=alive.filter(e=>dist(a,e)<=ai.range),preferred=priority(a,h,alive),target=preferred&&pool.includes(preferred)?preferred:arcTarget(a,h,pool,b==='astralist'),has=id=>ready(a,h,id),armed=r[6]&&v.capReady<=t,threads=()=>arcThreads(a,t),nativeCost=id=>mpCost(h,id,a,t),cost=id=>quoted(h,nativeCost(id));
  if(preferred&&!pool.includes(preferred)){approach(a,preferred,ai.range,ai.move);a.action='Advancing';return}
  if(!target){const far=arcTarget(a,h,alive,b==='astralist');if(far)approach(a,far,ai.range,ai.move);a.action='Advancing';return}
  const cluster=arcCluster(target,alive,arcRadius(h)),frost=arcTarget(a,h,pool.filter(e=>dangerous(h,e)&&!e.chill)),eligible=b==='chronomancer'&&v.resonance>=35?arcTarget(a,h,pool.filter(e=>delayEligible(e)&&dangerous(h,e))):null;
- const reserve=(id,sig)=>!abilityEnabled(h,sig)||h.mp-cost(id)+Math.floor((t+Math.max(1,a.cooldowns[sig]||0))/3)-Math.floor(t/3)>=cost(sig);
- const basic=()=>{const n=hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen);if(n&&b==='spellweaver'&&v.overflowUntil>=t&&v.overflow){arcMana(h,v.overflow,'overflowMP');v.overflow=0;v.overflowUntil=-1}};
+ const reserve=(id,sig)=>!abilityEnabled(h,sig)||h.mp-cost(id)+Math.floor((t+Math.max(1,a.cooldowns[sig]||0))/3)-Math.floor(t/3)>=quotedAfter(h,nativeCost(sig),nativeCost(id));
+ const basic=()=>{const n=basicHit(a,h,target);restoreMP(h,2+stats(s,h).regen);if(n&&b==='spellweaver'&&v.overflowUntil>=t&&v.overflow){arcMana(h,v.overflow,'overflowMP');v.overflow=0;v.overflowUntil=-1}};
  const perform=(id,e)=>{
-  const oldThreads=threads(),radius=arcRadius(h),splash=id==='starfire'?arcCluster(e,alive,radius):[],preR=v.resonance,preDiscount=cost(id),clustered=arcCluster(e,alive,radius).length>0;
+  const oldThreads=threads(),radius=arcRadius(h),splash=id==='starfire'?arcCluster(e,alive,radius):[],preR=v.resonance,preDiscount=nativeCost(id),clustered=arcCluster(e,alive,radius).length>0;
   let spent=0,cap=false;
   if(b==='astralist'&&id==='starfire'&&splash.length&&preR>=40){if(armed&&preR>=60){cap=true;spent=45}else if(!armed||!splash.some(x=>dangerous(h,x)))spent=30}
   if(b==='chronomancer'&&id==='frostbind'&&delayEligible(e)&&preR>=35){cap=!!armed&&preR>=60;spent=cap?45:25}
@@ -1955,7 +1974,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  const durable=wfSort(a,h,pool.filter(e=>dangerous(h,e)&&e.hp>stats(s,h).atk*2)),markTarget=durable.find(e=>!e.mark);
  const own=alive.some(e=>wfScout(e)?.source===h.id),follow=e=>liveHeroes().some(x=>x!==h&&dist(unit(x),e)<=(AI[def(x).id]?.range??20)),scoutTarget=!own?durable.find(e=>follow(e)&&!wfScout(e)&&(e.scoutReady??0)<=t):null;
  const focus=v.focus>=45,roleUseful=b==='deadeye'?!!primary:b==='pathfinder'?!!(scoutTarget||markTarget):pool.length>=2;
- const reserve=id=>id!==sig&&enabled&&roleUseful&&a.cooldowns[sig]<=2&&h.mp-mpCost(h,id,a,t)+Math.max(0,Math.floor((t+a.cooldowns[sig])/3)-Math.floor(t/3))<MP_COST[sig];
+ const reserve=id=>id!==sig&&enabled&&roleUseful&&a.cooldowns[sig]<=2&&h.mp-quoted(h,mpCost(h,id,a,t))+Math.max(0,Math.floor((t+a.cooldowns[sig])/3)-Math.floor(t/3))<quotedAfter(h,MP_COST[sig],mpCost(h,id,a,t));
  const beforePrev=v.previous;
  function execute(id,target){
  const emp=enabled&&focus&&id===sig&&(b==='deadeye'&&target.hp>stats(s,h).atk*1.5||b==='pathfinder'&&target===scoutTarget||b==='windrunner'&&pool.length>=2),cap=emp&&r[6]&&v.capReady<=t;
@@ -2002,7 +2021,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  if(has('hunters_mark')&&markTarget&&!reserve('hunters_mark'))return execute('hunters_mark',markTarget);
  if(has('volley')&&pool.length>=2)return execute('volley',primary);
  }
- const marked=!!primary.mark;if(hit(a,h,primary,1,'')>0){wfGain(a,h,8+(marked?3:0)+(b==='deadeye'&&beforePrev===primary.id?r[1]:0));v.previous=primary.hp>0?primary.id:null}else v.previous=null;
+ const marked=!!primary.mark;if(basicHit(a,h,primary)>0){wfGain(a,h,8+(marked?3:0)+(b==='deadeye'&&beforePrev===primary.id?r[1]:0));v.previous=primary.hp>0?primary.id:null}else v.previous=null;
  restoreMP(h,2+stats(s,h).regen);
  }
 
@@ -2014,14 +2033,15 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  function luHealthy(){return luLiving().every(x=>hpRatio(x)>=.85)}
  function luAmount(h,x,pct,scale,flat){return Math.max(0,Math.floor(Math.min(stats(s,x).maxHP*pct,stats(s,h).atk*scale+flat)))}
  function luFixed(a,h,x,amount,name){if(x.hp<=0)return 0;const n=Math.min(amount,Math.max(0,stats(s,x).maxHP-x.hp));if(n>0){x.hp+=n;c.metrics.healed+=n;luMetric(h,'bonusHealing',n);act(a,'heal',unit(x),n,name)}return n}
- function luBarrier(a,h,x,n,d,healPct,name){const u=unit(x);if(x.hp<=0||n<1||n<=(u.divineBarrier?.capacity||0))return false;if(u.divineBarrier){const owner=s.heroes.find(z=>z.id===u.divineBarrier.source);if(owner&&u.divineBarrier.kind!=='grave')luMetric(owner,'barrierWasted',u.divineBarrier.capacity)}u.divineBarrier={source:h.id,capacity:n,until:s.round+d-1,healing:luAmount(h,x,healPct,1,5)};luMetric(h,'barrierGranted',n);act(a,'buff',u,n,name);return true}
+ function luBarrierValue(h,x,p,scale,flat){const native=luAmount(h,x,p,scale,flat);return G?G.convergenceBarrier(s,h,native,Math.floor(stats(s,x).maxHP*p)):native}
+ function luBarrier(a,h,x,n,d,healPct,name,primary=false){const u=unit(x);if(x.hp<=0||n<1||n<=(u.divineBarrier?.capacity||0))return false;if(u.divineBarrier){const owner=s.heroes.find(z=>z.id===u.divineBarrier.source);if(owner&&u.divineBarrier.kind!=='grave')luMetric(owner,'barrierWasted',u.divineBarrier.capacity)}u.divineBarrier={source:h.id,capacity:n,until:s.round+d-1,healing:luAmount(h,x,healPct,1,5)};luMetric(h,'barrierGranted',n);act(a,'buff',u,n,name);if(primary&&original){G.noteProductive(original,n);if(original.empowered)G.provenance(events.at(-1),original,['crystal_convergence'])}return true}
  function luThreat(x){const u=unit(x),live=liveHeroes();return (u.luThreatRound??-99)>=s.round-2||liveEnemies().some(e=>{const tank=live.find(z=>z.id===e.tauntedBy&&def(z).id==='sword')||live.find(z=>def(z).id==='sword'),target=e.taunt&&tank?tank:e.role==='Assassin'?live.slice().sort((z,w)=>unit(z).x-unit(w).x)[0]:live.slice().sort((z,w)=>dist(e,unit(z))-dist(e,unit(w)))[0];return target===x})}
  function luPulse(a,h,n){const b=luBranch(h);if(b==='aegis'){const x=luSort(luLiving().filter(x=>dist(a,unit(x))<=35))[0];if(x&&(hpRatio(x)<1||luThreat(x)))luBarrier(a,h,x,luAmount(h,x,.02*n,1,5),2,0,'Guardian Bell');return true}
  if(b==='inquisitor'&&luHealthy()){const pool=liveEnemies().filter(e=>dist(a,e)<=28),e=priority(a,h,pool)||pool.sort((x,y)=>dist(a,x)-dist(a,y)||x.id.localeCompare(y.id))[0];if(e){hit(a,h,e,.20*n,'Judgment Bell',{reaction:true,noCrit:true,noRally:true,wfBonus:true});return true}}return false}
  function luTurn(a,h,alive,ai){
  const b=luBranch(h),r=luRanks(h),v=luState(a),t=s.round,has=id=>ready(a,h,id),enabled=id=>abilityEnabled(h,id),near=luSort(luLiving().filter(x=>dist(a,unit(x))<=35)),all=luSort(s.heroes),wounded=all.find(x=>hpRatio(x)<.76),healingNear=all.filter(x=>dist(a,unit(x))<=35),injured=healingNear.filter(x=>hpRatio(x)<.8),healthy=luHealthy(),crit=near.find(x=>hpRatio(x)<=.35);
  const threat=near.filter(luThreat),wardTargets=luSort(luLiving().filter(x=>b==='aegis'?(luThreat(x)||hpRatio(x)<.9):hpRatio(x)<.9));
- const wardMP=mpCost(h,'radiant_ward'),dawnMP=mpCost(h,'dawnlight'),reserveMP=enabled('dawnlight')&&!!wounded&&a.cooldowns.dawnlight<=2&&h.mp-wardMP<dawnMP;
+ const wardMP=quoted(h,mpCost(h,'radiant_ward')),dawnMP=quotedAfter(h,mpCost(h,'dawnlight'),mpCost(h,'radiant_ward')),reserveMP=enabled('dawnlight')&&!!wounded&&a.cooldowns.dawnlight<=2&&h.mp-wardMP<dawnMP;
  function applyHeal(x,m,f,name,factor){const n=heal(a,h,x,m,f,name,factor);luMetric(h,'directHealing',n);if(n>0&&(name==='Dawnlight'||n>=stats(s,x).maxHP*.05))luGain(a,h,name==='Dawnlight'?15:8)}
  function dawn(x){if(!x||!has('dawnlight'))return false;if(!approach(a,unit(x),35,ai.move)){a.action='Moving to heal';return true}cast(a,h,'dawnlight',name=>applyHeal(x,1.8+.03*branchRank(h,'dawnlight'),10,name,b==='seraph'&&hpRatio(x)<.5?1+.08*r[1]:b==='inquisitor'?.9:1));return true}
  function group(){if(injured.length<2||!has('sanctuary'))return false;cast(a,h,'sanctuary',name=>healingNear.forEach(x=>applyHeal(x,1.05+.03*branchRank(h,'sanctuary'),6,name,b==='seraph'?1+.06*r[4]:b==='inquisitor'?.9:1)));return true}
@@ -2031,18 +2051,18 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  if(wounded&&hpRatio(wounded)<=(b==='aegis'?.25:.4)&&dawn(wounded))return;
  function protect(empoweredOnly=false){
   if(!has('radiant_ward'))return false;
-  const canCap=b==='aegis'&&r[6]&&v.capReady<=t&&threat.length>=2&&threat.some(x=>luAmount(h,x,.25,3,10)>(unit(x).divineBarrier?.capacity||0))&&near.some(x=>luAmount(h,x,.12,1.5,6)>(unit(x).divineBarrier?.capacity||0));
+  const canCap=b==='aegis'&&r[6]&&v.capReady<=t&&threat.length>=2&&threat.some(x=>luBarrierValue(h,x,.25,3,10)>(unit(x).divineBarrier?.capacity||0))&&near.some(x=>luBarrierValue(h,x,.12,1.5,6)>(unit(x).divineBarrier?.capacity||0));
   const canEmp=b==='aegis'&&v.radiance>=30-2*r[4];
-  const capTargets=near.filter(x=>luAmount(h,x,.12,1.5,6)>(unit(x).divineBarrier?.capacity||0));
-  const cap=canCap&&v.radiance>=60&&threat.some(x=>luAmount(h,x,.25,3,10)>(unit(x).divineBarrier?.capacity||0)&&capTargets.some(y=>y!==x));
-  const ordinary=x=>canEmp&&(!canCap||v.radiance<50||hpRatio(x)<=.35)&&luAmount(h,x,.12+.02*r[1],2,10)>(unit(x).divineBarrier?.capacity||0);
-  const target=cap?threat.find(x=>luAmount(h,x,.25,3,10)>(unit(x).divineBarrier?.capacity||0))||null:wardTargets.find(x=>ordinary(x)||(!empoweredOnly&&!unit(x).ward));
+  const capTargets=near.filter(x=>luBarrierValue(h,x,.12,1.5,6)>(unit(x).divineBarrier?.capacity||0));
+  const cap=canCap&&v.radiance>=60&&threat.some(x=>luBarrierValue(h,x,.25,3,10)>(unit(x).divineBarrier?.capacity||0)&&capTargets.some(y=>y!==x));
+  const ordinary=x=>canEmp&&(!canCap||v.radiance<50||hpRatio(x)<=.35)&&luBarrierValue(h,x,.12+.02*r[1],2,10)>(unit(x).divineBarrier?.capacity||0);
+  const target=cap?threat.find(x=>luBarrierValue(h,x,.25,3,10)>(unit(x).divineBarrier?.capacity||0))||null:wardTargets.find(x=>ordinary(x)||(!empoweredOnly&&!unit(x).ward));
   if(!target||reserveMP&&hpRatio(target)>.35&&!cap)return false;
   if(!approach(a,unit(target),35,ai.move)){a.action='Moving to protect';return true}
   cast(a,h,'radiant_ward',name=>{
    const before=unit(target).ward||0,d=3+Math.floor(branchRank(h,'radiant_ward')/3);ward(a,unit(target),d,name);
-   if(cap){luSpend(a,h,60,true);for(const x of near)luBarrier(a,h,x,luAmount(h,x,x===target?.25:.12,x===target?3:1.5,x===target?10:6),4,.02*r[5],'Citadel of Light')}
-   else if(ordinary(target)){luSpend(a,h,30-2*r[4],false);luBarrier(a,h,target,luAmount(h,target,.12+.02*r[1],2,10),3,.02*r[5],'Divine Barrier');const y=luSort(luLiving().filter(x=>x!==target&&dist(a,unit(x))<=35))[0];if(y&&r[3])luBarrier(a,h,y,luAmount(h,y,.02*r[3],1.5,6),3,.02*r[5],'Sheltering Light')}
+   if(cap){luSpend(a,h,60,true);for(const x of near)luBarrier(a,h,x,luBarrierValue(h,x,x===target?.25:.12,x===target?3:1.5,x===target?10:6),4,.02*r[5],'Citadel of Light',true)}
+   else if(ordinary(target)){luSpend(a,h,30-2*r[4],false);luBarrier(a,h,target,luBarrierValue(h,target,.12+.02*r[1],2,10),3,.02*r[5],'Divine Barrier',true);const y=luSort(luLiving().filter(x=>x!==target&&dist(a,unit(x))<=35))[0];if(y&&r[3])luBarrier(a,h,y,luAmount(h,y,.02*r[3],1.5,6),3,.02*r[5],'Sheltering Light')}
    if(unit(target).ward>before&&(hpRatio(target)<.9||luThreat(target)))luGain(a,h,10);
   });return true;
  }
@@ -2050,12 +2070,12 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  if(group()||dawn(wounded))return;
  if(protect())return;
  const pool=alive.filter(e=>dist(a,e)<=ai.range),target=priority(a,h,pool)||pool.slice().sort((x,y)=>dist(a,x)-dist(a,y)||x.id.localeCompare(y.id))[0];
- if(b==='inquisitor'&&healthy&&target&&enabled('sanctuary')&&a.cooldowns.sanctuary===0&&h.mp>=22-2*r[2]&&v.radiance>=24-2*r[5]){
+ if(b==='inquisitor'&&healthy&&target&&enabled('sanctuary')&&a.cooldowns.sanctuary===0&&h.mp>=quoted(h,22-2*r[2])&&v.radiance>=24-2*r[5]){
   const cap=!!r[6]&&v.capReady<=t&&v.radiance>=40,name=cap?'Day of Reckoning':'Sacred Judgment',xs=pool.filter(e=>e!==target&&dist(e,target)<=20).sort((x,y)=>dist(target,x)-dist(target,y)||x.id.localeCompare(y.id)).slice(0,2);
   cast(a,h,'sanctuary',()=>{luSpend(a,h,24-2*r[5],cap);hit(a,h,target,1+.1*r[3]+(cap?.5:0),name,{noGearMP:true,noLeech:true});for(const e of xs)hit(a,h,e,.45+.05*r[3]+(cap?.25:0),name,{noGearMP:true,noLeech:true})},22-2*r[2]);a.action=name;return;
  }
  if(!target){const e=priority(a,h,alive)||alive.slice().sort((x,y)=>dist(a,x)-dist(a,y)||x.id.localeCompare(y.id))[0];if(e)approach(a,e,ai.range,ai.move);a.action='Advancing';return}
- if(hit(a,h,target,b==='inquisitor'&&healthy?1+.05*r[4]:1,'')>0)luGain(a,h,5+(b==='inquisitor'&&healthy?2*r[1]:0));restoreMP(h,2+stats(s,h).regen)
+ if(basicHit(a,h,target,b==='inquisitor'&&healthy?1+.05*r[4]:1)>0)luGain(a,h,5+(b==='inquisitor'&&healthy?2*r[1]:0));restoreMP(h,2+stats(s,h).regen)
  }
 
  // Grovekeeper: per-owner Flourish and non-stacking timed support.
@@ -2090,9 +2110,9 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  function grTurn(a,h,alive,ai,target){
  const b=grBranch(h),r=grRanks(h),v=b?grState(a):null,living=liveHeroes(),near=living.filter(x=>dist(a,unit(x))<=35);
  const weak=(xs)=>xs.slice().sort((x,y)=>hpRatio(x)-hpRatio(y)||x.id.localeCompare(y.id))[0],wounded=weak(living),bond=b==='lifebinder'?grUpdateBond(h):null;
- const cost=(id,x)=>mpCost(h,id,a,s.round)-(b==='lifebinder'&&id==='lifebloom'&&x&&grOwn(h,x)?r[0]:0);
+ const nativeCost=(id,x)=>mpCost(h,id,a,s.round)-(b==='lifebinder'&&id==='lifebloom'&&x&&grOwn(h,x)?r[0]:0),cost=(id,x)=>quoted(h,nativeCost(id,x));
  const has=(id,x)=>abilityEnabled(h,id)&&a.cooldowns[id]===0&&h.mp>=cost(id,x);
- const aid=(id,x,fn)=>{if(!x||!has(id,x))return false;if(!approach(a,unit(x),35,ai.move)){a.action='Moving to aid';return true}cast(a,h,id,name=>fn(x,name),cost(id,x));return true};
+ const aid=(id,x,fn)=>{if(!x||!has(id,x))return false;if(!approach(a,unit(x),35,ai.move)){a.action='Moving to aid';return true}cast(a,h,id,name=>fn(x,name),nativeCost(id,x));return true};
  const bloom=x=>aid('lifebloom',x,(x,name)=>{
   const before=hpRatio(x),already=unit(x).regenRounds>0;
   if(b==='lifebinder'&&x!==h&&v.bond!==x.id&&(bond===x||!v.bond&&!s.heroes.some(y=>y!==h&&grBranch(y)==='lifebinder'&&unit(y).grovekeeper?.bond===x.id))){for(const u of p)if(u.springtide?.source===h.id)delete u.springtide;v.bond=x.id;v.focus=null;v.focusRounds=0;grMetric(h,'bonds')}
@@ -2116,8 +2136,8 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
  if((near.filter(x=>hpRatio(x)<.8).length>=2||b==='wildbloom'&&grCanCap(h)&&near.filter(x=>hpRatio(x)<.85).length>=2||b==='wildbloom'&&near.filter(x=>hpRatio(x)<.90&&(!grOwn(h,x)||unit(x).regenRounds<=1)).length>=2)&&circle())return;
  if(b==='thornwarden'&&threatened&&protect(threatened))return;
  if(wounded&&hpRatio(wounded)<(b==='thornwarden'?.65:.76)&&bloom(wounded))return;
- if(threatened&&(!abilityEnabled(h,'lifebloom')||h.mp>=cost('briar_covenant')+cost('lifebloom',wounded))&&protect(threatened))return;
- if(target&&approach(a,target,ai.range,ai.move)){hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen)}else a.action='Advancing'
+ if(threatened&&(!abilityEnabled(h,'lifebloom')||h.mp>=cost('briar_covenant')+quotedAfter(h,nativeCost('lifebloom',wounded),nativeCost('briar_covenant')))&&protect(threatened))return;
+ if(target&&approach(a,target,ai.range,ai.move)){basicHit(a,h,target);restoreMP(h,2+stats(s,h).regen)}else a.action='Advancing'
  }
  function grRetaliate(e,recipient){const u=unit(recipient),q=u.livingThorns;if(!q||q.until<s.round||e.hp<=0||e.range>20||dist(e,u)>20||!grActive(recipient))return;
  const h=grOwner(q.source);if(!grActive(h)||grBranch(h)!=='thornwarden')return;const a=unit(h),v=grState(a);if(v.thornRound!==s.round){v.thornRound=s.round;v.thornHits=[]}if(v.thornHits.includes(e.id)||v.thornHits.length>=3)return;
@@ -2166,14 +2186,14 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
   if(pack&&perform('eclipse_rain',pack))return;
   if(perform('moonpiercer',pierceTarget))return;
   const target=(b==='silverwarden'&&quarry)||marked||preferred(alive);
-  if(target&&approach(a,target,ai.range,ai.move)){const was=target.mark>0;if(hit(a,h,target,1,'')>0)moGain(a,h,MO_RULES.basicGain+(was?MO_RULES.markedGain:0));restoreMP(h,2+stats(s,h).regen)}else a.action='Advancing';
+  if(target&&approach(a,target,ai.range,ai.move)){const was=target.mark>0;if(basicHit(a,h,target)>0)moGain(a,h,MO_RULES.basicGain+(was?MO_RULES.markedGain:0));restoreMP(h,2+stats(s,h).regen)}else a.action='Advancing';
  }
 
  function graveTurn(a,h,target,alive,living,ai){
   const b=gkBranch(h),r=gkRanks(h),v=gkState(a),t=s.round,ratio=hpRatio(h),near=n=>alive.filter(e=>e.hp>0&&dist(a,e)<=n),support=e=>['Guardian','Shaman','Hexer','Nullifier'].includes(e.role),oath='grave_oath',reaver='soul_reaver',sweep='sepulchral_sweep';
   const taunt=(pool,d)=>pool.forEach(e=>{if(e.hp>0){e.taunt=d;e.tauntedBy=a.id}}),guard=(d,name)=>{a.guard=Math.max(a.guard,d);act(a,'buff',a,0,name)},other=living.filter(x=>x!==h).sort((x,y)=>hpRatio(x)-hpRatio(y)||x.id.localeCompare(y.id));
-  const barrierValue=(x,p)=>Math.min(Math.floor(stats(s,h).maxHP*p),Math.floor(stats(s,x).maxHP*GK_RULES.barrierCap));
-  const barrier=(x,p,name)=>{const u=unit(x),n=barrierValue(x,p);if(n<1||n<=(u.divineBarrier?.capacity||0))return;const old=u.divineBarrier;if(old&&old.kind!=='grave'){const owner=s.heroes.find(z=>z.id===old.source);if(owner)luMetric(owner,'barrierWasted',old.capacity)}u.divineBarrier={source:h.id,capacity:n,until:t+GK_RULES.dreadDuration-1,healing:0,kind:'grave'};act(a,'buff',u,n,name)};
+  const barrierValue=(x,p)=>{const cap=Math.floor(stats(s,x).maxHP*GK_RULES.barrierCap),n=Math.min(Math.floor(stats(s,h).maxHP*p),cap);return G?G.convergenceBarrier(s,h,n,cap):n};
+  const barrier=(x,p,name)=>{const u=unit(x),n=barrierValue(x,p);if(n<1||n<=(u.divineBarrier?.capacity||0))return;const old=u.divineBarrier;if(old&&old.kind!=='grave'){const owner=s.heroes.find(z=>z.id===old.source);if(owner)luMetric(owner,'barrierWasted',old.capacity)}u.divineBarrier={source:h.id,capacity:n,until:t+GK_RULES.dreadDuration-1,healing:0,kind:'grave'};act(a,'buff',u,n,name);if(original){G.noteProductive(original,n);if(original.empowered)G.provenance(events.at(-1),original,['crystal_convergence'])}};
   const fixedHeal=(pct,name)=>{const n=Math.min(stats(s,h).maxHP-h.hp,Math.round(stats(s,h).maxHP*pct));if(n>0){h.hp+=n;c.metrics.healed+=n;act(a,'heal',a,n,name)}};
   const rebirth=b==='bloodreaver'&&r[2]&&ratio<GK_RULES.rebirthThreshold&&v.capReady<=t&&v.blood>=GK_RULES.rebirthCost;
   const vigil=b==='dreadwarden'&&r[2]&&v.capReady<=t&&other.some(x=>hpRatio(x)<GK_RULES.vigilThreshold&&barrierValue(x,GK_RULES.vigilBarrier)>(unit(x).divineBarrier?.capacity||0)&&alive.some(e=>dist(e,unit(x))<=Math.max(20,e.range||0)));
@@ -2193,7 +2213,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
   }
   if(canSpend(reaver)){if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';return}cast(a,h,reaver,name=>{taunt(near(30),3);guard(3,name);const n=hit(a,h,target,1.75+(b==='soulreaper'?GK_RULES.harvesterPerRank*r[0]:0),name,{leech:.15+.02*branchRank(h,reaver)+(b==='bloodreaver'?.05*r[0]:0)});if(n>0&&b==='soulreaper')gkGain(s,a,h,GK_RULES.soulBasic)});return}
   if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';return}
-  const n=hit(a,h,target,1,'');if(n>0){if(b==='bloodreaver')gkGain(s,a,h,GK_RULES.bloodBasic+bloodBonus(h));else if(b==='soulreaper')gkGain(s,a,h,GK_RULES.soulBasic)}restoreMP(h,2+stats(s,h).regen);
+  const n=basicHit(a,h,target);if(n>0){if(b==='bloodreaver')gkGain(s,a,h,GK_RULES.bloodBasic+bloodBonus(h));else if(b==='soulreaper')gkGain(s,a,h,GK_RULES.soulBasic)}restoreMP(h,2+stats(s,h).regen);
  }
 
  function pyrMetric(h,key,n=1){const m=(c.pyromancerMetrics??={})[h.id]??={};m[key]=(m[key]||0)+n}
@@ -2241,7 +2261,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
    if(execute('inferno',pack||target))return;if(execute('phoenix_lance',burning||target))return;
   }
   if(!approach(a,target,ai.range,ai.move)){a.action='Advancing';return}
-  if(hit(a,h,target,1,'')>0){if(b==='phoenix')pyrGenerate(a,h,PYR_RULES.basicHeat);else restoreMP(h,2+stats(s,h).regen)}
+  if(basicHit(a,h,target)>0){if(b==='phoenix')pyrGenerate(a,h,PYR_RULES.basicHeat);else restoreMP(h,2+stats(s,h).regen)}
  }
  // Non-stacking damage over time and healing over time are saved with units.
  // Apply them before actions; reward each enemy using the usual one-time path.
@@ -2323,7 +2343,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
     const wounded=s.heroes.filter(x=>hpRatio(x)<.76).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
     if(has('dawnlight')&&wounded){if(approach(a,unit(wounded),35,ai.move))use('dawnlight',name=>heal(a,h,wounded,1.8+.03*r('dawnlight'),10,name));else a.action='Moving to heal';continue}
     const wardTarget=living.filter(x=>hpRatio(x)<.9&&unit(x).ward===0).sort((x,y)=>hpRatio(x)-hpRatio(y))[0];
-    if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=mpCost(h,'radiant_ward')+mpCost(h,'dawnlight'))){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>ward(a,unit(wardTarget),3+step('radiant_ward'),name));else a.action='Moving to protect';continue}
+    if(has('radiant_ward')&&wardTarget&&(!abilityEnabled(h,'dawnlight')||h.mp>=quoted(h,mpCost(h,'radiant_ward'))+quotedAfter(h,mpCost(h,'dawnlight'),mpCost(h,'radiant_ward')))){if(approach(a,unit(wardTarget),35,ai.move))use('radiant_ward',name=>ward(a,unit(wardTarget),3+step('radiant_ward'),name));else a.action='Moving to protect';continue}
    }
    if(classId==='sword'&&has('iron_aegis')&&a.guard<=1&&alive.some(e=>dist(a,e)<=35)){
     const nearby=living.filter(x=>dist(a,unit(x))<=30),wounded=nearby.filter(x=>x!==h&&hpRatio(x)<.65);
@@ -2349,11 +2369,11 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
    }
   }
   if(JobKits.JOB_KITS[j]&&!approach(a,target,ai.range,ai.move)){a.action='Advancing';continue}
-  hit(a,h,target,1,'');restoreMP(h,2+stats(s,h).regen+(j==='void'?3:0));
+  basicHit(a,h,target);restoreMP(h,2+stats(s,h).regen+(j==='void'?3:0));
  }
  for(const e of liveEnemies()){const q=wfScout(e);if(q){const owner=s.heroes.find(h=>h.id===q.source);if(owner)wfMetric(owner,'scoutRounds')}}
  syncEnemy(s);
- if(!liveEnemies().length){recordFight(s,false);victory(s,rand);return {damage:total,defeated:true,used,events}}
+ if(!liveEnemies().length){recordFight(s,false);const eligible=G?.victoryEligible(s)||[];victory(s,rand);G?.victoryRecovery(s,eligible,events);Gift?.endEncounter(s);return {damage:total,defeated:true,used,events}}
  const drainedHeat=new Map();
  function drainResource(h,requested){
   if(!usesMana(h))return;
@@ -2378,6 +2398,7 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
   if(triggerDelay(e))continue;
   const tm=e.temporalMitigation;if(tm&&tm.charges>0&&tm.until>=s.round){temporalAttack={enemy:e,factor:1-tm.base-tm.first};tm.first=0;tm.charges--;const source=s.heroes.find(h=>h.id===e.temporalOwner);if(source)arcMetric(source,'mitigatedAttacks')}else temporalAttack=null;
   e.cd=e.boss?3:2;e.attackCount++;
+  enemyKind={roleRider:!e.silence&&['Nullifier','Hexer'].includes(e.role),multiTarget:false};
   if(e.role==='Nullifier'&&!e.silence){a.guard=0;a.ward=0}
   if(e.role==='Hexer'&&!e.silence){drainResource(target,4)}
   const fury=e.role==='Berserker'&&e.hp<e.maxHP*.5?1.45:e.role==='Devourer'?1+.12*(es.length-liveEnemies().length):1;
@@ -2390,14 +2411,14 @@ s.seconds++;if(s.phase==='fight')bumpChronicle(s,'combatSeconds');DominionSim.ti
    const far=mode===2&&others.sort((u,v)=>dist(e,unit(v))-dist(e,unit(u)))[0]
    for(const h of others){
     const b=unit(h),hit=mode===0?dist(e,b)<38:mode===1?true:mode===2?h===far:dist(a,b)<24
-    if(hit)hurtHero(e,h,Math.max(1,Math.round(raw*[.35,.18,.45,.32][mode]*(e.bossPhase===2?EXPEDITION_RULES.bossPhaseSpecial:1)*protection(b)*(1-stats(s,h).resist/100))),bossPatterns[mode].name)
+    if(hit)hurtHero(e,h,Math.max(1,Math.round(raw*[.35,.18,.45,.32][mode]*(e.bossPhase===2?EXPEDITION_RULES.bossPhaseSpecial:1)*protection(b)*(1-stats(s,h).resist/100))),bossPatterns[mode].name,1,{roleRider:false,multiTarget:mode!==2})
    }
   }
-  temporalAttack=null;counter(e,primary);grRetaliate(e,primary);
-  if(!liveEnemies().length){syncEnemy(s);recordFight(s,false);victory(s,rand);return {damage:total,defeated:true,used,events}}
+  temporalAttack=null;enemyKind={roleRider:false,multiTarget:false};counter(e,primary);grRetaliate(e,primary);
+  if(!liveEnemies().length){syncEnemy(s);recordFight(s,false);const eligible=G?.victoryEligible(s)||[];victory(s,rand);G?.victoryRecovery(s,eligible,events);Gift?.endEncounter(s);return {damage:total,defeated:true,used,events}}
  }
- syncEnemy(s);if(s.round>=retreatLimit(s)){recordFight(s,true);retreatNative(s);return {damage:total,used,events,retreated:true}}
- spreadUnits(liveEnemies(),10);spreadUnits(p.filter(a=>!a.stun&&s.heroes.find(h=>h.id===a.id).hp>0),8);
+ syncEnemy(s);if(s.round>=retreatLimit(s)){recordFight(s,true);retreatNative(s);Gift?.endEncounter(s);return {damage:total,used,events,retreated:true}}
+ G?.completedRound(s,events);spreadUnits(liveEnemies(),10);spreadUnits(p.filter(a=>!a.stun&&s.heroes.find(h=>h.id===a.id).hp>0),8);
 
  return {damage:total,used,events};
 }
@@ -2430,10 +2451,12 @@ function sell(s,id,allowT0=false){const g=inventory(s).find(x=>x.id===id);if(!g|
 // wrapper, without new combat hooks or RNG on the successful path.
 // Direct native retreat entrypoint is still available for v1 diagnostics or
 // converted play; a pending v2 cannot be moved out of battle without durability.
-function retreat(s){if(s.version===2&&s.ascension?.status==='pending')return false;return retreatNative(s)}
+function retreat(s){if(s.version===2&&s.ascension?.status==='pending')return false;const r=retreatNative(s);if(r&&s.version===2)ascension().COMBAT.endEncounter(s);return r}
 function replaceState(s,next){for(const k of Object.keys(s))if(!Object.hasOwn(next,k))delete s[k];Object.assign(s,next)}
 function tick(s,rand=Math.random,activation=null){
- if(s.version!==2||s.ascension?.status!=='pending')return tickNative(s,rand);
+ if(s.version!==2)return tickNative(s,rand);
+ if(s.ascension?.status==='converted'){if(!ascension().COMBAT.runtimeReady(s))return {blocked:true,reason:'invalid_encounter_snapshot'};return tickNative(s,rand)}
+ if(s.ascension?.status!=='pending')return {blocked:true,reason:'invalid_ascension_status'};
  if(s.phase!=='fight'||typeof activation?.commit!=='function')return {blocked:true,reason:'durable_activation_required'};
  if(s.combatElapsed+1<COMBAT_ROUND_SECONDS)return tickNative(s,rand);
  const before=structuredClone(s);

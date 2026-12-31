@@ -1,5 +1,8 @@
 # Crystal Chronicles — Development roadmap
 
+## TRN-013C — private implementation / targeted QA passed; acceptance pending (2026-12-31)
+B owner accepted. Verified B parent, all 24 Gift combat effects with encounter snapshots and provenance. 120 rank fixtures, 13 integration groups (including all 24 specializations with live Gifts), 24 B transaction/migration groups, eight native job suites, 24 native capstone + 12 edge checks passed. 48 native tables/2,260 rows unchanged. Durable cumulative private checkpoint; no publication. D UI not started; E paired balance and F integrated/browser QA remain gated. See TRN-013C-QA.md.
+
 ## TRN-013B — private implementation / targeted QA passed, acceptance pending (2026-12-31)
 TRN-013A owner accepted. Verified A checkpoint; 24 B + 19 A + 17 clock/Rest/lifecycle test groups, full native regression and selected native job/late-route save suites. Exact 48 native reference tables/2,260 rows; new private executable provisional economy separate from published. Durable cumulative patch verified from v0.50; actual browser/device signoff and C combat effects, D Sanctum, E balance, F integrated verification gated. No release, further implementation or unrelated merges.
 

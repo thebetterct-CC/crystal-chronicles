@@ -1,5 +1,8 @@
 # Balance database | v0.46 Biome Jobs Playtest
 
+## TRN-013C — private executable Gift combat effects (2026-12-31)
+All 24 approved provisional Gift rank curves now implemented privately (TRN-013C-effects.json); separate from the 48 unchanged native reference tables/2,260 rows. B economy/legacy credit unchanged. Shared 35% direct damage/healing/mitigation ceilings; native crit/crit-power/penetration caps retained. No new balance calibration or published numerical changes; E paired calibration remains mandatory. See TRN-013C-QA.md and evidence.
+
 ## TRN-013B — private executable economy, not published (2026-12-31)
 Native 48 reference tables/2,260 rows exactly v0.50; engine source hash and candidate purpose metadata updated. The blessings and blessing_costs tables are v1 historical reference only; the old four tracks no longer buy or apply after v2 conversion. TRN-013B-economy.json records private price-version 1: 7,220 company crystals, 8,060,000 gold per hero and 32,240,000 for four at all rank V; manifest free. Reference conversion 0/428/17,512 for all ranks 0/10/40. These prices remain provisional; no Gift combat effects or paired-balance signoff yet. Do not replace the published Balance Database's source hash or numeric values.
 

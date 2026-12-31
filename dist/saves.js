@@ -19,12 +19,14 @@ function parse(raw,{forActivation=false}={}){
  let data;try{data=JSON.parse(raw)}catch{return fail('invalid_json')}
  if(!data||typeof data!=='object')return fail('invalid_save');
  if(data.version!==1&&data.version!==2)return fail('unsupported_save_version');
+ let upgraded=false;
  if(data.version===1){
   const check=A.validateRawLegacy(data);
   // Valid finite but uncreditable native wallets remain inspectable/exportable.
   if(!check.ok&&!(check.reason==='unsafe_crystal_credit'&&!forActivation))return check;
- }else if(!E.valid(data))return fail('invalid_ascension_save');
- try{const migrated=E.migrate(data);if(!E.valid(migrated))return fail('invalid_native_migration');return {ok:true,state:migrated,activationBlock:data.version===1&&!A.validateRawLegacy(migrated).ok?A.validateRawLegacy(migrated).reason:null}}catch{return fail('invalid_native_migration')}
+ }else if(!Object.hasOwn(data.ascension||{},'combatVersion')){const c=A.upgradeBSave(data);if(!c.ok)return c;data=c.state;upgraded=true}
+ else if(!E.valid(data))return fail('invalid_ascension_save');
+ try{const migrated=E.migrate(data);if(!E.valid(migrated))return fail('invalid_native_migration');return {ok:true,state:migrated,upgraded,activationBlock:data.version===1&&!A.validateRawLegacy(migrated).ok?A.validateRawLegacy(migrated).reason:null}}catch{return fail('invalid_native_migration')}
 }
 function inspect(storage,n){
  if(!validSlot(n))return {status:'invalid',state:null};
@@ -154,7 +156,14 @@ async function activateInternal(session){
     else if(s.ascension.status==='pending')return fail('backup_missing_or_changed');
    }
    if(!ownership(c).ok)return fail(c.failed);
-   // Inspection and reopening a converted save never apply credit again.
+   // Read-only inspection may stage an upgrade; active play must durably
+   // retain the exact B input and write the new marker before ticking.
+   if(p.upgraded){
+    const b=await backupDestination(c,i.adventureId);if(!b.ok)return b;
+    if(!ownership(c).ok)return fail(c.failed);bindExisting(c,s,raw);
+    return writePayload(c,s,s.savedAt);
+   }
+   // Reopening a current save never applies credit again.
    return bindExisting(c,s,raw);
   }
   const hash=await digest(raw);if(!ownership(c).ok)return fail(c.failed);
