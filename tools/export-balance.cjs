@@ -51,7 +51,7 @@ tables.blessings=E.BLESSINGS;
 tables.blessing_costs=E.BLESSINGS.flatMap(b=>seq(b.max,n=>({id:b.id,next_rank:n+1,crystals:E.blessingCost({bless:{[b.id]:n}},b.id),source:'dist/engine.js'})));
 tables.castle_tiers=E.CASTLE_TIERS;
 tables.world_rewards=seq(10,w=>({world:w+1,...E.worldShardReward(w),world_shards:E.SHARDS_PER_WORLD,source:'dist/engine.js; dist/cosmetics.js'}));
-tables.cosmetic_pilot=E.COSMETIC_CATALOG.map(x=>({id:x.id,name:x.name,slot:x.slot,job:x.job,price_shards:x.price,collection:x.collection,status:x.status,source:'dist/cosmetics.js'}));
+tables.cosmetic_pilot=E.COSMETIC_CATALOG.map(x=>({id:x.id,name:x.name,slot:x.slot,job:x.job,price_shards:x.price,collection:x.collection,status:x.status,asset_ready:x.ready,source:'dist/cosmetics.js'}));
 tables.cosmetic_collections=E.COSMETIC_COLLECTIONS.map(x=>({...x,source:'dist/cosmetics.js'}));
 tables.guilds=T.names.map((name,i)=>({id:i,name,tool:T.tools[i],material:T.goods[i],project:T.projects[i],project_effect:T.effects[i],milestone_perk:T.perks[i],source:'dist/trades.js'}));
 tables.guild_levels=seq(99,i=>({level:i+1,total_xp:T.need(i+1),stage:T.gates.filter(n=>i+1>=n).length-1,source:'dist/trades.js'}));

@@ -9,7 +9,7 @@
     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",
     "trades.js": "50036e99786c4484cbfc6723e696aa343f72752e821c30f70f15b0e545aaea4d",
     "smith.js": "6d8afdf18b9e77bee739f4d3b1644375e9fc0f786001a2eeffe3834dbbc9b4aa",
-    "cosmetics.js": "c88566e79f944d0c00b6d82064ec7e696ee19f7336dba77ae163cf73c7de810c"
+    "cosmetics.js": "4e69cd61b7fbb7b51846839c0b36b1628d29e4cf256a125add4468f3fb80e239"
   },
   "tables": {
     "jobs": [
@@ -19147,6 +19147,7 @@
         "price_shards": 1,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": true,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19157,6 +19158,7 @@
         "price_shards": 1,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": true,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19167,6 +19169,7 @@
         "price_shards": 1,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": true,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19177,6 +19180,7 @@
         "price_shards": 1,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": true,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19187,6 +19191,7 @@
         "price_shards": 2,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19197,6 +19202,7 @@
         "price_shards": 2,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19207,6 +19213,7 @@
         "price_shards": 5,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19217,6 +19224,7 @@
         "price_shards": 5,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19227,6 +19235,7 @@
         "price_shards": 3,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19237,6 +19246,7 @@
         "price_shards": 3,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19247,6 +19257,7 @@
         "price_shards": 5,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19257,6 +19268,7 @@
         "price_shards": 10,
         "collection": "solar-ascension",
         "status": "private-pilot",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       },
       {
@@ -19267,6 +19279,7 @@
         "price_shards": 0,
         "collection": "solar-ascension",
         "status": "collection-reward",
+        "asset_ready": false,
         "source": "dist/cosmetics.js"
       }
     ],

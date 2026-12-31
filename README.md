@@ -116,3 +116,9 @@ Open your adventure in the published game, select Settings (gear icon), then Exp
 The original private Site is https://emberveil-idle-jrpg.wanderingstarfish33.chatgpt.site. The hosting manifest identifies this existing Site; keep it unchanged when maintaining that deployment. For an independent new hosting target, use the contents of `dist/` on a static web server and configure that target separately. No credentials, personal save files or Git metadata are included.
 
 To make further source backups, archive the project folder at each tested milestone and keep copies outside the hosting service.
+
+### v0.46-dev — Shard Emporium (private COS-002A/B)
+Responsive catalog/wardrobe/milestones, shard accounting and purchase/equip controls. All pilot assets are preview-only; no production art, gameplay tuning or release. See [QA record](docs/COS-002AB-QA.md).
+
+### v0.46-dev — Solar Ascension founding palettes (private COS-003A/002C)
+Four original-sprite recolors, original/variant Emporium previews and per-hero/job rendering. Four one-shard palettes verified for private readiness; nine other cosmetics remain locked. No publication or new art assets. See [QA record](docs/COS-003A-QA.md).

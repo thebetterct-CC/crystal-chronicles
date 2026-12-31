@@ -2,13 +2,13 @@
 (function(root){
 'use strict';
 const VERSION=1, SHARDS_PER_WORLD=1;
-const make=(id,name,slot,price,job=null)=>Object.freeze({id,name,slot,price,job,collection:'solar-ascension',status:'private-pilot'});
-// Working prices only. The private pilot has no shop or visual assets.
+const make=(id,name,slot,price,job=null,ready=false)=>Object.freeze({id,name,slot,price,job,collection:'solar-ascension',status:'private-pilot',ready});
+// Working prices only. Gate each item until its actual renderer and asset are verified.
 const CATALOG=Object.freeze([
- make('solar-vanguard','Sunforged Vanguard','palette',1,'sword'),
- make('solar-arcanist','Solar Arcanist','palette',1,'mage'),
- make('solar-wayfarer','Dawnstrider Wayfarer','palette',1,'ranger'),
- make('solar-luminary','Radiant Luminary','palette',1,'healer'),
+ make('solar-vanguard','Sunforged Vanguard','palette',1,'sword',true),
+ make('solar-arcanist','Solar Arcanist','palette',1,'mage',true),
+ make('solar-wayfarer','Dawnstrider Wayfarer','palette',1,'ranger',true),
+ make('solar-luminary','Radiant Luminary','palette',1,'healer',true),
  make('solar-crown','Crown of Dawn','frame',2),
  make('solar-standard','Standard of the Sun','banner',2),
  make('solar-halo','Solar Halo','aura',5),
@@ -76,6 +76,7 @@ function purchasePlan(s,id,size){
  const c=s.cosmetics,item=byId.get(id);
  if(!item||item.status!=='private-pilot'||!item.price)return {ok:false,reason:'unavailable'};
  if(owned(c,id))return {ok:false,reason:'owned'};
+ if(item.ready!==true)return {ok:false,reason:'unavailable'};
  if(totals(c).available<item.price)return {ok:false,reason:'insufficient-shards'};
  const next={...c,purchases:{...c.purchases,[id]:item.price},grants:{...c.grants}},granted=[];
  for(const set of COLLECTIONS)if(!owned(next,set.reward)&&set.requires.every(k=>own(next.purchases,k))){next.grants[set.reward]=true;granted.push(set.reward)}
@@ -97,6 +98,7 @@ function equipmentPlan(s,target,slot,id,size,jobOpen){
  if(id===null){delete next.equipped[key];return {ok:true,cosmetics:next}}
  const item=byId.get(id);
  if(!item||!owned(c,id)||item.slot!==slot||(item.job!==null&&item.job!==target.job))return {ok:false,reason:'incompatible'};
+ if(item.ready!==true)return {ok:false,reason:'unavailable'};
  next.equipped[key]=id;return {ok:true,cosmetics:next};
 }
 // Known, owned, compatible selections only. Unknown IDs stay in the save, but resolve to base art.
@@ -104,7 +106,7 @@ function equipped(s,target,slot,jobOpen){
  const key=equipKey(s,target,slot,jobOpen),c=s.cosmetics;
  if(!key||!c)return null;
  const id=c.equipped[key],item=byId.get(id);
- return item&&owned(c,id)&&item.slot===slot&&(item.job===null||item.job===target.job)?item:null;
+ return item&&item.ready===true&&owned(c,id)&&item.slot===slot&&(item.job===null||item.job===target.job)?item:null;
 }
 const api={VERSION,SHARDS_PER_WORLD,CATALOG,COLLECTIONS,empty,migrate,credit,stats,valid,purchasePlan,equipmentPlan,equipped,worldOK};
 if(typeof module!=='undefined')module.exports=api;else root.CrystalCosmetics=api;

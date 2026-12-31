@@ -58,3 +58,9 @@ From root: `node tools/export-balance.cjs && python3 tools/export-sqlite.py`. No
 ## Existing measured baseline
 - `REGRESSION-v0.35.txt` — complete existing regression stdout from the unchanged v0.34 runtime retained in v0.35. The invested World 1 fixture completed at 116,848 simulated seconds (~32.46 hours); eight uninvested seeds stop at dungeon 4. It is an automated instructed-investment fixture, not actual player completion time. One historical console label mentions 80 upgrades; the assertions actually cover 160 (4 tracks × 40). 
 - `DOMINION-BALANCE-v0.35.txt` — existing isolated city benchmark, 240 simulated hours, artificially supplied 1e12 gold and 10,000 initial raw resources per type, periodic upgrades, no active minigames. Under those assumptions all building levels reach 30 by hour 200; guilds 99 and all tools/projects 15 by hour 160. This is not a natural player campaign prediction.
+
+## COS-002A/B private candidate
+The candidate retains the COS-001 one-shard restoration reward and 39-shard provisional pilot prices. The only table change is `cosmetic_pilot.asset_ready=false` for all 13 entries. No new purchases or equips are possible until actual assets and rendering are verified. See COS-002AB-QA.md; live published balance unchanged.
+
+## COS-003A / COS-002C private candidate
+Only the four founding Solar palette rows become asset_ready=true following targeted QA; all nine other rows remain false. All prices and gameplay values unchanged. Published Balance Database remains v0.45; see COS-003A-QA.md.

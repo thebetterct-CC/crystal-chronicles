@@ -1,5 +1,6 @@
 'use strict';
-const assert=require('node:assert/strict'),E=require('./dist/engine'),S=require('./dist/saves');
+const assert=require('node:assert/strict'),{E,S}=require('./tests/ready-fixture.cjs')();
+// Existing purchase/equip regressions use an isolated synthetic ready catalog. Actual readiness tested in test-emporium.cjs.
 const clone=x=>JSON.parse(JSON.stringify(x));
 const stats=s=>E.cosmeticStats(s),size=E.WORLD_SIZE;
 const storage=()=>{const data=new Map();return {data,fail:false,getItem:k=>data.get(k)??null,setItem(k,v){if(this.fail)throw Error('quota');data.set(k,v)}}};

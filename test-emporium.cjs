@@ -1,0 +1,36 @@
+'use strict';
+const assert=require('node:assert/strict'),E=require('./dist/engine'),S=require('./dist/saves'),EM=require('./dist/emporium-core');
+const store=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)}};
+const restore=(E,s,count)=>{for(let w=0;w<count;w++){for(let z=w*E.WORLD_SIZE;z<(w+1)*E.WORLD_SIZE;z++)s.clears[z]=1;assert(E.restoreWorld(s,w))}};
+const st=store(),s=S.startNew(st,1,false,1);restore(E,s,40);assert(S.write(st,1,s,2));
+const before=JSON.stringify(s),raw=st.getItem(S.slotKey(1));
+for(const item of E.COSMETIC_CATALOG.filter(i=>!i.ready)){
+ assert.equal(item.ready,false);assert.equal(E.cosmeticPurchase(s,item.id).reason,'unavailable');
+ assert.equal(S.purchaseCosmetic(st,1,s,item.id,3).reason,'unavailable');assert.equal(EM.quote(s,item.id),null);
+}
+assert.equal(JSON.stringify(s),before);assert.equal(st.getItem(S.slotKey(1)),raw);
+assert.equal(EM.catalog(s).length,13);assert.equal(EM.catalog(s,{filter:'affordable'}).length,4);
+assert.equal(EM.catalog(s,{query:'Wayfarer'}).length,1);assert.equal(EM.catalog(s,{view:'wardrobe'}).length,0);
+assert.equal(EM.collection(s,E.COSMETIC_COLLECTIONS[0]).progress,0);
+console.log('PASS all unfinished catalog entries blocked at projection, engine and saved transaction');
+s.cosmetics.purchases['solar-halo']=5;s.cosmetics.equipped['hero:sword:aura']='solar-halo';
+s.cosmetics.purchases['future-item']=1;s.cosmetics.equipped['hero:mage:aura']='future-item';
+assert(S.write(st,1,s,4));const reloaded=S.read(st,1);
+assert.deepEqual(reloaded.cosmetics,s.cosmetics);assert.equal(E.cosmeticEquipped(reloaded,{hero:'sword'},'aura'),null);
+assert.equal(EM.catalog(reloaded,{view:'wardrobe'}).length,1);assert.equal(EM.collection(reloaded,E.COSMETIC_COLLECTIONS[0]).progress,1);
+assert.equal(S.equipCosmetic(st,1,reloaded,{hero:'mage'},'aura','solar-halo',5).reason,'unavailable');
+const opts=EM.equipOptions(reloaded,E.COSMETIC_CATALOG.find(i=>i.id==='solar-halo'));assert(opts.find(t=>t.key==='hero:sword:aura').canRemove);assert(opts.every(t=>!t.canEquip));
+assert(S.equipCosmetic(st,1,reloaded,{hero:'sword'},'aura',null,5).ok);
+assert.equal(E.cosmeticStats(reloaded).spent,6);assert.equal(reloaded.cosmetics.equipped['hero:mage:aura'],'future-item');
+assert.equal(S.equipCosmetic(st,null,reloaded,{hero:'sword',job:'sword'},'palette',null,6).reason,'unsaved-trial');
+console.log('PASS legacy ownership preserved, unfinished resolution blocked, free unequip and unknown IDs retained');
+const F=require('./tests/ready-fixture.cjs')(),fs=store(),a=F.S.startNew(fs,1,false,1);restore(F.E,a,2);
+const item=F.E.COSMETIC_CATALOG[0];assert.deepEqual(F.EM.quote(a,item.id),{id:item.id,price:1,remaining:1});
+assert.equal(F.EM.quote(a,item.id,true),null);assert.equal(F.EM.catalog(a,{filter:'affordable'}).length,6);
+assert(F.S.purchaseCosmetic(fs,1,a,item.id,2).ok);assert.equal(F.EM.quote(a,item.id),null);assert.deepEqual(a.cosmetics.equipped,{});
+const target=F.EM.equipOptions(a,item).find(t=>t.key==='job:sword:sword:palette');assert(target.canEquip);
+assert(F.S.equipCosmetic(fs,1,a,target.target,item.slot,item.id,3).ok);assert.equal(F.E.cosmeticStats(a).available,1);
+assert.equal(F.EM.equipOptions(a,item,true).some(t=>t.canEquip||t.canRemove),false);
+assert(F.S.equipCosmetic(fs,1,a,target.target,item.slot,null,4).ok);assert.equal(F.E.cosmeticStats(a).available,1);
+assert.deepEqual(F.S.read(fs,1).cosmetics,a.cosmetics);
+console.log('PASS isolated ready fixture quote, confirmation transaction, no auto-equip, free equip/unequip, trial and reload');

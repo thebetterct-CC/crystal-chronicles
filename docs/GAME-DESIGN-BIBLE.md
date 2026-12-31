@@ -158,3 +158,9 @@ Original pixel JRPG art and articulated battle sprites; blue/silver classic them
 **Next design decisions (not approved implementation):** Define each job's unique combat loop, core resource/status relationship, strengths, weaknesses, progression payoff, allies and counterplay. Should advanced jobs remain sidegrades instead of direct upgrades? How strong should specialization be versus flexible solo roles? Should active play gain new strategic choices without becoming mandatory? What are target time-to-unlock and mastery pacing at multiple account stages? What amount of world variation should be authored before scaling?
 
 **Change control:** The user owns design approval. Keep implemented baseline separate from proposals. Each accepted redesign updates this Bible, runtime data, balance export, roadmap, tests and release notes together. See `DEVELOPMENT-ROADMAP.md` for procedure.
+
+### Private COS-002A/B development (unpublished)
+The Shard Emporium is a Customize subview with collection browsing, wardrobe, informational milestones, shard counters, filters, purchase review and free compatible wardrobe changes. All 13 provisional Solar Ascension entries are preview-only until finished assets and renderer integration are individually verified; ownership and historical spending persist. See COS-002AB-QA.md. Published v0.45 remains unchanged.
+
+### Private COS-003A / COS-002C update (unpublished)
+The four founding job Solar Ascension palettes are now implemented and ready in the private candidate at one World-Shard each. Existing atlas frames are recolored/cached once; equipment applies per hero/job, with unchanged animation, mastery regalia and Rainbow Crystal Knight appearance priority. Emporium shows original and Solar previews. The other nine pilot entries remain preview-only. This supersedes only the all-pending status above; published v0.45 remains unchanged.

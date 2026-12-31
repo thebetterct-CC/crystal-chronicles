@@ -60,7 +60,7 @@ function renderTitle(mode='home'){
 function leaveGame(mode='home'){
  if(state&&!save())return;
  if($('settingsDialog').open)$('settingsDialog').close();if($('offlineDialog').open)$('offlineDialog').close();
- state=null;activeSlot=null;hiddenAt=0;lastResult=null;document.body.classList.add('at-title');renderTitle(mode);
+ resetEmporium();state=null;activeSlot=null;hiddenAt=0;lastResult=null;document.body.classList.add('at-title');renderTitle(mode);
  if(mode==='closed'&&window.opener){try{window.close()}catch{}}
 }
 const trialKits=[E.VANGUARD,E.ARCANIST,E.WAYFARER,E.LUMINARY];
@@ -78,7 +78,7 @@ function launchGame(data,slot,continuing){
  for(const id of ['exportBtn','importBtn','resetBtn'])$(id).hidden=slot===null;
  $('returnTitleBtn').textContent=slot===null?'End trial & return to title':'Save & return to title';
 
- state=E.migrate(data);for(const k of Object.keys(screenScroll))delete screenScroll[k];activeTab='adventure';resetArmory();activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';gearPage=0;setFilter='';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
+ state=E.migrate(data);for(const k of Object.keys(screenScroll))delete screenScroll[k];activeTab='adventure';resetArmory();resetEmporium();activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';gearPage=0;setFilter='';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
  document.body.classList.remove('at-title');$('gameSubtitle').textContent=slot===null?'FOUNDING JOBS · UNSAVED TRIAL':'THE SHATTERED DAWN · SAVE '+slot;
  const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true);if(E.cosmeticStats(state).migrationWarnings)notify('Some past restoration records could not be verified for World-Shard credit. Your existing progress is unchanged.')
 }
@@ -113,6 +113,7 @@ function showTab(name,automatic=false){
  document.querySelectorAll('.nav .tab[data-tab]').forEach(x=>{x.classList.toggle('active',x.dataset.tab===name);if(x.dataset.tab===name)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
  $('moreNav').classList.toggle('active',['dungeons','codex','customize'].includes(name));
  if($('armDialog').open)$('armDialog').close();
+ if(name!=='customize')closeEmporiumDialogs();
  render();window.scrollTo({top:screenScroll[name]||0,behavior:'instant'})
 }
 function header(){ $('gold').textContent=fmt(state.gold);$('crystals').textContent=fmt(state.crystals);const points=state.heroes.reduce((n,h)=>n+h.points,0),pill=$('skillPointBadge');pill.textContent=points>99?'99+':points;pill.classList.toggle('visible',points>0)}
@@ -416,6 +417,7 @@ function collection32(h,current,buttons){
   legacyMenu(h)+'</div>'
 }
 function renderCustomize(){
+ if(renderEmporium())return;
  const expanded=[...$('customBody').querySelectorAll('details')].map(el=>el.open)
 
  const h=state.heroes.find(x=>x.id===customizeId),last=E.JOBS.find(x=>x.id===state.lastCrystal);
@@ -750,7 +752,9 @@ function heroSprite(c,id,x,y,size=1,dead=false,h){if(size>=.7&&detailedHero(c,id
 function detailedHero(c,id,x,y,height,action=false,alpha=1,width=height*1.2,h,preview=false,pose=null){
  const j=E.JOBS.find(j=>j.id===id),advanced=j?.biome>=0;
  const knight=h&&ART.knight&&E.knightUnlocked(h)&&h.rainbowKnight!==false;
- const f=knight?ART.knight:advanced?ART.jobs?.[j.biome]:ART.heroes?.[heroIndex[id]+(action?4:0)];
+ const n=heroIndex[id]+(action?4:0),base=knight?ART.knight:advanced?ART.jobs?.[j.biome]:ART.heroes?.[n];
+ const selected=h&&state&&!knight&&!advanced?E.cosmeticEquipped(state,{hero:h.id,job:id},'palette'):null;
+ const f=CrystalSolarPalettes.equippedFrame(base,ART.solar?.[n],id,selected,!!knight);
  if(!f)return false;
  c.save();c.translate(x,y);c.globalAlpha*=alpha;
  if(action&&(advanced||knight))c.rotate(.09);
@@ -769,16 +773,24 @@ mantleAtlas.onload=()=>{
  }));updateArt()
 };
 mantleAtlas.src='art/mantles.webp';
-function updateArt(){titleDirty=true;if(state){paintIcons();if(activeTab==="customize")paintJob()}else if(titleMode==='creator')updateCreation()}
+function updateArt(){titleDirty=true;if(state){paintIcons();if(activeTab==="customize"){paintJob();if(typeof renderEmporium==='function')renderEmporium()}}else if(titleMode==='creator')updateCreation()}
 ART.bg=[loadArt('biomes-a',()=>{}),loadArt('biomes-b',()=>{}),loadArt('archive',()=>{})];
 loadArt('jobs',im=>{
  const cols=[0,314,621,940,1254],rows=[0,311,625,939,1254];
  ART.jobs=frames(im,Array.from({length:13},(_,i)=>[cols[i%4],rows[i>>2],cols[i%4+1],rows[(i>>2)+1]]));updateArt()
 });
 loadArt('heroes',im=>{
- ART.heroes=frames(im,[
- [0,0,475,418],[475,0,887,418],[887,0,1325,418],[1325,0,1774,418],
- [0,418,475,887],[475,418,887,887],[887,418,1325,887],[1325,418,1774,887]]);
+ ART.heroes=frames(im,CrystalSolarPalettes.BOXES);
+ // Recolor once, before rig slicing. Stable per-frame identities keep the existing
+ // Motion29 and gold-trim caches bounded; source geometry and alpha are identical.
+ try{
+  const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;
+  const c=cv.getContext('2d',{willReadFrequently:true});c.drawImage(im,0,0);
+  const pixels=c.getImageData(0,0,cv.width,cv.height);
+  pixels.data.set(CrystalSolarPalettes.recolorAtlas(pixels.data,cv.width,cv.height));
+  c.putImageData(pixels,0,0);
+  ART.solar=ART.heroes.map(f=>f&&({...f,im:cv}));
+ }catch(error){console.warn('Solar palette atlas unavailable',error)}
  updateArt();
 });
 loadArt('enemies',im=>{

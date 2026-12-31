@@ -92,3 +92,9 @@ Current tests are functional checks, not all these measurements. Establish v0.35
 | Specific job redesigns, new mechanics and balance targets | Open | Require individual review/approval |
 | Set up seeded comparative benchmark suite | Proposed | Reduce regressions and support evidence-based tuning |
 
+
+### Private cosmetic development checkpoint
+- COS-001 implemented privately; COS-002A/B implemented and targeted/regression tested privately on that checkpoint. Desktop smoke passed; mobile and finished-asset positive browser flows pending.
+- Next: COS-003 pilot assets, COS-002C actual visual renderer integration, then per-item readiness approval. COS-005 milestone rewards and COS-006 theme work remain separate. No publication until owner authorization.
+
+- COS-003A / COS-002C: private founding palette slice implemented and targeted/regression tested; four ready, nine pending. Next: remaining collection assets/renderers and positive saved-slot browser/mobile QA before release. See COS-003A-QA.md.
