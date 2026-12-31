@@ -1,0 +1,895 @@
+From a47257592f4a1f6dc7c7444077089f8900e3dc9f Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 30 Dec 2026 03:03:47 -0500
+Subject: [PATCH] COS-001 private cosmetic foundations: shard ledger, migration
+ and purchases
+
+---
+ PLAYTEST.md                 |   5 +
+ VERSION                     |   2 +-
+ dist/cosmetics.js           | 111 +++++++++++++++++++++
+ dist/engine.js              |  20 ++--
+ dist/game.js                |   8 +-
+ dist/index.html             |   6 +-
+ dist/saves.js               |  52 +++++++++-
+ docs/BALANCE-README.md      |   5 +
+ docs/BALANCE.json           | 192 +++++++++++++++++++++++++++++++++---
+ docs/BALANCE.sqlite         | Bin 413696 -> 421888 bytes
+ docs/COS-001-QA.md          |  21 ++++
+ docs/DEVELOPMENT-ROADMAP.md |   5 +
+ docs/GAME-DESIGN-BIBLE.md   |   5 +
+ test-cosmetics.cjs          | 100 +++++++++++++++++++
+ tools/export-balance.cjs    |   8 +-
+ 15 files changed, 503 insertions(+), 37 deletions(-)
+ create mode 100644 dist/cosmetics.js
+ create mode 100644 docs/COS-001-QA.md
+ create mode 100644 test-cosmetics.cjs
+
+diff --git a/PLAYTEST.md b/PLAYTEST.md
+index 598cb2c..f3ab1f7 100644
+--- a/PLAYTEST.md
++++ b/PLAYTEST.md
+@@ -1,5 +1,10 @@
+ # Crystal Chronicles v0.40 • Founding Jobs
+ 
++## v0.46-dev Cosmetic Foundations — private COS-001 candidate (unpublished)
++
++Owner authorized COS-001 implementation only on published v0.45 Refined Horizons c0568f2ee032d6d2bb63c5dfb408ad6bc3169ad8. One shard per verified unique world restoration; versioned cosmetic ownership, price-paid spending, safe legacy migration, immediate durable purchase/equip transaction and free collection reward; separate balance reporting. Existing rewards, combat, gear, mastery, assets and global themes unchanged. Solar catalog pricing (39 shards) is provisional private test data, not a released shop. See [COS-001 QA](docs/COS-001-QA.md). No publication, shop interface or artwork authorized. Next COS-002 requires explicit approval. Published v0.45 remains authoritative.
++
++
+ ## v0.45 Refined Horizons — release authorization (DEC-037)
+ 
+ Owner authorized publication to the existing owner-only site. DEC-032–036 implement the desktop, mobile, Armory and title/visual updates. Gameplay balance, engine and save schema unchanged from v0.40; regenerate balance from this source. The following private candidate sections preserve their historical status. Remaining QA gates are not closed by release authorization; Development HQ records verified deployment.
+diff --git a/VERSION b/VERSION
+index 4911aab..6542350 100644
+--- a/VERSION
++++ b/VERSION
+@@ -1 +1 @@
+-0.45
++0.46-dev
+diff --git a/dist/cosmetics.js b/dist/cosmetics.js
+new file mode 100644
+index 0000000..5686ca4
+--- /dev/null
++++ b/dist/cosmetics.js
+@@ -0,0 +1,111 @@
++/* COS-001: cosmetic-only campaign ledger. No rendering or combat dependencies. */
++(function(root){
++'use strict';
++const VERSION=1, SHARDS_PER_WORLD=1;
++const make=(id,name,slot,price,job=null)=>Object.freeze({id,name,slot,price,job,collection:'solar-ascension',status:'private-pilot'});
++// Working prices only. The private pilot has no shop or visual assets.
++const CATALOG=Object.freeze([
++ make('solar-vanguard','Sunforged Vanguard','palette',1,'sword'),
++ make('solar-arcanist','Solar Arcanist','palette',1,'mage'),
++ make('solar-wayfarer','Dawnstrider Wayfarer','palette',1,'ranger'),
++ make('solar-luminary','Radiant Luminary','palette',1,'healer'),
++ make('solar-crown','Crown of Dawn','frame',2),
++ make('solar-standard','Standard of the Sun','banner',2),
++ make('solar-halo','Solar Halo','aura',5),
++ make('solar-embers','Embers of Dawn','aura',5),
++ make('solar-dawnbringer','Dawnbringer Vanguard','weapon',3,'sword'),
++ make('solar-sunshard','Sunshard','crystal',3),
++ make('solar-regalia','Solar Regalia Vanguard','skin',5,'sword'),
++ make('solar-sanctuary','Golden Sanctuary','theme',10),
++ Object.freeze({...make('solar-phoenix','Phoenix of the First Dawn','pet',0),status:'collection-reward'})
++]);
++const byId=new Map(CATALOG.map(x=>[x.id,x]));
++const COLLECTIONS=Object.freeze([Object.freeze({id:'solar-ascension',requires:Object.freeze(CATALOG.filter(x=>x.price>0).map(x=>x.id)),reward:'solar-phoenix'})]);
++const own=(o,k)=>Object.hasOwn(o,k);
++const dict=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
++const safe=n=>Number.isSafeInteger(n)&&n>=0;
++const idOK=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9-]{0,79}$/.test(x)&&!['constructor','prototype'].includes(x);
++const worldOK=(w,size)=>Number.isSafeInteger(w)&&w>=0&&w<=Math.floor((Number.MAX_SAFE_INTEGER-size+1)/size);
++const worldKey=(k,size)=>/^(0|[1-9]\d*)$/.test(k)&&worldOK(Number(k),size)&&String(Number(k))===k;
++const empty=()=>({version:VERSION,credited:{},purchases:{},grants:{},equipped:{},migrationWarnings:0});
++const heroSlots=new Set(['frame','aura','crystal','pet']),jobSlots=new Set(['palette','skin','weapon']),campaignSlots=new Set(['theme','banner']);
++const keyOK=k=>/^(campaign:[a-z0-9-]+|hero:[a-z0-9-]+:[a-z0-9-]+|job:[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+)$/.test(k)&&k.length<=160;
++function complete(s,w,size){
++ if(!worldOK(w,size)||!dict(s.clears))return false;
++ const first=w*size;
++ for(let i=0;i<size;i++){const n=s.clears[first+i];if(!own(s.clears,first+i)||!Number.isFinite(n)||n<=0)return false}
++ return true;
++}
++function migrate(s,size){
++ if(s.cosmetics!==undefined)return s.cosmetics;
++ const c=empty(),history=s.restoredWorlds;
++ if(!dict(history))c.migrationWarnings=1;
++ else for(const [k,v] of Object.entries(history)){
++  if(v===true&&worldKey(k,size)&&complete(s,Number(k),size))c.credited[k]=true;
++  else c.migrationWarnings++;
++ }
++ s.cosmetics=c;return c;
++}
++function credit(s,w,size){
++ const c=migrate(s,size),k=String(w);
++ if(c.version!==VERSION||!worldOK(w,size)||own(c.credited,k)||s.restoredWorlds?.[k]!==true||!complete(s,w,size))return false;
++ c.credited[k]=true;return true;
++}
++function totals(c){
++ const earned=Object.keys(c.credited).length*SHARDS_PER_WORLD;
++ const spent=Object.values(c.purchases).reduce((sum,n)=>sum+n,0);
++ return {earned,spent,available:earned-spent};
++}
++function stats(s){
++ const c=s.cosmetics??empty(),t=totals(c);
++ return {...t,lifetime:Object.keys(c.credited).length,owned:Object.keys(c.purchases).length+Object.keys(c.grants).length,migrationWarnings:c.migrationWarnings};
++}
++const owned=(c,id)=>idOK(id)&&(own(c.purchases,id)||own(c.grants,id));
++function valid(s,size){
++ const c=s.cosmetics;if(c===undefined)return true; // v0.45/older
++ if(!dict(c)||c.version!==VERSION||!safe(c.migrationWarnings)||!['credited','purchases','grants','equipped'].every(k=>dict(c[k])))return false;
++ if(!Object.entries(c.credited).every(([k,v])=>v===true&&worldKey(k,size)&&dict(s.restoredWorlds)&&own(s.restoredWorlds,k)&&s.restoredWorlds[k]===true&&complete(s,Number(k),size)))return false;
++ if(!Object.entries(c.purchases).every(([k,v])=>idOK(k)&&safe(v)&&v>0&&!own(c.grants,k)&&byId.get(k)?.status!=='collection-reward'))return false;
++ if(!Object.entries(c.grants).every(([k,v])=>idOK(k)&&v===true&&(!byId.has(k)||byId.get(k).status==='collection-reward')))return false;
++ if(!Object.entries(c.equipped).every(([k,v])=>keyOK(k)&&owned(c,v)))return false;
++ for(const set of COLLECTIONS)if(own(c.grants,set.reward)&&!set.requires.every(id=>own(c.purchases,id)))return false;
++ const t=totals(c);return safe(t.earned)&&safe(t.spent)&&safe(t.available);
++}
++function purchasePlan(s,id,size){
++ if(!valid(s,size)||!s.cosmetics)return {ok:false,reason:'invalid-ledger'};
++ const c=s.cosmetics,item=byId.get(id);
++ if(!item||item.status!=='private-pilot'||!item.price)return {ok:false,reason:'unavailable'};
++ if(owned(c,id))return {ok:false,reason:'owned'};
++ if(totals(c).available<item.price)return {ok:false,reason:'insufficient-shards'};
++ const next={...c,purchases:{...c.purchases,[id]:item.price},grants:{...c.grants}},granted=[];
++ for(const set of COLLECTIONS)if(!owned(next,set.reward)&&set.requires.every(k=>own(next.purchases,k))){next.grants[set.reward]=true;granted.push(set.reward)}
++ return {ok:true,cosmetics:next,price:item.price,granted};
++}
++function equipKey(s,target,slot,jobOpen){
++ if(!target||!idOK(slot))return null;
++ if(campaignSlots.has(slot))return target.hero==null&&target.job==null?'campaign:'+slot:null;
++ const h=s.heroes.find(h=>h.id===target.hero);if(!h)return null;
++ if(heroSlots.has(slot))return target.job==null?'hero:'+h.id+':'+slot:null;
++ if(jobSlots.has(slot)&&jobOpen(target.job))return 'job:'+h.id+':'+target.job+':'+slot;
++ return null;
++}
++function equipmentPlan(s,target,slot,id,size,jobOpen){
++ if(!valid(s,size)||!s.cosmetics)return {ok:false,reason:'invalid-ledger'};
++ const key=equipKey(s,target,slot,jobOpen);
++ if(!key)return {ok:false,reason:'incompatible'};
++ const c=s.cosmetics,next={...c,equipped:{...c.equipped}};
++ if(id===null){delete next.equipped[key];return {ok:true,cosmetics:next}}
++ const item=byId.get(id);
++ if(!item||!owned(c,id)||item.slot!==slot||(item.job!==null&&item.job!==target.job))return {ok:false,reason:'incompatible'};
++ next.equipped[key]=id;return {ok:true,cosmetics:next};
++}
++// Known, owned, compatible selections only. Unknown IDs stay in the save, but resolve to base art.
++function equipped(s,target,slot,jobOpen){
++ const key=equipKey(s,target,slot,jobOpen),c=s.cosmetics;
++ if(!key||!c)return null;
++ const id=c.equipped[key],item=byId.get(id);
++ return item&&owned(c,id)&&item.slot===slot&&(item.job===null||item.job===target.job)?item:null;
++}
++const api={VERSION,SHARDS_PER_WORLD,CATALOG,COLLECTIONS,empty,migrate,credit,stats,valid,purchasePlan,equipmentPlan,equipped,worldOK};
++if(typeof module!=='undefined')module.exports=api;else root.CrystalCosmetics=api;
++})(globalThis);
+diff --git a/dist/engine.js b/dist/engine.js
+index 9e51621..9591371 100644
+--- a/dist/engine.js
++++ b/dist/engine.js
+@@ -6,6 +6,7 @@ const TradeSim=typeof module!=='undefined'?require('./trades.js'):root.Trades;
+ const DominionSim=typeof module!=='undefined'?require('./dominion.js'):root.Dominion;
+ const Atlas=typeof module!=='undefined'?require('./atlas.js'):root.CrystalAtlas;
+ const JobKits=typeof module!=='undefined'?require('./jobs.js'):root.CrystalJobs;
++const Cosmetics=typeof module!=='undefined'?require('./cosmetics.js'):root.CrystalCosmetics;
+ const HEROES=[
+  {id:'sword',name:'Kael',job:'Vanguard',hp:110,atk:15,def:7,color:'#d9a366',ability:'Guard Break',skills:[['Might','+3 attack per rank','atk',3],['Iron Resolve','+12 maximum HP','hp',12],['Bulwark','+2 defense','def',2]]},
+  {id:'mage',name:'Lyra',job:'Arcanist',hp:70,atk:22,def:2,color:'#b99cea',ability:'Starfire',skills:[['Astral Force','+4 attack per rank','atk',4],['Ward','+10 maximum HP','hp',10],['Arcane Aegis','+2 defense','def',2]]},
+@@ -798,7 +799,7 @@ function emptyGear(){return Object.fromEntries(EQUIPMENT_SLOTS.map(slot=>[slot.i
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ function validRoster(roster){return Array.isArray(roster)&&roster.length===4&&roster.every(r=>r&&typeof r.name==='string'&&r.name.trim().length>=1&&r.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(r.name)&&HEROES.some(c=>c.id===r.classId)&&(r.abilityId===undefined||r.abilityId===''||ABILITIES[r.classId].some(a=>a.id===r.abilityId)))}
+ function makeHeroes(roster){const chosen=roster===undefined?HEROES.map(c=>({name:c.name,classId:c.id})):roster;if(!validRoster(chosen))throw new Error('Invalid party');return chosen.map((r,i)=>{const c=HEROES.find(d=>d.id===r.classId);return {id:HEROES[i].id,classId:c.id,name:r.name.trim(),level:1,xp:0,points:r.abilityId?0:1,skills:[0,0,0],abilityRanks:Object.fromEntries(ABILITIES[c.id].map(a=>[a.id,a.id===r.abilityId?1:0])),hp:c.hp,mp:MANA[c.id],gear:emptyGear(),abilityAuto:abilityMap({classId:c.id},true),abilityUses:abilityMap({classId:c.id},0)}})}
+-function initial(roster){let s={version:1,vanguardVersion:1,arcanistVersion:1,wayfarerVersion:1,healerVersion:1,guideVersion:1,guideGold:0,armoryVersion:1,rankCurve:2,jobKitVersion:1,formation:"Balanced",jobCrystals:{},timeVersion:1,roamVersion:1,worldVersion:3,cosmosVersion:1,restoredWorlds:{},farmWorld:0,progressionVersion:2,economyVersion:1,liberated:{},autoSellRarities:[...AUTO_SELL_DEFAULT],trainingGold:0,storageMissed:0,stall:null,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);startTravel(s,null);s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;DominionSim.init(s);return s}
++function initial(roster){let s={version:1,vanguardVersion:1,arcanistVersion:1,wayfarerVersion:1,healerVersion:1,guideVersion:1,guideGold:0,armoryVersion:1,rankCurve:2,jobKitVersion:1,formation:"Balanced",jobCrystals:{},timeVersion:1,roamVersion:1,worldVersion:3,cosmosVersion:1,restoredWorlds:{},cosmetics:Cosmetics.empty(),farmWorld:0,progressionVersion:2,economyVersion:1,liberated:{},autoSellRarities:[...AUTO_SELL_DEFAULT],trainingGold:0,storageMissed:0,stall:null,expeditionBaseXP:0,gold:0,crystals:0,routeVersion:1,farmBiome:null,expeditionMode:"progression",expeditionLevel:1,zone:0,unlocked:0,round:0,stage:0,clears:{},kills:{},claimed:{},heroes:makeHeroes(roster),bless:{might:0,life:0,wealth:0,wisdom:0},bag:[],running:true,speed:1,autoEquip:true,autoSell:true,autoSellCount:0,autoSellGold:0,totalKills:0,totalGold:0,totalXP:0,totalClears:0,lootCount:0,seconds:0,nextId:1,recovery:0,enemy:null,savedAt:Date.now(),log:[{text:'Your adventure begins in Mosslight Hollow.',type:'good'}]}; newExpedition(s);spawn(s);startTravel(s,null);s.autoRoute=true;s.trips=0;s.retreats=0;s.failed=false;DominionSim.init(s);return s}
+ function def(h){const d=HEROES.find(x=>x.id===(h.classId||h.id)),j=jobOf(h);return {...d,name:h.name||d.name,job:j.name,color:j.color,skills:JOB_PASSIVES[j.id]}}
+ const RARITIES=[
+  {id:'common',name:'Common',min:0,max:0},{id:'uncommon',name:'Uncommon',min:1,max:2},{id:'rare',name:'Rare',min:3,max:4},{id:'epic',name:'Epic',min:5,max:5},{id:'legendary',name:'Legendary',min:6,max:6}
+@@ -1037,8 +1038,8 @@ function recordFight(s,lost){
+ 
+ function liberatedCount(s,w=0){return BIOMES.filter((_,i)=>biomeCompleted(s,i,w)).length}
+ function worldShardReward(w){return {gold:Math.round(25000*(w+1)*economyGrowth((w+1)*WORLD_LEVELS)),crystals:100+40*w}}
+-function restoreWorld(s,w){if(!worldCompleted(s,w)||s.restoredWorlds?.[w])return false;s.restoredWorlds||={};s.restoredWorlds[w]=true;
+- const r=worldShardReward(w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ WORLD RESTORED! '+worldName(w)+' rejoins the Crystal. +'+r.gold+' gold · +'+r.crystals+' crystals · +10% permanent battle gold.','rare');return true}
++function restoreWorld(s,w){if(!Cosmetics.worldOK(w,WORLD_SIZE)||!worldCompleted(s,w)||s.restoredWorlds?.[w])return false;s.restoredWorlds||={};Cosmetics.migrate(s,WORLD_SIZE);s.restoredWorlds[w]=true;const awarded=Cosmetics.credit(s,w,WORLD_SIZE);
++ const r=worldShardReward(w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ WORLD RESTORED! '+worldName(w)+' rejoins the Crystal. +'+r.gold+' gold · +'+r.crystals+' crystals · +10% permanent battle gold.'+(awarded?' · +1 World-Shard':''),'rare');return true}
+ function liberate(s,biome,w=0){const key=w*BIOMES.length+biome;if(!biomeCompleted(s,biome,w)||s.liberated?.[key])return false;s.liberated||={};s.liberated[key]=true;grantJob(s,biome);const r=liberationReward(biome,w);s.gold+=r.gold;s.totalGold+=r.gold;s.crystals+=r.crystals;log(s,'✦ '+biomeName(biome,w)+' LIBERATED in '+worldName(w)+' · +'+r.gold+' gold · +'+r.crystals+' crystals.','rare');restoreWorld(s,w);return true}
+ const goldBoost=s=>1+(s.guideGold||0)*.01+.04*TradeSim.rank(s,0)+s.bless.wealth*.12+Object.keys(s.liberated||{}).length*.03+worldsRestored(s)*.10;
+ const RETREAT_ROUNDS=130,RALLY_EXTENSION=40;
+@@ -1145,7 +1146,7 @@ function migrate(s){DominionSim.init(s);
+  if(!Array.isArray(s.autoSellRarities))s.autoSellRarities=[...AUTO_SELL_DEFAULT];
+  if(!s.liberated)s.liberated={};
+  if(s.cosmosVersion!==1){s.cosmosVersion=1;s.farmWorld=0;s.restoredWorlds={};if(worldCompleted(s,0)){s.restoredWorlds[0]=true;s.unlocked=Math.max(s.unlocked,WORLD_SIZE)}}
+- if(!s.restoredWorlds)s.restoredWorlds={};if(!Number.isSafeInteger(s.farmWorld)||s.farmWorld<0)s.farmWorld=0;if(!Number.isFinite(s.trainingGold))s.trainingGold=0;if(!Number.isFinite(s.storageMissed))s.storageMissed=0;
++ if(!s.restoredWorlds)s.restoredWorlds={};Cosmetics.migrate(s,WORLD_SIZE);if(!Number.isSafeInteger(s.farmWorld)||s.farmWorld<0)s.farmWorld=0;if(!Number.isFinite(s.trainingGold))s.trainingGold=0;if(!Number.isFinite(s.storageMissed))s.storageMissed=0;
+  if(s.roamVersion!==1){
+   s.roamVersion=1;
+   if(s.phase==='travel'){const fraction=s.phaseTotal?clamp(1-s.phaseLeft/s.phaseTotal,0,1):0;startTravel(s,null);s.phaseLeft=Math.max(1,Math.ceil(s.phaseTotal*(1-fraction)))}
+@@ -1899,7 +1900,7 @@ function exchange(s,heroId,otherId,slot,expected){
+  return true
+ }
+ function sell(s,id,allowT0=false){const g=inventory(s).find(x=>x.id===id);if(!g||t0Count(g)&&!allowT0)return false;const src=storage(s,g);src.splice(src.indexOf(g),1);const v=value(g);s.gold+=v;s.totalGold+=v;return true}
+-function simulate(s,seconds,rand=Math.random){migrate(s);const before={kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
++function simulate(s,seconds,rand=Math.random){migrate(s);const before={shards:Cosmetics.stats(s).earned,kills:s.totalKills,gold:s.totalGold,xp:s.totalXP,loot:s.lootCount,clears:s.totalClears,crystals:s.crystals,sold:s.autoSellCount||0,saleGold:s.autoSellGold||0};const n=Math.max(0,Math.min(28800,Math.floor(seconds)));for(let i=0;i<n;i++)tick(s,rand);return {seconds:n,worldShards:Cosmetics.stats(s).earned-before.shards,kills:s.totalKills-before.kills,gold:s.totalGold-before.gold,xp:s.totalXP-before.xp,loot:s.lootCount-before.loot,clears:s.totalClears-before.clears,crystals:s.crystals-before.crystals,sold:(s.autoSellCount||0)-before.sold,saleGold:(s.autoSellGold||0)-before.saleGold}}
+ function validVanguardCombat(s){return !s.combat?.party||Array.isArray(s.combat.party)&&s.combat.party.every(a=>{
+  const v=a.vanguard,b=a.battleRally;
+  return (!v||Number.isInteger(v.resolve)&&v.resolve>=0&&v.resolve<=100&&Number.isInteger(v.gained)&&v.gained>=0&&v.gained<=20&&[v.gainRound,v.capReady,v.empoweredUntil,v.lastRampartReady,v.interceptedRound,v.counterRound,v.counterCount].every(Number.isSafeInteger)&&v.counterCount>=0&&v.counterCount<=2&&v.taunts&&typeof v.taunts==='object'&&Object.values(v.taunts).every(Number.isSafeInteger)&&typeof v.opened==='boolean')&&(!b||Number.isFinite(b.base)&&b.base>=0&&b.base<=.28+1e-9&&Number.isFinite(b.exposed)&&b.exposed>=0&&b.exposed<=.06+1e-9&&Number.isSafeInteger(b.until));
+@@ -1907,7 +1908,12 @@ function validVanguardCombat(s){return !s.combat?.party||Array.isArray(s.combat.
+ function validArcCombat(s){const integer=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi,stamp=n=>integer(n,-99,Number.MAX_SAFE_INTEGER),ids=new Set(HEROES.map(h=>h.id));return (s.arcanistVersion===undefined||s.arcanistVersion===1)&&(!s.combat||Array.isArray(s.combat.party)&&Array.isArray(s.combat.enemies)&&s.combat.party.every(a=>{if(!a)return false;const v=a.arcanist;return (a.arcBorrowReady===undefined||stamp(a.arcBorrowReady))&&(!v||integer(v.resonance,0,100)&&integer(v.gained,0,30)&&[v.gainRound,v.capReady,v.lastRound,v.discountUntil,v.overflowUntil].every(stamp)&&integer(v.discount,0,3)&&integer(v.overflow,0,6)&&integer(v.wait,0,2)&&v.threads&&typeof v.threads==='object'&&!Array.isArray(v.threads)&&Object.entries(v.threads).every(([k,n])=>['frostbind','starfire'].includes(k)&&stamp(n))&&(v.lastArt===null||['starfire','frostbind','rift_bolt'].includes(v.lastArt))&&Array.isArray(v.priorThreads)&&v.priorThreads.length<=2&&v.priorThreads.every(k=>['starfire','frostbind'].includes(k)))} )&&s.combat.enemies.every(e=>{if(!e)return false;const m=e.temporalPending,q=e.temporalMitigation,o=e.temporalOpening;return (!m||ids.has(m.source)&&stamp(m.until)&&typeof m.primary==='boolean'&&typeof m.cap==='boolean'&&[m.dilation,m.opening,m.distortion,m.borrow,m.refund].every(n=>integer(n,0,3)))&&(!q||stamp(q.until)&&integer(q.charges,0,2)&&q.base>=0&&q.base<=.151&&[0,.10].includes(q.first))&&(!o||ids.has(o.source)&&stamp(o.until)&&o.bonus>=0&&o.bonus<=.181)&&(e.temporalOwner===undefined||ids.has(e.temporalOwner))&&(e.temporalResist===undefined||stamp(e.temporalResist))}));}
+ function validWfCombat(s){const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi,stamp=n=>int(n,-1,Number.MAX_SAFE_INTEGER),ids=new Set(HEROES.map(h=>h.id));return (s.wayfarerVersion===undefined||s.wayfarerVersion===1)&&(!s.combat||Array.isArray(s.combat.party)&&Array.isArray(s.combat.enemies)&&s.combat.party.every(a=>{const v=a?.wayfarer;return !!a&&(!v||int(v.focus,0,100)&&int(v.gained,0,25)&&[v.gainRound,v.capReady,v.coordinatedRound,v.exploitRound].every(stamp)&&(v.previous===null||typeof v.previous==='string'))})&&s.combat.enemies.every(e=>{const q=e?.scout;return !!e&&(e.scoutReady===undefined||stamp(e.scoutReady))&&(!q||ids.has(q.source)&&stamp(q.until)&&Number.isFinite(q.bonus)&&q.bonus>=.08-1e-9&&q.bonus<=.20+1e-9&&int(q.refund,0,3))}));}
+ function validLuCombat(s){const i=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max,stamp=x=>i(x,-1,Number.MAX_SAFE_INTEGER),ids=new Set(HEROES.map(h=>h.id));return (s.healerVersion===undefined||s.healerVersion===1)&&(!s.combat||Array.isArray(s.combat.party)&&s.combat.party.every(a=>{if(!a)return false;const v=a.luminary,q=a.divineBarrier;return (a.luThreatRound===undefined||stamp(a.luThreatRound))&&(!v||i(v.radiance,0,100)&&i(v.gained,0,25)&&[v.gainRound,v.capReady,v.miracleReady].every(stamp))&&(!q||ids.has(q.source)&&stamp(q.until)&&i(q.capacity,1,Number.MAX_SAFE_INTEGER)&&i(q.healing,0,Number.MAX_SAFE_INTEGER))}))}
+-function valid(s){return !!(s&&validLuCombat(s)&&validWfCombat(s)&&validArcCombat(s)&&(s.vanguardVersion===undefined||s.vanguardVersion===1)&&validVanguardCombat(s)&&Smith.valid(s.forge)&&Array.isArray(s.heroes)&&s.heroes.every(h=>h&&validPaths(h))&&DominionSim.valid(s.dominion)&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&(!s.vault||Array.isArray(s.vault)&&s.vault.every(g=>g&&SETS[g.setId]))&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
+-const API={LUMINARY,LU_RULES,luBranch,WAYFARER,WF_RULES,wfBranch,ARCANIST,ARC_RULES,arcBranch,arcThreads,VANGUARD,VG_RULES,VG_GATES,VG_MAX,VG_COST,vgBranch,specializationNodes,investSpecialization,resetSpecialization,bossPatterns,pattern,fieldGuide,huntTrack,discoveryValue,discoverySteps,rankCost,jobProgress,knightUnlocked,MAX_JOB_WINS,MAX_JOB_RANK,mastered,masteryBonus,reward,instinct,raiseInstinct,pathNodes,investPath,inventory,full,t0Count,fieldGear,exchange,SETS,setCount,setHit,awardSet,biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
++function valid(s){return !!(s&&Cosmetics.valid(s,WORLD_SIZE)&&validLuCombat(s)&&validWfCombat(s)&&validArcCombat(s)&&(s.vanguardVersion===undefined||s.vanguardVersion===1)&&validVanguardCombat(s)&&Smith.valid(s.forge)&&Array.isArray(s.heroes)&&s.heroes.every(h=>h&&validPaths(h))&&DominionSim.valid(s.dominion)&&s.version===1&&Number.isInteger(s.zone)&&s.zone>=0&&s.zone<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&Number.isInteger(s.unlocked)&&s.unlocked>=s.zone&&s.unlocked<(s.cosmosVersion===1?Number.MAX_SAFE_INTEGER:s.worldVersion===3?DUNGEONS.length:s.worldVersion===2?V11_DUNGEONS.length:V09_DUNGEONS.length)&&s.heroes?.length===4&&s.heroes.every((h,i)=>h.id===HEROES[i].id&&(!h.classId||HEROES.some(c=>c.id===h.classId))&&(!h.name||(typeof h.name==='string'&&h.name.trim().length<=24&&!/[<>&\x00-\x1f]/.test(h.name)))&&Number.isFinite(h.hp)&&Number.isFinite(h.level)&&Array.isArray(h.skills)&&h.gear)&&s.enemy&&Number.isFinite(s.enemy.hp)&&Number.isFinite(s.gold)&&(Number.isFinite(s.crystals)||Number.isFinite(s.ember))&&s.bless&&Array.isArray(s.bag)&&(!s.vault||Array.isArray(s.vault)&&s.vault.every(g=>g&&SETS[g.setId]))&&s.clears&&s.kills&&s.claimed&&Array.isArray(s.log)&&[1,2,4].includes(s.speed)&&Number.isFinite(s.savedAt)&&(!s.layout||(layoutValid(s.layout)&&Number.isInteger(s.floor)&&s.floor>=0&&s.floor<s.layout.floors.length&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<s.layout.floors[s.floor].order.length&&Number.isFinite(s.roomsDone)&&Number.isFinite(s.floorsDone))))}
++const cosmeticStats=s=>Cosmetics.stats(s);
++const cosmeticPurchase=(s,id)=>Cosmetics.purchasePlan(s,id,WORLD_SIZE);
++const cosmeticJobOpen=(s,id)=>{const j=JOBS.find(j=>j.id===id);return !!j&&jobOpen(s,j)};
++const cosmeticEquip=(s,target,slot,id)=>Cosmetics.equipmentPlan(s,target,slot,id,WORLD_SIZE,j=>cosmeticJobOpen(s,j));
++const cosmeticEquipped=(s,target,slot)=>Cosmetics.equipped(s,target,slot,j=>cosmeticJobOpen(s,j));
++const API={cosmeticStats,cosmeticPurchase,cosmeticEquip,cosmeticEquipped,COSMETIC_CATALOG:Cosmetics.CATALOG,COSMETIC_COLLECTIONS:Cosmetics.COLLECTIONS,SHARDS_PER_WORLD:Cosmetics.SHARDS_PER_WORLD,LUMINARY,LU_RULES,luBranch,WAYFARER,WF_RULES,wfBranch,ARCANIST,ARC_RULES,arcBranch,arcThreads,VANGUARD,VG_RULES,VG_GATES,VG_MAX,VG_COST,vgBranch,specializationNodes,investSpecialization,resetSpecialization,bossPatterns,pattern,fieldGuide,huntTrack,discoveryValue,discoverySteps,rankCost,jobProgress,knightUnlocked,MAX_JOB_WINS,MAX_JOB_RANK,mastered,masteryBonus,reward,instinct,raiseInstinct,pathNodes,investPath,inventory,full,t0Count,fieldGear,exchange,SETS,setCount,setHit,awardSet,biomeName,branchRank,talentRefund,jobRank,requiredRank,mpCost,knownArts,JOBS,jobOf,jobOpen,changeJob,TARGETS,FORMATIONS,ROLES,ROLE_INFO,priority,regionPoints,mapLocation,planJourney,travelPosition,revealedRoomIds,WORLD_SIZE,WORLD_LEVELS,worldName,worldIndex,worldDungeons,worldClearCount,worldCompleted,worldsRestored,worldShardReward,restoreWorld,frontierWorld,dungeonAt,trainingCap,statGrowth,SHARDS,RARITIES,AFFIXES,TRAININGS,trainingRank,trainingValue,autoSellRarity,setAutoSellRarity,setGearKept,lootRarity,liberationReward,liberatedCount,liberate,retreatLimit,retreat,resumeProgression,danger,LEGACY_ZONE_MAP,V11_ZONE_MAP,V11_DUNGEONS,BIOME_COUNTS,SECTOR_NAMES,MP_COST,maxMP,restoreMP,expeditionBudget,partyLevel,biomeZones,biomeCompleted,farmBudget,currentBudget,CASTLE_TIERS,castleStage,rallyParty,selectBiome,abilityUnlocked,abilityRoundCooldown,skillBranches,abilityCost,canBuyAbility,buyAbility,canBuyPassive,healthPacing,rewardPacing,AI,HEROES,ABILITIES,activeAbilities,abilityEnabled,setAbilityAuto,abilityCooldown,validRoster,EQUIPMENT_SLOTS,BAG_CAPACITY,generateGear,chooseGearSlot,autoEquipEnabled,setHeroAutoEquip,setPartyAutoEquip,autoSellEnabled,setAutoSell,receiveGear,unequip,gearComparison,DUNGEONS,BLESSINGS,SAVE_KEY,WORLD_POINTS,TOWN,PHASES,WORLD_REGIONS,BIOMES,generateLayout,layoutValid,roomPath,floorPlan,currentRoom,totalRooms,migrate,setAutoRoute,initial,def,stats,xpNeed,tick,buySkill,buyBless,blessingCost,equip,sell,train,trainCost,simulate,valid,gearScore,value,log};
+ if(typeof module!=='undefined')module.exports=API;else root.EmberEngine=API;
+ })(globalThis);
+diff --git a/dist/game.js b/dist/game.js
+index 5f8809e..4e808a8 100644
+--- a/dist/game.js
++++ b/dist/game.js
+@@ -29,7 +29,7 @@ function offlineReport(r,b,a,elapsed){
+  $('offlineText').innerHTML=group('Expedition',row('Enemies defeated',fmt(r.kills))+row('Dungeons cleared',fmt(r.clears))+row('Party XP','+'+fmt(r.xp))+
+   (state.stall?row('Frontier stalled','Recovery farming'):'') )+
+   group('Rewards',row('Gold earned','+'+fmt(r.gold))+row('Items found',fmt(r.loot))+
+-  (r.sold?row('Items auto-sold',fmt(r.sold))+row('Sale gold included',fmt(r.saleGold)):'')+amounts([['Crystals',r.crystals]]))+
++  (r.sold?row('Items auto-sold',fmt(r.sold))+row('Sale gold included',fmt(r.saleGold)):'')+amounts([['Crystals',r.crystals],['World-Shards',r.worldShards]]))+
+   group('Codex',amounts([['Species discovered',a.discovered-b.discovered],['Biomes catalogued',a.guideGold-b.guideGold]]))+group('Company',growth+unlocks)+group('Dominion',amounts([['Profession XP',a.xp-b.xp],['Specialty materials',a.goods-b.goods],['Insight',a.insight-b.insight],['Ink',a.ink-b.ink],...a.stock.map((v,i)=>[Dominion.resources[i],v-b.stock[i]])]))
+  const dialog=$('offlineDialog')
+  if(!dialog.open)dialog.showModal()
+@@ -80,7 +80,7 @@ function launchGame(data,slot,continuing){
+ 
+  state=E.migrate(data);for(const k of Object.keys(screenScroll))delete screenScroll[k];activeTab='adventure';resetArmory();activeSlot=slot;lastTick=Date.now();hiddenAt=0;lastSave=lastTick;animAt=0;lastResult=null;followParty=true;floorView=false;selectedHero=null;heroPanel='gear';gearFilter='all';gearPage=0;setFilter='';partySignature='';const loc=E.travelPosition(state);mapWorld=loc.world;mapRegion=loc.region;mapSelected=state.zone;overviewOpen=false;codexBiome=mapRegion;
+  document.body.classList.remove('at-title');$('gameSubtitle').textContent=slot===null?'FOUNDING JOBS · UNSAVED TRIAL':'THE SHATTERED DAWN · SAVE '+slot;
+- const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true)
++ const skipOffline=state.skipLegacyOffline;delete state.skipLegacyOffline;customizeId=null;previewId=null;if(continuing&&!skipOffline)backendElapsed(Date.now()-state.savedAt);save();showTab('adventure',true);if(E.cosmeticStats(state).migrationWarnings)notify('Some past restoration records could not be verified for World-Shard credit. Your existing progress is unchanged.')
+ }
+ function chooseSave(slot){
+  const entry=S.inspect(storage,slot);
+@@ -327,7 +327,7 @@ function renderCamp(){if(!renderRealm())return;
+  const tier=E.castleStage(state);$('castleTier').textContent='CASTLE TIER '+(tier.index+1);$('castleName').textContent=tier.name;$('castleRanks').textContent=tier.ranks+' upgrades';$('castleNext').textContent=tier.next?'Next: '+tier.next.name:'Citadel fully built';$('castleTotal').textContent=tier.next?(tier.next.min-tier.ranks)+' upgrades to next tier':'Complete';$('castleMeter').style.width=tier.next?pct(tier.ranks-tier.min,tier.next.min-tier.min):'100%';drawCastle();
+  const markup=E.BLESSINGS.map(b=>{let r=state.bless[b.id],cost=E.blessingCost(state,b.id);return '<article class="panel card facility-card"><div class="card-heading"><div class="item-icon facility-icon '+b.id+'">'+b.icon+'</div><div><h3>'+FACILITIES[b.id]+'</h3><span class="tag">'+b.name+' · RANK '+r+'</span></div></div><div class="desc">'+b.desc+'</div>'+meter(r,b.max)+'<button class="primary" data-bless="'+b.id+'" '+(r>=b.max||state.crystals<cost?'disabled':'')+'>'+(r>=b.max?'Max rank':'Upgrade · '+cost+' crystals')+'</button></article>'}).join('');
+  if($('campList').dataset.markup!==markup){$('campList').innerHTML=markup;$('campList').dataset.markup=markup}
+- $('stats').innerHTML=[['Monsters defeated',state.totalKills],['Dungeons cleared',state.totalClears],['Expeditions departed',state.trips],['Gold earned',state.totalGold],['Gold invested in training',state.trainingGold||0],['World-shards restored',E.worldsRestored(state)],['Worlds discovered',E.frontierWorld(state)+1],['Biomes liberated',Object.keys(state.liberated||{}).length],['Safe retreats',state.retreats],['Items recovered',state.lootCount],['Items sold automatically',state.autoSellCount],['Gold from automatic sales',state.autoSellGold],['Experience earned per hero',state.totalXP],['Simulated adventure time',Math.floor(state.seconds/60)+'m '+state.seconds%60+'s']].map(([a,b])=>'<div class="stat-row"><span>'+a+'</span><strong>'+ (typeof b==='number'?fmt(b):b)+'</strong></div>').join('')}
++ $('stats').innerHTML=[['Monsters defeated',state.totalKills],['Dungeons cleared',state.totalClears],['Expeditions departed',state.trips],['Gold earned',state.totalGold],['Gold invested in training',state.trainingGold||0],['Worlds restored',E.worldsRestored(state)],['World-Shards earned',E.cosmeticStats(state).earned],['World-Shards spent',E.cosmeticStats(state).spent],['World-Shards available',E.cosmeticStats(state).available],['Worlds discovered',E.frontierWorld(state)+1],['Biomes liberated',Object.keys(state.liberated||{}).length],['Safe retreats',state.retreats],['Items recovered',state.lootCount],['Items sold automatically',state.autoSellCount],['Gold from automatic sales',state.autoSellGold],['Experience earned per hero',state.totalXP],['Simulated adventure time',Math.floor(state.seconds/60)+'m '+state.seconds%60+'s']].map(([a,b])=>'<div class="stat-row"><span>'+a+'</span><strong>'+ (typeof b==='number'?fmt(b):b)+'</strong></div>').join('')}
+ function completionBar(label,current,total){const percent=Math.floor(ratio(current,total));return '<div class="codex-completion-row"><div><strong>'+esc(label)+'</strong><span>'+percent+'%</span></div><div role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100">'+meter(current,total)+'</div></div>'}
+ $('setHunter').onchange=()=>{state.setHunter=$('setHunter').value;refresh('Boss loot preference updated.')};
+ function renderCodex(){
+@@ -518,7 +518,7 @@ $('closeSettings').onclick=()=>$('settingsDialog').close();
+ $('offlineClose').onclick=()=>$('offlineDialog').close();
+ $('exportBtn').onclick=()=>{if(activeSlot===null)return;save();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='crystal-chronicles-slot-'+activeSlot+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('Save exported.')};
+ $('importBtn').onclick=()=>$('importFile').click();
+-$('importFile').onchange=async()=>{try{let f=$('importFile').files[0];if(!f)return;let s=JSON.parse(await f.text());if(!E.valid(s))throw Error('Invalid file');if(!confirm('Replace Save '+activeSlot+' with this imported adventure?'))return;s=E.migrate(s);if(!S.write(storage,activeSlot,s)){notify('Unable to save the imported adventure.');return}const slot=activeSlot;$('settingsDialog').close();launchGame(s,slot,false);notify('Save imported.')}catch(e){notify('Invalid or incompatible save file.')}finally{$('importFile').value=''}};
++$('importFile').onchange=async()=>{try{let f=$('importFile').files[0];if(!f)return;let s=JSON.parse(await f.text());if(!E.valid(s))throw Error('Invalid file');if(!confirm('Replace Save '+activeSlot+' with this imported adventure?'))return;s=E.migrate(s);if(!S.write(storage,activeSlot,s,Date.now(),true)){notify('Unable to save the imported adventure.');return}const slot=activeSlot;$('settingsDialog').close();launchGame(s,slot,false);notify('Save imported.')}catch(e){notify('Invalid or incompatible save file.')}finally{$('importFile').value=''}};
+ $('resetBtn').onclick=()=>{if(activeSlot===null)return;const slot=activeSlot;if(!save())return;leaveGame('new');pendingSlot=slot;showCreator(slot)};
+ document.addEventListener('visibilitychange',()=>{if(!state){hiddenAt=0;return}if(document.hidden){save();hiddenAt=Date.now()}else{if(hiddenAt)backendElapsed(Date.now()-hiddenAt);hiddenAt=0;lastTick=Date.now();render()}});
+ window.addEventListener('pagehide',()=>{if(state&&!document.hidden)save()});
+diff --git a/dist/index.html b/dist/index.html
+index 19f7375..4cb90cd 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -34,7 +34,7 @@
+   <form id="creationForm"><div id="creationCards" class="creation-cards"></div><div id="compositionNote" class="title-notice"></div><button class="primary wide create-start" type="submit" id="beginAdventure">Begin Adventure</button></form>
+  </div>
+  <div id="titleClosed" class="title-closed" hidden><h2>Game closed</h2><p>Your saved adventures remain on this device. You can safely close this tab.</p><button class="secondary" data-title-choice="home">Return to title</button></div>
+- <div class="title-version"><span>v0.45 · REFINED HORIZONS</span></div>
++ <div class="title-version"><span>v0.46-dev · COSMETIC FOUNDATIONS</span></div>
+  </div>
+ </div>
+ </section>
+@@ -104,7 +104,7 @@
+ <nav class="nav" aria-label="Game navigation"><button class="tab active" data-tab="adventure"><span>⚔</span>Explore</button><button class="tab nav-secondary" data-tab="dungeons"><span>✧</span>Atlas</button><button class="tab" data-tab="party"><span>♟</span>Party<b id="skillPointBadge"></b></button><button class="tab" data-tab="armory"><span>◇</span>Armory</button><button class="tab nav-secondary" data-tab="customize"><span>◆</span>Customize</button><button class="tab" data-tab="camp"><span>♜</span>Dominion</button><button class="tab nav-secondary" data-tab="codex"><span>▤</span>Codex</button><button id="moreNav" class="tab"><span>☰</span>More</button></nav><dialog id="moreDialog"><div class="panel-title"><h2>More</h2><button class="secondary compact" id="moreClose">Close</button></div><div class="more-links"><button class="secondary" data-tab="dungeons">World Atlas</button><button class="secondary" data-tab="customize">Customize</button><button class="secondary" data-tab="codex">Codex</button><button class="secondary" id="moreSettings">Settings</button></div></dialog><dialog id="armDialog" aria-labelledby="armDialogTitle"><div class="panel-title"><h2 id="armDialogTitle">Equipment details</h2><button class="secondary compact" id="armDialogClose">Close</button></div><div id="armDialogBody"></div></dialog>
+ <div id="toast" class="toast" role="status"></div>
+ <dialog id="trialDialog"><form method="dialog"><div class="panel-title"><h2>Try Founding Jobs</h2><button class="icon-btn" value="cancel" aria-label="Cancel">×</button></div><p class="intro">Choose four fully upgraded branches for a rank 99 test party. This trial leaves your saves untouched.</p><div id="trialChoices"></div><button class="primary wide" value="begin">Start trial</button></form></dialog>
+-<dialog id="settingsDialog"><div class="panel-title"><h2>Settings</h2><button class="icon-btn" id="closeSettings" aria-label="Close">×</button></div><p class="intro">Crystal Chronicles v0.45 · Refined Horizons</p><label class="choose28"><span>Interface theme</span><select id="theme28"><option value="classic">Classic · Royal Blue</option></select></label><div class="settings-actions"><button id="returnTitleBtn" class="primary">Save &amp; return to title</button><button id="exportBtn" class="secondary">Export save</button><button id="importBtn" class="secondary">Import save</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="resetBtn" class="danger">Reset this save</button></div><p class="minor">Three independent local save slots. Each adventure can progress offline for up to eight hours. Export a backup for another device.</p><p class="minor">No accounts, paid currency, ads or mandatory prestige.</p></dialog>
++<dialog id="settingsDialog"><div class="panel-title"><h2>Settings</h2><button class="icon-btn" id="closeSettings" aria-label="Close">×</button></div><p class="intro">Crystal Chronicles v0.46-dev · Cosmetic Foundations</p><label class="choose28"><span>Interface theme</span><select id="theme28"><option value="classic">Classic · Royal Blue</option></select></label><div class="settings-actions"><button id="returnTitleBtn" class="primary">Save &amp; return to title</button><button id="exportBtn" class="secondary">Export save</button><button id="importBtn" class="secondary">Import save</button><input type="file" id="importFile" accept=".json,application/json" hidden><button id="resetBtn" class="danger">Reset this save</button></div><p class="minor">Three independent local save slots. Each adventure can progress offline for up to eight hours. Export a backup for another device.</p><p class="minor">No accounts, paid currency, ads or mandatory prestige.</p></dialog>
+ <dialog id="offlineDialog" aria-labelledby="reportTitle32"><header><div class="eyebrow">◆ Expedition report</div><h2 id="reportTitle32">Welcome back</h2><span id="away32"></span></header><div id="offlineText" tabindex="0"></div><button class="primary wide" id="offlineClose" autofocus>Continue expedition</button></dialog>
+-<script src="atlas.js"></script><script src="jobs.js"></script><script src="trades.js"></script><script src="dominion.js"></script><script src="smith.js"></script><script src="paths.js"></script><script src="engine.js"></script><script src="saves.js"></script><script src="arts.js"></script><script src="motion.js"></script><script src="regalia.js"></script><script src="themes.js"></script><script src="trial.js"></script><script src="game.js"></script><script src="kingdom.js"></script><script src="guild.js"></script><script src="forge.js"></script><script src="armory-core.js"></script><script src="armory-ui.js"></script>
++<script src="atlas.js"></script><script src="jobs.js"></script><script src="trades.js"></script><script src="dominion.js"></script><script src="smith.js"></script><script src="paths.js"></script><script src="cosmetics.js"></script><script src="engine.js"></script><script src="saves.js"></script><script src="arts.js"></script><script src="motion.js"></script><script src="regalia.js"></script><script src="themes.js"></script><script src="trial.js"></script><script src="game.js"></script><script src="kingdom.js"></script><script src="guild.js"></script><script src="forge.js"></script><script src="armory-core.js"></script><script src="armory-ui.js"></script>
+ </body></html>
+diff --git a/dist/saves.js b/dist/saves.js
+index ff20ca8..495ed87 100644
+--- a/dist/saves.js
++++ b/dist/saves.js
+@@ -11,9 +11,21 @@ function inspect(storage,n){
+   const data=JSON.parse(raw);return E.valid(data)?{status:'saved',state:E.migrate(data)}:{status:'damaged',state:null};
+  }catch{return {status:'damaged',state:null}}
+ }
+-function write(storage,n,data,now=Date.now()){
+- if(!validSlot(n)||!E.valid(data))return false;
+- try{storage.setItem(slotKey(n),JSON.stringify({...data,savedAt:now}));data.savedAt=now;return true}catch{return false}
++function write(storage,n,data,now=Date.now(),replace=false){
++ if(!validSlot(n)||!E.valid(data)||!Number.isFinite(now))return false;
++ try{
++  // Ordinary autosaves may not overwrite a newer adventure in another tab.
++  // Explicit new-game replacement/import remains allowed after its confirmation.
++  const raw=storage.getItem(slotKey(n));
++  if(!replace&&raw!==null){
++   const previous=JSON.parse(raw);if(!E.valid(previous)||previous.savedAt!==data.savedAt)return false;
++   if(previous.cosmetics){
++    const c=data.cosmetics;if(!c)return false;
++    for(const k of ['credited','purchases','grants'])for(const id of Object.keys(previous.cosmetics[k]))if(c[k][id]!==previous.cosmetics[k][id])return false;
++   }
++  }
++  storage.setItem(slotKey(n),JSON.stringify({...data,savedAt:now}));data.savedAt=now;return true
++ }catch{return false}
+ }
+ function migrateLegacy(storage){
+  try{
+@@ -34,9 +46,39 @@ function startNew(storage,n,replace=false,now=Date.now(),roster){
+  if(!validSlot(n))return null;
+  const status=inspect(storage,n).status;
+  if(status!=='empty'&&!replace)return null;
+- if(roster!==undefined&&!E.validRoster(roster))return null;const data=E.initial(roster);return write(storage,n,data,now)?data:null
++ if(roster!==undefined&&!E.validRoster(roster))return null;const data=E.initial(roster);return write(storage,n,data,now,replace)?data:null
++}
++// A purchase/equip plan never mutates the live state. Persist the complete candidate
++// first; only then replace its cosmetic ledger and timestamp. Null is the unsaved trial.
++function cosmeticTransaction(storage,n,data,plan,now=Date.now()){
++ if(!validSlot(n))return {ok:false,reason:'unsaved-trial'};
++ if(!E.valid(data)||!Number.isFinite(now))return {ok:false,reason:'invalid-save'};
++ if(!plan.ok)return plan;
++ try{
++  const raw=storage.getItem(slotKey(n));if(raw===null)return {ok:false,reason:'missing-save'};
++  const persisted=JSON.parse(raw);if(!E.valid(persisted)||persisted.savedAt!==data.savedAt)return {ok:false,reason:'stale-save'};
++  E.migrate(persisted);
++  // Existing save slots have no cross-tab lock; reject a stale cosmetic transaction.
++  // Newly restored worlds may legitimately be in memory since the last autosave.
++  for(const k of ['purchases','grants','equipped'])if(JSON.stringify(persisted.cosmetics[k])!==JSON.stringify(data.cosmetics[k]))return {ok:false,reason:'stale-save'};
++  if(Object.keys(persisted.cosmetics.credited).some(k=>data.cosmetics.credited[k]!==true))return {ok:false,reason:'stale-save'};
++  const candidate={...data,cosmetics:plan.cosmetics};
++  if(!write(storage,n,candidate,now))return {ok:false,reason:'save-failed'};
++  data.cosmetics=candidate.cosmetics;data.savedAt=candidate.savedAt;
++  const {cosmetics,...result}=plan;return result;
++ }catch{return {ok:false,reason:'save-failed'}}
++}
++function purchaseCosmetic(storage,n,data,id,now=Date.now()){
++ if(!validSlot(n))return {ok:false,reason:'unsaved-trial'};
++ if(!data||!E.valid(data))return {ok:false,reason:'invalid-save'};
++ return cosmeticTransaction(storage,n,data,E.cosmeticPurchase(data,id),now)
++}
++function equipCosmetic(storage,n,data,target,slot,id,now=Date.now()){
++ if(!validSlot(n))return {ok:false,reason:'unsaved-trial'};
++ if(!data||!E.valid(data))return {ok:false,reason:'invalid-save'};
++ return cosmeticTransaction(storage,n,data,E.cosmeticEquip(data,target,slot,id),now)
+ }
+ function slots(storage){return Array.from({length:SLOT_COUNT},(_,i)=>({slot:i+1,...inspect(storage,i+1)}))}
+-const api={SLOT_COUNT,slotKey,inspect,write,migrateLegacy,read,startNew,slots};
++const api={SLOT_COUNT,slotKey,inspect,write,migrateLegacy,read,startNew,slots,purchaseCosmetic,equipCosmetic};
+ if(typeof module!=='undefined')module.exports=api;else root.CrystalSaves=api;
+ })(globalThis);
+diff --git a/docs/BALANCE-README.md b/docs/BALANCE-README.md
+index d71f26c..a3155bb 100644
+--- a/docs/BALANCE-README.md
++++ b/docs/BALANCE-README.md
+@@ -1,5 +1,10 @@
+ # Balance database | v0.40 Founding Jobs private playtest candidate (unpublished)
+ 
++## v0.46-dev Cosmetic Foundations — private COS-001 candidate (unpublished)
++
++Owner authorized COS-001 implementation only on published v0.45 Refined Horizons c0568f2ee032d6d2bb63c5dfb408ad6bc3169ad8. One shard per verified unique world restoration; versioned cosmetic ownership, price-paid spending, safe legacy migration, immediate durable purchase/equip transaction and free collection reward; separate balance reporting. Existing rewards, combat, gear, mastery, assets and global themes unchanged. Solar catalog pricing (39 shards) is provisional private test data, not a released shop. See [COS-001 QA](COS-001-QA.md). No publication, shop interface or artwork authorized. Next COS-002 requires explicit approval. Published v0.45 remains authoritative.
++
++
+ ## v0.45 Refined Horizons — release authorization (DEC-037)
+ 
+ Owner authorized publication to the existing owner-only site. DEC-032–036 implement the desktop, mobile, Armory and title/visual updates. Gameplay balance, engine and save schema unchanged from v0.40; regenerate balance from this source. The following private candidate sections preserve their historical status. Remaining QA gates are not closed by release authorization; Development HQ records verified deployment.
+diff --git a/docs/BALANCE.json b/docs/BALANCE.json
+index 23c9b4c..935b52e 100644
+--- a/docs/BALANCE.json
++++ b/docs/BALANCE.json
+@@ -1,14 +1,15 @@
+ {
+   "schema_version": 1,
+-  "game_version": "0.45",
+-  "purpose": "v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.",
++  "game_version": "0.46-dev",
++  "purpose": "Private v0.46-dev COS-001 candidate; not published. Cosmetic pilot prices provisional; other gameplay values unchanged. Code is authoritative; tables are generated, not tuning inputs.",
+   "source_hashes": {
+-    "engine.js": "4edc9ac86b3a1d5f3529358c4eacd4278ef5a37d00c4e72d437ac255bf137c64",
++    "engine.js": "a53af36285007346027ee935b82ab3f5dcbca15ec76c7eb1c71335648234c6c1",
+     "jobs.js": "435ea37004e1596694ba34f4bb4921432a5049f8706966a3b297b34860bb3f86",
+     "paths.js": "1203a08efb77d5c8787b664929940dcd3463fecbd63ff865235df52cafae4233",
+     "dominion.js": "eff98b94b97a5e9a574ae33c6b2a142e6a541b76b3b025d79ab24f0770cd344a",
+     "trades.js": "50036e99786c4484cbfc6723e696aa343f72752e821c30f70f15b0e545aaea4d",
+-    "smith.js": "6d8afdf18b9e77bee739f4d3b1644375e9fc0f786001a2eeffe3834dbbc9b4aa"
++    "smith.js": "6d8afdf18b9e77bee739f4d3b1644375e9fc0f786001a2eeffe3834dbbc9b4aa",
++    "cosmetics.js": "c88566e79f944d0c00b6d82064ec7e696ee19f7336dba77ae163cf73c7de810c"
+   },
+   "tables": {
+     "jobs": [
+@@ -19070,61 +19071,224 @@
+         "world": 1,
+         "gold": 25000,
+         "crystals": 100,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 2,
+         "gold": 88135,
+         "crystals": 140,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 3,
+         "gold": 244284,
+         "crystals": 180,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 4,
+         "gold": 564094,
+         "crystals": 220,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 5,
+         "gold": 1178594,
+         "crystals": 260,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 6,
+         "gold": 2311519,
+         "crystals": 300,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 7,
+         "gold": 4339775,
+         "crystals": 340,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 8,
+         "gold": 7891452,
+         "crystals": 380,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 9,
+         "gold": 14003787,
+         "crystals": 420,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
+       },
+       {
+         "world": 10,
+         "gold": 24376524,
+         "crystals": 460,
+-        "source": "dist/engine.js"
++        "world_shards": 1,
++        "source": "dist/engine.js; dist/cosmetics.js"
++      }
++    ],
++    "cosmetic_pilot": [
++      {
++        "id": "solar-vanguard",
++        "name": "Sunforged Vanguard",
++        "slot": "palette",
++        "job": "sword",
++        "price_shards": 1,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-arcanist",
++        "name": "Solar Arcanist",
++        "slot": "palette",
++        "job": "mage",
++        "price_shards": 1,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-wayfarer",
++        "name": "Dawnstrider Wayfarer",
++        "slot": "palette",
++        "job": "ranger",
++        "price_shards": 1,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-luminary",
++        "name": "Radiant Luminary",
++        "slot": "palette",
++        "job": "healer",
++        "price_shards": 1,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-crown",
++        "name": "Crown of Dawn",
++        "slot": "frame",
++        "job": null,
++        "price_shards": 2,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-standard",
++        "name": "Standard of the Sun",
++        "slot": "banner",
++        "job": null,
++        "price_shards": 2,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-halo",
++        "name": "Solar Halo",
++        "slot": "aura",
++        "job": null,
++        "price_shards": 5,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-embers",
++        "name": "Embers of Dawn",
++        "slot": "aura",
++        "job": null,
++        "price_shards": 5,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-dawnbringer",
++        "name": "Dawnbringer Vanguard",
++        "slot": "weapon",
++        "job": "sword",
++        "price_shards": 3,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-sunshard",
++        "name": "Sunshard",
++        "slot": "crystal",
++        "job": null,
++        "price_shards": 3,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-regalia",
++        "name": "Solar Regalia Vanguard",
++        "slot": "skin",
++        "job": "sword",
++        "price_shards": 5,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-sanctuary",
++        "name": "Golden Sanctuary",
++        "slot": "theme",
++        "job": null,
++        "price_shards": 10,
++        "collection": "solar-ascension",
++        "status": "private-pilot",
++        "source": "dist/cosmetics.js"
++      },
++      {
++        "id": "solar-phoenix",
++        "name": "Phoenix of the First Dawn",
++        "slot": "pet",
++        "job": null,
++        "price_shards": 0,
++        "collection": "solar-ascension",
++        "status": "collection-reward",
++        "source": "dist/cosmetics.js"
++      }
++    ],
++    "cosmetic_collections": [
++      {
++        "id": "solar-ascension",
++        "requires": [
++          "solar-vanguard",
++          "solar-arcanist",
++          "solar-wayfarer",
++          "solar-luminary",
++          "solar-crown",
++          "solar-standard",
++          "solar-halo",
++          "solar-embers",
++          "solar-dawnbringer",
++          "solar-sunshard",
++          "solar-regalia",
++          "solar-sanctuary"
++        ],
++        "reward": "solar-phoenix",
++        "source": "dist/cosmetics.js"
+       }
+     ],
+     "guilds": [
+diff --git a/docs/BALANCE.sqlite b/docs/BALANCE.sqlite
+index caca3813ccfc31f80135b8dad89094306b271410..e846f9fff7f7d017e5cbc67634e624e6586abd74 100644
+GIT binary patch
+delta 3351
+zcmcImTW}j!8P?HCM_S$1#c>r!b+VS@I*Kh@vaE~SW`bjkTN3JEtBIR5@f__QN!!S~
+zVt3_B0;p<QD1{kH1K9^I)6Q_|Lm_pOAZn(?yztbSWTsGFfa$;tGmy??!tlb-nR51`
+zwLmH02lSw`|M~v&-_HO4=YQ&@-lyK{ePLg)<k<dAe0^jZEH$dnR>8AX=k+S};+5Q@
+zW0#}oVAevnL-i0Fd^MN|eADw6&m6qw{-c|7z376}Iu&uQfoou|qeypqU-p*0<$&)}
+zKfB)#2cRLnk&bFpuT#6hr?peBQ{P$a?)QY#Y0!8?MTH9HBxM<^0=L9T6+)?kBr12?
+zJ2pK(GnJoV^HWET&9KqCuxN7|RJcotviX_C{0JMB@hXz}OATjuc8c|cV=?gbp?_6b
+z6)KWyOERdVAECwowVOYq?)#KN4%teclnVBDRTenBq?CzPV#Onm=4WPS=7}NOp4qI5
+ziqx8-+eWkdJmH}s(5PR&N~wWWNv`mg4DGe+RBy9!l{)P1avcf}4uS?bM`BhQi)%}-
+zQKSB|4u{9M!|Jeh(+Bs0C$!r>xUl=6Cmargi?qQl*F>xsf2Xxmez*l<S|kAP1E;iH
+z0Dc!7(EJ<J0r2?cAiM~Mv}c0wAXp?sSo>uVUI6!NM?&xbSkTUe;K}BlP3j!=lPwC~
+zym#2a{EGQLv%<_WyF-5tZHB%QIvpBr_OlcdVn%%sxSaHy4=8_o8@zp~|J|NQE6~d5
+zlgcP<;<V$}KRyb+r{jCt@wgWPik$bZ2_JyZb;2GK_8iF_2Ki1HnlK!gSpp-Su-k;)
+z_x$4zz|{%6OxWf9))ySV?Sv^4rl`$_9M?KwrwKd3;;iGVIvj3y>>z-&6VP+$6<)_i
+z+p!=im!N;l!F-!J6nZzLg!+PS1}njyz^j21{yY9}_{Xj$-wXQdT#z0*-0koVkBuo(
+z1<CPhS;C^QcHCT8smQ8j%zjdk6_x!2S{18UH5rk@VNoF^ww;o3vrKqFQODYiIUS&f
+z<6#FF9<r1uNaWNSlGp3AQiaDNyU^Mo%9gS3-!zb7SV1a|8->#$o%7Q}lRe>W=`t>%
+zihve$f7p4GU{4^iL^SfsIYCrNW$<oYNnMWHe*9-Gc^@6?i?sVt6OHm*uvSi9Clytp
+zc4T|KMAKvG-ZtZT661m_h$SrR;kG_)^H(vdlCGvZurp1MdFjDePn-RCxq#)mGNUhw
+ze$To(RFjbrnEyF0a~`_Czg=z_RU|X?50kI|BCsy09rt+_(y>%;o24YIB2TVv!CG5M
+zNg`iBqKIYZj$)p7(*r|RHr9=t=VWPBoYwzZaVW}Y8ShLia?!DPq?fjnyi!{hM3Uq4
+zh!>Ekvd1jCiYi!DaT$}fF7L>6OwqA)yN*?~UPQ8)DvBx#JeJv$)}EzDCW%jO*l@HX
+z*XwsLsWVPG7K`+3`+{T+iKMK}i=DD4OT#iM;g67icku;4$C8mS5zku<Va2LWa-~H{
+zE@9qIcuR+o@jFtYcR;{U4u)#>C#b)N>W%XN4quG4dXOE9(@|4y%ZBKPwb63g-e^VJ
+z-e_I1y<udMO|=r&*r@B>RWA-3HY!lD$+pV3_Y|wS*c(=FvuV4NM$edDSpB=Bs)9}M
+zlFP?}&ol#DuD>$ic=N*>u0R5uydH4>i3y%)R7kuYYp~=$-~5nq!x#L48xH1u<{c&!
+zxIrF^p9c!hJmhi>J;y0hO(w%h87XC~T!><^B#4+i#L)+$D4jyZRAxMvP9(CaiA-WV
+zi}7SCUC522LaLbNxdMlhY0PCaToxCSTsE0Xr85(`@zeyD;gZdlf8>51)JN=@On=~s
+zTrQVOXEHcDS)81h;1gUTQONMQ@kC~Vh{Bo4493aHVm6h^@CB63BAm>mI6`w-9_Nw?
+zF8cY#5y};L`a-oPS0x1>H(wNXB{4dYiSu}cot|5WClX1P<T<}6@Z`C9kQF7Bt=0+^
+zfjG*KveVXh$r@SB8Y7xQ7HLJ$-$7J)kd?^$C9@^cJgOD6&aR+J4J&L-<jQ&#^4jGq
+z?y26elN#*Pd6rg4VUm+ABbx7DaqsFH)ibx-b<4r52Hy#u3Vh6;_x+H*WlY3Jy?Z>r
+z@jU10htI=q_ZFF(Z;`8c)8$-AYkNFo+A3)q9=J<;+yis$geN=@0S&hx@_0?DVot!y
+z(mA|teHL}rLm;Ky_P~7rn+FHHaIbgV6HX0-Mz8h@FYMNy@WNey*FNio4}+w(>4iDK
+z=~Ptfq2U7{p&h4T6co(!U!vhy?-&gC^?+4FFOpS5slFnU=WB0J(eS9jvt;m)!Pnp+
+zt9Hi=@6~?)2G!%V22<*6endO(gAs5>yJwTiIsgCjX_L&SeE<w<UuMW0Jg>dNz(wj}
+w|9)-hE$V(S*ZksJ)OkQP;DGki4QfAlRQufqg)VnNSJSoS{^0Nry5PtE3AQ>$KL7v#
+
+delta 1489
+zcmcIkT}&KR6y7^`?#}MA%hZ%*S$<@IQeX@0vdfmm9~RqGYS0!bwH2wGVdgFjKf9Zq
+z0cl0sS<*CVs-bP-H8Hk6n8x^^q?L}PO+$P$X|0LXCTe0$<mZ83F^$nCb#_*(@L+s#
+zGP(E6`M!JR%$f6@V|U%h-gA!^JFw~R%YV9hC*ak@@dP-Ype7UW%*UbYrW`P7a@=;b
+z+P|}p+AUe9Y^#<wW|GM_KZ8D}f29ZD4^XA<QB7bnyUV&}I%J)&@|NGumT+a1cN;03
+zN41_V%XLtZeovx`aTON>)vNH`16YX1WQC6@@<XGOeD*19r#xH9hf}Z;93Wp!!4zdK
+zAxD<c7Vs=Nzl``oHOMh8w;QB(8BuzMqybURtgR$90pGP+iWyf$1yJ{r)J3SAZKEAp
+z!6g_*6cr#(jl&RyYf0H0Dg_a;I)`#d=N$67Ys{`9CwN7QiFkxhDsrSBA5QNtXE>L2
+zzPsAsL<~+}yxZWU_d{t;71iM(&&{I(@Dh>cQ7B*CU&**!E-+>_5={=puxu<ZlA0^<
+zP3_5X*bm`YNh$ee5p5;v1kBMkEukK8c^aC(%w03F^XyIbB1_m&mS>-4x3O&YnpWb2
+zce0P>+Yq3sDjSf0xdCp7lB{@ftVfFB+CDkoYG78=*B`Zl_t#@?3j&a;vW!Ug!RQ8v
+zF(76~C=5C_KxP9nm+gvx>NG@tKS$dbH!|FWJ5T3yx@qHqw!HJY>H7`Gp#ecS^@Qn@
+z4G?8O6gb#oI<+3k1;|Q)D*gkq8UdR%dYWc9uvfF+rGI9@9__(0ZTErwnw>+ltfNC6
+z(EDqj%IRyn_P~qG<5`ZdiCtjtu+@(6rMeZbqkF86rYlZ_<@iuiz>!{F?#1$}r4Q>?
+z`dDc_7KKJ$2yO2U@O5G^8VLFu1Hq6`k9k3?_cw%aG{^@UM4wN0HTcE)Km#xMgTd}-
+zU7$hOUa!^NL?^+~*VIZ#7o=JeL&-#3#>2ka`XJYiqx%05x!v)kbVP4`E{O*)FXP8K
+z5z9hSN+?p=%O^3XcZnhmVr~#CyvQqjH5ZF3Tp}5dM>+k*!#H`E!_g=flv-|QT*RED
+z9~@G8_0S5hkPEj^jdL>v%bh*^AdcvCS&yC0LR+|nayDI9LCqeAUaCi!JQI5&JM2*H
+zx9xdZ&9*OWBeoVBZJo64v1pcNW|0|Z^7QI0nW^CbS^Nok$d5C~Nvda1i1Rb9vI3wY
+zLl1HS3lcUY@uw+fl=Jossw$~7yUL3|++d1Bu^y~{YFc4`*+PbUZw5UIe8f46YC(6#
+z_3bRmCf-?uNdGJ<0bcUPEDDj8IXwv-+712>DSJR>a>1^3l5XVw%lz7x_iwVF1{GxK
+z3M>Q%N!AoR2mU$g#y~kaa20yM3nX<Fo&j5k^O`;epVyieP!RxSq-#+xPaA2v26M^j
+QMYQ9s6+~;a&wM}p2kmF%p#T5?
+
+diff --git a/docs/COS-001-QA.md b/docs/COS-001-QA.md
+new file mode 100644
+index 0000000..1cca569
+--- /dev/null
++++ b/docs/COS-001-QA.md
+@@ -0,0 +1,21 @@
++# COS-001 — Cosmetic Foundations (private v0.46-dev)
++
++Authorized implementation against published v0.45 Refined Horizons, Site version 37, source c0568f2ee032d6d2bb63c5dfb408ad6bc3169ad8. This is an isolated development candidate, not a release or a publish authorization.
++
++## Implementation
++
++- `dist/cosmetics.js` is a versioned, cosmetic-only ledger. Each first restoration of a complete world grants one shard once, from the existing restoration path. World clear counts, original gold/crystal awards and permanent gold bonuses are unmodified; biome clear and repeat farm income do not award a shard. Online and offline use the same engine.
++- Legacy saves receive retrocredit after the original world migration: canonical nonnegative safe zero-based ID, literal true restoration marker, and all 232 numeric positive clear records required. False, noncanonical, invalid and incomplete markers are counted as migration warnings, not erased or credited. Existing progress and gold are preserved. An elevated frontier alone is not evidence. Missing cosmetic ledger is migrated once; a malformed/newer ledger fails validation rather than dropping purchases.
++- `cosmetics.version=1`, credited world map, price-paid purchases, collection grants, saved equipment and migration warning count. Earned = credited worlds; spent = sum of historical purchase prices; available = earned minus spent; never negative. Unknown stable item IDs survive validated import/export and resolve to base visuals when unavailable. Browser-local save data is not tamper-proof.
++- Private catalog contains the twelve provisional Solar Ascension items (39 shards in total) plus a Phoenix completion reward. No sale UI or visual art is present. Pure purchase/equip plans are not transactions. `CrystalSaves.purchaseCosmetic/equipCosmetic` validate the specified slot, funds, ownership, ID, availability, prerequisites and compatibility, persist the whole proposed save before mutating the live ledger, reject stale state and unsaved trials, and return explicit failure reasons. A normal autosave refuses a stale timestamp or a loss/change to credited/purchased/granted records; confirmed new-game replacement/import remains explicit. Browser localStorage has no cross-tab compare-and-swap lock: truly simultaneous writes or a legacy tab are not fully protected. One active tab per campaign remains recommended.
++- Purchase price is recorded at transaction time, not recomputed from later prices. Duplicate purchases and direct purchase of reward are rejected. Collection reward is granted once with the final required ownership without additional cost. No shop UI or art/renderer changes. Equip/unequip is free, campaign ownership can be shared by every hero. Job slots (palette, weapon, skin) are per hero/job; hero slots (frame, aura, crystal, pet) across jobs; banner/theme campaign-wide. Existing regalia, pets, mastery and global theme untouched; future renderer will resolve only owned and compatible selections. No cosmetic stats, RNG changes or game-play effects. Spellings use Wayfarer.
++- Existing Expedition Record now lists restored worlds, earned/spent/available shards. Restoration journal reports +1 shard; capped offline summary displays earned shards. Warning toast if historical records could not be verified. Trial has no purchase/persistence route; existing global themes unchanged until COS-006.
++- Candidate balance JSON/SQLite: 43 tables, 2107 rows, SQLite integrity OK; 40 of 41 previous gameplay tables byte-equivalent as parsed records, world_rewards preserves all old amounts and adds one shard per world; 13 provisional catalog records and one collection record. No live Drive Balance Database or Release History changes.
++
++## QA
++
++Run from project root: `node test-cosmetics.cjs /absolute/path/to/v0.45/dist/engine.js`, `node test.cjs`, `node test-{vanguard,arcanist,wayfarer,luminary,founding,armory}.cjs` individually, `node test-founding-save.cjs /absolute/path/to/v0.35/dist/engine.js`. The two baseline engines come from exact commits c0568f2ee032d6d2bb63c5dfb408ad6bc3169ad8 and 5a7e4529ffe8e9c398c7cd508573a66e75aaffa8.
++Seven targeted scenarios: fresh/incomplete/first/repeat, legacy verified credit and anomalies, immutable planning/duplicate/failed durable writes/stale writes/trial, all twelve 39-shard purchases + reward/equip/unknown ID/import, real final dungeon completion in a synthetic high-level seeded party through online and capped offline simulation, seeded cosmetic-on/off parity, deterministic v0.45 vs candidate parity plus genuine v0.45 legacy single-slot migration and purchase. No player save files used.
++Existing eight Node suites (including 486 combat trials, 81 founding trial launches, Armory stress, full campaign regression and migration tests) pass. Desktop managed Chrome smoke: local private preview, initial title, unsaved trial launch, Dominion/Castle expedition record 0/0/0, settings no import/export, trial exit returned to title with same saved-slot count. Automated 12-viewport Playwright test cannot run because the local Chromium executable is missing; physical-device, exhaustive saved-slot browser import/export, offline report rendering and cross-tab race QA remain open. Existing prior gameplay balance gates remain open. No publication or remote push.
++
++Next phase: COS-002 Emporium design/implementation only with owner authorization; validate provisional pricing against broader progression before finalizing. COS-003 generator pilot and subsequent workstreams are separate.
+diff --git a/docs/DEVELOPMENT-ROADMAP.md b/docs/DEVELOPMENT-ROADMAP.md
+index f29e38c..2373ffb 100644
+--- a/docs/DEVELOPMENT-ROADMAP.md
++++ b/docs/DEVELOPMENT-ROADMAP.md
+@@ -1,5 +1,10 @@
+ # Crystal Chronicles — Development roadmap
+ 
++## v0.46-dev Cosmetic Foundations — private COS-001 candidate (unpublished)
++
++Owner authorized COS-001 implementation only on published v0.45 Refined Horizons c0568f2ee032d6d2bb63c5dfb408ad6bc3169ad8. One shard per verified unique world restoration; versioned cosmetic ownership, price-paid spending, safe legacy migration, immediate durable purchase/equip transaction and free collection reward; separate balance reporting. Existing rewards, combat, gear, mastery, assets and global themes unchanged. Solar catalog pricing (39 shards) is provisional private test data, not a released shop. See [COS-001 QA](COS-001-QA.md). No publication, shop interface or artwork authorized. Next COS-002 requires explicit approval. Published v0.45 remains authoritative.
++
++
+ ## v0.45 Refined Horizons — release authorization (DEC-037)
+ 
+ Owner authorized publication to the existing owner-only site. DEC-032–036 implement the desktop, mobile, Armory and title/visual updates. Gameplay balance, engine and save schema unchanged from v0.40; regenerate balance from this source. The following private candidate sections preserve their historical status. Remaining QA gates are not closed by release authorization; Development HQ records verified deployment.
+diff --git a/docs/GAME-DESIGN-BIBLE.md b/docs/GAME-DESIGN-BIBLE.md
+index 32f8391..c266e35 100644
+--- a/docs/GAME-DESIGN-BIBLE.md
++++ b/docs/GAME-DESIGN-BIBLE.md
+@@ -1,5 +1,10 @@
+ # Crystal Chronicles — The Shattered Dawn
+ 
++## v0.46-dev Cosmetic Foundations — private COS-001 candidate (unpublished)
++
++Owner authorized COS-001 implementation only on published v0.45 Refined Horizons c0568f2ee032d6d2bb63c5dfb408ad6bc3169ad8. One shard per verified unique world restoration; versioned cosmetic ownership, price-paid spending, safe legacy migration, immediate durable purchase/equip transaction and free collection reward; separate balance reporting. Existing rewards, combat, gear, mastery, assets and global themes unchanged. Solar catalog pricing (39 shards) is provisional private test data, not a released shop. See [COS-001 QA](COS-001-QA.md). No publication, shop interface or artwork authorized. Next COS-002 requires explicit approval. Published v0.45 remains authoritative.
++
++
+ ## v0.45 Refined Horizons — release authorization (DEC-037)
+ 
+ Owner authorized publication to the existing owner-only site. DEC-032–036 implement the desktop, mobile, Armory and title/visual updates. Gameplay balance, engine and save schema unchanged from v0.40; regenerate balance from this source. The following private candidate sections preserve their historical status. Remaining QA gates are not closed by release authorization; Development HQ records verified deployment.
+diff --git a/test-cosmetics.cjs b/test-cosmetics.cjs
+new file mode 100644
+index 0000000..669844e
+--- /dev/null
++++ b/test-cosmetics.cjs
+@@ -0,0 +1,100 @@
++'use strict';
++const assert=require('node:assert/strict'),E=require('./dist/engine'),S=require('./dist/saves');
++const clone=x=>JSON.parse(JSON.stringify(x));
++const stats=s=>E.cosmeticStats(s),size=E.WORLD_SIZE;
++const storage=()=>{const data=new Map();return {data,fail:false,getItem:k=>data.get(k)??null,setItem(k,v){if(this.fail)throw Error('quota');data.set(k,v)}}};
++const complete=(s,w)=>{for(let z=w*size;z<(w+1)*size;z++)s.clears[z]=1};
++const restore=(s,w)=>{complete(s,w);assert(E.restoreWorld(s,w))};
++const seed=n=>()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
++const caseRun=(name,f)=>{f();console.log('PASS '+name)};
++caseRun('new save, first restoration, unchanged original rewards, repeated and incomplete worlds',()=>{
++ const s=E.initial();assert.deepEqual(stats(s),{earned:0,spent:0,available:0,lifetime:0,owned:0,migrationWarnings:0});
++ for(let z=0;z<size-1;z++)s.clears[z]=1;
++ assert(!E.restoreWorld(s,0));s.clears[size-1]=1;const gold=s.gold,crystals=s.crystals;
++ assert(E.restoreWorld(s,0));assert.equal(s.gold-gold,25000);assert.equal(s.crystals-crystals,100);assert.equal(stats(s).available,1);
++ assert(!E.restoreWorld(s,0));assert(!E.restoreWorld(s,1));assert(!E.restoreWorld(s,-1));assert(!E.restoreWorld(s,Number.MAX_SAFE_INTEGER));
++ assert.equal(stats(s).earned,1);assert(E.valid(s));assert(s.log.some(x=>x.text.includes('+1 World-Shard')));
++});
++caseRun('real v0.45 save retrocredit, partial and false/noncanonical history, legacy migration, no reward replay',()=>{
++ const s=E.initial();delete s.cosmetics;complete(s,0);complete(s,2);s.restoredWorlds={0:true,1:true,2:true,3:false,'04':true,'garbage':true};s.unlocked=5*size;
++ const g=s.gold,c=s.crystals,original=clone(s.restoredWorlds);assert(E.valid(s));E.migrate(s);
++ assert.deepEqual(s.restoredWorlds,original);assert.equal(stats(s).earned,2);assert.equal(stats(s).migrationWarnings,4);assert.equal(s.gold,g);assert.equal(s.crystals,c);
++ const once=clone(s);E.migrate(s);assert.deepEqual(s,once);assert.deepEqual(E.migrate(clone(s)),once);
++ const old=E.initial();delete old.cosmetics;delete old.cosmosVersion;delete old.restoredWorlds;old.unlocked=size-1;complete(old,0);
++ E.migrate(old);assert.equal(stats(old).earned,1);assert.equal(old.gold,0);assert.equal(old.crystals,0);assert(E.valid(old));
++ const frontier=E.initial();delete frontier.cosmetics;frontier.unlocked=size*3;E.migrate(frontier);assert.equal(stats(frontier).earned,0);
++});
++caseRun('purchase plans, immediate atomic persistence, duplicate clicks, quota failure, stale slot and trial isolation',()=>{
++ const st=storage(),s=S.startNew(st,1,false,1),other=S.startNew(st,2,false,1);assert(s&&other);
++ assert.equal(S.purchaseCosmetic(st,1,s,'solar-vanguard',2).reason,'insufficient-shards');
++ restore(s,0);const before=clone(s);assert.equal(E.cosmeticPurchase(s,'solar-vanguard').ok,true);assert.deepEqual(s,before);
++ assert.equal(S.purchaseCosmetic(st,null,s,'solar-vanguard',2).reason,'unsaved-trial');
++ assert.equal(S.purchaseCosmetic(st,1,s,'solar-phoenix',2).reason,'unavailable');
++ assert.equal(S.purchaseCosmetic(st,1,s,'__proto__',2).reason,'unavailable');
++ const raw=st.getItem(S.slotKey(1));st.fail=true;assert.equal(S.purchaseCosmetic(st,1,s,'solar-vanguard',2).reason,'save-failed');
++ assert.deepEqual(s,before);assert.equal(st.getItem(S.slotKey(1)),raw);st.fail=false;
++ const result=S.purchaseCosmetic(st,1,s,'solar-vanguard',2);assert(result.ok);assert.equal(result.price,1);assert.equal(stats(s).available,0);assert.equal(stats(s).spent,1);
++ assert.equal(S.purchaseCosmetic(st,1,s,'solar-vanguard',3).reason,'owned');assert.equal(stats(S.read(st,2)).earned,0);assert.equal(stats(S.read(st,1)).spent,1);
++ restore(s,1);assert.equal(S.purchaseCosmetic(st,1,before,'solar-arcanist',3).reason,'stale-save');assert(!S.write(st,1,before,3));assert.equal(stats(S.read(st,1)).spent,1);
++ assert(S.purchaseCosmetic(st,1,s,'solar-arcanist',3).ok);
++ assert.equal(S.purchaseCosmetic(st,2,other,'solar-vanguard',4).reason,'insufficient-shards');
++});
++caseRun('39-shard provisional collection, one free reward, equip/unequip compatibility, unknown-ID retention and save export/import',()=>{
++ const st=storage(),s=S.startNew(st,1,false,1);
++ for(let w=0;w<39;w++)restore(s,w);
++ assert.equal(stats(s).earned,39);assert.equal(E.COSMETIC_CATALOG.filter(x=>x.price>0).reduce((a,x)=>a+x.price,0),39);
++ let count=0,now=2;
++ for(const item of E.COSMETIC_CATALOG.filter(x=>x.price>0)){const p=S.purchaseCosmetic(st,1,s,item.id,now++);assert(p.ok,item.id);count+=p.granted.length}
++ assert.equal(count,1);assert.equal(stats(s).owned,13);assert.equal(stats(s).spent,39);assert.equal(stats(s).available,0);
++ const target={hero:'mage',job:'sword'},bad={hero:'mage',job:'mage'};
++ assert.equal(S.equipCosmetic(st,1,s,bad,'palette','solar-vanguard',now++).reason,'incompatible');
++ assert(S.equipCosmetic(st,1,s,target,'palette','solar-vanguard',now++).ok);
++ assert(S.equipCosmetic(st,1,s,{hero:'mage'},'pet','solar-phoenix',now++).ok);
++ assert(S.equipCosmetic(st,1,s,{},'theme','solar-sanctuary',now++).ok);
++ assert.equal(E.cosmeticEquipped(s,target,'palette').id,'solar-vanguard');assert.equal(E.cosmeticEquipped(s,bad,'palette'),null);
++ assert.equal(E.cosmeticEquipped(s,{hero:'mage'},'pet').id,'solar-phoenix');assert.equal(E.cosmeticEquipped(s,{},'theme').id,'solar-sanctuary');
++ assert(S.equipCosmetic(st,1,s,target,'palette',null,now++).ok);assert.equal(E.cosmeticEquipped(s,target,'palette'),null);assert.equal(stats(s).spent,39);
++ restore(s,39);s.cosmetics.purchases['future-item']=1;s.cosmetics.equipped['hero:sword:aura']='future-item';
++ assert(E.valid(s));assert.equal(E.cosmeticEquipped(s,{hero:'sword'},'aura'),null);
++ const exported=JSON.stringify(s);assert(S.write(st,3,JSON.parse(exported),now++,true));const imported=S.read(st,3);
++ assert.deepEqual(imported.cosmetics,s.cosmetics);assert.equal(stats(imported).spent,40);assert.equal(stats(imported).owned,14);
++ const once=clone(imported);E.migrate(imported);assert.deepEqual(imported,once);
++ const forged=clone(imported);forged.cosmetics.purchases['future-extra']=1;assert(!E.valid(forged));
++ const fakeCredit=clone(imported);fakeCredit.cosmetics.credited[4000]=true;assert(!E.valid(fakeCredit));
++ const fakeGrant=E.initial();fakeGrant.cosmetics.grants['solar-phoenix']=true;assert(!E.valid(fakeGrant));
++});
++caseRun('actual last-dungeon boss completion via online ticks and capped offline simulation',()=>{
++ const s=E.initial();s.unlocked=size-1;for(let z=0;z<size-1;z++)s.clears[z]=1;
++ s.phase='rest';s.phaseLeft=1;s.phaseTotal=1;
++ for(const h of s.heroes){h.level=1000;h.hp=E.stats(s,h).maxHP;h.mp=E.maxMP(h)}
++ const online=clone(s),offline=clone(s);const oldRandom=Math.random;
++ try{
++  const a=seed(420),b=seed(420);Math.random=a;for(let t=0;t<28800;t++)E.tick(online,a);
++  Math.random=b;const out=E.simulate(offline,50000,b);assert.equal(out.seconds,28800);assert.equal(out.worldShards,1);
++ }finally{Math.random=oldRandom}
++ assert.equal(stats(online).earned,1);assert.equal(offline.clears[size-1]>0,true);assert.deepEqual(online,offline);assert(E.valid(offline));
++});
++caseRun('cosmetic equipment cannot alter combat, loot, XP, economy or Dominion: seeded parity run',()=>{
++ const s=E.initial();restore(s,0);const st=storage();assert(S.write(st,1,s,1));const copy=clone(s);assert(S.purchaseCosmetic(st,1,s,'solar-vanguard',2).ok);
++ assert(S.equipCosmetic(st,1,s,{hero:'sword',job:'sword'},'palette','solar-vanguard',3).ok);
++ const oldRandom=Math.random,a=seed(777),b=seed(777);
++ try{Math.random=a;E.simulate(copy,1800,a);Math.random=b;E.simulate(s,1800,b)}finally{Math.random=oldRandom}
++ const strip=x=>{const y=clone(x);delete y.cosmetics;delete y.savedAt;return y};
++ assert.deepEqual(strip(s),strip(copy));
++});
++if(process.argv[2])caseRun('verified v0.45 runtime vs candidate, deterministic progression parity',()=>{
++ const B=require(process.argv[2]),oldRandom=Math.random;
++ const previous=B.initial();complete(previous,0);assert(B.restoreWorld(previous,0));
++ const st=storage();st.setItem(B.SAVE_KEY,JSON.stringify(previous));
++ assert.equal(S.migrateLegacy(st).status,'migrated');const migrated=S.read(st,1);
++ assert.equal(stats(migrated).earned,1);assert.equal(migrated.gold,previous.gold);
++ assert.equal(migrated.savedAt,previous.savedAt);assert.equal(S.migrateLegacy(st).status,'already');
++ assert(S.purchaseCosmetic(st,1,migrated,'solar-vanguard',previous.savedAt+1).ok);
++ assert.equal(stats(S.read(st,1)).spent,1);
++ try{
++  const r=seed(811),q=seed(811);Math.random=r;const a=B.initial();Math.random=q;const b=E.initial();
++  Math.random=r;B.simulate(a,5400,r);Math.random=q;E.simulate(b,5400,q);
++  delete b.cosmetics;delete a.savedAt;delete b.savedAt;assert.deepEqual(b,a);
++ }finally{Math.random=oldRandom}
++});
++console.log('COS-001 targeted scenarios passed.');
+diff --git a/tools/export-balance.cjs b/tools/export-balance.cjs
+index 2788f4e..b148d9f 100644
+--- a/tools/export-balance.cjs
++++ b/tools/export-balance.cjs
+@@ -50,7 +50,9 @@ tables.training_samples=levels.flatMap(level=>E.TRAININGS.flatMap(t=>[0,5,10,20,
+ tables.blessings=E.BLESSINGS;
+ tables.blessing_costs=E.BLESSINGS.flatMap(b=>seq(b.max,n=>({id:b.id,next_rank:n+1,crystals:E.blessingCost({bless:{[b.id]:n}},b.id),source:'dist/engine.js'})));
+ tables.castle_tiers=E.CASTLE_TIERS;
+-tables.world_rewards=seq(10,w=>({world:w+1,...E.worldShardReward(w),source:'dist/engine.js'}));
++tables.world_rewards=seq(10,w=>({world:w+1,...E.worldShardReward(w),world_shards:E.SHARDS_PER_WORLD,source:'dist/engine.js; dist/cosmetics.js'}));
++tables.cosmetic_pilot=E.COSMETIC_CATALOG.map(x=>({id:x.id,name:x.name,slot:x.slot,job:x.job,price_shards:x.price,collection:x.collection,status:x.status,source:'dist/cosmetics.js'}));
++tables.cosmetic_collections=E.COSMETIC_COLLECTIONS.map(x=>({...x,source:'dist/cosmetics.js'}));
+ tables.guilds=T.names.map((name,i)=>({id:i,name,tool:T.tools[i],material:T.goods[i],project:T.projects[i],project_effect:T.effects[i],milestone_perk:T.perks[i],source:'dist/trades.js'}));
+ tables.guild_levels=seq(99,i=>({level:i+1,total_xp:T.need(i+1),stage:T.gates.filter(n=>i+1>=n).length-1,source:'dist/trades.js'}));
+ tables.guild_recipes=T.names.flatMap((name,i)=>['tool','project'].flatMap(type=>seq(15,n=>{
+@@ -72,7 +74,7 @@ tables.constants=[
+ ].map(([id,value,unit,source])=>({id,value,unit,source}));
+ assert.equal(tables.jobs.length,17);assert.equal(tables.arts.length,51);assert.equal(tables.art_paths.length,117);assert.equal(tables.specializations.length,12);assert.equal(tables.specialization_nodes.length,84);assert.equal(tables.species.length,91);assert.equal(tables.dungeons.length,232);assert.equal(tables.guild_recipes.length,150);assert.equal(tables.building_costs.length,270);
+ for(const rows of Object.values(tables))assert(rows.length>0&&rows.every(row=>row&&typeof row==='object'));
+-const source_hashes=Object.fromEntries(['engine.js','jobs.js','paths.js','dominion.js','trades.js','smith.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'dist',f))).digest('hex')]));
+-const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'v0.45 Refined Horizons release; descriptions are runtime metadata, not proof of every effect. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
++const source_hashes=Object.fromEntries(['engine.js','jobs.js','paths.js','dominion.js','trades.js','smith.js','cosmetics.js'].map(f=>[f,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'dist',f))).digest('hex')]));
++const db={schema_version:1,game_version:fs.readFileSync(path.join(root,'VERSION'),'utf8').trim(),purpose:'Private v0.46-dev COS-001 candidate; not published. Cosmetic pilot prices provisional; other gameplay values unchanged. Code is authoritative; tables are generated, not tuning inputs.',source_hashes,tables};
+ fs.writeFileSync(path.join(root,'docs/BALANCE.json'),JSON.stringify(db,null,2)+'\n');
+ console.log(Object.entries(tables).map(([k,v])=>k+': '+v.length).join('\n'));
+-- 
+2.56.1
+

@@ -1,0 +1,1151 @@
+diff --git a/dist/constellation.css b/dist/constellation.css
+new file mode 100644
+index 0000000..3cd8776
+--- /dev/null
++++ b/dist/constellation.css
+@@ -0,0 +1,204 @@
++/* TAL-002 — crystal chart, scoped to the Vanguard pilot. */
++.cc-constellation{min-width:0;--cc-muted:#aebacd;--cc-gold:#e6bc71;color:#e9e5df;overflow:visible}
++.cc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
++.cc-top h2{font-size:1.5rem;margin:0 0 3px;letter-spacing:.02em;color:#f2e3c5}
++.cc-top p{margin:0;color:var(--cc-muted);font-size:.84rem}
++.cc-points{padding:8px 14px;border:1px solid #a98d526b;border-radius:9px;background:linear-gradient(145deg,#322c27,#192239);text-align:center;white-space:nowrap}
++.cc-points strong{display:block;color:#f7d792;font-size:1.65rem;line-height:1.05}
++.cc-points span{font-size:.7rem;color:#e4d8bd}
++.cc-constellation .master19{margin:0 0 12px}
++.cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0 9px}
++.cc-sectors,.cc-viewcontrols{display:flex;gap:5px;flex-wrap:wrap}
++.cc-sectors .cc-sector{border-color:color-mix(in srgb,var(--branch-color) 38%,transparent);color:var(--branch-color);font-size:.76rem}
++.cc-sectors .cc-sector.chosen{background:color-mix(in srgb,var(--branch-color) 16%,#122039);border-color:var(--branch-color)}
++.cc-viewcontrols button{min-width:34px;font-size:.8rem}
++.cc-viewcontrols [aria-pressed=true]{border-color:#dfc48b;color:#f5d998;background:#394052}
++.cc-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px, min(30%,300px));align-items:start;gap:10px;min-width:0}
++.cc-map{min-width:0;border:1px solid #887c5c6b;border-radius:12px;background:#0c1423;overflow:hidden}
++.cc-viewport{height:clamp(420px,60vh,680px);position:relative;overflow:hidden;touch-action:none;cursor:grab;isolation:isolate;background:radial-gradient(ellipse at 50% 50%,#263f55 0%,#152335 43%,#090f1d 86%)}
++.cc-viewport:active{cursor:grabbing}
++.cc-viewport:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#d3d2cf55 0 1px,transparent 1.4px),radial-gradient(circle,#abc9e645 0 .7px,transparent 1.2px);background-size:83px 79px,37px 43px;background-position:17px 9px,0 0;opacity:.42}
++.cc-viewport:after{content:"";position:absolute;inset:7px;pointer-events:none;border:1px solid #c8aa6630;border-radius:8px}
++.cc-stage{position:absolute;width:900px;height:790px;transform-origin:0 0;will-change:transform;max-width:none}
++.cc-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
++.cc-sector-label{font-size:23px;font-family:Georgia,serif;letter-spacing:1.5px;text-transform:uppercase;opacity:.87;paint-order:stroke;stroke:#0e1628;stroke-width:5px;stroke-linejoin:round}
++.cc-constellation button.cc-node{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;width:var(--node-size);height:var(--node-size);min-width:0;min-height:0;max-width:none;padding:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid color-mix(in srgb,var(--node-color) 48%,#344456);background:radial-gradient(circle at 40% 30%,#303c4e,#141c2a 75%);color:#9da9be;box-shadow:0 2px 6px #0008,inset 0 0 0 4px #101b2599;cursor:pointer;overflow:visible;line-height:1;text-shadow:none}
++.cc-constellation button.cc-art{border-radius:20%;transform:translate(-50%,-50%) rotate(45deg);width:calc(var(--node-size)*.77);height:calc(var(--node-size)*.77)}
++.cc-art>span{transform:rotate(-45deg)}
++.cc-node-symbol{font-family:system-ui,sans-serif;font-size:24px;line-height:1}
++.cc-node-rank{font:600 11px/1.1 system-ui,sans-serif}
++.cc-art .cc-node-rank{font-size:12px}
++.cc-instinct .cc-node-symbol,.cc-capstone .cc-node-symbol{font-size:37px}
++.cc-root .cc-node-symbol{font-size:29px}
++.cc-constellation button.cc-root{border-width:3px}
++.cc-constellation button.cc-capstone{border:3px double color-mix(in srgb,var(--node-color) 66%,#556579);box-shadow:0 0 0 5px #141e31,0 0 0 6px color-mix(in srgb,var(--node-color) 22%,transparent)}
++.cc-constellation button.cc-invested,.cc-constellation button.cc-mastered{border-color:var(--node-color);background:radial-gradient(circle at 35% 22%,color-mix(in srgb,var(--node-color) 48%,#2b344b),#172134 80%);color:#fff2d1;box-shadow:0 0 17px color-mix(in srgb,var(--node-color) 36%,transparent),inset 0 0 0 3px #f1dc9828}
++.cc-constellation button.cc-mastered{border-style:double;border-width:4px}
++.cc-constellation button.cc-available,.cc-constellation button.cc-actionable{border-color:var(--node-color)}
++.cc-constellation button.cc-available{color:var(--node-color);box-shadow:0 0 0 4px color-mix(in srgb,var(--node-color) 17%,transparent)}
++.cc-constellation button.cc-unfunded{border-style:dotted}
++.cc-constellation button.cc-locked{border-style:dashed}
++.cc-constellation button.cc-node:hover,.cc-constellation button.cc-node:focus-visible,.cc-constellation button.cc-node[aria-pressed=true]{outline:3px solid #f5e5c1;outline-offset:5px;z-index:2;color:#fff}
++.cc-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 10px;font-size:.7rem;color:var(--cc-muted);border-top:1px solid #8d80533a}
++.cc-legend>span{white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
++.cc-dot{width:10px;height:10px;border:1px solid #9b8b69;border-radius:50%;display:inline-block}
++.cc-dot.unlocked{background:#efc477}.cc-dot.ready{border:2px solid #efc477}.cc-dot.locked{border:1px dashed #8291a3}
++.cc-hint{margin-left:auto}
++.cc-inspector{min-width:0;padding:16px;border:1px solid #9b8b685c;border-radius:12px;background:linear-gradient(150deg,#24334a,#121c30 76%);min-height:230px}
++.cc-inspector-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
++.cc-inspector-symbol{font-size:29px;display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--node-color);border-radius:9px;color:var(--node-color);background:#0f1b2e}
++.cc-inspector .cc-dismiss{padding:0 10px;font-size:1.4rem}
++.cc-eyebrow{font-size:.72rem;color:#e2c087;letter-spacing:.05em;text-transform:uppercase}
++.cc-inspector h3{font-size:1.25rem;line-height:1.25;color:#f6e6c5;margin:7px 0 13px;overflow-wrap:break-word}
++.cc-rankline{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--cc-muted);font-size:.77rem;border-bottom:1px solid #9a8e6944;padding-bottom:9px}
++.cc-green{color:#a6e2bf}
++.cc-effect{font-size:.91rem;line-height:1.6;margin:12px 0;color:#eee8dc}
++.cc-trigger,.cc-art-meta{font-size:.78rem;line-height:1.5;color:var(--cc-muted);margin:8px 0}
++.cc-next{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:.8rem;color:var(--cc-muted);border-top:1px solid #9a8e6933;padding:9px 0}
++.cc-next strong{color:#f1e0b9}
++.cc-purchase{margin-top:8px}
++.cc-live{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
++.cc-mastered-note{color:#efd18d;padding:10px 0;font-weight:600}
++.cc-empty{text-align:center;padding:17px 4px;color:var(--cc-muted)}
++.cc-empty>span{font-size:3rem;color:#e5c48a}
++.cc-empty h3{font-size:1.02rem;margin:8px 0}.cc-empty p{font-size:.83rem;line-height:1.6}
++.cc-resolve{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:.77rem;color:var(--cc-muted);padding:9px 0}
++.cc-resolve [data-vanguard-resolve]{color:#f0d5a1;font-weight:600}
++.cc-manage{border-top:1px solid #a795714d;padding:9px 0;color:#dfd1af;font-size:.83rem}
++.cc-manage summary{cursor:pointer;min-height:32px}
++.cc-manage div{padding-top:6px;display:flex;gap:7px;flex-wrap:wrap}
++.cc-manage p{flex-basis:100%;margin:0;color:var(--cc-muted)}
++.cc-map.cc-list-mode .cc-viewport,.cc-map.cc-list-mode .cc-legend{display:none}
++.cc-list{padding:10px;max-height:650px;overflow:auto}
++.cc-list-group h4{margin:12px 0 6px;font-size:.86rem}
++.cc-constellation .cc-list-node{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;padding:7px 10px;margin-bottom:4px;border-radius:6px;border:1px solid #8595b33b;background:#18273d}
++.cc-list-node>span:nth-child(2){flex:1;min-width:0}
++.cc-list-node strong,.cc-list-node small{display:block;line-height:1.3}
++.cc-list-node small{font-size:.72rem;color:var(--cc-muted)}
++.cc-list-node b{color:#d9c59d;white-space:nowrap;font-size:.8rem}
++.cc-constellation .cc-list-node[aria-pressed=true]{border-color:#edcf93;background:#2f3b4b}
++@media(max-width:1000px){.cc-workspace{grid-template-columns:minmax(0,1fr) minmax(200px,30%)}.cc-inspector{padding:12px}.cc-viewport{height:clamp(420px,57vh,590px)}}
++@media(max-width:720px){.cc-workspace{grid-template-columns:minmax(0,1fr)}.cc-viewport{height:clamp(330px,54vh,510px)}.cc-inspector{min-height:unset}.cc-empty{padding:3px}.cc-empty>span{display:none}.cc-top h2{font-size:1.25rem}.cc-points{padding:7px 10px}.cc-toolbar{gap:5px}.cc-sectors{flex:1}.cc-sectors button{flex:1}.cc-viewcontrols{width:100%}.cc-viewcontrols button{flex:1}.cc-hint{margin-left:0}.cc-sector-label{font-size:24px}.cc-list{max-height:430px}.cc-resolve{font-size:.73rem}}
++@media(prefers-reduced-motion:reduce){.cc-constellation *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
++.cc-constellation.panel{padding:12px}
++@media(max-width:720px){.cc-constellation.panel{padding:8px}}
++.cc-is-list .cc-viewcontrols [data-cc-zoom],.cc-is-list .cc-viewcontrols [data-cc-fit]{display:none}
++
++/* TAL-003: responsive presentation, scoped to the private Vanguard pilot. */
++.cc-constellation{--cc-muted:#c0cad9;--cc-gold:#eac88b}
++.cc-toolbar{align-items:stretch;gap:8px}
++.cc-sectors .cc-sector{display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:column;min-height:44px;padding:6px 10px;font-size:.84rem;font-weight:700;line-height:1.15;position:relative}
++.cc-sector small{font:600 .7rem/1.15 system-ui;color:#eee0c2}
++.cc-sectors .cc-sector[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--branch-color);background:color-mix(in srgb,var(--branch-color) 21%,#14243a)}
++.cc-sectors .cc-sector:focus-visible,.cc-constellation button:focus-visible{outline:2px solid #f3e4bc;outline-offset:2px}
++.cc-viewcontrols{align-items:center}
++.cc-viewcontrols button{min-width:44px;min-height:44px;white-space:nowrap}
++.cc-map{background:#0a1321;border-color:#a28b6477}
++.cc-map-hint{padding:9px 10px 7px;margin:0;font:.79rem/1.4 system-ui,sans-serif;color:#d1dbeb;text-align:center;background:#0c1726;border-top:1px solid #8d80533a}
++.cc-map.cc-list-mode .cc-map-hint{display:none}
++.cc-legend{justify-content:center;gap:12px;padding:7px 10px;font-size:.76rem;background:#0e1a2b}
++.cc-inspector-dock{min-width:0}
++.cc-viewport{overscroll-behavior:contain;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 48%,#284258 0%,#152637 43%,#080f1b 90%)}
++.cc-viewport:focus-visible{outline:2px solid #f3e4bc;outline-offset:-4px}
++.cc-viewport:before{opacity:.68}
++.cc-node-rank{font:700 13px/1.1 system-ui,sans-serif}
++.cc-node-symbol{font-family:system-ui,sans-serif}
++.cc-constellation button.cc-art{border-radius:24%;width:var(--node-size);height:var(--node-size);transform:translate(-50%,-50%)}
++.cc-art>span{transform:none}
++.cc-constellation button.cc-art:before{content:"";position:absolute;inset:7px;transform:rotate(45deg) scale(.78);border:1px solid currentColor;opacity:.35;pointer-events:none}
++.cc-constellation button.cc-node.cc-actionable:not(.cc-mastered){color:#f4e9cf}
++.cc-constellation button.cc-node.cc-available{background:radial-gradient(circle at 40% 30%,color-mix(in srgb,var(--node-color) 22%,#25364b),#121e30 80%)}
++.cc-constellation button.cc-node.cc-locked{color:#94a5be;border-color:color-mix(in srgb,var(--node-color) 52%,#536278)}
++.cc-constellation button.cc-node.cc-unfunded{color:#c2c8d5}
++.cc-constellation button.cc-node[aria-pressed=true]{outline:3px solid #fff0c4;outline-offset:4px}
++.cc-detail-header{display:flex;align-items:center;gap:9px;margin:0 0 10px}
++.cc-detail-heading{flex:1;min-width:0}
++.cc-inspector .cc-detail-heading h3{margin:4px 0 0;font-size:1.12rem;line-height:1.2;overflow-wrap:anywhere}
++.cc-inspector-symbol{flex:0 0 42px;width:42px;height:42px;font-size:25px}
++.cc-inspector .cc-dismiss{flex:0 0 44px;width:44px;min-height:44px;font-size:1.5rem;line-height:1}
++.cc-detail-scroll:focus-visible{outline:2px solid #f2e0b7;outline-offset:2px;border-radius:4px}
++.cc-detail-actions{padding-top:9px}
++.cc-detail-balance{display:flex;justify-content:space-between;align-items:center;color:var(--cc-muted);font-size:.8rem}
++.cc-detail-balance strong{color:#f9d997;font-size:1.11rem;font-variant-numeric:tabular-nums}
++.cc-detail-actions .cc-purchase{font-size:.94rem;min-height:48px;margin-top:6px}
++.cc-detail-actions .cc-purchase:disabled{opacity:.57}
++.cc-detail-actions .cc-mastered-note{padding:7px 0 0}
++.cc-manage summary{min-height:44px;display:flex;align-items:center;gap:7px}
++.cc-manage summary:before{content:"▸";color:#dcca9c}
++.cc-manage[open] summary:before{content:"▾"}
++.cc-list{overscroll-behavior:contain;scrollbar-gutter:stable}
++.cc-constellation .cc-list-node{min-height:52px}
++.cc-constellation .cc-list-node small{font-size:.79rem}
++.cc-constellation .cc-list-node strong{font-size:.89rem}
++.cc-constellation .cc-list-node b{font-size:.85rem}
++.cc-compact .cc-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
++.cc-compact .cc-sectors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
++.cc-compact .cc-sector{min-width:0;min-height:46px;padding:5px 3px;font-size:.82rem;overflow-wrap:normal}
++.cc-compact .cc-viewcontrols{display:grid;grid-template-columns:44px 44px minmax(76px,1fr) minmax(60px,1fr);width:100%;gap:5px}
++.cc-compact.cc-is-list .cc-viewcontrols{display:flex;justify-content:flex-end}
++.cc-compact.cc-is-list .cc-viewcontrols [data-cc-list]{flex:0 0 auto;min-width:92px}
++.cc-compact .cc-workspace{grid-template-columns:minmax(0,1fr)}
++.cc-compact .cc-inspector-dock{display:none}
++.cc-compact .cc-viewport{height:clamp(265px,48dvh,470px)}
++.cc-compact.cc-overview .cc-node-rank{display:none}
++.cc-compact.cc-overview .cc-node{pointer-events:none}
++.cc-compact.cc-overview .cc-sector-label{font-size:27px;letter-spacing:.5px}
++.cc-compact.cc-overview .cc-viewport{cursor:default}
++.cc-compact .cc-map-hint{min-height:38px}
++.cc-compact .cc-list{max-height:clamp(260px,54dvh,560px)}
++.cc-compact .cc-top{gap:7px;margin-bottom:8px}
++.cc-compact .cc-top h2{font-size:1.23rem}
++.cc-compact .cc-top p{font-size:.81rem;line-height:1.3}
++.cc-compact .cc-points{padding:7px 10px}
++.cc-compact .cc-points strong{font-size:1.55rem}
++.cc-compact .cc-points span{font-size:.73rem}
++.cc-compact .master19{margin-bottom:8px;padding:9px}
++.cc-compact .master19 small,.cc-compact .master19 span{font-size:.76rem}
++.cc-compact .cc-manage button{min-height:44px}
++.cc-compact .cc-resolve{font-size:.78rem}
++.cc-constellation dialog.cc-sheet{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,580px);max-width:100%;max-height:min(88dvh,690px);padding:0;border:1px solid #b29969;border-bottom:0;border-radius:18px 18px 0 0;background:linear-gradient(150deg,#243650,#111e33 72%);color:#ece8df;overflow:hidden;box-shadow:0 -12px 45px #020611b3}
++.cc-constellation dialog.cc-sheet[open]{display:flex;flex-direction:column}
++.cc-constellation dialog.cc-sheet::backdrop{background:#030714a8;backdrop-filter:blur(2px)}
++.cc-sheet .cc-inspector{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:inherit;padding:0;border:0;border-radius:0;background:none;overflow:hidden}
++.cc-sheet .cc-detail-header{flex:0 0 auto;align-items:center;gap:10px;padding:14px 14px 10px;margin:0;border-bottom:1px solid #8e7b5a55}
++.cc-sheet .cc-inspector-symbol{width:48px;height:48px;flex-basis:48px}
++.cc-sheet .cc-detail-heading h3{font-size:1.2rem}
++.cc-sheet .cc-eyebrow{font-size:.74rem;line-height:1.25}
++.cc-sheet .cc-detail-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 15px 12px;scrollbar-gutter:stable}
++.cc-sheet .cc-detail-scroll:focus-visible{outline-offset:-2px}
++.cc-sheet .cc-rankline{font-size:.86rem}
++.cc-sheet .cc-effect{font-size:1rem;line-height:1.5;margin:12px 0}
++.cc-sheet .cc-trigger,.cc-sheet .cc-art-meta{font-size:.88rem}
++.cc-sheet .cc-next{font-size:.88rem}
++.cc-sheet .cc-live .ability-toggle{min-height:44px}
++.cc-sheet .cc-detail-actions{flex:0 0 auto;padding:9px 14px calc(13px + env(safe-area-inset-bottom));background:#132137;border-top:1px solid #8e7b5a55}
++body:has(.cc-sheet[open]){overflow:hidden}
++@media(max-width:760px), (max-height:500px) and (max-width:1024px){
++  .cc-constellation.panel{padding:8px}
++  #heroDetail:has(.cc-constellation) .character-top{margin-bottom:7px}
++  #heroDetail:has(.cc-constellation) .character-header{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px}
++  #heroDetail:has(.cc-constellation) .character-info{gap:7px}
++  #heroDetail:has(.cc-constellation) .character-info .portrait{width:34px;height:34px}
++  #heroDetail:has(.cc-constellation) .character-info h2{font-size:1.05rem}
++  #heroDetail:has(.cc-constellation) .character-job{font-size:.75rem;margin-top:2px}
++  #heroDetail:has(.cc-constellation) .character-vitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px}
++  #heroDetail:has(.cc-constellation) .character-vitals .vital-line{grid-row:1;display:flex;flex-wrap:wrap;column-gap:4px;row-gap:0;font-size:.68rem;line-height:1.3}
++  #heroDetail:has(.cc-constellation) .character-vitals .vital-line:nth-child(1),#heroDetail:has(.cc-constellation) #profileHPMeter{grid-column:1}
++  #heroDetail:has(.cc-constellation) .character-vitals .vital-line:nth-child(3),#heroDetail:has(.cc-constellation) #profileMPMeter{grid-column:2}
++  #heroDetail:has(.cc-constellation) .character-vitals .vital-line:nth-child(5),#heroDetail:has(.cc-constellation) #profileXPMeter{grid-column:3}
++  #heroDetail:has(.cc-constellation) .character-vitals .meter{margin:3px 0}
++  #heroDetail:has(.cc-constellation) .character-tabs{margin:7px 0}
++}
++@media(max-width:430px){.cc-compact .cc-sectors{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-compact .cc-sector{min-height:44px;flex-direction:row;font-size:.84rem}}
++@media(max-height:440px){.cc-constellation dialog.cc-sheet{max-height:calc(100dvh - 6px)}.cc-sheet .cc-detail-header{padding:6px 12px}.cc-sheet .cc-detail-actions{padding:6px 12px calc(7px + env(safe-area-inset-bottom))}.cc-sheet .cc-inspector-symbol{width:36px;height:36px;flex-basis:36px}.cc-sheet .cc-detail-heading h3{font-size:1.04rem}.cc-sheet .cc-detail-scroll{padding:6px 12px}}
++
++/* TAL-004: the same constellation grammar across all jobs and both progression types. */
++.cc-constellation button.cc-finisher{border:3px double color-mix(in srgb,var(--node-color) 66%,#556579);box-shadow:0 0 0 5px #141e31,0 0 0 6px color-mix(in srgb,var(--node-color) 22%,transparent)}
++.cc-finisher .cc-node-symbol{font-size:37px}
++.cc-sectors .cc-sector>span{min-width:0;overflow-wrap:anywhere;text-align:center}
++.cc-compact .cc-sector{white-space:normal}
++.cc-resolve [data-grave-status]{color:#f0d5a1;font-weight:600}
++.cc-resolve .arc-meter{flex:1 0 100%;width:100%;min-width:0}
++.cc-resolve .arc-hint{flex:1 0 100%;line-height:1.4}
++.cc-next strong{min-width:0;text-align:right;overflow-wrap:anywhere}
++@media(max-width:560px){.cc-compact .cc-sectors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+diff --git a/dist/constellation.js b/dist/constellation.js
+new file mode 100644
+index 0000000..b18fae6
+--- /dev/null
++++ b/dist/constellation.js
+@@ -0,0 +1,340 @@
++/* TAL-004: presentation only. All mutations remain in the existing game dispatcher. */
++(function(root,factory){
++  const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CrystalConstellation=api;
++})(typeof globalThis!=='undefined'?globalThis:this,function(){
++  'use strict';
++  const W=900,H=790,CX=450,CY=400;
++  const SECTORS=[{angle:-90,color:'#e6bc71',symbol:'⬡',label:[335,195]},{angle:150,color:'#84c9e9',symbol:'✧',label:[315,600]},{angle:30,color:'#ee9691',symbol:'✦',label:[744,429]}];
++  const SPECIALIZATIONS={sword:['VANGUARD','vgBranch','vanguard'],mage:['ARCANIST','arcBranch','arcanist'],ranger:['WAYFARER','wfBranch','wayfarer'],healer:['LUMINARY','luBranch','healer'],grove:['GROVEKEEPER','grBranch','grove'],moon:['MOONSTALKER','moBranch','moon'],grave:['GRAVE_KNIGHT','gkBranch','grave'],ash:['PYROMANCER','pyrBranch','pyromancer']};
++  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++  const pending=h=>['vanguard','arcanist','wayfarer','healer','grove','moon','grave','pyromancer'].some(k=>h[k+'Reset']);
++  const action=(attr,label,can)=>({attr,label,can});
++  const region=(m,id)=>m.branches.find(b=>b.id===id);
++  const colorOf=(m,id)=>region(m,id)?.color||'#c5aaf6';
++  function buildModel(E,s,h){
++    const job=E.jobOf(h),config=SPECIALIZATIONS[job.id],exclusive=!!config,rank=E.jobRank(h),selected=exclusive?E[config[1]](h)||null:null,queued=pending(h),points=h.points,nodes=[],edges=[],branches=[];
++    const arts=E.activeAbilities(h),artById=new Map(arts.map(a=>[a.id,a])),skillByArt=new Map(E.skillBranches(h).map(b=>[b.ability.id,b.passive]));
++    const definitions=exclusive?Object.entries(E[config[0]]):arts.map(a=>[a.id,{name:a.name,art:a.id}]);
++    const add=n=>{n.kind=n.kind||'talent';n.status=n.max!==null&&n.rank===n.max?'mastered':n.rank>0?'invested':n.can?'available':n.lock?'locked':'unfunded';nodes.push(n);return n};
++    // Signature arts are shared, not duplicated for specializations which use the same art.
++    // Assign each actual art to one inner sector. Any leftover art stays available independently.
++    const assigned=new Set(),slots=definitions.map(([key,b])=>{if(assigned.has(b.art))return null;assigned.add(b.art);return b.art});
++    const leftovers=arts.filter(a=>!assigned.has(a.id)).map(a=>a.id);
++    definitions.forEach(([key,b],i)=>{
++      const art=artById.get(b.art),spec=exclusive?E.specializationNodes(h,key):E.pathNodes(h,b.art);
++      branches.push({id:key,name:b.name,art:art.name,artId:art.id,...SECTORS[i],selected:selected===key,other:!!selected&&selected!==key,focus:exclusive?key+':0':'art:'+art.id,spent:spec.reduce((sum,n)=>sum+n.rank*n.cost,0),total:spec.reduce((sum,n)=>sum+n.max*n.cost,0),count:spec.length});
++      const slot=slots[i]||leftovers.shift(),a=artById.get(slot),passive=skillByArt.get(a.id),sk=E.def(h).skills[passive],r=h.abilityRanks[a.id]||0,gate=E.requiredRank(h,a.id),cost=E.abilityCost(h,a.id),can=E.canBuyAbility(h,a.id);
++      const desc=selected==='retaliator'&&a.id==='crescent_slash'?'Strike nearby foes (115% ATK against a single foe, 41% ATK per foe against multiple targets), gain Guard, and trigger learned Retaliator talents.':a.description;
++      const trigger=selected==='retaliator'&&a.id==='crescent_slash'?'When at least one foe is within 20 units; maintain Guard and prioritize missing taunt.':selected==='bastion'&&a.id==='iron_aegis'?'Protect wounded or unwarded allies; can open proactively.':job.id==='sword'&&selected&&a.id==='guard_break'?'Maintain Guard and own taunt; Commander also prioritizes Expose and useful orders.':a.trigger;
++      const aid='art:'+a.id,pid='passive:'+passive,resource=E.resourceName(h),resourceCost=E.resourceCost(h,a.id,s.combat.party.find(u=>u.id===h.id),s.round);
++      const resourceLabel=job.id==='ash'&&selected==='phoenix'&&a.id!=='phoenix_lance'?'+'+(a.id==='inferno'?E.PYR_RULES.infernoHeat:E.PYR_RULES.sealHeat)+' Heat (base)':resourceCost+' '+resource;
++      add({id:aid,branch:key,kind:'art',name:a.name,desc,trigger,rank:r,max:2,gate,cost,can,lock:r===2?'Mastered':queued?'Reset queued':rank<gate?'Job rank '+gate:'',symbol:job.id==='sword'?SECTORS[i].symbol:a.icon||SECTORS[i].symbol,auto:E.abilityEnabled(h,a.id),artId:a.id,type:a.type,resource,resourceCost,resourceLabel,cooldown:E.abilityRoundCooldown(h,a.id),action:action({'data-buy-ability':a.id},(r?'Master art':'Learn art')+' · '+cost+' SP',can)});
++      const pr=h.skills[passive],pc=E.canBuyPassive(h,passive);
++      add({id:pid,branch:key,kind:'passive',name:sk[0],desc:sk[1],rank:pr,max:null,cost:1,gate:null,can:pc,lock:r?'':'Learn '+a.name+' first',symbol:'+',requires:a.name,action:action({'data-skill':h.id+':'+passive},'Upgrade · 1 SP',pc)});
++      edges.push({from:aid,to:pid});
++      spec.forEach((n,i)=>{
++        const id=key+':'+i,blockedFight=exclusive&&s.phase==='fight'&&(!selected||['grove','moon','grave'].includes(job.id));
++        const available=!!(n.available&&(!exclusive||!queued&&!blockedFight&&(selected||i===0)));
++        const lock=n.rank===n.max?'Mastered':n.lock||(exclusive&&queued?'Reset queued':blockedFight?'Invest outside combat':exclusive&&!selected&&i!==0?'Choose the root first':'');
++        const kind=exclusive?(i===0?'root':i===spec.length-1?'capstone':'talent'):(i===spec.length-1?'finisher':'path');
++        const requires=i?spec[i-1].name+' · rank '+(exclusive&&spec.length===7?1:2):art.name+' · learned';
++        add({...n,id,branch:key,kind,index:i,symbol:i===spec.length-1?'✹':i===0&&exclusive?SECTORS[branches.length-1].symbol:'◇',can:available,lock,requires,desc:n.desc,action:action(exclusive?{'data-vanguard-branch':key,'data-vanguard-node':i}:{'data-invest':art.id,'data-node':i},(exclusive&&!selected&&i===0?'Choose branch':'Invest')+' · '+n.cost+' SP',available)});
++        edges.push({from:i===0?'art:'+art.id:key+':'+(i-1),to:id});
++      });
++    });
++    const i=E.instinct(h);
++    add({...i,id:'instinct',kind:'instinct',branch:'shared',max:4,symbol:'✶',can:i.available,lock:i.rank===4?'Mastered':rank<i.gate?'Job rank '+i.gate:'',action:action({'data-instinct':h.id},'Invest · '+i.cost+' SP',i.available)});
++    const learned=arts.filter(a=>E.abilityUnlocked(h,a.id)),unknown=arts.filter(a=>!E.abilityUnlocked(h,a.id));
++    return {jobId:job.id,jobName:job.name,exclusive,nodes,edges,branches,rank,points,selected,queued,phase:s.phase==='fight'?'fight':'outside',warning:exclusive&&!!h[config[2]+'MigrationWarning'],exchanges:selected?learned.flatMap(a=>unknown.map(b=>({value:a.id+':'+b.id,label:a.name+' → '+b.name}))):[]};
++  }
++  function layout(model){
++    const positions={instinct:{x:CX,y:CY,size:74}};
++    const polar=(a,r,t=0)=>({x:Math.round(CX+Math.cos(a)*r-Math.sin(a)*t),y:Math.round(CY+Math.sin(a)*r+Math.cos(a)*t)});
++    for(const n of model.nodes){
++      if(n.id==='instinct')continue;
++      const b=region(model,n.branch),a=b.angle*Math.PI/180;
++      if(n.kind==='art')positions[n.id]={...polar(a,100),size:76};
++      else if(n.kind==='passive')positions[n.id]={...polar(a,111,-92),size:54};
++      else {const r=(b.count===7?[173,215,255,295,334,367,352]:[185,258,328])[n.index],t=(b.count===7?[0,48,12,48,12,60,145]:[0,35,65])[n.index];positions[n.id]={...polar(a,r,t),size:n.kind==='root'?58:['capstone','finisher'].includes(n.kind)?82:49}}
++    }
++    return positions;
++  }
++  // Route a cross-sector signature edge around unrelated nodes, not through the shared hub.
++  function edgePath(m,positions,e){
++    const a=positions[e.from],b=positions[e.to],na=m.nodes.find(n=>n.id===e.from),nb=m.nodes.find(n=>n.id===e.to);
++    if(na.branch===nb.branch)return 'M '+a.x+' '+a.y+' L '+b.x+' '+b.y;
++    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
++    let best=null,bestClear=-Infinity;
++    for(const offset of [0,65,-65,105,-105,145,-145,190,-190,235,-235,280,-280]){
++      const c={x:mx-dy/d*offset,y:my+dx/d*offset};
++      if(c.x<12||c.x>W-12||c.y<12||c.y>H-12)continue;
++      let clear=Infinity;
++      for(let k=1;k<40;k++){const t=k/40,x=(1-t)**2*a.x+2*t*(1-t)*c.x+t*t*b.x,y=(1-t)**2*a.y+2*t*(1-t)*c.y+t*t*b.y;
++        for(const [id,p] of Object.entries(positions))if(id!==e.from&&id!==e.to)clear=Math.min(clear,Math.hypot(x-p.x,y-p.y)-p.size/2);
++      }
++      if(clear>bestClear){best=c;bestClear=clear}if(clear>=10)break;
++    }
++    return best?'M '+a.x+' '+a.y+' Q '+best.x+' '+best.y+' '+b.x+' '+b.y:'M '+a.x+' '+a.y+' L '+b.x+' '+b.y;
++  }
++  function attrs(a){return Object.entries(a).map(([k,v])=>' '+k+'="'+esc(v)+'"').join('')}
++  function nodeState(n,points){
++    if(n.max!==null&&n.rank===n.max)return 'Mastered';
++    if(n.lock)return n.lock;
++    if(!n.can)return 'Need '+Math.max(0,n.cost-points)+' more SP';
++    return n.rank?'Next rank available':'Available';
++  }
++  function graphMarkup(m,positions,selection){
++    const lines=m.edges.map(e=>{const n=m.nodes.find(n=>n.id===e.to),lit=n.rank>0;
++      return '<path d="'+edgePath(m,positions,e)+'" fill="none" stroke="'+colorOf(m,n.branch)+'" stroke-opacity="'+(lit?.94:n.can?.55:.23)+'" stroke-width="'+(lit?4:2)+'" '+(lit?'':'stroke-dasharray="5 6"')+'/>'}).join('');
++    const rings=[83,150,235,325].map(r=>'<circle cx="'+CX+'" cy="'+CY+'" r="'+r+'" fill="none" stroke="#9c9b90" stroke-opacity=".10" stroke-dasharray="2 7"/>').join('');
++    const labels=m.branches.map(b=>{const [x,y]=b.label,len=b.name.length;return '<text x="'+x+'" y="'+y+'" fill="'+b.color+'" text-anchor="middle" class="cc-sector-label"'+(len>13?' textLength="'+Math.min(210,len*11)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(b.name)+'</text>'}).join('');
++    const nodes=m.nodes.map(n=>{const p=positions[n.id],color=colorOf(m,n.branch),label=n.name+', '+(n.max===null?'rank '+n.rank:n.rank+' of '+n.max)+', '+nodeState(n,m.points);
++      return '<button type="button" class="cc-node cc-'+n.kind+' cc-'+n.status+(n.can?' cc-actionable':'')+'" style="--node-color:'+color+';left:'+p.x+'px;top:'+p.y+'px;--node-size:'+p.size+'px" data-cc-node="'+n.id+'" aria-label="'+esc(label)+'" aria-pressed="'+(selection===n.id)+'" title="'+esc(label)+'"><span class="cc-node-symbol" aria-hidden="true">'+esc(n.symbol)+'</span><span class="cc-node-rank" aria-hidden="true">'+(n.max===null?n.rank:n.rank+'/'+n.max)+'</span></button>'}).join('');
++    return '<svg class="cc-links" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+rings+labels+lines+'</svg>'+nodes;
++  }
++  function listMarkup(m,selection){
++    const row=n=>'<button type="button" class="cc-list-node" data-cc-node="'+n.id+'" aria-pressed="'+(selection===n.id)+'"><span style="color:'+colorOf(m,n.branch)+'">'+esc(n.symbol)+'</span><span><strong>'+esc(n.name)+'</strong><small>'+esc(nodeState(n,m.points))+'</small></span><b>'+n.rank+(n.max===null?'':'/'+n.max)+'</b></button>';
++    const shared=m.nodes.filter(n=>n.kind==='instinct'||m.exclusive&&['art','passive'].includes(n.kind));
++    return '<div class="cc-list-group" data-cc-group="shared"><h4>'+(m.exclusive?'Shared arts, passives &amp; instinct':'Shared instinct')+'</h4>'+shared.map(row).join('')+'</div>'+m.branches.map(b=>'<div class="cc-list-group" data-cc-group="'+b.id+'"><h4 style="color:'+b.color+'">'+esc(b.name)+'</h4>'+m.nodes.filter(n=>n.branch===b.id&&(!m.exclusive||!['art','passive'].includes(n.kind))).map(row).join('')+'</div>').join('');
++  }
++  function inspector(m,id){
++    const n=m.nodes.find(n=>n.id===id);
++    if(!n)return '<div class="cc-empty"><span>✧</span><h3>Explore the constellation</h3><p>Select a talent to inspect its effects, requirements and next upgrade.</p></div>';
++    const type={art:'Shared art',passive:'Shared passive',instinct:'Job instinct',root:'Specialization root',talent:'Specialization talent',capstone:'Capstone',path:'On cast',finisher:'Finisher'}[n.kind];
++    const status=nodeState(n,m.points),mastered=n.max!==null&&n.rank===n.max,color=colorOf(m,n.branch);
++    return '<header class="cc-detail-header"><span class="cc-inspector-symbol" style="--node-color:'+color+'">'+esc(n.symbol)+'</span><div class="cc-detail-heading"><div class="cc-eyebrow">'+type+(n.branch==='shared'||n.kind==='art'||n.kind==='passive'?'':' · '+esc(region(m,n.branch)?.name))+'</div><h3 id="cc-detail-title">'+esc(n.name)+'</h3></div><button type="button" class="secondary compact cc-dismiss" data-cc-close="1" aria-label="Close talent details">×</button></header>'+
++      '<div class="cc-detail-scroll" tabindex="0" aria-label="Talent effects and requirements"><div class="cc-rankline"><span>Rank '+n.rank+(n.max===null?'':' / '+n.max)+'</span><span class="'+(n.can?'cc-green':'')+'">'+esc(status)+'</span></div><p class="cc-effect">'+esc(n.desc)+(n.kind==='path'?' Per rank.':'')+'</p>'+
++      (n.kind==='art'?'<p class="cc-art-meta">'+esc(n.type)+' · <span data-ability-cost="'+n.artId+'">'+esc(n.resourceLabel)+'</span> · '+n.cooldown+' round cooldown</p><p class="cc-trigger"><strong>Auto-use:</strong> '+esc(n.trigger)+'</p>'+(n.rank<2?'<p class="cc-trigger">Mastery at job rank 4: reduce cooldown by 1 round.</p>':'')+(n.rank?'<div class="cc-live"><button class="secondary compact ability-toggle" data-ability-auto="'+n.artId+'" aria-label="Auto-use '+esc(n.name)+'" aria-pressed="'+n.auto+'">Auto '+(n.auto?'on':'off')+'</button><div class="tree-live"><span data-ability-status="'+n.artId+'" class="ability-status"></span><small data-ability-used="'+n.artId+'"></small></div></div><div class="ability-cooldown"><i data-ability-meter="'+n.artId+'"></i></div>':''):'')+
++      (n.kind==='instinct'?'<p class="cc-trigger">Every fifth round · No MP</p>':'')+
++      (n.kind==='root'?'<p class="cc-trigger">Choosing this root locks the other specializations until a free reset. Shared talents remain available.</p>':'')+
++      (n.kind==='path'||n.kind==='finisher'?'<p class="cc-trigger">Triggers after casting '+esc(region(m,n.branch).art)+'. This art path is independent of the others.</p>':'')+
++      (n.requires?'<div class="cc-next"><span>Requires</span><strong>'+esc(n.requires)+'</strong></div>':'')+
++      (!mastered?'<div class="cc-next"><span>Next rank</span><strong>'+n.rank+' → '+(n.rank+1)+'</strong></div>'+(n.gate?'<div class="cc-next"><span>Required job rank</span><strong>'+n.gate+'</strong></div>':''):'')+'</div>'+
++      '<footer class="cc-detail-actions">'+(mastered?'<div class="cc-mastered-note">✦ Fully mastered</div>':'<div class="cc-detail-balance"><span>Available SP</span><strong>'+m.points+'</strong></div><button type="button" class="primary wide cc-purchase"'+attrs(n.action.attr)+(n.can?'':' disabled')+'>'+esc(n.action.label)+'</button>')+'</footer>';
++  }
++  function manageMarkup(m){
++    if(!m.selected)return '';
++    return '<details class="cc-manage"><summary>Manage specialization'+(m.queued?' · reset queued':'')+'</summary><div><button class="secondary compact" data-vanguard-reset="1" '+(m.queued?'disabled':'')+'>'+(m.queued?'Reset queued':m.phase==='fight'?'Queue free reset':'Reset specialization (free)')+'</button>'+(m.exchanges.length?'<p>Optional art exchange during reset:</p>'+m.exchanges.map(x=>'<button class="secondary compact" data-vanguard-swap="'+esc(x.value)+'" '+(m.queued?'disabled':'')+'>'+esc(x.label)+'</button>').join(''):'')+'</div></details>';
++  }
++  function resourceMarkup(m){
++    if(!m.selected)return '';
++    const rules={
++      sword:['Resolve 0 / 100','Resets each encounter · Up to 20 earned per round'],
++      mage:['Resonance 20 / 100','Starts at 20 · Up to 30 earned per round','arc',100,20,'Arcane Resonance'],
++      ranger:['Focus 25 / 100','Starts at 25 · Up to 25 earned per round · Empower at 45, spend 40'],
++      healer:['Radiance 25 / 100','Starts at 25 · Up to 25 earned per round','lu',100,25,'Radiance'],
++      grove:['Flourish 0 / 10','One per round from effective own Regrowth · Capstones spend 6','gr',10,0,'Flourish'],
++      moon:['Lunar Focus 0 / 100','Basic hits +10 · Pre-marked foe +5 once per action · Capstone 50 Focus, 10 rounds','mo',100,0,'Lunar Focus'],
++      grave:['','Blood replaces MP for Bloodreaver; Soulreaper retains MP and spends Souls on Sweep.'],
++      ash:['Specialization','Wildfire builds Burn intensity; Hellforger maintains one seal; Phoenix uses encounter Heat instead of MP.']
++    };
++    const [label,desc,meter,max,start,aria]=rules[m.jobId];
++    return '<div class="cc-resolve"><span '+(m.jobId==='grave'?'data-grave-status':'data-vanguard-resolve')+'>'+esc(label)+'</span><span>'+esc(desc)+'</span>'+(meter?'<meter class="arc-meter" data-'+meter+'-meter min="0" max="'+max+'" value="'+start+'" aria-label="'+aria+'"></meter><span class="minor arc-hint" data-'+meter+'-hint></span>':'')+'</div>';
++  }
++  // Camera/gesture math is pure so responsive interactions can be tested without a browser.
++  const MIN_TAP_SCALE=44/49,MAX_ZOOM=6,clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
++  const fitScale=(w,h)=>.94*Math.min(w/W,h/H)||.55;
++  const cameraScale=(cam,w,h)=>fitScale(w,h)*cam.zoom;
++  function clampCamera(cam,w,h){
++    const zoom=clamp(cam.zoom,1,MAX_ZOOM),scale=fitScale(w,h)*zoom,halfW=w/(2*scale),halfH=h/(2*scale);
++    return {zoom,x:clamp(cam.x,Math.min(halfW,W/2),Math.max(W-halfW,W/2)),y:clamp(cam.y,Math.min(halfH,H/2),Math.max(H-halfH,H/2))};
++  }
++  function gestureCamera(cam,w,h,before,after,zoom){
++    const old=cameraScale(cam,w,h),nextZoom=clamp(zoom,1,MAX_ZOOM),next=fitScale(w,h)*nextZoom;
++    // Keep the same world point under the moving pinch centroid in a single update.
++    return clampCamera({zoom:nextZoom,x:cam.x+(before.x-w/2)/old-(after.x-w/2)/next,y:cam.y+(before.y-h/2)/old-(after.y-h/2)/next},w,h);
++  }
++  const compactScale=(w,h)=>clamp(Math.max(1,MIN_TAP_SCALE/fitScale(w,h),1/fitScale(w,h)),1,MAX_ZOOM);
++  const isOverview=(cam,w,h,compact)=>compact&&cameraScale(cam,w,h)<MIN_TAP_SCALE-1e-6;
++  function directionalNode(positions,id,key){
++    const from=positions[id];if(!from)return null;
++    const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];if(!dir)return null;
++    let best=null,score=Infinity;
++    for(const [other,p] of Object.entries(positions)){
++      if(other===id)continue;
++      const dx=p.x-from.x,dy=p.y-from.y,forward=dx*dir[0]+dy*dir[1],side=Math.abs(dx*dir[1]-dy*dir[0]);
++      if(forward<=0)continue;
++      const value=Math.hypot(dx,dy)*(1+2.5*side/forward);
++      if(value<score){best=other;score=value}
++    }
++    return best;
++  }
++  const views=new Map();let activeState;
++  function mountUI(mount,view){
++    mount.innerHTML='<div class="cc-top"><div><h2 data-cc-title></h2><p data-cc-summary></p></div><div class="cc-points"><strong data-cc-sp></strong><span>Available SP</span></div></div><div data-cc-progress></div><div class="cc-toolbar"><div class="cc-sectors" data-cc-sectors aria-label="Focus constellation region"></div><div class="cc-viewcontrols"><button type="button" class="secondary compact" data-cc-zoom="out" aria-label="Zoom out">−</button><button type="button" class="secondary compact" data-cc-zoom="in" aria-label="Zoom in">+</button><button type="button" class="secondary compact" data-cc-fit="1" aria-label="Fit entire constellation">Overview</button><button type="button" class="secondary compact" data-cc-list="1" aria-pressed="false">List</button></div></div><div class="cc-workspace"><div class="cc-map"><div class="cc-viewport" role="group" aria-label="Talent constellation" aria-describedby="cc-map-hint" tabindex="0"><div class="cc-stage"></div></div><p class="cc-map-hint" id="cc-map-hint"></p><div class="cc-legend"><span><i class="cc-dot unlocked"></i> Invested</span><span><i class="cc-dot ready"></i> Available</span><span><i class="cc-dot locked"></i> Locked</span></div><div class="cc-list" hidden></div></div><div class="cc-inspector-dock"><aside class="cc-inspector" aria-label="Selected talent"></aside></div></div><dialog class="cc-sheet" aria-labelledby="cc-detail-title"></dialog><div data-cc-manage></div>';
++    const viewport=mount.querySelector('.cc-viewport'),stage=mount.querySelector('.cc-stage'),map=mount.querySelector('.cc-map'),aside=mount.querySelector('.cc-inspector'),dock=mount.querySelector('.cc-inspector-dock'),dialog=mount.querySelector('.cc-sheet'),list=mount.querySelector('.cc-list'),hint=mount.querySelector('.cc-map-hint'),fitButton=mount.querySelector('[data-cc-fit]');
++    mount._cc={view,viewport,stage,model:null,signature:'',positions:null,compact:false,overview:false,inspectorHTML:null};
++    const ui=mount._cc;
++    const width=()=>viewport.clientWidth,height=()=>viewport.clientHeight;
++    const nodeButton=id=>[...stage.querySelectorAll('[data-cc-node]')].find(b=>b.dataset.ccNode===id);
++    const listButton=id=>[...list.querySelectorAll('[data-cc-node]')].find(b=>b.dataset.ccNode===id);
++    const sectorButton=id=>[...mount.querySelectorAll('[data-cc-branch]')].find(b=>b.dataset.ccBranch===id);
++    function syncSectors(){mount.querySelectorAll('[data-cc-branch]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ccBranch===view.sector)))}
++    function syncRoving(){
++      if(!ui.positions)return;
++      if(!ui.positions[view.roving])view.roving='instinct';
++      stage.querySelectorAll('[data-cc-node]').forEach(b=>b.tabIndex=!ui.overview&&b.dataset.ccNode===view.roving?0:-1);
++    }
++    function syncInspector(){
++      if(ui.compact){
++        if(aside.parentElement!==dialog)dialog.append(aside);
++        if(view.selected&&view.sheetOpen&&aside.querySelector('#cc-detail-title')&&mount.isConnected&&!dialog.open){dialog.showModal();aside.querySelector('[data-cc-close]')?.focus({preventScroll:true});const body=aside.querySelector('.cc-detail-scroll');if(body)body.scrollTop=view.detailScroll||0}
++        else if((!view.selected||!view.sheetOpen)&&dialog.open)dialog.close();
++      }else{
++        if(dialog.open)dialog.close();
++        if(aside.parentElement!==dock)dock.append(aside);
++      }
++    }
++    function updateCompact(){
++      const compact=matchMedia('(max-width: 760px), (max-height: 500px) and (max-width: 1024px)').matches||(mount.clientWidth>0&&mount.clientWidth<690);
++      if(ui.compact!==compact){ui.compact=compact;mount.classList.toggle('cc-compact',compact);syncInspector()}
++    }
++    function draw(){
++      updateCompact();
++      if(!width()||!height())return;
++      Object.assign(view,clampCamera(view,width(),height()));
++      const scale=cameraScale(view,width(),height()),overview=isOverview(view,width(),height(),ui.compact);
++      ui.overview=overview;mount.classList.toggle('cc-overview',overview);
++      if(overview&&stage.contains(document.activeElement))viewport.focus({preventScroll:true});
++      stage.inert=overview;stage.setAttribute('aria-hidden',String(overview));
++      stage.style.transform='translate('+ (width()/2-view.x*scale)+'px,'+(height()/2-view.y*scale)+'px) scale('+scale+')';
++      const t=overview?'Choose a branch or zoom in to inspect talents.':ui.compact?'Drag to explore · pinch or use +/− · tap a talent':'Drag to pan · scroll or pinch to zoom · select a talent';
++      if(hint.textContent!==t)hint.textContent=t;
++      mount.querySelector('[data-cc-zoom=out]').disabled=view.zoom<=1.0001;
++      mount.querySelector('[data-cc-zoom=in]').disabled=view.zoom>=MAX_ZOOM-.001;
++      syncRoving();syncSectors();
++    }
++    function zoomTo(z,px=width()/2,py=height()/2,step=false){
++      if(!width()||!height())return;
++      if(step&&ui.compact){
++        if(z>view.zoom&&ui.overview)z=compactScale(width(),height());
++        else if(z<view.zoom&&isOverview({zoom:z},width(),height(),true))z=1;
++      }
++      view.sector=null;Object.assign(view,gestureCamera(view,width(),height(),{x:px,y:py},{x:px,y:py},z));draw();
++    }
++    function fit(){view.zoom=1;view.x=W/2;view.y=H/2;view.sector=null;draw()}
++    function focusNode(id,zoom=false){
++      const p=ui.positions?.[id];if(!p||view.list||!width())return;
++      if(zoom||ui.overview)view.zoom=ui.compact?compactScale(width(),height()):clamp(.78/fitScale(width(),height()),1,MAX_ZOOM);
++      const scale=cameraScale(view,width(),height()),pad=p.size*scale/2+10;
++      if(zoom||Math.abs(p.x-view.x)*scale>width()/2-pad||Math.abs(p.y-view.y)*scale>height()/2-pad){view.x=p.x;view.y=p.y}
++      view.roving=id;draw();
++    }
++    function paintSelection(reset=false){
++      if(!ui.model)return;
++      mount.querySelectorAll('[data-cc-node]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ccNode===view.selected)));
++      const html=inspector(ui.model,view.selected);
++      if(ui.inspectorHTML!==html){
++        const old=aside.querySelector('.cc-detail-scroll'),scroll=reset?0:old?.scrollTop??view.detailScroll??0;
++        const focused=document.activeElement,focusedAttrs=aside.contains(focused)?[...focused.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];
++        aside.innerHTML=html;ui.inspectorHTML=html;
++        const body=aside.querySelector('.cc-detail-scroll');if(body)body.scrollTop=scroll;view.detailScroll=scroll;
++        const target=focusedAttrs.length?[...aside.querySelectorAll('button')].find(b=>!b.disabled&&focusedAttrs.every(([k,v])=>b.getAttribute(k)===v)):null;
++        if(target)target.focus({preventScroll:true});else if(focusedAttrs.length&&dialog.open)aside.querySelector('[data-cc-close]')?.focus({preventScroll:true});
++      }else if(reset){const body=aside.querySelector('.cc-detail-scroll');if(body)body.scrollTop=0;view.detailScroll=0}
++      syncInspector();
++    }
++    aside.addEventListener('scroll',e=>{if(e.target.classList?.contains('cc-detail-scroll'))view.detailScroll=e.target.scrollTop},true);
++    function select(id){view.selected=id;view.sheetOpen=true;view.detailScroll=0;view.roving=id;paintSelection(true);syncRoving()}
++    function closeDetails(){
++      const id=view.selected;view.sheetOpen=false;view.selected=null;view.detailScroll=0;paintSelection(true);
++      if(view.list)listButton(id)?.focus({preventScroll:true});
++      else if(!ui.overview&&id){focusNode(id);nodeButton(id)?.focus({preventScroll:true})}
++      else (sectorButton(view.sector)||fitButton).focus({preventScroll:true});
++    }
++    dialog.addEventListener('cancel',e=>{e.preventDefault();closeDetails()});
++    dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDetails()});
++    function syncList(){
++      map.classList.toggle('cc-list-mode',view.list);mount.classList.toggle('cc-is-list',view.list);list.hidden=!view.list;mount.querySelector('[data-cc-list]').setAttribute('aria-pressed',String(view.list));
++      if(!view.list)draw();else {updateCompact();syncSectors()}
++    }
++    function focusRegion(id){
++      view.sector=id;
++      const n=id==='shared'?ui.model.nodes.find(n=>n.id==='instinct'):ui.model.nodes.find(n=>n.id===region(ui.model,id)?.focus);
++      if(!n)return;
++      if(view.list){const group=[...list.querySelectorAll('[data-cc-group]')].find(g=>g.dataset.ccGroup===id);if(group){list.scrollTop+=group.getBoundingClientRect().top-list.getBoundingClientRect().top-8}syncSectors();return}
++      focusNode(n.id,true);syncSectors();
++      if(ui.compact){viewport.scrollIntoView({block:'nearest',behavior:'instant'})}
++      else select(n.id);
++    }
++    let pointers=new Map(),gesture=null,suppressUntil=0;
++    const local=e=>{const r=viewport.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}};
++    const center=()=>{const a=[...pointers.values()].slice(0,2);return {x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length,d:a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}};
++    viewport.addEventListener('pointerdown',e=>{
++      if(e.pointerType==='mouse'&&e.button!==0||pointers.size>=2)return;
++      if(!pointers.size)suppressUntil=0;
++      pointers.set(e.pointerId,local(e));gesture={...center(),moved:pointers.size>1};
++      if(pointers.size>1)suppressUntil=performance.now()+400;
++      // Preserve the original button click target for a tap, while dragging remains captured.
++      const target=e.target.closest('button')||viewport;try{target.setPointerCapture(e.pointerId)}catch{}
++    });
++    viewport.addEventListener('pointermove',e=>{
++      if(!pointers.has(e.pointerId)||!gesture)return;
++      pointers.set(e.pointerId,local(e));const now=center();
++      if(!gesture.moved&&Math.hypot(now.x-gesture.x,now.y-gesture.y)<7)return;
++      gesture.moved=true;suppressUntil=performance.now()+400;view.sector=null;
++      const z=now.d&&gesture.d?view.zoom*now.d/gesture.d:view.zoom;
++      Object.assign(view,gestureCamera(view,width(),height(),gesture,now,z));gesture={...now,moved:true};draw();
++    });
++    function release(e){
++      if(!pointers.delete(e.pointerId))return;
++      if(gesture?.moved||e.type==='pointercancel')suppressUntil=performance.now()+400;
++      if(pointers.size)gesture={...center(),moved:true};else gesture=null;
++    }
++    viewport.addEventListener('pointerup',release);viewport.addEventListener('pointercancel',release);viewport.addEventListener('lostpointercapture',release);
++    viewport.addEventListener('click',e=>{if(e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
++    viewport.addEventListener('wheel',e=>{if(ui.compact&&!e.ctrlKey&&document.activeElement!==viewport&&!stage.contains(document.activeElement))return;e.preventDefault();const p=local(e);zoomTo(view.zoom*Math.exp(-e.deltaY*.0015),p.x,p.y,false)},{passive:false});
++    viewport.addEventListener('keydown',e=>{
++      if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key))return;
++      e.preventDefault();const id=e.target.dataset.ccNode;
++      if(e.key==='Home'){fit();viewport.focus({preventScroll:true})}
++      else if(e.key==='+'||e.key==='=')zoomTo(view.zoom*1.35,width()/2,height()/2,true);
++      else if(e.key==='-')zoomTo(view.zoom/1.35,width()/2,height()/2,true);
++      else if(id){const next=directionalNode(ui.positions,id,e.key);if(next){focusNode(next);nodeButton(next)?.focus({preventScroll:true})}}
++      else{const delta=65/cameraScale(view,width(),height());view.x+=e.key==='ArrowRight'?delta:e.key==='ArrowLeft'?-delta:0;view.y+=e.key==='ArrowDown'?delta:e.key==='ArrowUp'?-delta:0;view.sector=null;draw()}
++    });
++    viewport.addEventListener('focusin',e=>{if(e.target.dataset.ccNode&&!pointers.size&&!ui.overview){view.roving=e.target.dataset.ccNode;focusNode(view.roving)}});
++    mount.addEventListener('click',e=>{
++      const btn=e.target.closest('button');if(!btn||!mount.contains(btn)||!ui.model)return;
++      if(btn.dataset.ccNode)select(btn.dataset.ccNode);
++      else if(btn.dataset.ccClose)closeDetails();
++      else if(btn.dataset.ccFit)fit();
++      else if(btn.dataset.ccZoom)zoomTo(view.zoom*(btn.dataset.ccZoom==='in'?1.35:1/1.35),width()/2,height()/2,true);
++      else if(btn.dataset.ccList){view.list=!view.list;syncList();if(view.list&&view.selected)listButton(view.selected)?.scrollIntoView({block:'nearest',behavior:'instant'})}
++      else if(btn.dataset.ccBranch)focusRegion(btn.dataset.ccBranch);
++    });
++    ui.draw=draw;ui.paintSelection=paintSelection;ui.syncList=syncList;ui.focusNode=focusNode;ui.syncSectors=syncSectors;
++    const resize=new ResizeObserver(()=>{if(!mount.isConnected){resize.disconnect();return}draw()});resize.observe(viewport);resize.observe(mount);
++    updateCompact();syncList();
++  }
++  function update(mount,E,s,h,progressHTML=''){
++    if(activeState!==s){views.clear();activeState=s}
++    const key=h.id+':'+E.jobOf(h).id;let view=views.get(key);
++    if(!view){view={selected:null,x:W/2,y:H/2,zoom:1,list:false,sector:null,roving:'instinct',sheetOpen:false,detailScroll:0};views.set(key,view)}
++    if(!mount._cc||mount._cc.view!==view)mountUI(mount,view);
++    const ui=mount._cc,m=buildModel(E,s,h);
++    if(!m)return;
++    // Combat MP and cooldown readouts are updated by the regular game loop.
++    // Do not rebuild nodes or lose focus for changes unrelated to talents.
++    const signature=JSON.stringify(m,(k,v)=>k==='resourceCost'||k==='resourceLabel'?undefined:v);
++    const progress=mount.querySelector('[data-cc-progress]');if(progress._html!==progressHTML){progress.innerHTML=progressHTML;progress._html=progressHTML}
++    if(ui.signature===signature){ui.model=m;return;}
++    const focused=document.activeElement,focusAttrs=mount.contains(focused)?[...focused.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];
++    const manageOpen=mount.querySelector('.cc-manage')?.open;
++    ui.model=m;ui.signature=signature;ui.positions=layout(m);
++    mount.querySelector('[data-cc-sp]').textContent=m.points;
++    mount.querySelector('[data-cc-title]').textContent=m.jobName+' talents';
++    mount.querySelector('[data-cc-summary]').textContent=m.exclusive?(m.selected?region(m,m.selected).name+' specialization':'No specialization chosen'):'Independent art paths';
++    const sectors=m.branches.map(b=>'<button type="button" class="secondary compact cc-sector'+(b.selected?' chosen':'')+'" style="--branch-color:'+b.color+'" data-cc-branch="'+b.id+'" aria-pressed="'+(view.sector===b.id)+'"><span>'+esc(b.name)+'</span>'+(b.selected?'<small>'+b.spent+'/'+b.total+' SP</small>':'')+'</button>').join('')+'<button type="button" class="secondary compact cc-sector" style="--branch-color:#c5aaf6" data-cc-branch="shared" aria-pressed="'+(view.sector==='shared')+'">'+(m.exclusive?'Shared':'Instinct')+'</button>';
++    const sectorEl=mount.querySelector('[data-cc-sectors]');if(sectorEl._markup!==sectors){sectorEl.innerHTML=sectors;sectorEl._markup=sectors}
++    if(m.warning)mount.querySelector('[data-cc-summary]').textContent+=' · Legacy SP review required';
++    const graph=graphMarkup(m,ui.positions,view.selected);if(ui.stage._markup!==graph){ui.stage.innerHTML=graph;ui.stage._markup=graph}
++    const listEl=mount.querySelector('.cc-list'),listHTML=listMarkup(m,view.selected);if(listEl._markup!==listHTML){const scroll=listEl.scrollTop;listEl.innerHTML=listHTML;listEl._markup=listHTML;listEl.scrollTop=scroll}
++    ui.paintSelection();
++    mount.querySelector('[data-cc-manage]').innerHTML=resourceMarkup(m)+manageMarkup(m);
++    if(manageOpen&&mount.querySelector('.cc-manage'))mount.querySelector('.cc-manage').open=true;
++    ui.syncList();
++    if(focusAttrs.length){const target=[...mount.querySelectorAll('button,summary')].find(el=>el.getClientRects().length&&!el.closest('[inert]')&&focusAttrs.every(([k,v])=>el.getAttribute(k)===v));if(target&&!target.disabled&&target!==document.activeElement)target.focus({preventScroll:true});else if(!target&&mount.querySelector('.cc-sheet').open)mount.querySelector('[data-cc-close]')?.focus({preventScroll:true})}
++  }
++  return {buildModel,layout,edgePath,resourceMarkup,graphMarkup,listMarkup,inspector,manageMarkup,nodeState,update,W,H,MIN_TAP_SCALE,MAX_ZOOM,fitScale,cameraScale,clampCamera,gestureCamera,compactScale,isOverview,directionalNode};
++});
+diff --git a/dist/game.js b/dist/game.js
+index ac516f7..d61021b 100644
+--- a/dist/game.js
++++ b/dist/game.js
+@@ -301,6 +301,7 @@ function vanguardPanel(h){
+ }
+ function abilityResourceLabel(h,a){const b=E.pyrBranch(h);return b==='phoenix'&&a.id!=='phoenix_lance'?('+'+(a.id==='inferno'?E.PYR_RULES.infernoHeat:E.PYR_RULES.sealHeat)+' Heat (base)'):E.resourceCost(h,a.id,state.combat.party.find(u=>u.id===h.id),state.round)+' '+E.resourceName(h)}
+ function renderAbilities(h){
++ if(window.CrystalConstellation)return '<section class="panel cc-constellation" data-constellation></section>';
+  const d=E.def(h),branches=E.skillBranches(h),count=branches.filter(b=>E.abilityUnlocked(h,b.ability.id)).length;
+  const mk=b=>{const a=b.ability,rank=h.abilityRanks[a.id]||0,on=E.abilityEnabled(h,a.id),k=b.passive,sk=d.skills[k],can=E.canBuyAbility(h,a.id),passive=E.canBuyPassive(h,k);
+  return '<article class="tree-branch '+(rank?'learned':'unlearned')+'" style="--job-color:'+E.jobOf(h).color+'"><div class="tree-node tree-active"><div class="tree-node-head"><div class="ability-icon" aria-hidden="true">'+a.icon+'</div><div><strong>'+esc(a.name)+'</strong><div class="ability-type">'+esc(a.type)+' · <span data-ability-cost="'+a.id+'">'+abilityResourceLabel(h,a)+'</span> · '+E.abilityRoundCooldown(h,a.id)+' round cooldown</div></div><span class="tree-rank">'+(rank?'Rank '+rank+'/2':'LOCKED')+'</span></div><p>'+esc(E.vgBranch(h)==='retaliator'&&a.id==='crescent_slash'?'Strike nearby foes (115% ATK against a single foe, 41% ATK per foe against multiple targets), gain Guard, and trigger learned Retaliator talents.':a.description)+'</p><div class="ability-trigger"><strong>Use when:</strong> '+esc(E.vgBranch(h)&&a.id==='crescent_slash'&&E.vgBranch(h)==='retaliator'?'When at least one foe is within 20 units; maintain Guard and prioritize missing taunt.':E.vgBranch(h)==='bastion'&&a.id==='iron_aegis'?'Protect wounded or unwarded allies; can open proactively.':E.vgBranch(h)&&a.id==='guard_break'?'Maintain Guard and own taunt; Commander also prioritizes Expose and useful orders.':a.trigger)+'</div>'+(rank?'<div class="tree-actions"><button class="secondary ability-toggle" data-ability-auto="'+a.id+'" aria-label="Auto-use '+esc(a.name)+'" aria-pressed="'+on+'">AUTO '+(on?'ON':'OFF')+'</button><div class="tree-live"><span data-ability-status="'+a.id+'" class="ability-status"></span><small data-ability-used="'+a.id+'"></small></div></div><div class="ability-cooldown"><i data-ability-meter="'+a.id+'"></i></div>':'<button class="primary wide" data-buy-ability="'+a.id+'" '+(can?'':'disabled')+'>'+(E.jobRank(h)<E.requiredRank(h,a.id)?'Job rank '+E.requiredRank(h,a.id):'Learn · '+E.abilityCost(h,a.id)+' SP')+'</button>')+'</div><div class="tree-connector" aria-hidden="true"></div><div class="tree-split"><div class="tree-node tree-passive '+(rank?'':'locked-node')+'"><div class="tree-kicker">PASSIVE</div><strong>'+esc(sk[0])+'</strong><p>'+esc(sk[1])+'</p><span class="tree-rank">Rank '+h.skills[k]+'</span><button class="secondary wide" data-skill="'+h.id+':'+k+'" '+(passive?'':'disabled')+'>'+(rank?'Upgrade · 1 SP':'Learn ability first')+'</button></div><div class="tree-node tree-upgrade '+(rank===2?'mastered':rank?'':'locked-node')+'"><div class="tree-kicker">TECHNIQUE</div><strong>'+esc(a.name)+' mastery</strong><p>Reduce this art’s cooldown by 1 round.</p><span class="tree-rank">'+(rank===2?'Mastered':'Job rank 4')+'</span><button class="secondary wide" data-buy-ability="'+a.id+'" '+(rank===1&&can?'':'disabled')+'>'+(rank===2?'Mastered':'Upgrade · 2 SP')+'</button></div></div>'+nodes25(h,a.id)+'</article>'};
+@@ -318,8 +319,8 @@ function updateAbilityReadouts(h){
+  if(luMeter&&luHint){const b=E.luBranch(h),r=h.specializations.healer.ranks,u=state.combat.party.find(x=>x.id===h.id),active=state.phase==='fight',v=active?u?.luminary:null,rad=v?.radiance??25,cost=b==='seraph'?35-2*r[5]:b==='aegis'?30-2*r[4]:24-2*r[5],art=E.LUMINARY[b].art;luMeter.value=rad;luHint.textContent=!E.abilityEnabled(h,art)?'Signature art disabled':rad<cost?'Need '+(cost-rad)+' more Radiance':b==='seraph'?'Miracle: living ally at 35% HP or lower':b==='aegis'?'Barrier: useful Ward on threatened ally':'Judgment: living allies at least 85% HP';if(r[6])luHint.textContent+=' · '+(v?.capReady>state.round?'Capstone cooldown':rad<(b==='seraph'?45:b==='aegis'?60:40)?'Capstone resource not ready':'Capstone resource ready');}
+  const arcMeter=$('heroDetail').querySelector('[data-arc-meter]'),arcHint=$('heroDetail').querySelector('[data-arc-hint]');
+  if(arcMeter&&arcHint){const u=state.combat.party.find(x=>x.id===h.id),v=u?.arcanist,branch=E.arcBranch(h),active=state.phase==='fight',r=active?v?.resonance??20:20,rank=h.specializations?.mage?.ranks?.[6]||0;arcMeter.value=r;const rules=E.ARC_RULES,threshold=branch==='astralist'?rules.astralThreshold:branch==='chronomancer'?rules.temporalThreshold:rules.weaveThreshold,condition=branch==='astralist'?'clustered targets':branch==='chronomancer'?'a delay-eligible target':'a successful Rift Bolt';arcHint.textContent=r>=threshold?'Empowerment available with '+condition+'.':'Need '+(threshold-r)+' more Resonance for empowerment.';if(rank)arcHint.textContent+=' · '+(v?.capReady>state.round&&active?'Capstone cooldown':r<rules.capThreshold?'Capstone at '+rules.capThreshold+' Resonance':branch==='spellweaver'&&!E.arcThreads(u,state.round).length?'Capstone needs a thread':'Capstone resource ready');}
+- for(const a of E.activeAbilities(h)){const status=$('heroDetail').querySelector('[data-ability-status="'+a.id+'"]'),used=$('heroDetail').querySelector('[data-ability-used="'+a.id+'"]'),meter=$('heroDetail').querySelector('[data-ability-meter="'+a.id+'"]');if(!status||!used||!meter)continue;const on=E.abilityEnabled(h,a.id),cd=E.abilityCooldown(state,h,a.id);
+- const costLabel=$('heroDetail').querySelector('[data-ability-cost="'+a.id+'"]');if(costLabel)costLabel.textContent=abilityResourceLabel(h,a);
++ for(const a of E.activeAbilities(h)){const status=$('heroDetail').querySelector('[data-ability-status="'+a.id+'"]'),used=$('heroDetail').querySelector('[data-ability-used="'+a.id+'"]'),meter=$('heroDetail').querySelector('[data-ability-meter="'+a.id+'"]');const costLabel=$('heroDetail').querySelector('[data-ability-cost="'+a.id+'"]');if(costLabel)costLabel.textContent=abilityResourceLabel(h,a);
++ if(!status||!used||!meter)continue;const on=E.abilityEnabled(h,a.id),cd=E.abilityCooldown(state,h,a.id);
+  status.textContent=!on?'Auto-use off':state.phase!=='fight'?(E.pyrBranch(h)==='phoenix'?'Heat resets next encounter':E.usesMana(h)?'Recovering MP':'Blood resets on encounter entry'):state.combat.party.find(u=>u.id===h.id)?.stun?'Stunned':E.resourceValue(state,h)<E.resourceCost(h,a.id,state.combat.party.find(u=>u.id===h.id),state.round)?'Needs '+E.resourceCost(h,a.id,state.combat.party.find(u=>u.id===h.id),state.round)+' '+E.resourceName(h):cd?cd+' round'+(cd===1?'':'s')+' remaining':'Ready';
+  status.classList.toggle('ability-ready',on&&!cd&&h.hp>0&&E.resourceValue(state,h)>=E.resourceCost(h,a.id,state.combat.party.find(u=>u.id===h.id),state.round));status.classList.toggle('ability-off',!on);used.textContent=fmt(h.abilityUses?.[a.id]||0)+' uses';meter.style.width=(on?100*(1-Math.min(cd,E.abilityRoundCooldown(h,a.id))/E.abilityRoundCooldown(h,a.id)):0)+'%';
+  }
+@@ -330,8 +331,8 @@ function renderParty(){
+  if(!h){const markup=rosterMarkup();if(partySignature!==markup){replaceMarkup($('partyList'),markup);partySignature=markup}return}
+  const d=E.def(h),st=E.stats(state,h),gearMarkup=heroPanel==='gear'?partyEquipmentSummary(h):heroPanel==='training'?renderTraining(h):renderAbilities(h);
+  const body='<div class="character-top"><button class="secondary compact" data-party-back="true">‹ Party roster</button><div class="character-switch" aria-label="Select character">'+state.heroes.map(a=>'<button class="secondary compact '+(a.id===h.id?'active-filter':'')+'" data-hero="'+a.id+'" aria-pressed="'+(a.id===h.id)+'">'+esc(E.def(a).name)+'</button>').join('')+'</div></div><div class="panel character-header"><div class="character-info">'+portrait(h,64)+'<div><h2>'+esc(d.name)+'</h2><div class="character-job">'+d.job+' · Level '+h.level+'</div></div></div><div class="character-vitals"><div class="vital-line"><span>HP</span><strong id="profileHP"></strong></div><div id="profileHPMeter"></div><div class="vital-line mana-text"><span>'+E.resourceName(h)+'</span><strong id="profileMP"></strong></div><div id="profileMPMeter"></div><div class="vital-line"><span>XP</span><strong id="profileXP"></strong></div><div id="profileXPMeter"></div></div></div><div class="character-tabs"><button class="secondary '+(heroPanel==='gear'?'active-filter':'')+'" data-hero-panel="gear" aria-pressed="'+(heroPanel==='gear')+'">Equipment</button><button class="secondary '+(heroPanel==='abilities'?'active-filter':'')+'" data-hero-panel="abilities" aria-pressed="'+(heroPanel==='abilities')+'">Skill tree'+(h.points?' · '+h.points+' SP':'')+'</button><button class="secondary '+(heroPanel==='training'?'active-filter':'')+'" data-hero-panel="training" aria-pressed="'+(heroPanel==='training')+'">Training</button></div>'+gearMarkup;
+- if(partySignature!==body){const scroll=partySignature?$('heroDetail').querySelector('.armory-list')?.scrollTop||0:0;const focus=document.activeElement,attrs=[...focus.attributes||[]].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]),restore=$('heroDetail').contains(focus)&&attrs.length;$('heroDetail').innerHTML=body;partySignature=body;if(restore){Array.from($('heroDetail').querySelectorAll('button,select,input')).find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v))?.focus({preventScroll:true})}const list=$('heroDetail').querySelector('.armory-list');if(list)list.scrollTop=scroll}
+- $('profileHP').textContent=fmt(h.hp)+' / '+fmt(st.maxHP);$('profileHPMeter').innerHTML=meter(h.hp,st.maxHP);$('profileMP').textContent=fmt(E.resourceValue(state,h))+' / '+E.resourceMax(h);$('profileMPMeter').innerHTML=meter(E.resourceValue(state,h),E.resourceMax(h),E.pyrBranch(h)==='phoenix'?'heat':E.usesMana(h)?'mp':'blood');$('profileXP').textContent=fmt(h.xp)+' / '+fmt(E.xpNeed(h));$('profileXPMeter').innerHTML=meter(h.xp,E.xpNeed(h),'xp');if(heroPanel==='abilities')updateAbilityReadouts(h);
++ if(partySignature!==body){const scroll=partySignature?$('heroDetail').querySelector('.armory-list')?.scrollTop||0:0;const focus=document.activeElement,attrs=[...focus.attributes||[]].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]),restore=$('heroDetail').contains(focus)&&attrs.length;$('heroDetail').innerHTML=body;partySignature=body;const constellation=$('heroDetail').querySelector('[data-constellation]');if(constellation)window.CrystalConstellation.update(constellation,E,state,h,mastery19(h));if(restore){Array.from($('heroDetail').querySelectorAll('button,select,input')).find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v))?.focus({preventScroll:true})}const list=$('heroDetail').querySelector('.armory-list');if(list)list.scrollTop=scroll}
++ $('profileHP').textContent=fmt(h.hp)+' / '+fmt(st.maxHP);$('profileHPMeter').innerHTML=meter(h.hp,st.maxHP);$('profileMP').textContent=fmt(E.resourceValue(state,h))+' / '+E.resourceMax(h);$('profileMPMeter').innerHTML=meter(E.resourceValue(state,h),E.resourceMax(h),E.pyrBranch(h)==='phoenix'?'heat':E.usesMana(h)?'mp':'blood');$('profileXP').textContent=fmt(h.xp)+' / '+fmt(E.xpNeed(h));$('profileXPMeter').innerHTML=meter(h.xp,E.xpNeed(h),'xp');if(heroPanel==='abilities'){const constellation=$('heroDetail').querySelector('[data-constellation]');if(constellation)window.CrystalConstellation.update(constellation,E,state,h,mastery19(h));updateAbilityReadouts(h);}
+ }
+ const FACILITIES={might:'Royal Forge',life:'Infirmary',wealth:'Treasury',wisdom:'Arcane Archive'};
+ function drawCastle(){
+diff --git a/dist/index.html b/dist/index.html
+index ddf773f..25821bf 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -5,7 +5,7 @@
+ <title>Crystal Chronicles — The Shattered Dawn</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="dawn.css">
+-<link rel="stylesheet" href="kingdom.css"><link rel="stylesheet" href="forge.css"><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="refined.css"></head>
++<link rel="stylesheet" href="kingdom.css"><link rel="stylesheet" href="forge.css"><link rel="stylesheet" href="themes.css"><link rel="stylesheet" href="refined.css"><link rel="stylesheet" href="constellation.css"></head>
+ <body class="at-title">
+ <section id="titleScreen" class="title-screen" aria-label="Crystal Chronicles title menu">
+ <div class="title-shell">
+@@ -115,5 +115,5 @@
+ <label class="choose28" for="effectsVolume"><span>Effects volume <output id="effectsValue">55%</output></span><input id="effectsVolume" type="range" min="0" max="100" value="55"></label>
+ <label class="choose28"><span>Mute effects</span><input id="effectsMute" type="checkbox"></label>
+ <div class="settings-actions"><button id="audioTest" class="secondary" type="button">Test sound</button></div><p class="minor" id="audioStatus" role="status">Audio starts after your first interaction. Audio is paused while the page is hidden.</p></dialog>
+-<script src="audio.js"></script><script src="atlas.js"></script><script src="jobs.js"></script><script src="trades.js"></script><script src="dominion.js"></script><script src="smith.js"></script><script src="paths.js"></script><script src="engine.js"></script><script src="saves.js"></script><script src="arts.js"></script><script src="motion.js"></script><script src="regalia.js"></script><script src="themes.js"></script><script src="trial.js"></script><script src="biome-trial.js"></script><script src="game.js"></script><script src="kingdom.js"></script><script src="guild.js"></script><script src="forge.js"></script><script src="armory-core.js"></script><script src="armory-ui.js"></script>
++<script src="audio.js"></script><script src="atlas.js"></script><script src="jobs.js"></script><script src="trades.js"></script><script src="dominion.js"></script><script src="smith.js"></script><script src="paths.js"></script><script src="engine.js"></script><script src="saves.js"></script><script src="arts.js"></script><script src="motion.js"></script><script src="regalia.js"></script><script src="themes.js"></script><script src="trial.js"></script><script src="biome-trial.js"></script><script src="constellation.js"></script><script src="game.js"></script><script src="kingdom.js"></script><script src="guild.js"></script><script src="forge.js"></script><script src="armory-core.js"></script><script src="armory-ui.js"></script>
+ </body></html>
+diff --git a/docs/DEVELOPMENT-ROADMAP.md b/docs/DEVELOPMENT-ROADMAP.md
+index 1d4ab5d..020e5ba 100644
+--- a/docs/DEVELOPMENT-ROADMAP.md
++++ b/docs/DEVELOPMENT-ROADMAP.md
+@@ -96,3 +96,9 @@ Current tests are functional checks, not all these measurements. Establish v0.35
+ | Specific job redesigns, new mechanics and balance targets | Open | Require individual review/approval |
+ | Set up seeded comparative benchmark suite | Proposed | Reduce regressions and support evidence-based tuning |
+ 
++
++## Talent constellation — private UX workstream
++- TAL-001 — original constellation direction approved; presentation only.
++- TAL-002 — Vanguard private pilot implemented; desktop and engine-parity checks passed. No publication. Missing historical fixture and automated responsive runner documented in TAL-002-QA.md.
++- TAL-003 — private implementation complete; responsive overview, 44px focused targets, modal inspector, keyboard/gesture navigation, 13/13 browser viewport checks and 15 Node regressions passed; physical touch QA remains open. No numerical or mechanics changes. See TAL-003-QA.md.
++- TAL-004 — owner-authorized private implementation complete: all 17 jobs, 320 nodes and 252 prerequisites; 46/46 managed browser job/viewport checks and 16 applicable Node suites passed; exact engine, balance and save parity. Physical device review, integration with later private gameplay branches, and publication require separate approval. See TAL-004-QA.md.
+diff --git a/docs/GAME-DESIGN-BIBLE.md b/docs/GAME-DESIGN-BIBLE.md
+index e786e5d..dc3dfc1 100644
+--- a/docs/GAME-DESIGN-BIBLE.md
++++ b/docs/GAME-DESIGN-BIBLE.md
+@@ -162,3 +162,12 @@ Original pixel JRPG art and articulated battle sprites; blue/silver classic them
+ **Next design decisions (not approved implementation):** Define each job's unique combat loop, core resource/status relationship, strengths, weaknesses, progression payoff, allies and counterplay. Should advanced jobs remain sidegrades instead of direct upgrades? How strong should specialization be versus flexible solo roles? Should active play gain new strategic choices without becoming mandatory? What are target time-to-unlock and mastery pacing at multiple account stages? What amount of world variation should be authored before scaling?
+ 
+ **Change control:** The user owns design approval. Keep implemented baseline separate from proposals. Each accepted redesign updates this Bible, runtime data, balance export, roadmap, tests and release notes together. See `DEVELOPMENT-ROADMAP.md` for procedure.
++
++### Private interface candidate — TAL-002 (not published)
++The Vanguard pilot uses an original chart of connected talent nodes, with persistent job rank and available SP, color-and-shape states, and a single contextual inspector. Art learn/mastery is represented by a single two-rank node; shared passives and instinct remain distinct; the 21 specialization nodes preserve exact existing requirements. Reset and optional art exchange remain in Manage specialization. Existing purchase, combat, progression and save rules are unchanged. The private pilot is not yet the live interface; mobile/device polish (TAL-003) and the all-job rollout (TAL-004) remain pending. See TAL-002-QA.md.
++
++### Private interface candidate — TAL-003 (not published)
++The Vanguard pilot now has a responsive overview and focused map with a minimum 44 CSS-pixel focused talent target, branch navigation, anchored pinch/pan, keyboard traversal, and list fallback. Compact screens use a native modal bottom sheet with a single contextual investment action and persistent SP readout; desktop retains a docked inspector. Existing mechanics, numerical values, action eligibility, save schema and other job interfaces are unchanged. TAL-003 completed private functional, engine-parity and 13-viewport managed-browser QA; physical-device touch testing remains open. TAL-004 (remaining jobs) requires separate approval. See TAL-003-QA.md.
++
++### Private interface candidate — TAL-004 (not published)
++The constellation renderer now covers all 17 jobs, using existing runtime definitions: 120 exclusive-specialization talents across eight redesigned jobs and 81 independent art-path talents across nine legacy jobs. 51 shared art/mastery nodes, 51 passives and 17 instincts remain unique; two shared-signature pairs link to their actual shared art. The 320 nodes and 252 true dependency links preserve costs, effects, gates, exclusivity, ranks, resources, automation, reset/exchange, progression and saves. Each hero/job has independent transient map view state. Phone overview, focused map, sheet inspector, desktop dock, list and keyboard navigation retain TAL-003 behavior. 46/46 actual-browser job/viewport checks, 16 applicable Node regressions and exact engine/balance parity passed; physical device verification and later private branch integration remain separate gates. See TAL-004-QA.md.
+diff --git a/docs/TAL-002-QA.md b/docs/TAL-002-QA.md
+new file mode 100644
+index 0000000..a3f896f
+--- /dev/null
++++ b/docs/TAL-002-QA.md
+@@ -0,0 +1,16 @@
++# TAL-002 — Vanguard talent constellation (private prototype)
++Status: owner-approved private implementation, 2026-12-30. Not released or merged into any other branch.
++
++## Provenance and scope
++- Published v0.46, Site v39 source commit `e1e0dab80dd6e534cad9d80d5775241821650884`. Direct repository verification was inaccessible; recovered the published code snapshot and the complete Biome Jobs Playtest archive from the user's Library. All shared code/tests match exactly, and all six gameplay source hashes match Development HQ's Balance Database. The local Git baseline is a reconstruction, not the original remote Git object.
++- Changes only the Vanguard display and adds a presentation module, CSS and targeted test. Other jobs retain the former skill tree. No source gameplay modules, migration, save keys, IDs, costs, prerequisites, triggers, resource economy, audio or other branches changed.
++- 28 selectable nodes: three shared arts with learn/mastery in one node, three unlimited shared passives, job instinct, and three seven-node specializations. 24 actual dependency connections; decorative rings are not prerequisites. Existing engine exclusively decides purchase availability and applies mutations. Selection, zoom and pan are transient and never allocate SP.
++- Fit, zoom buttons, wheel, pointer pan/pinch, branch focus and list fallback; keyboard focus and node selection; contextual inspector, live art readouts and automation, reset/exchange in a disclosure. Per-hero ephemeral camera and selected talent; reset on new state. Narrow screens stack inspector and map.
++- UI colors and geometric symbols are original. No copied Path of Exile assets or exact interface.
++
++## Verification
++- `node test-constellation.cjs` PASS: all node IDs, 24 dependency links, boundaries and nonoverlap, 13 job ranks, cost/gate/rank/description equality, eligibility against a cloned actual engine investment, all 3 branches and full 27-SP mastery/refund, shared art/passive/instinct, pending reset, exchange, save round-trip, render purity and other-job fallback.
++- 15 Node regression scripts passed including the new test, `test.cjs`, all job-specific suites, combined founding combat (486 trials), integrated biome, armory and audio unit. No tuning occurred. Historical `test-founding-save.cjs` requires the original v0.35 engine fixture; it was unavailable in this workspace and the exact archive was not recovered. The missing-argument invocation failed, not a demonstrated game regression. Existing baseline migration and current-save tests passed.
++- Generated balance JSON and SQLite are byte-for-byte equal to the verified baseline; 45 tables, 2,215 rows, SQLite integrity OK. All six gameplay source hashes unchanged.
++- Actual managed desktop browser (unsaved founding trial): all 28 accessible node controls, capstone selection without SP changes, list mode, art auto toggle, live Resolve and cooldown readouts, queued reset returning 27 SP, passive rank 6→7 with 27→26 SP, Commander root with 26→25 SP and immediate mutual exclusion, fit/branch navigation, other-job fallback and selection restoration. No game-origin console error observed; cloud browser extension emitted unrelated metadata errors.
++- Existing responsive browser script could not execute because the environment's Chromium executable is incomplete. Physical touch/pinch, mobile inspector UX, 12-viewport matrix and independent end-to-end audio browser QA remain open. TAL-003 owns mobile/keyboard/gesture polish; TAL-004 owns all-job rollout. No release or public version change.
+diff --git a/docs/TAL-003-QA.md b/docs/TAL-003-QA.md
+new file mode 100644
+index 0000000..e01417e
+--- /dev/null
++++ b/docs/TAL-003-QA.md
+@@ -0,0 +1,21 @@
++# TAL-003 — responsive talent constellation (private candidate)
++Status: owner-authorized private implementation complete, 2026-12-30; not published. TAL-004 remains unimplemented and requires approval.
++
++## Provenance and scope
++- Recovered TAL-002 local checkpoint `be06ca6a3cc96109527b6c99a689df92551ef4ed`; its cumulative patch SHA-256 is `fde33fced11d0ed88858362299aad5770e476f22544eb53352669eac5affd34e`. Reconstructed baseline `b78e56721a754df14d2e4400dc7b6bdd62d3af11` is the verified v0.46 published snapshot; original remote commit was not directly reachable.
++- Vanguard presentation only. No private CBT or other development branch merged. The 28 nodes, 24 actual prerequisite links, existing investment dispatcher, costs, unlock gates, ranks, art automation/cooldowns, reset/exchange, save IDs, and existing job behavior remain unchanged. Other 16 jobs retain their previous UI.
++- Compact layout uses an overview with four large branch targets; focused map uses at least 44 CSS-pixel talent targets. Overview nodes are deliberately inert (including for keyboard/AT) until safe zoom. Touch pan/pinch uses a shared centroid anchor, clamped camera and movement suppression to avoid accidental selection; pinch and explicit +/- zoom, Overview, branch focus, and list all preserve SP.
++- Compact modal inspector moves the same contextual detail and purchase control out of the desktop dock; native dialog focus trapping, close/backdrop/Escape, focus restoration, scrollable effects/requirements and anchored SP/action footer, safe-area and short-landscape handling. Selection and open sheet survive rank rerender. Keyboard arrow traversal, roving tabindex, zoom and fit, and branch-specific list navigation. No persistent camera/save keys.
++- Original star-map geometry and palette refined for clarity, with shape, border, icon and rank cues; no copied game artwork/interface. Scope is functional and presentation polish, not balance tuning.
++
++## Verification
++- `node test-constellation-mobile.cjs` PASS: 12 pure viewport camera cases; focused target minimum 44 CSS px; zoom/pan bounds, pinch anchor, directional traversal reaches 28/28 nodes, one purchase control.
++- `node test-constellation.cjs` PASS, including prerequisite/cost/description/eligibility parity, all three branches, 27-SP mastery/refund, shared talents, reset/exchange, save round-trip, render purity and fallback.
++- 15 applicable Node suites passed (base, armory, founding, integrated biome, all eight redesigned job suites including Pyromancer balance, audio unit, two constellation suites). All six gameplay source files match the verified baseline SHA-256. Regenerated balance JSON/SQLite are byte-for-byte unchanged (45 tables, 2,215 rows; SQLite integrity_check OK).
++- Actual managed Chromium, unsaved fixture: 13/13 viewport checks PASS: 320×568, 360×800, 390×844, 430×932, 568×320, 768×1024, 844×390, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080, 2560×1440. Verified no horizontal overflow, 28 nodes, toolbar sizes, compact overview inertness and 44px focus targets, arrow navigation, simulated pointer pinch and drag, click suppression, one purchase control, inspector fit/footer, 1-SP purchase and rank rerender, sheet persistence, close/cancel + focus restoration, list, art auto toggle, locked alternate branch and other-job fallback.
++- Visually inspected a 390×844 phone frame and clicked Bastion then Castle Rations using real browser controls; overview, focused map, and bottom sheet rendered cleanly. Pointer-event pinch was synthetic, not performed on physical Android/iOS hardware.
++- Browser harness: copy `tools/talent-ui-matrix.html` temporarily beside `dist/index.html` as `dist/__tal3-qa.html`, serve the private build, open the file, wait for 13/13, then remove temporary HTML before any packaging. It uses only cloned unsaved trials.
++- Prior baseline limitations remain: original v0.35 engine fixture required by test-founding-save.cjs unavailable; standalone script-driven browser runner and end-to-end audio runner unavailable due incomplete local Chromium executable. Focused real-browser matrix closes the TAL-003 responsive QA item, not the unrelated audio or historical migration checks. No physical device test yet.
++
++## Next gate
++Review TAL-003 and approve TAL-004 before generalizing to the remaining jobs (three-/seven-node specialization structures, legacy art paths and all existing mechanics). Integration into newer private gameplay checkpoints and publication require separate authorization.
+diff --git a/docs/TAL-004-QA.md b/docs/TAL-004-QA.md
+new file mode 100644
+index 0000000..e016063
+--- /dev/null
++++ b/docs/TAL-004-QA.md
+@@ -0,0 +1,21 @@
++# TAL-004 — all-job talent constellation rollout (private candidate)
++Status: owner-authorized private implementation complete, 2026-12-30; not published or integrated with separate development branches.
++
++## Provenance and scope
++- Exact recovered parent TAL-003 `f5ef16ae48e32ab7da6c987c9eda6573415a2522`; cumulative patch SHA-256 `41f13b73aaef7946b27a5eb3163fd574f2f48c03c1954f934ea634c6b270f067`. Parent is on reconstructed verified published v0.46 snapshot `b78e56721a754df14d2e4400dc7b6bdd62d3af11`; the original remote Git object was not directly accessible. No CBT, Emporium, training or other private branch merged.
++- Runtime presentation only: reusable constellation data is read from existing engine definitions and availability predicates. Existing game dispatcher still performs every purchase, automation, specialization reset and optional art exchange. No mechanics, balance, save schema, stable IDs, resources, prerequisites, combat or progression changed.
++- Four seven-node exclusive specialization trees (Vanguard, Arcanist, Wayfarer, Luminary); four three-node exclusive specialization trees (Grovekeeper, Moonstalker, Grave Knight, Pyromancer); nine independent art-path trees (Starseer, Nightblade, Mire Witch, Dune Sentinel, Frostweaver, Tidecaller, Spore Archer, Prism Knight, Void Scholar).
++- 320 selectable nodes and 252 actual prerequisites across 17 jobs: 51 combined learn/mastery arts, 51 unlimited passives, 17 instincts, 120 specialization nodes, and 81 path nodes. All shared arts are represented once. Moonstalker Eclipse/Silverwarden both depend on Lunar Brand; Grave Knight Dreadwarden/Soulreaper both depend on Sepulchral Sweep. Cross-sector dependency paths curve around other nodes. The spare art stays learnable; shared list groups are distinct from exclusive specializations.
++- Exact seven-node preceding rank 1 and three-node preceding rank 2 progression; legacy paths are independent, not exclusive. Compact map retains 44 CSS-pixel focused targets, gestures and native modal inspector; docked desktop inspector and accessible list remain. Each hero/job has an ephemeral, distinct view state, not saved. Art-cost labels retain Phoenix Heat generation vs spending; existing readout hooks for Resolve, Resonance, Focus, Radiance, Flourish, Lunar Focus, Blood, Souls, Dread, Heat, Burn intensity and Molten Armor remain live. Long region labels are accommodated in controls and overview.
++- Old tree rendering remains a contingency only if the constellation script cannot load; normal path uses it for all 17 jobs.
++
++## Verification
++- `node test-constellation-all-jobs.cjs` PASS: 3,327 read-only model snapshots, 73,536 cloned actual-dispatcher eligibility comparisons (exact SP and rank effects), 1,650 intermediate allocations, 24 full exclusive branch mastery/refund/exchange cases, 27 fully purchased independent paths. All 17 jobs checked at 13 rank milestones, no-SP, unselected and selected combat states, migration warnings, queued reset, exact resources/automation, save round trips and job switching. Verified all 320 node bounds/overlaps, all 252 real links, unobstructed shared-signature curves, unique IDs and complete directional keyboard reachability.
++- 15 other applicable Node suites passed, including the original Vanguard and mobile constellation suites, base, founding, all redesigned job tests, integrated biome, armory, audio unit and Pyromancer balance. Total 16 applicable suites. Original v0.35 migration fixture and local standalone browser/audio runners remain unavailable; no claim those ran.
++- Actual managed Chromium: 46/46 job-viewport checks passed. All 17 jobs at 390×844 mobile and 1366×768 desktop. Additional 320×568 (Arcanist/Moonstalker/Starseer), 568×320 (Luminary/Grave Knight/Nightblade), 768×1024 (Wayfarer/Pyromancer/Prism Knight), 1920×1080 (Vanguard/Grovekeeper/Void Scholar). Checked job title and correct node count, horizontal overflow, overview inertness, 44px toolbar and compact focused targets, one correct contextual investment action, exact SP/rank, modal fit and persistence, close/focus restoration, list, art auto toggle and resource labels, specialization exclusivity/reset controls or independent legacy paths, hero switching and restored SP. Retained TAL-003's previous synthetic gesture coverage; no physical-device tests.
++- Visual inspection of 390×844 Moonstalker shared signature map, Starseer art-path map and Celestial Map inspector, and Phoenix Pyromancer overview confirmed readability and correct behavior using actual browser clicks. Zoomed chart edges/labels may be cropped by the pan viewport by design; overview and navigation controls show the entire map/branch names.
++- Rebuilt balance JSON and SQLite; byte-identical to TAL-003 and verified v0.46, 45 tables, 2,215 rows, SQLite integrity_check OK. Six gameplay module SHA-256 hashes unchanged.
++- Browser harness: copy `tools/talent-all-jobs-matrix.html` temporarily to `dist/__tal4-qa.html`, serve private source, open it and await 46/46. Uses unsaved cloned trials only. Remove temporary HTML before any packaging. Original `tools/talent-ui-matrix.html` fallback assertion updated to all-job handoff. No live user save changed.
++
++## Next gate
++Owner review; physical-device confirmation and integration with later separately approved gameplay branches should occur before any publication. Current candidate remains isolated on original verified v0.46 plus TAL-002/003/004 only. Separate integration/release approval required.
+diff --git a/test-constellation-all-jobs.cjs b/test-constellation-all-jobs.cjs
+new file mode 100644
+index 0000000..049102b
+--- /dev/null
++++ b/test-constellation-all-jobs.cjs
+@@ -0,0 +1,131 @@
++'use strict';
++const assert=require('node:assert/strict'),E=require('./dist/engine'),C=require('./dist/constellation'),fs=require('node:fs');
++const specTables={sword:'VANGUARD',mage:'ARCANIST',ranger:'WAYFARER',healer:'LUMINARY',grove:'GROVEKEEPER',moon:'MOONSTALKER',grave:'GRAVE_KNIGHT',ash:'PYROMANCER'};
++const resetKeys={sword:'vanguard',mage:'arcanist',ranger:'wayfarer',healer:'healer',grove:'grove',moon:'moon',grave:'grave',ash:'pyromancer'};
++const clone=x=>JSON.parse(JSON.stringify(x)),node=(m,id)=>m.nodes.find(n=>n.id===id),hero=s=>s.heroes[0];
++let models=0,checks=0,allocations=0,branches=0,paths=0,nodeCount=0,edgeCount=0;
++function fresh(j,rank=99,points=100){
++ const s=E.initial(),h=hero(s);s.phase='travel';s.jobCrystals=Object.fromEntries(E.JOBS.map(j=>[j.id,1]));
++ if(j.id!==E.jobOf(h).id)assert(E.changeJob(s,h.id,j.id),j.id);
++ h.jobWins=E.rankCost(rank);h.points=points;return s;
++}
++function dispatch(s,n){const h=hero(s),a=n.action.attr;
++ if(a['data-buy-ability'])return E.buyAbility(s,h.id,a['data-buy-ability']);
++ if(a['data-skill'])return E.buySkill(s,h.id,+a['data-skill'].split(':')[1]);
++ if(a['data-instinct'])return E.raiseInstinct(s,h.id);
++ if(a['data-invest'])return E.investPath(s,h.id,a['data-invest'],+a['data-node']);
++ if(a['data-vanguard-branch'])return E.investSpecialization(s,h.id,a['data-vanguard-branch'],+a['data-vanguard-node']);
++ throw Error('unknown control '+JSON.stringify(a));
++}
++function compare(s,geometry=false){
++ const h=hero(s),j=E.jobOf(h),before=JSON.stringify(s),m=C.buildModel(E,s,h),table=specTables[j.id],exclusive=!!table,defs=exclusive?Object.entries(E[table]):E.activeAbilities(h).map(a=>[a.id,{name:a.name,art:a.id}]);
++ assert.equal(m.jobId,j.id);assert.equal(m.jobName,j.name);assert.equal(m.exclusive,exclusive);assert.equal(m.selected,h.specializations?.[j.id]?.branch||null);
++ assert.equal(m.points,h.points);assert.equal(m.rank,E.jobRank(h));assert.equal(m.branches.length,3);
++ const count=7+defs.reduce((n,[id,b])=>n+(exclusive?E.specializationNodes(h,id):E.pathNodes(h,b.art)).length,0);
++ assert.equal(m.nodes.length,count);assert.equal(m.edges.length,count-4);
++ assert.equal(new Set(m.nodes.map(n=>n.id)).size,count);assert.equal(new Set(m.edges.map(e=>e.from+'>'+e.to)).size,m.edges.length);
++ for(const {ability:a,passive:k} of E.skillBranches(h)){
++  const n=node(m,'art:'+a.id),p=node(m,'passive:'+k);
++  assert.equal(n.name,a.name);assert.equal(n.rank,h.abilityRanks[a.id]||0);assert.equal(n.gate,E.requiredRank(h,a.id));assert.equal(n.cost,E.abilityCost(h,a.id));assert.equal(n.can,E.canBuyAbility(h,a.id));assert.equal(n.cooldown,E.abilityRoundCooldown(h,a.id));
++  assert.equal(n.auto,E.abilityEnabled(h,a.id));assert.equal(n.resource,E.resourceName(h));
++  assert.equal(n.resourceCost,E.resourceCost(h,a.id,s.combat.party.find(u=>u.id===h.id),s.round));
++  assert.equal(p.rank,h.skills[k]);assert.equal(p.desc,E.def(h).skills[k][1]);assert.equal(p.can,E.canBuyPassive(h,k));assert.equal(p.cost,1);
++  assert.equal(m.edges.filter(e=>e.from===n.id&&e.to===p.id).length,1);
++  assert(C.inspector(m,n.id).includes('data-ability-cost="'+a.id+'"'));
++  assert.equal(C.inspector(m,n.id).includes('data-ability-auto="'+a.id+'"'),n.rank>0);
++ }
++ for(const [id,b] of defs){
++  const branch=m.branches.find(x=>x.id===id),ns=exclusive?E.specializationNodes(h,id):E.pathNodes(h,b.art);
++  assert.equal(branch.total,ns.reduce((n,x)=>n+x.max*x.cost,0));assert.equal(branch.spent,ns.reduce((n,x)=>n+x.rank*x.cost,0));
++  ns.forEach((x,i)=>{
++   const n=node(m,id+':'+i);
++   for(const field of ['name','desc','rank','max','gate','cost'])assert.equal(n[field],x[field],j.id+' '+n.id+' '+field);
++   assert.equal(m.edges.filter(e=>e.to===n.id&&e.from===(i?id+':'+(i-1):'art:'+b.art)).length,1);
++   assert.equal(n.requires,i?ns[i-1].name+' · rank '+(exclusive&&ns.length===7?1:2):E.activeAbilities(h).find(a=>a.id===b.art).name+' · learned');
++   if(!exclusive)assert(!C.inspector(m,n.id).includes('locks the other specializations'));
++  });
++ }
++ const ins=E.instinct(h),n=node(m,'instinct');for(const field of ['name','desc','rank','gate','cost'])assert.equal(n[field],ins[field]);assert.equal(n.can,ins.available);
++ for(const n of m.nodes){
++  const c=JSON.parse(before),p=hero(c).points,ok=dispatch(c,n);
++  assert.equal(n.can,ok,j.id+' '+n.id+' '+s.phase+' eligibility');
++  if(ok){assert.equal(p-hero(c).points,n.cost);assert.equal(node(C.buildModel(E,c,hero(c)),n.id).rank,n.rank+1)}
++  else assert.equal(hero(c).points,p);
++  const html=C.inspector(m,n.id),mastered=n.max!==null&&n.rank===n.max;
++  assert.equal((html.match(/class="primary wide cc-purchase"/g)||[]).length,mastered?0:1);
++  if(!mastered)assert.equal(html.includes('class="primary wide cc-purchase"'+Object.entries(n.action.attr).map(([k,v])=>' '+k+'="'+v+'"').join('')+(n.can?'':' disabled')),true);
++  checks++;
++ }
++ if(geometry){
++  nodeCount+=count;edgeCount+=m.edges.length;
++  const p=C.layout(m);
++  for(const [id,a] of Object.entries(p)){
++   assert(a.x-a.size/2>=0&&a.y-a.size/2>=0&&a.x+a.size/2<=C.W&&a.y+a.size/2<=C.H,id+' bounds');
++   assert(a.size>=49);
++   for(const [id2,b] of Object.entries(p))if(id<id2)assert(Math.hypot(a.x-b.x,a.y-b.y)>=(a.size+b.size)/2,j.id+' overlap '+id+' '+id2);
++  }
++  for(const e of m.edges){
++   const a=node(m,e.from),b=node(m,e.to);assert(a&&b);const d=C.edgePath(m,p,e);assert(!d.includes('NaN'));
++   if(a.branch!==b.branch){
++    const v=d.match(/-?\d+(?:\.\d+)?/g).map(Number);assert.equal(v.length,6);
++    for(let k=1;k<100;k++){const t=k/100,x=(1-t)**2*v[0]+2*(1-t)*t*v[2]+t*t*v[4],y=(1-t)**2*v[1]+2*(1-t)*t*v[3]+t*t*v[5];
++     for(const [id,o] of Object.entries(p))if(id!==e.from&&id!==e.to)assert(Math.hypot(x-o.x,y-o.y)>o.size/2,'cross-link touches unrelated node '+id);
++    }
++   }
++  }
++  const seen=new Set(['instinct']),queue=['instinct'];
++  while(queue.length){const id=queue.shift();for(const dir of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){const next=C.directionalNode(p,id,dir);if(next&&!seen.has(next)){seen.add(next);queue.push(next)}}}
++  assert.equal(seen.size,count,j.id+' keyboard reachability');
++  for(const html of [C.graphMarkup(m,p,null),C.listMarkup(m,null)])assert.equal((html.match(/data-cc-node=/g)||[]).length,count);
++ }
++ assert.equal(JSON.stringify(s),before,'render mutated state '+j.id);
++ assert.equal(!!C.manageMarkup(m),!!m.selected);
++ if(m.selected){const resource=C.resourceMarkup(m);assert(resource.includes(j.id==='grave'?'data-grave-status':'data-vanguard-resolve'));assert(C.manageMarkup(m).includes('data-vanguard-reset'))}
++ else assert.equal(C.resourceMarkup(m),'');
++ models++;return m;
++}
++for(const j of E.JOBS){
++ const table=specTables[j.id],defs=table?Object.entries(E[table]):null;
++ for(const rank of [1,2,4,8,12,14,22,32,42,52,60,75,99]){
++  const s=fresh(j,rank,60),h=hero(s);compare(s,rank===1);
++  for(const a of E.activeAbilities(h)){if(E.canBuyAbility(h,a.id))assert(E.buyAbility(s,h.id,a.id));if(E.canBuyAbility(h,a.id))assert(E.buyAbility(s,h.id,a.id))}
++  compare(s);
++  if(defs){const combat=clone(s);combat.phase='fight';compare(combat);if(rank===99){const warn=clone(s);hero(warn)[resetKeys[j.id]+'MigrationWarning']=true;assert(compare(warn).warning)}}
++  const empty=clone(s);hero(empty).points=0;compare(empty);
++  if(defs)for(const [id,b] of defs){
++   const c=clone(s),x=hero(c);if(!E.investSpecialization(c,x.id,id,0))continue;
++   compare(c);c.phase='fight';compare(c);c.phase='travel';
++   // Advance across the gates and verify previous-rank restrictions after every purchase.
++   for(let i=0;i<E.specializationNodes(x,id).length;i++)while(E.investSpecialization(c,x.id,id,i)){allocations++;compare(c)}
++   c.phase='fight';assert(E.resetSpecialization(c,x.id));assert(C.buildModel(E,c,x).queued);compare(c);c.phase='travel';E.migrate(c);assert(!C.buildModel(E,c,x).selected);
++  }
++ }
++ const s=fresh(j,99,1000),h=hero(s);
++ for(const a of E.activeAbilities(h)){assert(E.buyAbility(s,h.id,a.id));assert(E.buyAbility(s,h.id,a.id))}
++ for(const a of E.activeAbilities(h)){const old=E.abilityEnabled(h,a.id);assert(E.setAbilityAuto(s,h.id,a.id,!old));assert.equal(node(C.buildModel(E,s,h),'art:'+a.id).auto,!old)}
++ for(const b of E.skillBranches(h))assert(E.buySkill(s,h.id,b.passive));
++ while(E.raiseInstinct(s,h.id)){}
++ if(defs){
++  for(const [id,b] of defs){const c=clone(s),x=hero(c),start=x.points,ns=E.specializationNodes(x,id);for(let i=0;i<ns.length;i++)for(let r=0;r<ns[i].max;r++)assert(E.investSpecialization(c,x.id,id,i));
++   const m=compare(c),spent=ns.reduce((n,x)=>n+x.max*x.cost,0);assert.equal(start-x.points,spent);assert.equal(m.branches.find(a=>a.id===id).spent,spent);
++   assert(E.valid(c));const save=E.migrate(clone(c));assert.deepEqual(C.buildModel(E,save,hero(save)),m);assert(E.resetSpecialization(c,x.id));assert.equal(x.points,start);branches++;
++   // Exact one-for-one exchange from the initial signature art, including its passive refund.
++   const q=fresh(j,99,1000),z=hero(q),arts=E.activeAbilities(z);assert(E.buyAbility(q,z.id,b.art));assert(E.investSpecialization(q,z.id,id,0));const other=arts.find(a=>a.id!==b.art);const sk=E.skillBranches(z).find(a=>a.ability.id===b.art).passive;assert(E.buySkill(q,z.id,sk));const points=z.points,refund=E.specializationNodes(z,id)[0].cost;
++   assert(C.buildModel(E,q,z).exchanges.some(e=>e.value===b.art+':'+other.id));assert(E.resetSpecialization(q,z.id,{from:b.art,to:other.id}));assert.equal(z.points,points+refund+1);assert(E.abilityUnlocked(z,other.id));compare(q);
++  }
++ }else{
++  for(const a of E.activeAbilities(h)){
++   const start=h.points,ns=E.pathNodes(h,a.id);
++   for(let i=0;i<ns.length;i++)for(let r=0;r<ns[i].max;r++){assert(E.investPath(s,h.id,a.id,i));compare(s)}
++   assert.equal(start-h.points,ns.reduce((n,x)=>n+x.max*x.cost,0));paths++;
++  }
++  assert(E.valid(s));const m=compare(s),save=E.migrate(clone(s));assert.deepEqual(C.buildModel(E,save,hero(save)),m);
++ }
++ // Previously learned and mastered skills remain isolated by job, including save round trip.
++ const before=C.buildModel(E,s,h),other=j.id==='sword'?'star':'sword';assert(E.changeJob(s,h.id,other));compare(s);
++ assert(E.changeJob(s,h.id,j.id));assert.deepEqual(C.buildModel(E,s,h),before,j.id+' switch restoration');
++}
++assert.equal(nodeCount,320);assert.equal(edgeCount,252);assert.equal(branches,24);assert.equal(paths,27);
++const game=fs.readFileSync('dist/game.js','utf8');assert(game.includes('if(window.CrystalConstellation)return'));assert(game.includes('E.investPath(state,selectedHero,d.invest,+d.node)'));
++console.log(JSON.stringify({jobs:17,nodes:nodeCount,edges:edgeCount,models,eligibilityChecks:checks,intermediateAllocations:allocations,fullSpecializations:branches,fullIndependentPaths:paths}));
++console.log('TAL-004 PASS — all jobs, unique shared arts, exact actions and SP, gate/combat/reset parity, save and job switching, keyboard and geometry.');
+diff --git a/test-constellation-mobile.cjs b/test-constellation-mobile.cjs
+new file mode 100644
+index 0000000..8d90937
+--- /dev/null
++++ b/test-constellation-mobile.cjs
+@@ -0,0 +1,46 @@
++'use strict';
++const assert=require('node:assert/strict'),C=require('./dist/constellation'),E=require('./dist/engine'),fs=require('node:fs');
++const eq=(a,b,msg)=>assert(Math.abs(a-b)<1e-7,msg||a+' != '+b);
++const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[768,1024],[844,390],[1024,768],[1280,720],[1366,768],[1920,1080],[2560,1440]];
++const s=E.initial(),m=C.buildModel(E,s,s.heroes[0]),pos=C.layout(m),keys=Object.keys(pos);
++for(const [screenW,screenH] of sizes){
++ const w=Math.max(220,screenW-42),h=Math.max(250,Math.min(470,screenH*.48));
++ const overview=C.clampCamera({x:C.W/2,y:C.H/2,zoom:1},w,h);
++ assert(C.cameraScale(overview,w,h)>0);
++ const z=C.compactScale(w,h),focus=C.clampCamera({...overview,zoom:z},w,h);
++ assert(!C.isOverview(focus,w,h,true));
++ for(const p of Object.values(pos))assert(p.size*C.cameraScale(focus,w,h)>=44-1e-5,'44px target '+screenW);
++ for(const off of [-10000,10000]){
++  const cam=C.clampCamera({x:off,y:off,zoom:999},w,h);
++  assert(cam.zoom<=C.MAX_ZOOM&&cam.x>=0&&cam.x<=C.W&&cam.y>=0&&cam.y<=C.H);
++ }
++ const cam=C.clampCamera({x:C.W/2,y:C.H/2,zoom:Math.min(C.MAX_ZOOM-1,Math.max(z,3))},w,h);
++ const before={x:w*.46,y:h*.47},after={x:w*.50,y:h*.53};
++ const next=C.gestureCamera(cam,w,h,before,after,cam.zoom*1.12);
++ const a=C.cameraScale(cam,w,h),b=C.cameraScale(next,w,h);
++ // Anchor invariant whenever neither axis is bounded by the visible scene.
++ const hw=w/(2*b),hh=h/(2*b);
++ if(next.x>hw+1e-5&&next.x<C.W-hw-1e-5)eq(cam.x+(before.x-w/2)/a,next.x+(after.x-w/2)/b,'pinch x');
++ if(next.y>hh+1e-5&&next.y<C.H-hh-1e-5)eq(cam.y+(before.y-h/2)/a,next.y+(after.y-h/2)/b,'pinch y');
++ const moved=C.gestureCamera(cam,w,h,{x:w/2,y:h/2},{x:w/2+20,y:h/2+20},cam.zoom);
++ assert(moved.x<=cam.x&&moved.y<=cam.y,'pan follows pointer');
++ assert.equal(C.gestureCamera(cam,w,h,before,after,-5).zoom,1);
++ assert.equal(C.gestureCamera(cam,w,h,before,after,100).zoom,C.MAX_ZOOM);
++}
++const dirs=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
++for(const id of keys)for(const k of dirs){
++ const next=C.directionalNode(pos,id,k);if(!next)continue;
++ assert.notEqual(next,id);const a=pos[id],b=pos[next];
++ assert(({ArrowLeft:b.x<a.x,ArrowRight:b.x>a.x,ArrowUp:b.y<a.y,ArrowDown:b.y>a.y})[k]);
++}
++// Verify arrow traversal from the shared hub reaches every node, not only the nearest clusters.
++const visited=new Set(['instinct']),queue=['instinct'];
++while(queue.length){const id=queue.shift();for(const dir of dirs){const next=C.directionalNode(pos,id,dir);if(next&&!visited.has(next)){visited.add(next);queue.push(next)}}}
++assert.equal(visited.size,keys.length,'all graph nodes are keyboard reachable from the hub');
++const detail=C.inspector(m,'art:iron_aegis');
++assert(detail.includes('cc-detail-scroll'));assert(detail.includes('cc-detail-actions'));assert(detail.includes('data-buy-ability="iron_aegis"'));
++assert.equal((detail.match(/class="primary wide cc-purchase"/g)||[]).length,1);
++assert.deepEqual(JSON.parse(JSON.stringify(s)),s,'presentation has not written camera keys into state');
++const source=fs.readFileSync('dist/constellation.js','utf8');
++for(const token of ['dialog.showModal()','stage.inert=overview','pointercancel','suppressUntil','data-cc-close','tabIndex=!ui.overview'])assert(source.includes(token),token);
++console.log('TAL-003 PASS — 12 viewport camera cases, 44px minimum focused targets, pan/pinch anchor, zoom bounds, 28/28 keyboard navigation, single contextual purchase.');
+diff --git a/test-constellation.cjs b/test-constellation.cjs
+new file mode 100644
+index 0000000..6c3f08a
+--- /dev/null
++++ b/test-constellation.cjs
+@@ -0,0 +1,69 @@
++'use strict';
++const assert=require('node:assert/strict'),E=require('./dist/engine'),C=require('./dist/constellation'),fs=require('node:fs');
++const snap=s=>JSON.stringify(s),node=(m,id)=>m.nodes.find(n=>n.id===id),model=(s,h=s.heroes[0])=>C.buildModel(E,s,h);
++function fresh(rank=99,points=100){
++ const s=E.initial(),h=s.heroes[0];s.phase='travel';h.jobWins=E.rankCost(rank);h.points=points;return {s,h};
++}
++function compare(s,h){
++ const before=snap(s),m=model(s,h);
++ assert.equal(snap(s),before,'model is read-only');
++ assert.equal(m.nodes.length,28);assert.equal(new Set(m.nodes.map(n=>n.id)).size,28);assert.equal(m.edges.length,24);
++ const p=C.layout(m);
++ for(const [k,a] of Object.entries(p)){
++  assert(a.x-a.size/2>=0&&a.y-a.size/2>=0&&a.x+a.size/2<=C.W&&a.y+a.size/2<=C.H,'node fits '+k);
++  for(const [l,b] of Object.entries(p))if(k<l)assert(Math.hypot(a.x-b.x,a.y-b.y)>=(a.size+b.size)/2,'no overlap '+k+' '+l);
++ }
++ assert.equal((C.graphMarkup(m,p,null).match(/data-cc-node=/g)||[]).length,28);
++ assert.equal((C.listMarkup(m,null).match(/data-cc-node=/g)||[]).length,28);
++ for(const b of E.skillBranches(h)){
++  const a=b.ability,n=node(m,'art:'+a.id),p=node(m,'passive:'+b.passive);
++  assert.equal(n.can,E.canBuyAbility(h,a.id));assert.equal(n.cost,E.abilityCost(h,a.id));assert.equal(n.gate,E.requiredRank(h,a.id));assert.equal(n.rank,h.abilityRanks[a.id]||0);
++  assert.equal(p.can,E.canBuyPassive(h,b.passive));assert.equal(p.rank,h.skills[b.passive]);
++  assert(C.inspector(m,n.id).includes('data-buy-ability="'+a.id+'"')===n.rank<2);
++  assert(C.inspector(m,p.id).includes('data-skill="'+h.id+':'+b.passive+'"'));
++  assert(m.edges.some(e=>e.from===n.id&&e.to===p.id));
++ }
++ for(const [key,b] of Object.entries(E.VANGUARD)){
++  const spec=E.specializationNodes(h,key),selected=E.vgBranch(h);
++  assert.equal(m.branches.find(x=>x.id===key).total,27);
++  for(const [i,actual] of spec.entries()){
++   const n=node(m,key+':'+i);
++   for(const field of ['name','desc','cost','rank','max','gate'])assert.equal(n[field],actual[field]);
++   const copy=JSON.parse(before),expected=E.investSpecialization(copy,h.id,key,i);
++   assert.equal(n.can,expected,'matches actual engine eligibility '+n.id);
++   assert(m.edges.some(e=>e.from===(i?key+':'+(i-1):'art:'+b.art)&&e.to===n.id));
++   if(n.rank<n.max)assert(C.inspector(m,n.id).includes('data-vanguard-branch="'+key+'" data-vanguard-node="'+i+'"'));
++  }
++ }
++ const i=E.instinct(h),inNode=node(m,'instinct');assert.equal(inNode.can,i.available);assert.equal(inNode.desc,i.desc);assert.equal(inNode.cost,i.cost);
++ assert.equal(snap(s),before,'rendering is read-only');
++ return m;
++}
++for(const rank of [1,2,4,8,12,14,22,32,42,52,60,75,99]){
++ const {s,h}=fresh(rank);compare(s,h);
++ for(const b of E.skillBranches(h))if(E.canBuyAbility(h,b.ability.id))assert(E.buyAbility(s,h.id,b.ability.id));
++ compare(s,h);
++ for(const key of Object.keys(E.VANGUARD)){
++  const c=JSON.parse(snap(s)),hero=c.heroes[0];if(!E.investSpecialization(c,hero.id,key,0))continue;
++  compare(c,hero);c.phase='fight';compare(c,hero);
++  for(let j=1;j<7;j++)while(E.investSpecialization(c,hero.id,key,j))compare(c,hero);
++  assert(E.resetSpecialization(c,hero.id));assert(model(c,hero).queued);compare(c,hero);
++  c.phase='travel';E.migrate(c);assert(!E.vgBranch(hero));compare(c,hero);
++ }
++}
++for(const branch of Object.keys(E.VANGUARD)){
++ const {s,h}=fresh();const b=E.VANGUARD[branch];
++ for(const a of E.activeAbilities(h)){assert(E.buyAbility(s,h.id,a.id));assert(E.buyAbility(s,h.id,a.id))}
++ const before=h.points;for(let i=0;i<7;i++)for(let r=0;r<E.VG_MAX[i];r++)assert(E.investSpecialization(s,h.id,branch,i));
++ assert.equal(before-h.points,27);assert.equal(compare(s,h).branches.find(x=>x.id===branch).spent,27);
++ assert(E.resetSpecialization(s,h.id));assert.equal(h.points,before);assert(!model(s,h).selected);
++ assert(E.investSpecialization(s,h.id,branch,0));h.points=0;const m=compare(s,h);assert.equal(node(m,branch+':1').can,false);assert.equal(C.nodeState(node(m,branch+':1'),0),'Need 1 more SP');
++ assert(E.valid(s));const save=JSON.parse(snap(s));E.migrate(save);assert.deepEqual(model(save),model(s));
++}
++{
++ const {s,h}=fresh(99);const b=E.VANGUARD.bastion;assert(E.buyAbility(s,h.id,b.art));assert(E.investSpecialization(s,h.id,'bastion',0));const m=compare(s,h);assert.equal(m.exchanges.length,2);
++ assert(C.manageMarkup(m).includes('data-vanguard-swap="iron_aegis:guard_break"'));assert(E.resetSpecialization(s,h.id,{from:'iron_aegis',to:'guard_break'}));assert(E.abilityUnlocked(h,'guard_break'));compare(s,h);
++ const other=s.heroes[1];assert.equal(C.buildModel(E,s,other).jobId,'mage');
++}
++const game=fs.readFileSync('dist/game.js','utf8');assert(game.includes("if(window.CrystalConstellation)"));assert(game.includes('window.CrystalConstellation.update(constellation,E,state,h,mastery19(h))'));
++console.log('TAL-002 PASS — 28 nodes, 24 dependency edges, geometry, read-only model, exact engine eligibility over 13 job ranks and all branches, art/mastery/passive/instinct, reset/exchange, SP, save roundtrip and other-job handoff.');
+diff --git a/tools/talent-all-jobs-matrix.html b/tools/talent-all-jobs-matrix.html
+new file mode 100644
+index 0000000..b17a93b
+--- /dev/null
++++ b/tools/talent-all-jobs-matrix.html
+@@ -0,0 +1,76 @@
++<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TAL-004 private all-job UI QA</title>
++<style>body{font:16px system-ui;background:#101b32;color:#f0e7d3;margin:16px}iframe{border:1px solid #d7b675;display:block;background:#101b32}pre{white-space:pre-wrap;line-height:1.5}#stage{max-width:100%;overflow:auto}#progress{font-weight:700}</style>
++<h1>TAL-004 private all-job UI QA</h1><p id="progress">Running…</p><pre id="results"></pre><div id="stage"></div>
++<script>
++(async()=>{
++ const sizes=[[390,844,'all'],[1366,768,'all'],[320,568,['mage','moon','star']],[568,320,['healer','grave','shade']],[768,1024,['ranger','ash','prism']],[1920,1080,['sword','grove','void']]];
++ const tables={sword:'VANGUARD',mage:'ARCANIST',ranger:'WAYFARER',healer:'LUMINARY',grove:'GROVEKEEPER',moon:'MOONSTALKER',grave:'GRAVE_KNIGHT',ash:'PYROMANCER'};
++ const preferred={moon:'silverwarden',grave:'bloodreaver',ash:'phoenix',grove:'lifebinder',mage:'spellweaver',healer:'aegis',ranger:'pathfinder'};
++ const results=document.querySelector('#results'),progress=document.querySelector('#progress'),stage=document.querySelector('#stage');
++ const check=(ok,msg)=>{if(!ok)throw Error(msg)},log=x=>{results.textContent+=x+'\n'};
++ let pass=0,total=0;
++ for(const [width,height,which] of sizes){
++  const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.title=width+'×'+height;frame.src='index.html?private-talent-all-qa='+width+'x'+height;
++  const loaded=new Promise((resolve,reject)=>{frame.addEventListener('load',resolve,{once:true});setTimeout(()=>reject(Error('load timeout')),20000)});
++  stage.replaceChildren(frame);
++  try{await loaded}catch(e){log(width+'×'+height+' FAIL '+e.message);total+=which==='all'?17:which.length;continue}
++  const w=frame.contentWindow,d=frame.contentDocument,E=w.EmberEngine,C=w.CrystalConstellation,errors=[];
++  w.addEventListener('error',e=>errors.push(e.message));w.confirm=()=>true;
++  const q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],click=s=>{const el=q(s);check(el&&!el.disabled,'missing/disabled '+s);el.click();check(!errors.length,errors.join('; '))};
++  const verifyOverflow=()=>check(d.documentElement.scrollWidth<=d.documentElement.clientWidth+2,'horizontal page overflow');
++  const tick=()=>new Promise(r=>w.requestAnimationFrame(r));
++  const nav=name=>{const b=q('.nav [data-tab='+name+']');if(w.getComputedStyle(b).display==='none'){click('#moreNav');click('#moreDialog [data-tab='+name+']')}else b.click();check(q('#'+name).classList.contains('active'),'navigation '+name)};
++  const points=()=>Number(q('[data-cc-sp]').textContent),talent=id=>'.cc-stage [data-cc-node="'+id+'"]',list=id=>'.cc-list [data-cc-node="'+id+'"]';
++  const ids=which==='all'?E.JOBS.map(j=>j.id):which;
++  for(const id of ids){
++   total++;const label=width+'×'+height+' '+id;progress.textContent='Testing '+label;errors.length=0;
++   try{
++    const s=structuredClone(w.foundingTrial),h=s.heroes[0];s.phase='loot';s.jobCrystals=Object.fromEntries(E.JOBS.map(j=>[j.id,1]));
++    if(E.jobOf(h).id!==id)check(E.changeJob(s,h.id,id),'job change failed');
++    h.jobWins=E.rankCost(99);h.points=200;
++    for(const a of E.activeAbilities(h))if(!E.abilityUnlocked(h,a.id))check(E.buyAbility(s,h.id,a.id),'learn fixture');
++    // Pick a real specialization in the cloned fixture before launch, so combat-tick timing
++    // cannot change whether root investment is eligible. UI purchase tests use later nodes.
++    const table=tables[id],branch=table?(preferred[id]||Object.keys(E[table])[0]):E.activeAbilities(h)[0].id;
++    if(table){check(E.investSpecialization(s,h.id,branch,0),'fixture branch');if(E.specializationNodes(h,branch).length===3)check(E.investSpecialization(s,h.id,branch,0),'fixture root rank 2');}
++    const m=C.buildModel(E,s,h),initial=h.points,nodes=m.nodes.length;
++    w.launchGame(s,null,false);nav('party');click('#partyList [data-hero]');click('[data-hero-panel=abilities]');
++    check(q('[data-cc-title]').textContent===E.jobOf(h).name+' talents','wrong job heading');
++    check(qa('.cc-stage [data-cc-node]').length===nodes,'wrong map node count');check(qa('.cc-list [data-cc-node]').length===nodes,'wrong list node count');
++    check(points()===initial,'initial points drift');verifyOverflow();
++    const compact=q('.cc-constellation').classList.contains('cc-compact');
++    for(const btn of qa('[data-cc-branch], [data-cc-zoom], [data-cc-fit], [data-cc-list]'))check(btn.getBoundingClientRect().height>=43.9,'small toolbar target '+btn.textContent);
++    if(compact)check(q('.cc-stage').inert,'overview is interactive');
++    click('[data-cc-branch="'+branch+'"]');check(!q('.cc-stage').inert,'branch focus did not zoom');
++    if(compact){check(!q('.cc-sheet').open,'navigation opened modal');for(const n of qa('.cc-stage [data-cc-node]'))check(n.getBoundingClientRect().width>=43.9&&n.getBoundingClientRect().height>=43.9,'small focused node '+n.dataset.ccNode)}
++    const choose=branch+':'+(table?1:0),target=m.nodes.find(n=>n.id===choose);
++    click(talent(choose));check(q('#cc-detail-title').textContent===target.name,'wrong selected talent');check(points()===initial,'selection spent points');
++    check(qa('.cc-purchase').length===1,'duplicate purchase control');check(!q('.cc-purchase').disabled,'unexpected disabled purchase');
++    if(compact){const dialog=q('.cc-sheet'),rect=dialog.getBoundingClientRect(),footer=q('.cc-detail-actions').getBoundingClientRect();check(dialog.open,'modal absent');check(rect.top>=-1&&rect.bottom<=height+1&&footer.bottom<=rect.bottom+1,'sheet/action offscreen');check(q('.cc-purchase').getBoundingClientRect().height>=44,'small purchase target')}
++    else check(!q('.cc-sheet').open&&q('.cc-inspector-dock #cc-detail-title'),'desktop inspector not docked');
++    click('.cc-purchase');check(points()===initial-target.cost,'wrong SP spent');check(q('.cc-rankline').textContent.includes('Rank 1 / '+target.max),'wrong rank or selection lost');
++    if(compact)check(q('.cc-sheet').open,'sheet closed on rerender');
++    click('[data-cc-close]');check(!q('.cc-sheet').open,'sheet close failed');check(d.activeElement?.dataset.ccNode===choose,'close focus not restored');
++    click('[data-cc-list]');check(!q('.cc-list').hidden,'list missing');click('[data-cc-branch="shared"]');
++    const a=E.activeAbilities(h)[0];click(list('art:'+a.id));check(q('#cc-detail-title').textContent===a.name,'wrong art');
++    const auto=q('[data-ability-auto="'+a.id+'"]'),on=auto.getAttribute('aria-pressed');auto.click();check(q('[data-ability-auto="'+a.id+'"]').getAttribute('aria-pressed')!==on,'auto toggle failed');
++    check(q('[data-ability-cost="'+a.id+'"]').textContent.includes(E.resourceName(h)),'cost/resource readout incorrect');
++    if(id==='ash')check(q('[data-ability-cost="inferno"]').textContent.includes('Heat (base)'),'Phoenix generator label missing');
++    click('[data-cc-close]');check(d.activeElement?.dataset.ccNode==='art:'+a.id,'list focus not restored');
++    if(table){
++     const live=q(id==='grave'?'[data-grave-status]':'[data-vanguard-resolve]');check(live?.textContent.trim(),'resource readout absent');check(q('[data-vanguard-reset]'),'reset unavailable');
++     const blocked=Object.keys(E[table]).find(k=>k!==branch);click(list(blocked+':0'));check(q('.cc-purchase').disabled,'exclusive branch not blocked');click('[data-cc-close]');
++    }else{
++     check(!q('[data-vanguard-reset]'),'legacy path wrongly exclusive');
++     const independent=E.activeAbilities(h)[1].id;click(list(independent+':0'));check(!q('.cc-purchase').disabled,'independent path wrongly locked');click('.cc-purchase');check(points()===initial-target.cost-E.pathNodes(h,independent)[0].cost,'second path SP wrong');click('[data-cc-close]');
++    }
++    const spent=points();click('.character-switch [data-hero="mage"]');check(q('[data-cc-title]').textContent==='Arcanist talents','hero switch stale title');click('.character-switch [data-hero="sword"]');check(q('[data-cc-title]').textContent===E.jobOf(h).name+' talents'&&points()===spent,'return lost job or SP');verifyOverflow();
++    check(!errors.length,errors.join('; '));log(label+' PASS · '+(compact?'compact':'dock')+' · '+nodes+' nodes');pass++;
++   }catch(e){log(label+' FAIL: '+e.message)}
++   // Give the managed browser time to render the viewport and release disconnected observers.
++   await tick();
++  }
++ }
++ progress.textContent='Complete: '+pass+'/'+total+' job-viewport checks passed';stage.replaceChildren();
++})()
++</script></html>
+diff --git a/tools/talent-ui-matrix.html b/tools/talent-ui-matrix.html
+new file mode 100644
+index 0000000..ee4bd67
+--- /dev/null
++++ b/tools/talent-ui-matrix.html
+@@ -0,0 +1,82 @@
++<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>TAL-003 private viewport QA</title>
++<style>body{font:16px system-ui;background:#101b32;color:#f0e7d3;margin:16px}iframe{border:1px solid #d7b675;display:block;background:#101b32}pre{white-space:pre-wrap;line-height:1.5}button{font:inherit;padding:8px 12px}#stage{max-width:100%;overflow:auto}#progress{font-weight:700}</style>
++<h1>TAL-003 private viewport QA</h1><p id="progress">Running…</p><pre id="results"></pre><div id="stage"></div>
++<script>
++(async()=>{
++const sizes=[[320,568],[360,800],[390,844],[430,932],[568,320],[768,1024],[844,390],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[2560,1440]];
++const results=document.querySelector('#results'),progress=document.querySelector('#progress'),stage=document.querySelector('#stage');
++const check=(ok,msg)=>{if(!ok)throw Error(msg)}, log=x=>{results.textContent+=x+'\n'};
++let passed=0;
++for(const [width,height] of sizes){
++ const label=width+'×'+height;progress.textContent='Testing '+label;
++ const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.title=label;frame.src='index.html?private-talent-qa='+width+'x'+height;
++ try{
++  const loaded=new Promise((resolve,reject)=>{frame.addEventListener('load',resolve,{once:true});setTimeout(()=>reject(Error('load timeout')),15000)});
++  stage.replaceChildren(frame);await loaded;
++  const w=frame.contentWindow,d=frame.contentDocument,E=w.EmberEngine,errors=[];
++  w.addEventListener('error',e=>errors.push(e.message));w.confirm=()=>true;
++  const q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)],click=s=>{const el=q(s);check(el&&!el.disabled,'missing/disabled '+s);el.click();check(!errors.length,errors.join('; '))};
++  const tick=()=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
++  const overflow=name=>{const v=d.documentElement.clientWidth;check(d.documentElement.scrollWidth<=v+2,name+' overflow '+d.documentElement.scrollWidth+' > '+v);check(!errors.length,errors.join('; '))};
++  const points=()=>Number(q('[data-cc-sp]').textContent);
++  const talent=id=>'.cc-stage [data-cc-node="'+id+'"]', selected=()=>q('.cc-stage [aria-pressed=true]')?.dataset.ccNode||null;
++  const nav=name=>{const b=q('.nav [data-tab='+name+']');if(w.getComputedStyle(b).display==='none'){click('#moreNav');click('#moreDialog [data-tab='+name+']')}else b.click();check(q('#'+name).classList.contains('active'),'navigation '+name)};
++  const s=structuredClone(w.foundingTrial),h=s.heroes[0];check(E.investSpecialization(s,h.id,'bastion',0),'fixture branch failed');
++  w.launchGame(s,null,false);nav('party');click('#partyList [data-hero]');click('[data-hero-panel=abilities]');await tick();
++  check(w.innerWidth===width,'viewport width mismatch');overflow('initial talent tree');
++  const compact=q('.cc-constellation').classList.contains('cc-compact'), initial=points(),viewport=q('.cc-viewport'),graph=q('.cc-stage');
++  check(qa('.cc-stage [data-cc-node]').length===28,'missing map nodes');
++  for(const btn of qa('[data-cc-branch], [data-cc-zoom], [data-cc-fit], [data-cc-list]'))check(btn.getBoundingClientRect().height>=43.9,'small toolbar target: '+btn.textContent);
++  if(compact){
++   check(graph.inert&&graph.getAttribute('aria-hidden')==='true','tiny overview should be noninteractive');
++   check(qa('.cc-stage [tabindex="0"]').length===0,'tiny overview keyboard targets');
++  }
++  click('[data-cc-branch="bastion"]');await tick();
++  check(!graph.inert,'focused branch remains inert');check(points()===initial,'focus spent points');
++  if(compact)check(!q('.cc-sheet').open,'navigation opened a detail sheet');
++  if(compact)for(const el of qa('.cc-stage [data-cc-node]'))check(el.getBoundingClientRect().width>=43.9&&el.getBoundingClientRect().height>=43.9,'small talent target '+el.dataset.ccNode);
++  check(qa('.cc-stage [tabindex="0"]').length===1,'not roving keyboard focus');
++  // Keyboard traverses directional neighbours without allocating SP.
++  const root=q(talent('bastion:0'));root.focus({preventScroll:true});root.dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowUp',bubbles:true}));
++  check(d.activeElement?.dataset.ccNode&&d.activeElement.dataset.ccNode!=='bastion:0','arrow navigation failed');
++  check(points()===initial,'keyboard spent points');
++  // Simulated touch pinch uses realistic pointer IDs and centroid motion, not a trusted device gesture.
++  const r=viewport.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
++  const pointer=(type,id,x,y)=>viewport.dispatchEvent(new w.PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true,button:0}));
++  let transform=graph.style.transform;
++  pointer('pointerdown',1,cx-35,cy);pointer('pointerdown',2,cx+35,cy);pointer('pointermove',1,cx-57,cy);pointer('pointermove',2,cx+57,cy);pointer('pointerup',1,cx-57,cy);pointer('pointerup',2,cx+57,cy);
++  check(graph.style.transform!==transform,'pinch did not change camera');
++  const oldSelection=selected();transform=graph.style.transform;
++  pointer('pointerdown',3,cx,cy);pointer('pointermove',3,cx+35,cy+25);pointer('pointerup',3,cx+35,cy+25);
++  check(graph.style.transform!==transform,'drag did not change camera');
++  q(talent('bastion:1')).dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));check(selected()===oldSelection,'drag wrongly selected talent');check(points()===initial,'camera spent points');
++  click('[data-cc-branch="bastion"]');click(talent('bastion:1'));await tick();
++  check(points()===initial&&q('#cc-detail-title').textContent==='Castle Rations','selection altered points or wrong inspector');
++  check(qa('.cc-purchase').length===1,'duplicate purchase controls');
++  if(compact){
++   const dialog=q('.cc-sheet'),footer=q('.cc-detail-actions'),rect=dialog.getBoundingClientRect(),fr=footer.getBoundingClientRect();
++   check(dialog.open,'bottom sheet did not open');check(rect.top>=-1&&rect.bottom<=height+1&&rect.left>=-1&&rect.right<=width+1,'sheet off screen');
++   check(fr.top>=rect.top&&fr.bottom<=rect.bottom+1&&q('.cc-purchase').getBoundingClientRect().height>=44,'upgrade action off screen');
++  }else check(!q('.cc-sheet').open&&q('.cc-inspector-dock #cc-detail-title'),'desktop inspector not docked');
++  click('.cc-purchase');await tick();check(points()===initial-1,'upgrade cost not exactly 1 SP');
++  check(q('#cc-detail-title')?.textContent==='Castle Rations'&&q('.cc-rankline').textContent.includes('Rank 1 / 3'),'rank changed incorrectly or inspector lost');
++  if(compact)check(q('.cc-sheet').open,'sheet closed on SP rerender');
++  overflow('talent purchase');click('[data-cc-close]');await tick();check(!q('.cc-sheet').open,'sheet did not close');
++  check(d.activeElement?.dataset.ccNode==='bastion:1','close did not restore focus');
++  click('[data-cc-fit]');await tick();if(compact)check(q('.cc-stage').inert,'overview did not restore');
++  click('[data-cc-list]');await tick();check(!q('.cc-list').hidden&&qa('.cc-list [data-cc-node]').length===28,'accessible list missing');
++  click('[data-cc-branch="shared"]');check(!q('.cc-list').hidden,'list branch jump changed mode');click('.cc-list [data-cc-node="art:iron_aegis"]');await tick();
++  check(q('#cc-detail-title')?.textContent==='Iron Aegis','shared art not inspectable');
++  const auto=q('[data-ability-auto="iron_aegis"]'),before=auto.getAttribute('aria-pressed');auto.click();await tick();check(q('[data-ability-auto="iron_aegis"]').getAttribute('aria-pressed')!==before,'automation not toggled');
++  if(compact){q('.cc-sheet').dispatchEvent(new w.Event('cancel',{cancelable:true}));await tick();check(!q('.cc-sheet').open,'Escape/cancel failed');check(d.activeElement?.dataset.ccNode==='art:iron_aegis','list focus not restored')}else click('[data-cc-close]');
++  check(points()===initial-1,'navigation/automation spent SP');
++  click('[data-cc-list]');click('[data-cc-branch="commander"]');await tick();
++  click(talent('commander:0'));check(q('.cc-purchase').disabled,'other branch unlocked');click('[data-cc-close]');
++  click('.character-switch [data-hero="mage"]');check(q('.cc-constellation')&&q('[data-cc-title]').textContent==='Arcanist talents','other job constellation missing');
++  click('.character-switch [data-hero="sword"]');await tick();check(q('.cc-constellation')&&points()===initial-1,'return lost points');
++  overflow('return');log(label+' PASS · '+(compact?'compact sheet & 44px map':'desktop dock'));passed++;
++ }catch(e){log(label+' FAIL: '+e.message)}
++}
++progress.textContent='Complete: '+passed+'/'+sizes.length+' viewport checks passed';stage.replaceChildren();
++})()
++</script></html>
